@@ -1,0 +1,6 @@
+{
+  "name": "遊戯倶楽部 - 将棋道場 ＆ チェスクラブ",
+  "description": "本格AI対局、100ステージのストーリーモード、オンライン対戦、リアルな盤駒・効果音を備えた将棋道場とチェスクラブ。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
