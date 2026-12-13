@@ -4792,7 +4792,7 @@ const TSU = (function () {
     },
     amuse: {
       name: '7F アミューズメント', bg: 0x0c0a18, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: 11.8, z: 2, ry: -Math.PI / 2 }],
-      stations: [{ x: -2.8, z: -6.2, key: 'g:crane', label: '🧸 クレーンゲーム（奥の列）', hy: 1.6 }, { x: -1.2, z: 2.6, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -9.0, z: 1.0, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: -3.9, z: 7.0, key: 'g:crane', label: '🧸 クレーンゲーム', hy: 1.6 }, { x: 2.2, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.4, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }],
+      stations: [{ x: -2.8, z: -6.2, key: 'g:crane', label: '🧸 クレーンゲーム（奥の列）', hy: 1.6 }, { x: -1.2, z: 2.6, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -9.0, z: 1.0, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: -3.9, z: 7.0, key: 'g:crane', label: '🧸 クレーンゲーム', hy: 1.6 }, { x: 2.2, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.4, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.7, z: -6.5, key: 'g:baseball', label: '⚾ 伝統の一戦 3D（野球）', hy: 1.6 }],
       spawn: { x: 9.5, z: 2, ry: -Math.PI / 2 }, floorY: () => 0
     },
     /* 8F ボウリング場（ほかの階より広い：36m × 30m） */
@@ -11165,7 +11165,34 @@ const TSU = (function () {
     /* 奥の壁ぞい：クレーンゲームの列（ボウリングは 8F に移ったので、ここはクレーンゲーム） */
     [-8.4, -5.6, -2.8, 0, 2.8].forEach((x, k) => { place(g, 'crane_machine', x, 0, -7.7, 0, 1); box(x, -7.7, .55, .55); glow(x, 2.3, -7.4, 1.6, [0xff3aa0, 0x3ad0ff, 0xffd34a][k % 3], .35); });
     const mask = neonSign(T, g, 'UFO CATCHER', '#3ad0ff', -2.8, 3.0, -8.9, 0, 4.2, .8);
-    neonSign(T, g, '🎳 BOWLING → 8F', '#ffd34a', 5.6, 2.6, -8.9, 0, 3.0, .6);
+    /* 野球ゲーム「伝統の一戦 3D」の筐体（2 台並び・タイガースの黄とジャイアンツのオレンジ） */
+    [[4.9, 0xffd400], [6.5, 0xf97709]].forEach(([bxp, tc]) => {
+      const cab = new T.Group(); cab.position.set(bxp, 0, -7.75); g.add(cab);
+      const body = new T.MeshStandardMaterial({ color: 0x14161c, roughness: .4, metalness: .3 }), side = new T.MeshStandardMaterial({ color: tc, roughness: .35, metalness: .2, emissive: tc, emissiveIntensity: .25 });
+      const add = (geo, m, x, y, z, rx) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; o.castShadow = true; cab.add(o); return o; };
+      add(new T.BoxGeometry(1.3, 1.95, .85), body, 0, .975, 0);
+      [-.67, .67].forEach(x => add(new T.BoxGeometry(.05, 1.98, .88), side, x, .99, 0));
+      add(new T.BoxGeometry(1.3, .1, .55), side, 0, .98, .62);                                   // 操作台
+      add(new T.BoxGeometry(1.24, .28, .62), body, 0, .86, .52, -.25);
+      [[-.32, 0xff2a2a], [-.12, 0x2a8aff], [.18, 0xffffff], [.36, 0xffd400]].forEach(([x, c]) => add(new T.CylinderGeometry(.045, .045, .03, 18), new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .4 }), x, 1.045, .62));
+      add(new T.CylinderGeometry(.02, .02, .14, 10), new T.MeshStandardMaterial({ color: 0x222 }), -.48, 1.1, .62); add(new T.SphereGeometry(.05, 12, 8), new T.MeshStandardMaterial({ color: 0xd82020 }), -.48, 1.18, .62);
+      /* 画面：球場の絵とタイトル */
+      const scr = canvasTex(512, 384, (x, w, h) => {
+        const sky = x.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#5aa8e8'); sky.addColorStop(.45, '#bfe2f8'); sky.addColorStop(.46, '#1d6a39'); sky.addColorStop(1, '#2f8a3a'); x.fillStyle = sky; x.fillRect(0, 0, w, h);
+        x.fillStyle = '#0f3a1e'; x.fillRect(0, h * .4, w, h * .07);
+        x.fillStyle = '#8a5a38'; x.beginPath(); x.moveTo(w / 2, h * .98); x.lineTo(w * .2, h * .7); x.lineTo(w / 2, h * .5); x.lineTo(w * .8, h * .7); x.closePath(); x.fill();
+        x.fillStyle = '#3f8f2c'; x.beginPath(); x.moveTo(w / 2, h * .9); x.lineTo(w * .3, h * .7); x.lineTo(w / 2, h * .56); x.lineTo(w * .7, h * .7); x.closePath(); x.fill();
+        x.fillStyle = '#fff'; [[.5, .9], [.3, .7], [.5, .56], [.7, .7]].forEach(([u, v]) => x.fillRect(w * u - 6, h * v - 6, 12, 12));
+        x.font = '900 54px "Dela Gothic One","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#111'; x.strokeText('伝統の一戦 3D', w / 2, 78); x.fillStyle = '#fff'; x.fillText('伝統の一戦 3D', w / 2, 78);
+        x.font = '800 26px sans-serif'; x.fillStyle = '#ffd400'; x.fillText('大阪タイガース', w * .3, 124); x.fillStyle = '#f97709'; x.fillText('東京ジャイアンツ', w * .72, 124); x.fillStyle = '#fff'; x.fillText('vs', w * .5, 124);
+        x.font = '800 24px sans-serif'; x.fillStyle = '#ffde59'; x.fillText('PRESS START', w / 2, h * .36); });
+      const sm = new T.Mesh(new T.PlaneGeometry(1.05, .79), new T.MeshBasicMaterial({ map: scr, toneMapped: false })); sm.position.set(0, 1.5, .43); sm.rotation.x = -.12; cab.add(sm);
+      /* 上の看板 */
+      const mq = canvasTex(512, 128, (x, w, h) => { const gg = x.createLinearGradient(0, 0, w, 0); gg.addColorStop(0, '#ffd400'); gg.addColorStop(.5, '#ffd400'); gg.addColorStop(.5, '#f97709'); gg.addColorStop(1, '#f97709'); x.fillStyle = gg; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.fillRect(0, 10, w, h - 20); x.font = '900 64px "Dela Gothic One",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('⚾ 伝統の一戦', w / 2, h / 2 + 2); });
+      const mm = new T.Mesh(new T.BoxGeometry(1.3, .32, .3), [body, body, body, body, new T.MeshBasicMaterial({ map: mq, toneMapped: false }), body]); mm.position.set(0, 2.11, .2); cab.add(mm);
+      box(bxp, -7.75, .7, .5); glow(bxp, 1.6, -7.2, 1.3, tc, .35);
+    });
+    neonSign(T, g, '⚾ 伝統の一戦 3D', '#ffde59', 5.7, 2.75, -8.9, 0, 3.2, .62);
     /* ビリヤード2台（吊り下げ照明つき） */
     [[-4, 2.6], [1.6, 2.6]].forEach(p => { place(g, 'pool_table', p[0], 0, p[1], 0, 1); box(p[0], p[1], 1.35, .8); const sh = new T.Mesh(new T.BoxGeometry(1.6, .14, .32), new T.MeshStandardMaterial({ color: 0x1f5a3a, roughness: .5 })); sh.position.set(p[0], 1.85, p[1]); g.add(sh); const lm = new T.Mesh(new T.BoxGeometry(1.5, .02, .26), new T.MeshBasicMaterial({ color: 0xfff6e0 })); lm.position.set(p[0], 1.78, p[1]); g.add(lm); });
     /* ダーツ（左の壁ぞいに3台） */
@@ -11665,6 +11692,11 @@ const TSU = (function () {
   /* ---------- 筐体に座って遊ぶ画面（看板・画面・コイン投入口・クレジット） ---------- */
   const css5 = document.createElement('style');
   css5.textContent = `
+  #ygBase{position:fixed;inset:0;z-index:10100;display:grid;grid-template-rows:auto 1fr;background:#0c110e;color:#fff;font-family:var(--jp-ui)}
+  #ygBase .bbh{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#0f0f0f;border-bottom:4px solid;border-image:linear-gradient(90deg,#ffd400 0 50%,#f97709 50% 100%) 1}
+  #ygBase .bbh small{color:#9db0a1}
+  #ygBase .bbx{min-height:40px;padding:0 18px;border:0;border-radius:10px;background:#2a3a2e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  #ygBase iframe{width:100%;height:100%;border:0;background:#0c110e}
   #ygKart{position:fixed;inset:0;z-index:10100;display:grid;grid-template-rows:auto 1fr auto;background:#07060a;color:#fff;font-family:var(--jp-ui);user-select:none;-webkit-user-select:none}
   #ygKart .km{position:relative;height:clamp(46px,9vh,84px);display:flex;align-items:center;justify-content:center;gap:16px;overflow:hidden;background:linear-gradient(180deg,#2a1000,#ff8a1a 48%,#3a1200);border-bottom:4px solid #120804;box-shadow:inset 0 -10px 30px #0008,0 0 40px #ff8a1a66}
   #ygKart .km::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 70px,#0a0604cc 70px 96px,transparent 96px 150px);opacity:.75}
@@ -11761,6 +11793,24 @@ const TSU = (function () {
     crEl.textContent = kartCr.get();
   }
   YGGames.kart = openKart;
+  /* ---------- 野球「伝統の一戦 3D」：7F アミューズメントの筐体。ゲーム本体は games/baseball/ をそのまま枠の中で動かす ---------- */
+  function openBaseball() {
+    AX();
+    const old = document.getElementById('ygBase'); if (old) old.remove();
+    const ov = document.createElement('div'); ov.id = 'ygBase';
+    ov.innerHTML = `<div class="bbh"><b>⚾ 伝統の一戦 3D</b><small>7F アミューズメント</small><span style="flex:1"></span><button class="bbx">席を立つ</button></div>
+      <iframe title="伝統の一戦 3D" allow="autoplay; fullscreen" src="games/baseball/index.html"></iframe>`;
+    document.body.appendChild(ov);
+    const fr = ov.querySelector('iframe');
+    try { window.YGEv && YGEv('baseball'); } catch (e) {}
+    fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
+    ov.querySelector('.bbx').onclick = () => {
+      let playing = false; try { const S = fr.contentWindow.__game.S; playing = !!(S && !S.over); } catch (e) {}
+      if (playing && !confirm('試合の途中です。席を立ちますか？')) return;
+      fr.src = 'about:blank'; ov.remove(); backToDojoOrHome();
+    };
+  }
+  YGGames.baseball = openBaseball;
   window.YGPlay = name => { const f = YGGames[name]; if (f) f(); else { ctoast('準備中です'); backToDojoOrHome(); } };
   /* ======================================================================
      毎日来たくなるしくみ：ミッション・称号と実績・おみくじ・お正月・通報・観戦の入口
