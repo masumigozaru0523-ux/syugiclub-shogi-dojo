@@ -7568,12 +7568,16 @@ const TSU = (function () {
      MAXベット・スタートレバー・ストップボタン×3・下パネル・下皿）。デザインはオリジナル
      単位はメートル（幅0.54・高さ0.86）。原点は台の下端・前面の中央
      ====================================================================== */
-  const RS = ['7', 'BAR', 'BELL', 'GRAPE', 'CHERRY', 'RP'];
+  const RS = ['7', 'BAR', 'BELL', 'GRAPE', 'CHERRY', 'RP', 'STAR'];
+  /* リール配列：いただいた配列表どおりの 21 コマ（下から 1 番 → 21 番。番号が大きいほど上に見える）。
+     ピエロの絵柄はオリジナルの「スター」、リプレイはオリジナルの「REPLAY」に置きかえ */
   const STRIPS = [
-    ['7', 'GRAPE', 'RP', 'CHERRY', 'GRAPE', 'BELL', 'RP', 'GRAPE', 'BAR', 'RP', 'GRAPE', 'CHERRY', 'RP', 'GRAPE', 'BELL', 'RP', 'GRAPE', '7', 'RP', 'GRAPE', 'CHERRY'],
-    ['7', 'RP', 'GRAPE', 'BELL', 'RP', 'GRAPE', 'BAR', 'RP', 'GRAPE', 'BELL', 'RP', 'GRAPE', 'CHERRY', 'RP', 'GRAPE', '7', 'RP', 'GRAPE', 'BELL', 'RP', 'GRAPE'],
-    ['7', 'GRAPE', 'RP', 'BELL', 'GRAPE', 'RP', 'BAR', 'GRAPE', 'RP', 'BELL', 'GRAPE', 'RP', '7', 'GRAPE', 'RP', 'BAR', 'GRAPE', 'RP', 'BELL', 'GRAPE', 'RP']
+    ['GRAPE', 'RP', 'GRAPE', 'BAR', 'CHERRY', 'GRAPE', 'RP', 'GRAPE', 'STAR', '7', 'GRAPE', 'RP', 'GRAPE', 'CHERRY', 'BAR', 'GRAPE', 'RP', 'GRAPE', 'RP', '7', 'BELL'],
+    ['STAR', 'CHERRY', 'GRAPE', 'BAR', 'RP', 'CHERRY', 'GRAPE', 'BELL', 'RP', 'CHERRY', 'GRAPE', 'BAR', 'RP', 'CHERRY', 'GRAPE', 'BELL', 'RP', 'CHERRY', 'GRAPE', '7', 'RP'],
+    ['RP', 'BELL', 'STAR', 'GRAPE', 'RP', 'BELL', 'STAR', 'GRAPE', 'RP', 'BELL', 'STAR', 'GRAPE', 'RP', 'BELL', 'STAR', 'GRAPE', 'RP', 'BELL', 'BAR', '7', 'GRAPE']
   ];
+  /* 有効ライン：通常 5 ライン（上段・中段・下段・右下がり・右上がり）。値は中段からのずれ（+1 = 上段） */
+  const LINES = [[0, 0, 0], [1, 1, 1], [-1, -1, -1], [1, 0, -1], [-1, 0, 1]];
   const NF = 21, STEP = 2 * Math.PI / NF;
   const symCache = {};
   function reelSymCanvas(s) {
@@ -7590,6 +7594,17 @@ const TSU = (function () {
       x.fillStyle = '#1b1414'; x.beginPath(); x.roundRect ? x.roundRect(28, 34, 200, 68, 14) : x.rect(28, 34, 200, 68); x.fill();
       x.strokeStyle = '#d6101a'; x.lineWidth = 6; x.stroke();
       x.font = '900 52px Impact,"Arial Black",sans-serif'; x.fillStyle = '#ffffff'; x.fillText('BAR', w / 2, h / 2 + 3);
+    } else if (s === 'STAR') {
+      /* スター（オリジナル）：金の星にピンクの縁とキラキラ */
+      const cx = w / 2, cy = h / 2 + 2, R1 = 58, R2 = 25;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
+      x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R2 : R1; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath();
+      const sg = x.createLinearGradient(0, cy - R1, 0, cy + R1); sg.addColorStop(0, '#fff6b0'); sg.addColorStop(.5, '#ffc61a'); sg.addColorStop(1, '#e07a00'); x.fillStyle = sg; x.fill(); x.restore();
+      x.lineWidth = 6; x.strokeStyle = '#ff2a8a'; x.stroke(); x.lineWidth = 2; x.strokeStyle = '#7a0030'; x.stroke();
+      x.fillStyle = '#7a2a00'; x.beginPath(); x.arc(cx - 11, cy - 2, 5, 0, 7); x.arc(cx + 11, cy - 2, 5, 0, 7); x.fill();
+      x.strokeStyle = '#7a2a00'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy + 6, 9, .2, Math.PI - .2); x.stroke();
+      x.fillStyle = '#ff8ab8'; x.beginPath(); x.arc(cx - 20, cy + 8, 5, 0, 7); x.arc(cx + 20, cy + 8, 5, 0, 7); x.fill();
+      [[cx - 78, cy - 34], [cx + 76, cy - 30], [cx + 70, cy + 40]].forEach(([px, py]) => { x.fillStyle = '#ffd34a'; x.beginPath(); x.moveTo(px, py - 10); x.lineTo(px + 3, py - 3); x.lineTo(px + 10, py); x.lineTo(px + 3, py + 3); x.lineTo(px, py + 10); x.lineTo(px - 3, py + 3); x.lineTo(px - 10, py); x.lineTo(px - 3, py - 3); x.fill(); });
     } else if (s === 'RP') {
       x.font = '900 40px "Arial Black",Arial,sans-serif'; x.lineWidth = 8; x.strokeStyle = '#ffffff'; x.strokeText('REPLAY', w / 2, h / 2); x.fillStyle = '#1f5fd6'; x.fillText('REPLAY', w / 2, h / 2);
       x.strokeStyle = '#1f5fd6'; x.lineWidth = 4; x.strokeRect(22, 30, 212, 76);
@@ -7688,6 +7703,16 @@ const TSU = (function () {
       x.shadowColor = col || '#ff2a1a'; x.shadowBlur = 16; x.fillStyle = col || '#ff3a2a'; x.fillText(txt, w - 14, h / 2 + 4);
     });
   }
+  /* 告知ランプ（オリジナル）：黄色い光の中に紺の星形、ピンクの「LUCKY!」 */
+  function luckyCanvas() {
+    return artCanvas(256, 256, (x, w, h) => {
+      const cx = w / 2, cy = h / 2, g = x.createRadialGradient(cx, cy, 10, cx, cy, 128); g.addColorStop(0, 'rgba(255,255,200,1)'); g.addColorStop(.55, 'rgba(255,240,90,.9)'); g.addColorStop(1, 'rgba(255,230,60,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.beginPath(); for (let i = 0; i < 22; i++) { const a = i * Math.PI / 11, r = i % 2 ? 54 : 100 + (i % 4) * 6; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath();
+      x.fillStyle = '#1c2a8a'; x.fill(); x.lineWidth = 5; x.strokeStyle = '#fff6c0'; x.stroke();
+      x.save(); x.translate(cx, cy); x.rotate(-.18); x.font = '900 62px "Arial Black",Impact,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.lineWidth = 10; x.strokeStyle = '#2a0014'; x.strokeText('LUCKY!', 0, 0); const tg = x.createLinearGradient(0, -30, 0, 30); tg.addColorStop(0, '#ffb0d8'); tg.addColorStop(1, '#ff1a7a'); x.fillStyle = tg; x.fillText('LUCKY!', 0, 0); x.restore();
+    });
+  }
   function lampCanvas(txt, col) {
     return artCanvas(256, 128, (x, w, h) => {
       const g = x.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, col); g.addColorStop(1, '#200000'); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, h / 2, w / 2 - 4, h / 2 - 4, 0, 0, Math.PI * 2); x.fill();
@@ -7756,7 +7781,10 @@ const TSU = (function () {
       /* 窓の上下の影 */
       const sh = T2(artCanvas(8, 256, (x, w, h) => { const gg = x.createLinearGradient(0, 0, 0, h); gg.addColorStop(0, 'rgba(0,0,0,.85)'); gg.addColorStop(.3, 'rgba(0,0,0,0)'); gg.addColorStop(.7, 'rgba(0,0,0,0)'); gg.addColorStop(1, 'rgba(0,0,0,.85)'); x.fillStyle = gg; x.fillRect(0, 0, w, h); }));
       plane(ww, wh, new T.MeshBasicMaterial({ map: sh, transparent: true, depthWrite: false }), wx, wy, -.004);
-      const line = plane(ww, .0015, new T.MeshBasicMaterial({ color: 0xff2020, transparent: true, opacity: .6, toneMapped: false }), wx, wy, -.0035); line.userData.keepColor = 1;
+      /* 5 本の有効ライン（当たったラインは光る） */
+      const rowH = R * Math.sin(STEP);
+      var payL = LINES.map(L => { const m = new T.MeshBasicMaterial({ color: 0xff2020, transparent: true, opacity: .35, toneMapped: false, depthWrite: false }); m.userData.keepColor = 1;
+        const diag = L[0] !== L[2], ang = Math.atan2((L[2] - L[0]) * rowH, 2 * ww / 3), p = plane(diag ? ww / Math.cos(ang) * .98 : ww, .0016, m, wx, wy + L[1] * rowH, -.0035); if (diag) p.rotation.z = ang; return m; });
     } else {
       plane(ww, wh, new T.MeshBasicMaterial({ map: T2(staticReels(o.seed || 1)) }), wx, wy, -.006);
     }
@@ -7772,7 +7800,7 @@ const TSU = (function () {
     const betL = [1, 2, 3].map((n, i) => mkLamp(String(n), ['#ff3030', '#ffb020', '#30c040'][i], .034, .02, -.226, yP + .05 - i * .028));
     const stL = [['START', '#30b0ff'], ['REPLAY', '#30d060'], ['WAIT', '#ffb020'], ['INSERT', '#ff60a0']].map((q, i) => mkLamp(q[0], q[1], .046, .018, .226, yP + .055 - i * .026));
     /* 告知ランプ「BONUS!」（左下） */
-    const chance = mkLamp('BONUS!', '#ff2a8a', .06, .034, -.21, yP - .085);
+    const chance = (() => { const m = new T.MeshBasicMaterial({ map: cachedT('luckyLamp', luckyCanvas), transparent: true, toneMapped: false, color: 0x555555, depthWrite: false }); m.userData.keepColor = 1; plane(.075, .075, m, -.205, yP - .085, .0025); return { m, on(v) { m.color.setScalar(v ? 1 : .22); } }; })();
     const glowS = new T.Sprite(new T.SpriteMaterial({ map: T2(artCanvas(64, 64, (x, w, h) => { const gg = x.createRadialGradient(32, 32, 0, 32, 32, 32); gg.addColorStop(0, 'rgba(255,90,170,1)'); gg.addColorStop(1, 'rgba(255,90,170,0)'); x.fillStyle = gg; x.fillRect(0, 0, w, h); })), transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0 }));
     glowS.position.set(-.21, yP - .085, .01); glowS.scale.set(.16, .16, 1); g.add(glowS);
     /* 操作部（せり出したデッキ） */
@@ -7819,6 +7847,7 @@ const TSU = (function () {
     const api = {
       g, reels, leds, setLED, betL, stL, stops, maxBet, lever, topLamp, chance, glowS, data, th,
       setBet(n) { betL.forEach((l, i) => l.on(i < n)); },
+      lineLit(i, on) { const L = typeof payL !== 'undefined' && payL && payL[i]; if (L) { L.opacity = on ? 1 : .35; L.color.setHex(on ? 0xffe14a : 0xff2020); } },
       setChance(v) { chance.on(v); glowS.material.opacity = v ? .9 : 0; },
       setStops(on) { stops.forEach(s => { s.lit = on; s.b.material.emissiveIntensity = on ? 1.1 : .12; s.ring.material.color.setHex(on ? 0xff5050 : 0x3a0a0a); }); },
       stopLight(i, on) { const s = stops[i]; s.lit = on; s.b.material.emissiveIntensity = on ? 1.1 : .12; s.ring.material.color.setHex(on ? 0xff5050 : 0x3a0a0a); },
@@ -7833,18 +7862,23 @@ const TSU = (function () {
      パチスロ（遊技）：MAXベット → レバー → ストップ×3。中段1ライン。コインは遊び専用
      ====================================================================== */
   const FLAGS = [   // 1ゲームあたりの確率（合計して約97%の払い戻し）
-    { k: 'BIG', p: 1 / 273 }, { k: 'REG', p: 1 / 360 }, { k: 'BELL', p: 1 / 80 }, { k: 'GRAPE', p: 1 / 6.5 }, { k: 'RP', p: 1 / 7.3 }, { k: 'CHERRY', p: 1 / 36 }
+    { k: 'BIG', p: 1 / 287 }, { k: 'REG', p: 1 / 455 }, { k: 'BELL', p: 1 / 1092 }, { k: 'STAR', p: 1 / 1092 }, { k: 'GRAPE', p: 1 / 6.5 }, { k: 'RP', p: 1 / 7.3 }, { k: 'CHERRY', p: 1 / 36 }
   ];
-  const PAY = { BIG: 252, REG: 96, BELL: 14, GRAPE: 7, CHERRY: 2 };
-  const SYMJ = { BELL: 'ベル', GRAPE: 'ぶどう', CHERRY: 'チェリー', RP: 'リプレイ' };
+  /* 配当（3 枚掛け）：BIG は 280 枚を超えるまで・REG は 98 枚を超えるまで払い出す（ここではまとめて 294 枚・112 枚） */
+  const PAY = { BIG: 294, REG: 112, BELL: 14, STAR: 10, GRAPE: 8, CHERRY: 1 };
+  const SYMJ = { BELL: 'ベル', GRAPE: 'ぶどう', CHERRY: 'チェリー', RP: 'リプレイ', STAR: 'スター' };
   function lotFlag(rnd) { let r = (rnd || Math.random)(); for (const f of FLAGS) { if ((r -= f.p) < 0) return f.k; } return 'X'; }
   function lineOf(a, b, c) { if (a === '7' && b === '7' && c === '7') return 'BIG'; if (a === '7' && b === '7' && c === 'BAR') return 'REG'; if (a === b && b === c && a !== '7' && a !== 'BAR') return a; if (a === 'CHERRY') return 'CHERRY'; return 'X'; }
-  function wantOf(flag) {
-    const rnd = () => RS[Math.random() * RS.length | 0];
-    if (flag === 'BIG') return ['7', '7', '7']; if (flag === 'REG') return ['7', '7', 'BAR'];
-    if (flag === 'BELL' || flag === 'GRAPE' || flag === 'RP') return [flag, flag, flag];
-    for (let i = 0; i < 200; i++) { const t = [flag === 'CHERRY' ? 'CHERRY' : rnd(), rnd(), rnd()]; if (lineOf(t[0], t[1], t[2]) === (flag === 'CHERRY' ? 'CHERRY' : 'X')) return t; }
-    return ['GRAPE', 'RP', 'BELL'];
+  /* 止まった位置（各リールの中段のコマ番号）から、5 ラインの当たりを全部出す */
+  const symAt = (r, c, o) => STRIPS[r][(c + o + NF * 2) % NF];
+  function winsOf(pos) { const out = []; LINES.forEach((L, li) => { const res = lineOf(symAt(0, pos[0], L[0]), symAt(1, pos[1], L[1]), symAt(2, pos[2], L[2])); if (res !== 'X') out.push({ li, res }); }); return out; }
+  /* リール制御：押した位置から最大 4 コマすべらせて、当選役はそろえ、当選していない役はそろえない。
+     ボーナス当選中は 7 を狙わなくても最大 1 周すべらせてそろえる（遊びやすさ優先） */
+  function rateStops(pos, flag) {
+    const free = [0, 1, 2].filter(i => pos[i] == null); let best = 0;
+    const rec = (k, p) => { if (best === 2) return; if (k === free.length) { const w = winsOf(p); if (w.some(x => x.res !== flag)) return; best = Math.max(best, flag === 'X' || w.some(x => x.res === flag) ? 2 : 1); return; }
+      for (let c = 0; c < NF; c++) { p[free[k]] = c; rec(k + 1, p); } p[free[k]] = null; };
+    rec(0, pos.slice()); return best;
   }
   let SL = null;
   function slotUI() {
@@ -7853,7 +7887,7 @@ const TSU = (function () {
       <div class="yg-bar"><span class="yg-ttl">LUCKY STAR</span><span class="yg-coin" data-yg-coin="1"></span>
         <select class="yg-sel" id="ysTh">${THEMES.map((t, i) => `<option value="${i}">台：${t.name}</option>`).join('')}</select>
         <button class="yg-btn og-btn" id="ysOn">🌐 オンライン対戦</button><button class="yg-btn" id="ysClose">閉じる</button></div>
-      <div class="yg-pay"><b style="font-size:13px">配当（3枚掛け・中段1ライン）</b><br>7 7 7 <b>BIG 252枚</b><br>7 7 BAR <b>REG 96枚</b><br>🔔ベル×3 <b>14枚</b>　🍇ぶどう×3 <b>7枚</b><br>左リールに🍒チェリー <b>2枚</b>　REPLAY×3 <b>再遊技</b><br>「BONUS!」ランプが光ったらボーナス確定<br><span style="opacity:.75">コインは遊び専用（購入・換金なし）</span></div>
+      <div class="yg-pay"><b style="font-size:13px">配当（3枚掛け・5ライン）</b><br>7 7 7 <b>BIG 294枚</b>（280枚を超えるまで）<br>7 7 BAR <b>REG 112枚</b>（98枚を超えるまで）<br>🔔ベル×3 <b>14枚</b>　⭐スター×3 <b>10枚</b><br>🍇ぶどう×3 <b>8枚</b>　左リールに🍒 <b>1枚</b>（ラインごと）<br>REPLAY×3 <b>再遊技</b><br>「LUCKY!」ランプが光ったらボーナス確定<br><span style="opacity:.75">コインは遊び専用（購入・換金なし）</span></div>
       <div class="yg-ctl">
         <button class="yg-btn" id="ysBet">🔴 MAX BET（B）</button><button class="yg-btn gold" id="ysLever">レバー</button>
         <button class="yg-btn yg-stop" data-s="0">STOP 1</button><button class="yg-btn yg-stop" data-s="1">STOP 2</button><button class="yg-btn yg-stop" data-s="2">STOP 3</button>
@@ -7977,7 +8011,7 @@ const TSU = (function () {
       /* 抽選：ボーナスを持ち越し中ならそのボーナスをそろえる */
       if (S.net) S.games++;
       if (S.pending) S.flag = S.pending; else { S.flag = lotFlag(S.net ? mulberry(S.net.seed + S.games * 7919) : null); if (S.flag === 'BIG' || S.flag === 'REG') { S.pending = S.flag; S.lampAt = Math.random() < .35 ? 'lever' : 'third'; S.flag = 'X'; } }
-      S.want = wantOf(S.flag);
+      S.pos = [null, null, null]; for (let i = 0; i < 5; i++) M.lineLit(i, false);
       if (S.pending && S.lampAt === 'lever' && !S.lit) { S.lit = true; setTimeout(() => { M.setChance(true); gogo(); }, 120); }
       M.reels.forEach((r, i) => { r.state = 'acc'; r.t0 = performance.now() + i * 30; });
       setTimeout(() => { if (S.phase === 'spin') { M.setStops(true); ovStops(true); } }, 420);
@@ -7990,28 +8024,37 @@ const TSU = (function () {
       S.stopped[i] = true; M.stopLight(i, false); ovStop(i, false);
       /* 停止ボタンの音：3つとも同じ（最後の音） */
       try { window.YGSfx && YGSfx('stop3'); } catch (e) {}
-      /* 目標の絵柄が中段に来る位置を、今の回転の先で探す（最大1周以内に止める） */
-      const want = S.want[i], cur = r.ang; let best = null;
-      for (let k = 0; k < NF; k++) { if (r.strip[k] !== want) continue; let a = k * STEP; while (a < cur + STEP * 1.2) a += 2 * Math.PI; if (best == null || a < best) best = a; }
+      /* 押した瞬間の位置から、すべりコマ数の候補を順に試す */
+      const cur = r.ang, a0 = Math.ceil((cur + STEP * 1.2) / STEP) * STEP, k0 = Math.round(a0 / STEP);
+      const bonus = S.flag === 'BIG' || S.flag === 'REG', lim = bonus ? NF - 1 : 4;
+      let pick = null, pr = -1;
+      for (let sl = 0; sl < NF; sl++) {
+        if (sl > lim && pr > 0) break;
+        const c = (k0 + sl) % NF, pos = S.pos.slice(); pos[i] = c; const rt = rateStops(pos, S.flag);
+        if (rt > pr) { pr = rt; pick = sl; if (rt === 2) break; }
+      }
+      S.pos[i] = (k0 + pick) % NF; const best = a0 + pick * STEP;
       r.state = 'dec'; r.from = cur; r.target = best; r.t0 = performance.now(); r.d = 110 + (best - cur) / STEP * 16;
       setTimeout(() => { knock(.55); if (S.stopped.every(Boolean)) finish(); }, r.d);
     }
     function finish() {
       S.phase = 'idle'; S.bet = 0; M.setBet(0); M.setStops(false); ovStops(false);
-      const line = M.reels.map(r => r.strip[Math.round(r.ang / STEP) % NF]);
-      const res = lineOf(line[0], line[1], line[2]);
+      const wins = winsOf(S.pos.map((c, i) => c != null ? c : Math.round(M.reels[i].ang / STEP) % NF));
+      wins.forEach(w => M.lineLit(w.li, true));
+      const big = wins.find(w => w.res === 'BIG' || w.res === 'REG');
+      const res = big ? big.res : wins.length ? wins[0].res : 'X', nLines = wins.filter(w => w.res === res).length;
       if (res === 'RP') { S.replay = true; M.stL[1].on(true); say('リプレイ！ 次のゲームはコイン不要'); tone(1046, 0, .1, .1); }
       else if (PAY[res]) {
-        const n = PAY[res]; S.payout = n;
+        const n = res === 'BIG' || res === 'REG' ? PAY[res] : PAY[res] * nLines; S.payout = n;
         if (res === 'BIG' || res === 'REG') {
           S.pending = null; S.lit = false; M.setChance(false); S.count = 0;
           if (res === 'BIG') S.bigs++; else S.regs++;
-          say(res === 'BIG' ? '★BIG BONUS★ 252枚！' : 'REG BONUS 96枚！'); try { window.YGEv && YGEv(res === 'BIG' ? 'big' : 'reg'); } catch (e) {} fanfare(res === 'BIG'); if (S.net) S.med += n; else Coins.add(n, res === 'BIG' ? 'BIG BONUS！' : 'REG BONUS！');
+          say(res === 'BIG' ? '★BIG BONUS★ 294枚！' : 'REG BONUS 112枚！'); try { window.YGEv && YGEv(res === 'BIG' ? 'big' : 'reg'); } catch (e) {} fanfare(res === 'BIG'); if (S.net) S.med += n; else Coins.add(n, res === 'BIG' ? 'BIG BONUS！' : 'REG BONUS！');
           if (res === 'BIG') { jackpotVideo(); try { window.YGMusic && YGMusic.big(125000); } catch (e) {} }
-        } else { if (S.net) S.med += n; else Coins.add(n); say((res === 'CHERRY' ? '左リールにチェリー！' : SYMJ[res] + 'がそろった！') + ' +' + n + '枚'); tone(1318, 0, .08, .12); tone(1568, .09, .12, .12); }
-      } else say(S.pending ? (S.lit ? 'BONUS！ 7をそろえよう' : 'はずれ…') : 'はずれ… もう一回！');
+        } else { if (S.net) S.med += n; else Coins.add(n); say((res === 'CHERRY' ? '左リールにチェリー！' + (nLines > 1 ? '（角チェリーで ' + nLines + ' ライン）' : '') : SYMJ[res] + 'がそろった！' + (nLines > 1 ? '（' + nLines + ' ライン）' : '')) + ' +' + n + '枚'); tone(1318, 0, .08, .12); tone(1568, .09, .12, .12); }
+      } else say(S.pending ? (S.lit ? 'LUCKY！ ボーナス確定（7がそろいます）' : 'はずれ…') : 'はずれ… もう一回！');
       /* 後告知：第3停止のあとにランプ点灯 */
-      if (S.pending && !S.lit) { S.lit = true; setTimeout(() => { M.setChance(true); gogo(); say('BONUS！ ボーナス確定。次のゲームで7がそろいます'); }, 260); }
+      if (S.pending && !S.lit) { S.lit = true; setTimeout(() => { M.setChance(true); gogo(); say('LUCKY！ ボーナス確定。次のゲームで7がそろいます'); }, 260); }
       leds();
       if (S.net) { const done = S.games >= 30 || (S.med < 3 && !S.replay); S.net.score(S.med, S.med + '枚 ' + S.games + '/30G', done); if (done) setTimeout(() => say(`30ゲーム終了！ のこり ${S.med} 枚。みんなの結果を待っています`), 1200); }
     }
