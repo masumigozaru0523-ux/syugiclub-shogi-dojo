@@ -8588,46 +8588,31 @@ const TSU = (function () {
        [320, -20, 40, 40, 120, 1], [340, 90, 40, 40, 84, 0], [330, 200, 36, 36, 150, 2], [300, 290, 40, 40, 95, 1], [420, 160, 50, 50, 70, 3], [460, 20, 50, 50, 105, 0], [480, 300, 50, 50, 160, 1], [560, 120, 60, 60, 90, 2]
       ].forEach(b => tower(...b));
       for (let i = 0; i < 70; i++) { const d = 620 + rnd() * 900, a = -.25 + rnd() * 1.5, h = 20 + rnd() * 110; tower(Math.cos(a) * d, Math.sin(a) * d + 80, 30 + rnd() * 40, 30 + rnd() * 40, h, (rnd() * 5) | 0); }
-      /* 立川駅の駅ビル（ガラス張り。2階の高さにデッキとつながる改札のコンコース） */
-      { const sx = 96, sz0 = 28, sz1 = 120, sw = sz1 - sz0, sd = 30, sh = 30;
-        const fac = cvTex(1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a2a34'); g.addColorStop(.18, '#2a2a34'); g.addColorStop(.18, '#ffe0a4'); g.addColorStop(.55, '#f4c27c'); g.addColorStop(.55, '#d8d2c8'); g.addColorStop(.62, '#d8d2c8'); g.addColorStop(.62, '#ffeed0'); g.addColorStop(1, '#e8c890'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-          x.strokeStyle = 'rgba(90,84,78,.75)'; x.lineWidth = 3; for (let i = 0; i <= 40; i++) { x.beginPath(); x.moveTo(i * w / 40, h * .18); x.lineTo(i * w / 40, h); x.stroke(); } [.3, .42, .74, .86].forEach(v => { x.beginPath(); x.moveTo(0, h * v); x.lineTo(w, h * v); x.stroke(); });
-          for (let i = 0; i < 90; i++) { const px = rnd() * w, py = h * (.53 - rnd() * .02), s = .8 + rnd() * .4; x.fillStyle = 'rgba(50,36,30,.6)'; x.fillRect(px, py - 20 * s, 7 * s, 20 * s); x.beginPath(); x.arc(px + 3.5 * s, py - 24 * s, 4 * s, 0, 7); x.fill(); }
-          for (let i = 0; i < 14; i++) { x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(80 + i * 64, h * .2, 40, 14); } });
-        const fm = new T.MeshStandardMaterial({ color: 0x777777, roughness: .3, metalness: .2, emissive: 0xffffff, emissiveMap: fac, emissiveIntensity: .9 });
-        const st = new T.Mesh(new T.BoxGeometry(sd, sh, sw), [fm, fm, roofM, roofM, roofM, roofM]); st.position.set(X(sx + sd / 2), sh / 2, (sz0 + sz1) / 2); city.add(st);
-        const nm = cvTex(1024, 160, (x, w, h) => { x.fillStyle = '#1e1e26'; x.fillRect(0, 0, w, h); x.font = '900 112px "Hiragino Kaku Gothic ProN","Zen Kaku Gothic New",sans-serif'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.shadowColor = '#d8ecff'; x.shadowBlur = 16; x.fillText('立川駅', 40, h / 2 + 6); x.shadowBlur = 0; x.font = '700 44px sans-serif'; x.fillStyle = '#c8d4e0'; x.fillText('TACHIKAWA STATION', 470, h / 2 + 8); });
-        const sn = faceIn(new T.Mesh(new T.PlaneGeometry(46, 7.2), new T.MeshBasicMaterial({ map: nm, toneMapped: false }))); sn.position.set(X(sx - .3), sh - 3.4, (sz0 + sz1) / 2 - 8); city.add(sn);
-        box(sd + 6, 1.2, sw + 6, roofM, sx + sd / 2, sh + .6, (sz0 + sz1) / 2);
-        /* 庇 */ box(4, .5, sw, new T.MeshStandardMaterial({ color: 0xe8e8ec, roughness: .4, metalness: .5 }), sx - 2, 12, (sz0 + sz1) / 2); }
-      /* ペデストリアンデッキ（床は 2 階の高さ 6.5m） */
+      /* 駅ビル・ペデストリアンデッキ・赤いアーチ・ガラスの大屋根・階段・ロータリーは Blender で作ったモデル（tachikawa.glb） */
       const DY = 6.5, deckM = new T.MeshStandardMaterial({ color: 0xbdb7ae, roughness: .8 }), pilM = new T.MeshStandardMaterial({ color: 0x9a96a0, roughness: .6, metalness: .2 });
       const glassR = new T.MeshPhysicalMaterial({ color: 0xcfe8ff, transparent: true, opacity: .25, roughness: .05, metalness: .1, depthWrite: false });
-      const deckPart = (x0, x1, z0, z1) => { const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-        box(w, .9, d, deckM, cx, DY - .45, cz); box(w, .25, d, pilM, cx, DY - 1.0, cz);
-        [[x0, 'z'], [x1, 'z']].forEach(([xx]) => { box(.08, 1.1, d, glassR, xx, DY + .55, cz); box(.12, .08, d, pilM, xx, DY + 1.12, cz); });
-        [[z0], [z1]].forEach(([zz]) => { box(w, 1.1, .08, glassR, cx, DY + .55, zz); box(w, .08, .12, pilM, cx, DY + 1.12, zz); });
-        for (let xx = x0 + 4; xx < x1; xx += 12) for (let zz = z0 + 4; zz < z1; zz += 12) { const c = new T.Mesh(new T.CylinderGeometry(.45, .55, DY - 1, 12), pilM); c.position.set(X(xx), (DY - 1) / 2, zz); city.add(c); } };
-      deckPart(14, 50, 4, 112); deckPart(50, 96, 40, 92);
-      /* 階段 */ for (let k = 0; k < 14; k++) box(4, .3, 1, deckM, 12 - .2, DY - .45 - k * .46, 30 + k * .9);
-      /* 街灯とデッキの白い膜屋根 */
       const lampM = new T.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false });
-      for (let z = 8; z < 112; z += 13) [16, 48].forEach(xx => { const p = new T.Mesh(new T.CylinderGeometry(.08, .1, 4.4, 8), pilM); p.position.set(X(xx), DY + 2.2, z); city.add(p); const l = new T.Mesh(new T.SphereGeometry(.35, 12, 8), lampM); l.position.set(X(xx), DY + 4.5, z); city.add(l); });
-      { const memM = new T.MeshStandardMaterial({ color: 0xf6f6fa, roughness: .5, side: T.DoubleSide, transparent: true, opacity: .93, emissive: 0x302820 });
-        [[30, 22], [30, 52], [30, 82], [70, 66]].forEach(([xx, zz]) => { const g = new T.CylinderGeometry(9, 9, 24, 28, 1, true, -Math.PI / 2, Math.PI); const m = new T.Mesh(g, memM); m.rotation.z = Math.PI / 2; m.scale.set(.32, 1, 1); m.position.set(X(xx), DY + 7.2, zz); if (xx === 70) m.rotation.set(0, 0, Math.PI / 2), m.rotation.y = Math.PI / 2; city.add(m);
-          [[-8, -11], [8, -11], [-8, 11], [8, 11]].forEach(([a, b]) => { const c = new T.Mesh(new T.CylinderGeometry(.18, .18, 7.2, 8), pilM); c.position.set(X(xx + a), DY + 3.6, zz + b); city.add(c); }); }); }
+      new T.GLTFLoader().load('assets/tachikawa.glb', gl => {
+        if (!alive) return; const m = gl.scene; if (gSide < 0) m.scale.x = -1;
+        m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; const mt = o.material; if (!mt) return;
+          mt.envMapIntensity = .15; if (mt.transparent) { mt.depthWrite = false; mt.side = T.DoubleSide; }
+          if (/^tk_(sign|concourse|shop|bulb|sig_)/.test(mt.name)) { mt.toneMapped = false; }
+          if (mt.name === 'tk_glass') mt.emissiveIntensity = .9;
+          if (mt.name === 'tk_concourse' || mt.name === 'tk_shop') mt.emissiveIntensity = mt.name === 'tk_shop' ? .55 : .95; });
+        city.add(m); window.__tachikawa = m;
+      }, undefined, () => {});
       /* 歩く人（デッキと広場）：色ちがいの細い円柱をまとめて描く */
       const PPL = 260, ppl = new T.InstancedMesh(new T.CylinderGeometry(.2, .16, 1.62, 7), new T.MeshStandardMaterial({ roughness: .8 }), PPL), pD = [], mx4 = new T.Matrix4();
       const pc = [0x2a2a34, 0x5a3a2a, 0x2a3a5a, 0x7a2a3a, 0x8a8a8a, 0x3a4a3a, 0xd8d0c0, 0x1a1a22];
-      for (let i = 0; i < PPL; i++) { const onDeck = i < 190; const p = { x: onDeck ? 16 + rnd() * 32 : 10 + rnd() * 60, z: onDeck ? 6 + rnd() * 104 : -10 + rnd() * 130, y: onDeck ? DY : 0, v: (rnd() - .5) * 2.6 }; if (!onDeck && p.x > 12 && p.x < 52 && p.z > 4 && p.z < 112) p.x = 8; pD.push(p); ppl.setColorAt(i, new T.Color(pc[i % pc.length])); }
+      for (let i = 0; i < PPL; i++) { const onDeck = i < 190; const p = { x: onDeck ? 31 + rnd() * 66 : 2 + rnd() * 24, z: onDeck ? 8 + rnd() * 112 : -10 + rnd() * 136, y: onDeck ? DY : 0, v: (rnd() - .5) * 2.6 }; if (!onDeck && Math.hypot(p.x - 12, p.z - 42) < 7.5) p.x = 2 + rnd() * 3; pD.push(p); ppl.setColorAt(i, new T.Color(pc[i % pc.length])); }
       const heads = new T.InstancedMesh(new T.SphereGeometry(.15, 8, 6), new T.MeshStandardMaterial({ roughness: .7 }), PPL); for (let i = 0; i < PPL; i++) heads.setColorAt(i, new T.Color(i % 4 ? 0x2a1c14 : 0xe6c4a4));
       city.add(ppl); city.add(heads); ppl.frustumCulled = heads.frustumCulled = false;
-      const pplTick = dt => { for (let i = 0; i < PPL; i++) { const p = pD[i]; p.z += p.v * dt; if (p.y > 0 ? (p.z < 6 || p.z > 110) : (p.z < -12 || p.z > 122)) p.v = -p.v; mx4.makeTranslation(X(p.x), p.y + .83 + Math.abs(Math.sin(p.z * 2.4)) * .03, p.z); ppl.setMatrixAt(i, mx4); mx4.makeTranslation(X(p.x), p.y + 1.8, p.z); heads.setMatrixAt(i, mx4); } ppl.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true; };
+      const pplTick = dt => { for (let i = 0; i < PPL; i++) { const p = pD[i]; p.z += p.v * dt; if (p.y > 0 ? (p.z < 7 || p.z > 121) : (p.z < -12 || p.z > 128)) p.v = -p.v; mx4.makeTranslation(X(p.x), p.y + .83 + Math.abs(Math.sin(p.z * 2.4)) * .03, p.z); ppl.setMatrixAt(i, mx4); mx4.makeTranslation(X(p.x), p.y + 1.8, p.z); heads.setMatrixAt(i, mx4); } ppl.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true; };
       pplTick(0);
       /* イルミネーションの並木（青・白・金の小さな光） */
       { const n = 34 * 260, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), c3 = [new T.Color(0x7ac8ff), new T.Color(0xffffff), new T.Color(0xffd27a)]; let k = 0;
         const trunk = new T.MeshStandardMaterial({ color: 0x2a1e16 });
-        for (let t = 0; t < 34; t++) { const tx = t < 17 ? 10.5 : 58 + (t % 2) * 4, tz = t < 17 ? -6 + t * 8 : -8 + (t - 17) * 8.5; const tr = new T.Mesh(new T.CylinderGeometry(.18, .25, 5, 6), trunk); tr.position.set(X(tx), 2.5, tz); city.add(tr);
+        for (let t = 0; t < 34; t++) { const tx = t < 17 ? 4.5 : 25.2, tz = t < 17 ? -6 + t * 8 : 26 + (t - 17) * 6; if ((tx < 10 && tz > 33 && tz < 51) || (tz > 12 && tz < 24)) continue; const tr = new T.Mesh(new T.CylinderGeometry(.18, .25, 5, 6), trunk); tr.position.set(X(tx), 2.5, tz); city.add(tr);
           for (let i = 0; i < 260; i++, k++) { const a = rnd() * 6.283, e = rnd() * 2 - 1, r = 2.3 * Math.cbrt(rnd()); pos.set([X(tx + Math.cos(a) * r * Math.sqrt(1 - e * e)), 5.6 + e * r * 1.3, tz + Math.sin(a) * r * Math.sqrt(1 - e * e)], k * 3); const c = c3[rnd() < .55 ? 0 : rnd() < .6 ? 1 : 2]; col.set([c.r, c.g, c.b], k * 3); } }
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
         city.add(new T.Points(g, new T.PointsMaterial({ size: .13, vertexColors: true, toneMapped: false, transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: cvTex(32, 32, (x, w) => { const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); }) }))); }
@@ -8635,26 +8620,26 @@ const TSU = (function () {
       const vehTex = (body, stripe, wn) => cvTex(512, 128, (x, w, h) => { x.fillStyle = body; x.fillRect(0, 0, w, h); x.fillStyle = stripe; x.fillRect(0, h * .72, w, h * .1); for (let i = 0; i < wn; i++) { x.fillStyle = '#ffe9b8'; x.fillRect(20 + i * (w - 40) / wn, h * .2, (w - 40) / wn - 10, h * .38); } x.fillStyle = '#222'; x.fillRect(0, h * .9, w, h * .1); });
       const busTx = vehTex('#e8e8e2', '#2a8a4a', 9), busM = new T.MeshStandardMaterial({ map: busTx, roughness: .45, metalness: .2, emissive: 0xffffff, emissiveMap: busTx, emissiveIntensity: .12 });
       const tireM = new T.MeshStandardMaterial({ color: 0x111114, roughness: .8 }), wsM = new T.MeshStandardMaterial({ color: 0x0c1018, roughness: .1, metalness: .6, emissive: 0x302a20 });
-      [[22, 10], [22, 30], [22, 74], [36, 96], [36, 18]].forEach(([xx, zz]) => { box(2.5, 2.9, 11, busM, xx, 1.75, zz); box(2.3, 1.4, .06, wsM, xx, 2.2, zz + 5.52); box(2.3, .25, .08, lampM, xx, .75, zz + 5.52);
+      [[24, 6], [24, 92], [33, 24], [33, 62], [33, 102]].forEach(([xx, zz]) => { box(2.5, 2.9, 11, busM, xx, 1.75, zz); box(2.3, 1.4, .06, wsM, xx, 2.2, zz + 5.52); box(2.3, .25, .08, lampM, xx, .75, zz + 5.52);
         [-3.6, 3.6].forEach(dz => [-1.2, 1.2].forEach(dx => { const t = new T.Mesh(new T.CylinderGeometry(.5, .5, .3, 14), tireM); t.rotation.z = Math.PI / 2; t.position.set(X(xx + dx), .5, zz + dz); city.add(t); })); });
       const taxiM = [new T.MeshStandardMaterial({ color: 0x15151c, roughness: .3, metalness: .5 }), new T.MeshStandardMaterial({ color: 0xf0c020, roughness: .4 })];
-      for (let i = 0; i < 9; i++) { const zz = 40 + i * 5.5, m = taxiM[i % 3 ? 0 : 1]; box(1.7, 1.0, 4.4, m, 9, .7, zz); box(1.5, .6, 2.2, m, 9, 1.5, zz + .2); const hl = new T.Mesh(new T.BoxGeometry(1.4, .15, .05), lampM); hl.position.set(X(9), .9, zz + 2.22); city.add(hl); }
+      for (let i = 0; i < 9; i++) { const zz = 40 + i * 5.5, m = taxiM[i % 3 ? 0 : 1]; box(1.7, 1.0, 4.4, m, 2.6, .7, zz + 12); box(1.5, .6, 2.2, m, 2.6, 1.5, zz + 12.2); const hl = new T.Mesh(new T.BoxGeometry(1.4, .15, .05), lampM); hl.position.set(X(2.6), .9, zz + 14.22); city.add(hl); }
       /* 流れる車（ヘッドライトとテールランプ） */
       const cars = []; for (let i = 0; i < 10; i++) { const g = new T.Group(); const b = new T.Mesh(new T.BoxGeometry(1.8, 1.4, 4.4), new T.MeshStandardMaterial({ color: [0xdddddd, 0x222228, 0x8a1a1a, 0x1a3a7a, 0x9a9aa4][i % 5], roughness: .35, metalness: .5 })); b.position.y = .8; g.add(b);
         const hl = new T.Mesh(new T.BoxGeometry(1.5, .18, .05), lampM); hl.position.set(0, .8, 2.21); g.add(hl); const tl = new T.Mesh(new T.BoxGeometry(1.5, .16, .05), redM); tl.position.set(0, .85, -2.21); g.add(tl);
-        const lane = i % 2; g.position.set(X(lane ? 55 : 59), 0, -150 + rnd() * 400); g.rotation.y = lane ? 0 : Math.PI; g.userData.v = (lane ? 1 : -1) * (9 + rnd() * 5); city.add(g); cars.push(g); }
-      /* 多摩モノレール：高架の桁（Z 方向にまっすぐ）と T 字の柱、立川北駅 */
-      const MX = 44, BT = 15.2, conM = new T.MeshStandardMaterial({ color: 0xb4b0b8, roughness: .7 });
-      box(.85, 1.6, 1400, conM, MX, BT - .8, 60);
-      for (let z = -620; z < 740; z += 30) { if (z > 30 && z < 110) continue; box(1.8, BT - 2.4, 1.8, conM, MX, (BT - 2.4) / 2, z); box(2.6, 1.2, 3.2, conM, MX, BT - 2.2, z); }
-      { const z0 = 40, z1 = 104, zc = (z0 + z1) / 2, L = z1 - z0;
-        [-1, 1].forEach(s => { box(4, .6, L, deckM, MX + s * 3.6, BT - 2.2, zc); box(.1, 2.2, L, glassR, MX + s * 5.6, BT - 1, zc); box(.3, 6.5, .3, pilM, MX + s * 5.5, BT + 1.2, zc); });
-        box(12, 9, 2, conM, MX, BT - 6.5, z0 + 4); box(12, 9, 2, conM, MX, BT - 6.5, z1 - 4);
-        for (let z = z0 + 2; z <= z1 - 2; z += 8) [-1, 1].forEach(s => box(.25, 6, .25, pilM, MX + s * 5.5, BT + 1.0, z));
-        const rf = new T.Mesh(new T.CylinderGeometry(8, 8, L + 2, 24, 1, true, -Math.PI / 2, Math.PI), new T.MeshStandardMaterial({ color: 0xeceef2, roughness: .4, metalness: .3, side: T.DoubleSide })); rf.rotation.x = Math.PI / 2; rf.scale.set(1, 1, .28); rf.position.set(X(MX), BT + 4, zc); city.add(rf);
+        const lane = i % 2; g.position.set(X(lane ? 49 : 53), 0, -150 + rnd() * 400); g.rotation.y = lane ? 0 : Math.PI; g.userData.v = (lane ? 1 : -1) * (9 + rnd() * 5); city.add(g); cars.push(g); }
+      /* 多摩モノレール：駅前の右手を、外へ向かってまっすぐ伸びる高架（Z=140）。T 字の柱と立川北駅 */
+      const MZ = 140, BT = 15.2, conM = new T.MeshStandardMaterial({ color: 0xb4b0b8, roughness: .7 });
+      box(2000, 1.6, .85, conM, 400, BT - .8, MZ);
+      for (let x = -560; x < 1400; x += 30) { if (x > 50 && x < 116) continue; box(1.8, BT - 2.4, 1.8, conM, x, (BT - 2.4) / 2, MZ); box(3.2, 1.2, 2.6, conM, x, BT - 2.2, MZ); }
+      { const x0 = 52, x1 = 114, xc = (x0 + x1) / 2, Ln = x1 - x0;
+        [-1, 1].forEach(s => { box(Ln, .6, 4, deckM, xc, BT - 2.2, MZ + s * 3.6); box(Ln, 2.2, .1, glassR, xc, BT - 1, MZ + s * 5.6); });
+        box(2, 9, 12, conM, x0 + 4, BT - 6.5, MZ); box(2, 9, 12, conM, x1 - 4, BT - 6.5, MZ);
+        for (let x = x0 + 2; x <= x1 - 2; x += 8) [-1, 1].forEach(s => box(.25, 6, .25, pilM, x, BT + 1.0, MZ + s * 5.5));
+        const rf = new T.Mesh(new T.CylinderGeometry(8, 8, Ln + 2, 24, 1, true, -Math.PI / 2, Math.PI), new T.MeshStandardMaterial({ color: 0xeceef2, roughness: .4, metalness: .3, side: T.DoubleSide })); rf.rotation.z = Math.PI / 2; rf.scale.set(1, 1, .28); rf.position.set(X(xc), BT + 4, MZ); rf.rotation.y = 0; city.add(rf);
         const nm = cvTex(512, 112, (x, w, h) => { x.fillStyle = '#1a3a6e'; x.fillRect(0, 0, w, h); x.fillStyle = '#ff8a20'; x.fillRect(0, h - 10, w, 10); x.font = '800 62px "Hiragino Kaku Gothic ProN","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('立川北駅', w / 2, h / 2 - 4); });
-        const sg = faceIn(new T.Mesh(new T.PlaneGeometry(10, 2.2), new T.MeshBasicMaterial({ map: nm, toneMapped: false }))); sg.position.set(X(MX - 6.2), BT + 5.4, zc); city.add(sg);
-        const pl = new T.PointLight(0xfff0d8, .8, 40, 2); pl.position.set(X(MX), BT + 3, zc); city.add(pl); }
+        const sg = faceIn(new T.Mesh(new T.PlaneGeometry(10, 2.2), new T.MeshBasicMaterial({ map: nm, toneMapped: false }))); sg.position.set(X(x0 - .3), BT + 5.4, MZ); city.add(sg);
+        const pl = new T.PointLight(0xfff0d8, .8, 40, 2); pl.position.set(X(xc), BT + 3, MZ); city.add(pl); }
       /* モノレールの電車（4 両。白い車体にオレンジと青の帯、窓に明かり） */
       const mono = new T.Group(); city.add(mono);
       { const side = cvTex(1024, 256, (x, w, h) => { x.fillStyle = '#f4f5f7'; x.fillRect(0, 0, w, h); x.fillStyle = '#e4e6ea'; x.fillRect(0, h * .78, w, h * .22); x.fillStyle = '#ff7a1a'; x.fillRect(0, h * .66, w, h * .07); x.fillStyle = '#1f5fc0'; x.fillRect(0, h * .74, w, h * .03);
@@ -8665,16 +8650,16 @@ const TSU = (function () {
           const sk = new T.Mesh(new T.BoxGeometry(3.05, 1.2, 12), new T.MeshStandardMaterial({ color: 0x5a5e68, roughness: .6 })); sk.position.set(0, BT - .7, (c - 1.5) * 15); mono.add(sk); }
         [1, -1].forEach(s => { const nose = new T.Mesh(new T.SphereGeometry(1.7, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), endM); nose.scale.set(.9, 1, 1.1); nose.rotation.x = s * Math.PI / 2; nose.position.set(0, BT + 1.3, s * 30.3); mono.add(nose);
           const lt = new T.Mesh(new T.BoxGeometry(2, .25, .1), s > 0 ? lampM : redM); lt.position.set(0, BT + .4, s * 31.6); mono.add(lt); mono.userData['l' + s] = lt; });
-        mono.position.set(X(MX), 0, -500); }
-      const MN = { z: -500, dir: 1, wait: 0, stop: 72, done: false };
+        mono.position.set(X(-500), 0, MZ); }
+      const MN = { z: -500, dir: 1, wait: 0, stop: 83, done: false };
       window.__elevMN = MN;
       const monoTick = dt => {
         if (MN.wait > 0) { MN.wait -= dt; return; }
         const toStop = (MN.stop - MN.z) * MN.dir, sp = !MN.done && toStop > 0 ? Math.max(2, Math.min(16, Math.sqrt(toStop * 2 * 1.1))) : Math.min(16, (MN.sp || 2) + dt * 1.2);
         MN.sp = sp; MN.z += MN.dir * sp * dt;
         if (!MN.done && (MN.stop - MN.z) * MN.dir <= 0) { MN.z = MN.stop; MN.wait = 8; MN.done = true; MN.sp = 0; }
-        if (Math.abs(MN.z - 60) > 700) { MN.dir *= -1; MN.done = false; MN.wait = 6 + Math.random() * 8; MN.sp = 16; }
-        mono.position.z = MN.z; mono.rotation.y = MN.dir > 0 ? 0 : Math.PI;
+        if (Math.abs(MN.z - 420) > 980) { MN.dir *= -1; MN.done = false; MN.wait = 6 + Math.random() * 8; MN.sp = 16; }
+        mono.position.x = X(MN.z); mono.rotation.y = Math.sign(X(MN.dir)) * Math.PI / 2;
       };
       /* このビル自身の外壁：各階の床のスラブ（上り下りで横切る） */
       const slabM = new T.MeshStandardMaterial({ color: 0x2a2c33, roughness: .7, metalness: .2 }), stripM = new T.MeshBasicMaterial({ color: 0xffe2a8, toneMapped: false });
