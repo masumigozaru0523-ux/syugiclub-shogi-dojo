@@ -5625,6 +5625,7 @@ const TSU = (function () {
         def.botBoards.forEach((bd, i) => {
           const bg2 = new T.Group(); bg2.position.set(bd.x, .06, bd.z); g.add(bg2); realBoard(T, bg2, false, M); box(bd.x, bd.z, .55, .55);
           let av = null; try { av = buildAvatar(LOOKS[i]); av.g.position.set(bd.x, .06, bd.z - .85); av.g.rotation.y = 0; g.add(av.g); } catch (e) { console.warn('bot av', e); }
+          r.solids.push({ x: bd.x, z: bd.z - .85, rr: .42 });   /* 座っているボットの体に入りこまない */
           if (av) { const sit = () => { try { pose(av, true, 0, performance.now() / 1000 + i); } catch (e) {} }; r.anim.push(sit); }
           const lb = makeLabel(420, 110, 2.3, .62); lb.position.set(bd.x, 2.35, bd.z - .85); g.add(lb); lb.userData.set(['🤖 ' + NAMES[i], SUB[i] + '・ランクは変わりません'], 'rgba(40,52,90,.86)');
         });
@@ -5904,6 +5905,22 @@ const TSU = (function () {
     }
   }
 
+  /* ---------- 置き物の当たり判定を自動で足す ----------
+     ヤシの鉢・クリスマスツリー・椅子・ボウリングのボール返却機と操作台・座っているボットの体など、
+     あとから読み込まれる物は箱の当たり判定がないので、部屋に入ってしばらくの間に形を測って足す */
+  const AUTO_SOLID = [[/^deco_palm/, 'c', .45], [/^xmas_tree/, 'c', .8], [/^casino_chair/, 'c', .3], [/^ball_return/, 'b', .05], [/^bw_console/, 'b', .05]];
+  function autoSolid(rm) {
+    const now = performance.now(); if (!rm._asT) rm._asT = now; const age = now - rm._asT;
+    if (age > 16000 || (rm._asN && now - rm._asN < 2500)) return; rm._asN = now;
+    const T = THREE, bb = new T.Box3(); rm._asSeen = rm._asSeen || new Set(); rm.group.updateMatrixWorld(true);
+    rm.group.traverse(o => {
+      if (rm._asSeen.has(o.uuid) || !o.name) return; const hit = AUTO_SOLID.find(a => a[0].test(o.name)); if (!hit) return;
+      bb.setFromObject(o); if (bb.isEmpty()) return; const sy = bb.max.y - bb.min.y; if (sy < .15 || bb.min.y > .6) return;
+      rm._asSeen.add(o.uuid); const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+      if (hit[1] === 'c') (rm.solids = rm.solids || []).push({ x: cx, z: cz, rr: hit[2] });
+      else rm.boxes.push({ x: cx, z: cz, hw: (bb.max.x - bb.min.x) / 2 + hit[2], hd: (bb.max.z - bb.min.z) / 2 + hit[2] });
+    });
+  }
   /* ---------- 部屋の移動 ---------- */
   window.__dojoRoom = to => changeRoom(to);   /* 動作確認用：部屋を直接移動 */
   /* エレベーターで別の階へ：着いた階のエレベーターの前に立ち、扉が開く */
@@ -6090,6 +6107,7 @@ const TSU = (function () {
         for (const bd of rm.boards) { const dx = D.x - bd.x, dz = D.z - bd.z, hx = .62, hz = .67; if (Math.abs(dx) < hx && Math.abs(dz) < hz) { if (hx - Math.abs(dx) < hz - Math.abs(dz)) D.x = bd.x + Math.sign(dx || 1) * hx; else D.z = bd.z + Math.sign(dz || 1) * hz; } }
         for (const s of rm.stations) { const dx = D.x - s.x, dz = D.z - s.z; if (Math.abs(dx) < .6 && Math.abs(dz) < .6) { if (.6 - Math.abs(dx) < .6 - Math.abs(dz)) D.x = s.x + Math.sign(dx || 1) * .6; else D.z = s.z + Math.sign(dz || 1) * .6; } }
         for (const b of rm.boxes || []) { const dx = D.x - b.x, dz = D.z - b.z, hx = b.hw + .25, hz = b.hd + .25; if (Math.abs(dx) < hx && Math.abs(dz) < hz) { if (hx - Math.abs(dx) < hz - Math.abs(dz)) D.x = b.x + Math.sign(dx || 1) * hx; else D.z = b.z + Math.sign(dz || 1) * hz; } }
+        autoSolid(rm);
         for (const s of rm.solids || []) { const dx = D.x - s.x, dz = D.z - s.z, dd = Math.hypot(dx, dz), m = s.rr + .3; if (dd < m && dd > 1e-4) { D.x = s.x + dx / dd * m; D.z = s.z + dz / dd * m; } }
       }
     }
