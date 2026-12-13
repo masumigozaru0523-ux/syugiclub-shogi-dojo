@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>JISSEN TOWER exterior</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+</head><body>
+<script>
+/* 実戦タワー オープニング：外観（夜の街とタワー）。renderAt(t) で t 秒の絵を描く（撮影用に時間を外から進める） */
+const W = 1280, H = 720, T = THREE;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setSize(W, H); R.setPixelRatio(1); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+document.body.appendChild(R.domElement);
+const sc = new T.Scene(); sc.fog = new T.FogExp2(0x070814, 0.00085);
+const cam = new T.PerspectiveCamera(42, W / H, .5, 4000);
+const CV = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; };
+
+/* ---- 空：グラデーション・星・月 ---- */
+const sky = new T.Mesh(new T.SphereGeometry(3000, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: CV(16, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#02030a'); g.addColorStop(.38, '#0a1030'); g.addColorStop(.49, '#2a2350'); g.addColorStop(.52, '#5a3a5a'); g.addColorStop(.56, '#0c0c18'); g.addColorStop(1, '#050508'); x.fillStyle = g; x.fillRect(0, 0, w, h); }) }));
+sc.add(sky);
+{ const n = 2200, p = new Float32Array(n * 3), c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const th = rnd() * Math.PI * 2, ph = Math.acos(rnd() * .9 + .1), r = 2600; p.set([Math.sin(ph) * Math.cos(th) * r, Math.cos(ph) * r, Math.sin(ph) * Math.sin(th) * r], i * 3); const b = .5 + rnd() * .5; c.set([b, b, b * (.9 + rnd() * .1)], i * 3); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
+  sc.add(new T.Points(g, new T.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, fog: false, transparent: true, opacity: .9 }))); }
+const moon = new T.Mesh(new T.CircleGeometry(60, 48), new T.MeshBasicMaterial({ fog: false, map: CV(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, '#fffbe8'); g.addColorStop(.85, '#f0e6c8'); g.addColorStop(1, 'rgba(240,230,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); x.fillStyle = 'rgba(180,170,150,.25)'; [[90, 100, 22], [150, 150, 30], [120, 180, 14], [170, 90, 12]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }); }), transparent: true }));
+moon.position.set(-900, 900, -2200); moon.lookAt(0, 0, 0); sc.add(moon);
+
+/* ---- 地面・道路・街灯 ---- */
+const ground = new T.Mesh(new T.PlaneGeometry(6000, 6000), new T.MeshStandardMaterial({ color: 0x07080c, roughness: .85, metalness: .2 }));
+ground.rotation.x = -Math.PI / 2; sc.add(ground);
+const roadM = new T.MeshStandardMaterial({ color: 0x111218, roughness: .6, metalness: .3 });
+for (let k = -6; k <= 6; k++) { const a = new T.Mesh(new T.PlaneGeometry(14, 2400), roadM); a.rotation.x = -Math.PI / 2; a.position.set(k * 120 + 60, .05, 0); sc.add(a); const b = a.clone(); b.rotation.z = Math.PI / 2; b.position.set(0, .05, k * 120 + 60); sc.add(b); }
+/* 街灯の光の粒（大通りに沿って） */
+{ const pts = []; for (let k = -6; k <= 6; k++) for (let s = -1200; s <= 1200; s += 18) { const add = (x, y, z) => { if (Math.abs(x) < 110 && z > 120 && z < 320) return; if (x < -40 && x > -260 && z > 380 && z < 820) return; pts.push(x, y, z); }; add(k * 120 + 60 + 8, 6, s); add(s, 6, k * 120 + 60 + 8); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+  sc.add(new T.Points(g, new T.PointsMaterial({ size: 3.2, color: 0xffb860, transparent: true, opacity: .9, map: CV(32, 32, (x) => { const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(.3, 'rgba(255,200,120,.8)'); g.addColorStop(1, 'rgba(255,160,60,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); }), depthWrite: false, blending: T.AdditiveBlending }))); }
+/* 車の光の流れ（赤と白） */
+const cars = []; { const geo = new T.BoxGeometry(1.4, .6, 3); for (let i = 0; i < 160; i++) { const red = i % 2, m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: red ? 0xff3030 : 0xfff2d0 })); const lane = ((rnd() * 13) | 0) - 6, ax = rnd() < .5; m.userData = { lane, ax, s: rnd() * 2400 - 1200, v: (red ? 1 : -1) * (12 + rnd() * 10) }; sc.add(m); cars.push(m); } }
+
+/* ---- 街のビル（窓の灯り） ---- */
+const winTex = CV(256, 512, (x, w, h) => { x.fillStyle = '#0b0c12'; x.fillRect(0, 0, w, h); for (let r = 0; r < 64; r++) for (let c = 0; c < 16; c++) { const on = rnd() < .38; x.fillStyle = on ? ['#ffd9a0', '#ffe8c0', '#bfe0ff', '#fff4d8'][(rnd() * 4) | 0] : '#151722'; x.globalAlpha = on ? .55 + rnd() * .45 : 1; x.fillRect(c * 16 + 3, r * 8 + 2, 10, 5); } x.globalAlpha = 1; });
+winTex.wrapS = winTex.wrapT = T.RepeatWrapping;
+{ const geo = new T.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0);
+  for (let i = 0; i < 520; i++) {
+    const a = rnd() * Math.PI * 2, d = 110 + Math.pow(rnd(), .7) * 1300; const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (Math.abs(x) < 70 && z > 0 && z < 600) continue;   /* タワー正面への視線はあけておく */
+    const w = 18 + rnd() * 34, dd = 18 + rnd() * 34, h = 14 + Math.pow(rnd(), 2.2) * (d < 400 ? 90 : 160);
+    const t = winTex.clone(); t.needsUpdate = true; t.repeat.set(w / 40, h / 40); t.offset.set(rnd(), rnd());
+    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: 0x0c0e16, roughness: .8, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .55 + rnd() * .5 }));
+    m.scale.set(w, h, dd); m.position.set(x, 0, z); sc.add(m);
+    if (rnd() < .12) { const l = new T.Mesh(new T.SphereGeometry(.9, 8, 6), new T.MeshBasicMaterial({ color: 0xff2a2a })); l.position.set(x, h + 1.5, z); l.userData.blink = rnd() * 6; sc.add(l); cars.push(l); }
+  } }
+
+/* ---- 実戦タワー ---- */
+const tower = new T.Group(); sc.add(tower);
+const gold = new T.MeshStandardMaterial({ color: 0xd8a640, metalness: 1, roughness: .28, emissive: 0x3a2400, emissiveIntensity: .5 });
+const stone = new T.MeshStandardMaterial({ color: 0x1a1612, metalness: .3, roughness: .5 });
+const glassBase = new T.MeshStandardMaterial({ color: 0x0a0c14, metalness: .9, roughness: .15 });
+const FW = 40, FH = 13, FLOORS = 7;
+const FCOL = ['#ffbf55', '#ff9440', '#40e08a', '#b060ff', '#ff3048', '#ffe7b8', '#20d8ff'];
+const FNAME = ['ロビー', 'チェス', '遊技場', '将棋', 'カジノ', 'ラウンジ', 'アミューズ'];
+const floors = [];
+const B = (w, h, d, m, x, y, z, par) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); (par || tower).add(o); return o; };
+/* 基壇（玄関のある大きな台） */
+B(64, 16, 56, stone, 0, 8, 0); B(66, 1.2, 58, gold, 0, 16.4, 0); B(66, .8, 58, gold, 0, .4, 0);
+/* 各階：窓の帯（階ごとの色） */
+for (let i = 0; i < FLOORS; i++) {
+  const y0 = 17 + i * FH, col = new T.Color(FCOL[i]);
+  const tex = CV(512, 128, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); for (let c = 0; c < 16; c++) { const b = .45 + rnd() * .55, g = x.createLinearGradient(0, 14, 0, 114); g.addColorStop(0, `rgba(255,255,255,${b})`); g.addColorStop(.5, `rgba(255,255,255,${b * .8})`); g.addColorStop(1, `rgba(255,255,255,${b * .45})`); x.fillStyle = g; x.fillRect(c * 32 + 3, 12, 26, 104);
+    x.fillStyle = '#000'; x.fillRect(c * 32 + 15, 12, 2, 104); x.fillRect(c * 32 + 3, 62, 26, 2);
+    if (rnd() < .35) { x.fillStyle = 'rgba(0,0,0,.55)'; const px = c * 32 + 6 + rnd() * 14; x.beginPath(); x.arc(px + 4, 86, 4, 0, 7); x.fill(); x.fillRect(px, 91, 8, 25); } } });
+  const mat = new T.MeshStandardMaterial({ color: 0x050608, metalness: .8, roughness: .2, emissive: col, emissiveMap: tex, emissiveIntensity: 0 });
+  const band = new T.Mesh(new T.BoxGeometry(FW - 2, FH - 2.4, FW - 2), [mat, mat, glassBase, glassBase, mat, mat]); band.position.y = y0 + FH / 2; tower.add(band);
+  B(FW + 1.4, 1.2, FW + 1.4, gold, 0, y0 + .6, 0); B(FW + .6, .5, FW + .6, stone, 0, y0 + FH - .25, 0);
+  /* 角の金の柱 */
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => B(2.4, FH, 2.4, gold, a * FW / 2, y0 + FH / 2, b * FW / 2));
+  /* 窓の光が外にもれる板 */
+  const glow = new T.Mesh(new T.PlaneGeometry(FW + 14, FH + 8), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, map: CV(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }) }));
+  glow.position.set(0, y0 + FH / 2, FW / 2 + 3); tower.add(glow);
+  for (let k = -3; k <= 3; k++) { B(.7, FH - 2.4, .7, stone, k * FW / 7, y0 + FH / 2, FW / 2 - .5); B(.7, FH - 2.4, .7, stone, FW / 2 - .5, y0 + FH / 2, k * FW / 7); B(.7, FH - 2.4, .7, stone, -FW / 2 + .5, y0 + FH / 2, k * FW / 7); }
+  floors.push({ mat, glow, y0 });
+}
+/* 冠：段々に細くなる金の屋根と尖塔 */
+const topY = 17 + FLOORS * FH;
+B(FW + 4, 2, FW + 4, gold, 0, topY + 1, 0);
+B(FW - 4, 10, FW - 4, stone, 0, topY + 7, 0); B(FW - 2, 1, FW - 2, gold, 0, topY + 12.5, 0);
+B(FW - 14, 9, FW - 14, stone, 0, topY + 17, 0); B(FW - 12, 1, FW - 12, gold, 0, topY + 21.5, 0);
+B(FW - 24, 8, FW - 24, gold, 0, topY + 26, 0);
+for (let k = 0; k < 4; k++) { const fin = B(1.2, 26, 6, gold, 0, topY + 13, 0); fin.position.x = Math.sin(k * Math.PI / 2) * (FW / 2 - 6); fin.position.z = Math.cos(k * Math.PI / 2) * (FW / 2 - 6); fin.rotation.y = k * Math.PI / 2; }
+const spire = new T.Mesh(new T.ConeGeometry(2.2, 34, 12), gold); spire.position.y = topY + 47; tower.add(spire);
+const beacon = new T.Mesh(new T.SphereGeometry(1.6, 16, 12), new T.MeshBasicMaterial({ color: 0xffeebb })); beacon.position.y = topY + 65; tower.add(beacon);
+/* 屋上のネオン看板「JISSEN TOWER」（正面） */
+const neonTex = CV(1024, 160, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = '700 118px "Times New Roman",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#ffcf6a'; x.shadowBlur = 26; x.fillStyle = '#fff3cf'; x.fillText('JISSEN  TOWER', w / 2, h / 2 + 6); x.shadowBlur = 0; x.lineWidth = 3; x.strokeStyle = '#ffd27a'; x.strokeText('JISSEN  TOWER', w / 2, h / 2 + 6); });
+const neonM = new T.MeshBasicMaterial({ map: neonTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+const neon = new T.Mesh(new T.PlaneGeometry(36, 5.6), neonM); neon.position.set(0, topY + 7, (FW - 4) / 2 + .3); tower.add(neon);
+const neonDim = new T.Mesh(new T.PlaneGeometry(36, 5.6), new T.MeshBasicMaterial({ map: neonTex, transparent: true, opacity: .12, depthWrite: false, color: 0x886644 })); neonDim.position.copy(neon.position); neonDim.position.z -= .05; tower.add(neonDim);
+/* 玄関：金の枠・ガラス扉・ひさし・赤じゅうたん・両脇の灯り */
+const doorZ = 28.2, inner = new T.Mesh(new T.PlaneGeometry(14, 11), new T.MeshBasicMaterial({ color: 0xffe2b0 })); inner.position.set(0, 5.5, doorZ - .6); tower.add(inner);
+B(18, 1.4, 1.6, gold, 0, 12, doorZ); B(1.4, 12, 1.6, gold, -8.3, 6, doorZ); B(1.4, 12, 1.6, gold, 8.3, 6, doorZ);
+const canopy = B(26, 1, 10, gold, 0, 13.6, doorZ + 4);
+const doorM = new T.MeshStandardMaterial({ color: 0x2a1a08, metalness: .9, roughness: .2, emissive: 0xffb050, emissiveIntensity: .35, transparent: true, opacity: .92 });
+const dL = B(7.4, 11, .5, doorM, -3.7, 5.5, doorZ - .2), dR = B(7.4, 11, .5, doorM, 3.7, 5.5, doorZ - .2);
+[dL, dR].forEach(d => { const f = new T.Mesh(new T.BoxGeometry(7.4, 11, .55), new T.MeshStandardMaterial({ color: 0xd8a640, metalness: 1, roughness: .3, wireframe: false })); f.scale.set(1.02, 1.01, .9); });
+for (let k = 0; k < 2; k++) [dL, dR][k].add(new T.Mesh(new T.BoxGeometry(.5, 9, .6), gold)).position.x = k ? -3.2 : 3.2;
+const carpet = new T.Mesh(new T.PlaneGeometry(9, 60), new T.MeshStandardMaterial({ color: 0x8a0c18, roughness: .8 })); carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, .08, doorZ + 30); tower.add(carpet);
+for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const z = doorZ + 6 + k * 12; B(.6, 6, .6, gold, s * 7.5, 3, z); const l = new T.Mesh(new T.SphereGeometry(.9, 12, 10), new T.MeshBasicMaterial({ color: 0xffd89a })); l.position.set(s * 7.5, 6.6, z); tower.add(l); }
+const doorLight = new T.PointLight(0xffc880, 0, 80, 2); doorLight.position.set(0, 6, doorZ + 4); tower.add(doorLight);
+
+/* ---- サーチライト（空を横切る光の帯） ---- */
+const beams = []; for (const s of [-1, 1]) { const g = new T.ConeGeometry(14, 900, 24, 1, true); g.translate(0, -450, 0); g.rotateX(Math.PI);
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: .06, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false })); m.position.set(s * 30, topY + 26, 0); tower.add(m); beams.push({ m, s }); }
+
+/* ---- 光 ---- */
+sc.add(new T.HemisphereLight(0x3a4a7a, 0x0a0808, .55));
+const key = new T.DirectionalLight(0xb0c0ff, .35); key.position.set(-300, 400, 200); sc.add(key);
+const up1 = new T.SpotLight(0xffc070, 2.2, 260, .5, .6, 1.5); up1.position.set(0, 2, 90); up1.target.position.set(0, 90, 0); sc.add(up1, up1.target);
+
+/* ---- ブルーム ---- */
+const comp = new T.EffectComposer(R); comp.addPass(new T.RenderPass(sc, cam));
+const bloom = new T.UnrealBloomPass(new T.Vector2(W, H), .8, .5, .8); comp.addPass(bloom);
+
+/* ---- カメラの動き ---- */
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const lerp = (a, b, k) => a + (b - a) * k, V = (x, y, z) => new T.Vector3(x, y, z);
+const P = new T.Vector3(), L = new T.Vector3();
+function shot(t) {
+  /* 1: 0-4 空から街へ下りる */
+  if (t < 4) { const k = ease(t / 4); P.set(lerp(-160, -60, k), lerp(330, 150, k), lerp(760, 470, k)); L.set(0, lerp(120, 80, k), 0); cam.fov = 40; return 1; }
+  /* 2: 4-8 タワーの足元から見上げて回り込む（窓が下から順に灯る） */
+  if (t < 8) { const k = ease((t - 4) / 4), a = lerp(.75, -.32, k), r = lerp(150, 120, k); P.set(Math.sin(a) * r, lerp(10, 26, k), Math.cos(a) * r); L.set(0, lerp(40, 85, k), 0); cam.fov = 46; return 2; }
+  /* 3: 8-10 玄関へまっすぐ進む → 扉が開いて白く光る */
+  if (t < 10) { const k = (t - 8) / 2, e = k * k; P.set(0, lerp(8, 6, e), lerp(doorZ + 58, doorZ + 5, e)); L.set(0, 6, doorZ - 4); cam.fov = 44; return 3; }
+  /* 6: 外に戻ってタワー全体を見上げる。ネオンが点く */
+  const k = ease((t - 10) / 5.5); P.set(lerp(46, 14, k), lerp(4, 10, k), lerp(205, 172, k)); L.set(lerp(-34, -50, k), lerp(78, 96, k), 0); cam.fov = 50; return 6;
+}
+const T_OFF = 10; /* 4・5（館内）は別に撮るので、ここでは 10 秒以降を「6」として描く */
+window.renderAt = function (t) {
+  const s = shot(t); cam.position.copy(P); cam.lookAt(L); cam.updateProjectionMatrix();
+  /* 窓の点灯：2 の間に下から順に。6 では全部ついている */
+  floors.forEach((f, i) => { const on = s >= 3 ? 1 : s === 2 ? ease((t - 4.4 - i * .42) / .35) : 0; const fl = on > 0 && on < 1 ? (Math.sin(t * 60 + i) > 0 ? 1 : .6) : 1; f.mat.emissiveIntensity = (s === 1 ? .7 : on * .95) * fl; f.glow.material.opacity = (s === 1 ? .18 : on * .32); });
+  /* 玄関 */
+  const op = s === 3 ? ease((t - 8.7) / .9) : s === 6 ? 0 : 0; dL.position.x = -3.7 - op * 7; dR.position.x = 3.7 + op * 7; doorLight.intensity = s === 3 ? 1 + op * 6 : .8;
+  /* ネオン：6 で点滅しながら点く */
+  let nn = 0; if (s === 6) { const u = t - 11.2; nn = u < 0 ? 0 : u < .9 ? ([.15, .4, .7, .9].some(v => Math.abs(u - v) < .05) ? 1 : .1) : 1; } else if (s === 1) nn = .9;
+  neonM.opacity = nn;
+  beacon.material.color.setScalar(.6 + .4 * Math.max(0, Math.sin(t * 3)));
+  beams.forEach(b => { b.m.rotation.z = b.s * (.35 + Math.sin(t * .5 + b.s) * .28); b.m.rotation.x = Math.sin(t * .37 + b.s * 2) * .18; });
+  cars.forEach(c => { if (c.userData.blink != null) { c.visible = ((t + c.userData.blink) % 1.6) < .8; return; } const u = c.userData, s2 = ((u.s + u.v * t) % 2400 + 3600) % 2400 - 1200, lp = u.lane * 120 + 60 + (u.v > 0 ? 3 : -3); if (u.ax) { c.position.set(lp, .8, s2); c.rotation.y = 0; } else { c.position.set(s2, .8, lp); c.rotation.y = Math.PI / 2; } c.visible = c.position.distanceTo(cam.position) > 90; });
+  bloom.strength = s === 3 ? .8 + ease((t - 9.2) / .8) * 2.6 : .8;
+  comp.render();
+  /* 3 の終わりは白く飛ばす（館内へのつなぎ） */
+  return s;
+};
+window.ready = true;
+</script></body></html>

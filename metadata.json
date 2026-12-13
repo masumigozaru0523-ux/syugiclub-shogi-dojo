@@ -1,6 +1,8 @@
 {
-  "name": "遊戯倶楽部 - 将棋道場 ＆ チェスクラブ",
-  "description": "本格AI対局、100ステージのストーリーモード、オンライン対戦、リアルな盤駒・効果音を備えた将棋道場とチェスクラブ。",
+  "name": "実戦タワー / JISSEN TOWER",
+  "description": "将棋・チェス・スロット・カジノ・ゲーム・アミューズメント・ボウリングが階ごとに入った3Dのビル。オンライン対戦、ミッション、称号、季節イベントつき。",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

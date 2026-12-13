@@ -4,7 +4,16 @@ import {
   registerOrUpdatePlayer,
   recordMatchResult,
   getRankingsList,
+  updatePlayerStats,
 } from './rankingStore';
+import { createOnlineGames } from './onlineGames';
+import { createProfiles } from './profiles';
+
+/* 3D道場の部屋（チェスクラブ・遊技場を追加） */
+const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl'] as const;
+type DojoRoomId = typeof DOJO_ROOMS[number];
+const DOJO_ROOM_NAMES: Record<DojoRoomId, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: 'チェスクラブ', slots: '遊技場', casino: 'カジノ', games: 'ゲームラウンジ', amuse: 'アミューズメント', bowl: 'ボウリング' };
+const toDojoRoom = (r: unknown): DojoRoomId => (DOJO_ROOMS as readonly string[]).includes(r as string) ? (r as DojoRoomId) : 'hall';
 
 interface Player {
   ws: WebSocket;
@@ -32,7 +41,7 @@ interface DojoPlayer {
   n: string;
   look: any;
   rk: string;
-  room: 'hall' | 'study' | 'xmas';
+  room: DojoRoomId;
   x: number;
   z: number;
   ry: number;
@@ -43,14 +52,20 @@ interface DojoPlayer {
 }
 
 export function setupGameWebSocket(wss: WebSocketServer) {
+  const PF = createProfiles((ws, d) => sendJson(ws, d));
+  const OG = createOnlineGames((ws, d) => sendJson(ws, d), ws => PF.metaOf(ws), m => PF.recordMatch(m));
+  /* 番付は端末ごとのプロフィールID（なければ通信用トークン）でまとめる */
+  const K = (t: string) => (t && PF.pidOfToken(t)) || t;
   const rooms = new Map<string, Room>();
+  const statsLastAt = new Map<string, number>();
+  let lastStatsBroadcast = 0;
   const quickQueue = new Map<string, { ws: WebSocket; token: string; name?: string; rank?: string }>();
 
   // 3D道場マルチプレイヤー状態
   const dojoPlayers = new Map<WebSocket, DojoPlayer>();
   const hallBoards = ['', '', '', '']; // 4 boards
   const xmasBoards = ['', ''];         // 2 boards
-  const boardGameMap = new Map<string, { room: 'hall' | 'xmas'; boardIndex: number }>();
+  const boardGameMap = new Map<string, { room: 'online' | 'xmas'; boardIndex: number }>();
 
   function findRoomByWs(ws: WebSocket): { room: Room; playerIndex: number; player: Player; opponent?: Player } | null {
     for (const room of rooms.values()) {
@@ -94,7 +109,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   function cleanupBoardGame(code: string) {
     const bg = boardGameMap.get(code);
     if (bg) {
-      const boards = bg.room === 'hall' ? hallBoards : xmasBoards;
+      const boards = bg.room === 'online' ? hallBoards : xmasBoards;
       if (boards[bg.boardIndex] === code) {
         boards[bg.boardIndex] = '';
       }
@@ -135,6 +150,39 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     rooms.delete(room.code);
   }
 
+  /* 新しい対局を始める前に、その人が入っている古い部屋・待ち行列をすべて片づける
+     （古い部屋が残ると、手が前の相手に届いて「勝手に動く」「別の対局と重なる」原因になる） */
+  function detachFromRooms(ws: WebSocket | null, token: string | undefined, exceptCode?: string) {
+    for (const r of Array.from(rooms.values())) {
+      if (r.code === exceptCode) continue;
+      const me = r.players.find((pl) => (ws && pl.ws === ws) || (token && pl.token === token));
+      if (!me) continue;
+      for (const other of r.players) {
+        if (other !== me && other.connected) sendJson(other.ws, { type: 'opponent_left', final: true, code: r.code });
+      }
+      destroyRoom(r, '対局者が別の対局を始めました');
+    }
+    for (const [g, w] of Array.from(quickQueue.entries())) {
+      if ((ws && w.ws === ws) || (token && w.token === token)) quickQueue.delete(g);
+    }
+  }
+  function newRoomCode() {
+    let code = Math.floor(1000 + Math.random() * 9000).toString();
+    while (rooms.has(code)) code = Math.floor(1000 + Math.random() * 9000).toString();
+    return code;
+  }
+  /* 手・投了・チャットはどの部屋あての物かを code で確かめる（無ければ従来どおり） */
+  function findRoomFor(ws: WebSocket, code: any) {
+    if (typeof code === 'string' && code) {
+      const room = rooms.get(code);
+      if (!room) return null;
+      const idx = room.players.findIndex((p) => p.ws === ws);
+      if (idx === -1) return null;
+      return { room, playerIndex: idx, player: room.players[idx], opponent: room.players[1 - idx] };
+    }
+    return findRoomByWs(ws);
+  }
+
   function adoptGhost(ws: WebSocket, token: string): DojoPlayer | null {
     if (!token) return null;
     for (const [oldWs, p] of dojoPlayers.entries()) {
@@ -152,14 +200,14 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   function vacateSeat(p: DojoPlayer) {
     if (p.seat < 0) return;
     const b = p.seat >> 1;
-    const boards = p.room === 'hall' ? hallBoards : xmasBoards;
+    const boards = p.room === 'online' ? hallBoards : xmasBoards;
     const code = boards[b];
     if (code) {
       const rm = rooms.get(code);
       if (rm) {
         for (const ply of rm.players) {
           if (ply.ws !== p.ws && ply.connected) {
-            sendJson(ply.ws, { type: 'opponent_left', final: true });
+            sendJson(ply.ws, { type: 'opponent_left', final: true, code: rm.code });
           }
         }
         destroyRoom(rm, '対局者が席を立ちました');
@@ -170,18 +218,18 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     p.seat = -1;
   }
 
-  function broadcastDojoState(roomName: 'hall' | 'study' | 'xmas') {
+  function broadcastDojoState(roomName: DojoRoomId) {
     const allRoomPlayers = Array.from(dojoPlayers.values()).filter((p) => p.room === roomName);
     const openRecipients = allRoomPlayers.filter((p) => p.ws.readyState === WebSocket.OPEN);
     if (openRecipients.length === 0) return;
 
-    const boards = roomName === 'hall' ? hallBoards : roomName === 'xmas' ? xmasBoards : [];
+    const boards = roomName === 'online' ? hallBoards : roomName === 'xmas' ? xmasBoards : [];
     const payload = {
       type: 'dojo_state',
       room: roomName,
       players: allRoomPlayers.map((p) => ({
         id: p.id,
-        n: p.n,
+        n: PF.isAdminWs(p.ws) ? '運営' : p.n,
         look: p.look,
         rk: p.rk,
         x: p.x,
@@ -189,6 +237,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         ry: p.ry,
         seat: p.seat,
         say: p.say,
+        pid: PF.pidOfWs(p.ws) || '',
       })),
       boards,
     };
@@ -202,9 +251,9 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     const onlineTokens = new Set<string>();
     const onlineLocations = new Map<string, string>();
     for (const dp of dojoPlayers.values()) {
-      onlineTokens.add(dp.token);
-      const roomName = dp.room === 'hall' ? '大広間' : dp.room === 'study' ? '稽古の間' : 'クリスマスの間';
-      onlineLocations.set(dp.token, dp.seat >= 0 ? `${roomName}（対局席）` : roomName);
+      onlineTokens.add(K(dp.token));
+      const roomName = DOJO_ROOM_NAMES[dp.room];
+      onlineLocations.set(K(dp.token), dp.seat >= 0 ? `${roomName}（対局席）` : roomName);
     }
     return getRankingsList(onlineTokens, onlineLocations);
   }
@@ -219,8 +268,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
   // 10Hz 定期同期 (道場のプレイヤー位置・姿勢・状態)
   const dojoTickInterval = setInterval(() => {
-    ['hall', 'study', 'xmas'].forEach((r) => {
-      broadcastDojoState(r as 'hall' | 'study' | 'xmas');
+    DOJO_ROOMS.forEach((r) => {
+      broadcastDojoState(r);
     });
   }, 100);
 
@@ -238,6 +287,10 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           return;
         }
 
+        /* ================== 全ゲーム共通のオンライン対戦 ================== */
+        if (OG.handle(ws, d)) return;
+        if (PF.handle(ws, d)) return;
+
         /* ================== 3D道場マルチプレイヤー ================== */
         if (d.type === 'dojo_join') {
           let p = dojoPlayers.get(ws);
@@ -248,9 +301,9 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           if (p) {
             if (d.name) p.n = String(d.name).slice(0, 10);
             if (d.look) p.look = d.look;
-            if (d.rk != null) p.rk = String(d.rk);
+            if (d.rk != null) p.rk = String(d.rk).slice(0, 32);
             p.lastActive = Date.now();
-            registerOrUpdatePlayer(p.token, p.n, p.rk, p.look);
+            registerOrUpdatePlayer(K(p.token), PF.isAdminWs(ws) ? '運営' : p.n, p.rk, p.look);
             sendJson(ws, { type: 'dojo_welcome', id: p.id });
             sendJson(ws, { type: 'ranking_data', list: getCurrentRankings() });
             broadcastDojoState(p.room);
@@ -265,8 +318,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             token: d.token || Math.random().toString(36),
             n: (d.name || '名無し').slice(0, 10),
             look: d.look || null,
-            rk: d.rk || '',
-            room: (d.room === 'study' || d.room === 'xmas') ? d.room : 'hall',
+            rk: String(d.rk || '').slice(0, 32),
+            room: toDojoRoom(d.room),
             x: typeof d.x === 'number' ? d.x : 0,
             z: typeof d.z === 'number' ? d.z : 7.5,
             ry: typeof d.ry === 'number' ? d.ry : Math.PI,
@@ -274,12 +327,26 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             say: '',
             lastActive: Date.now(),
           };
-          registerOrUpdatePlayer(newP.token, newP.n, newP.rk, newP.look);
+          registerOrUpdatePlayer(K(newP.token), PF.isAdminWs(ws) ? '運営' : newP.n, newP.rk, newP.look);
           dojoPlayers.set(ws, newP);
           sendJson(ws, { type: 'dojo_welcome', id });
           sendJson(ws, { type: 'ranking_data', list: getCurrentRankings() });
           broadcastDojoState(newP.room);
           broadcastRanking();
+          return;
+        }
+
+        /* コイン・チェスの成績（ロビーのランキング用）。送りすぎは間引く */
+        if (d.type === 'report_stats') {
+          if (typeof d.token !== 'string' || !d.token || d.token.length > 80) return;
+          const now = Date.now();
+          const last = statsLastAt.get(d.token) || 0;
+          if (now - last < 2000) return;
+          statsLastAt.set(d.token, now);
+          const chess = d.chess && typeof d.chess === 'object' ? d.chess : {};
+          const og = d.og && typeof d.og === 'object' ? d.og : {};
+          updatePlayerStats(K(d.token), PF.isAdminWs(ws) ? '運営' : typeof d.name === 'string' ? d.name : '', { coins: d.coins, chessPts: chess.pts, chessWins: chess.wins, chessRank: chess.rank, ogWins: og.wins, ogPlays: og.plays, lv: og.lv, icon: og.icon, pid: PF.pidOfWs(ws) });
+          if (now - lastStatsBroadcast > 3000) { lastStatsBroadcast = now; broadcastRanking(); }
           return;
         }
 
@@ -290,7 +357,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
         if (d.type === 'report_result') {
           if (d.winnerToken) {
-            recordMatchResult(d.winnerToken, d.loserToken);
+            recordMatchResult(K(d.winnerToken), K(d.loserToken));
             broadcastRanking();
           }
           return;
@@ -312,7 +379,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           if (p) {
             const oldRoom = p.room;
             if (p.seat >= 0) vacateSeat(p);
-            p.room = (d.room === 'study' || d.room === 'xmas') ? d.room : 'hall';
+            p.room = toDojoRoom(d.room);
             if (typeof d.x === 'number') p.x = d.x;
             if (typeof d.z === 'number') p.z = d.z;
             if (typeof d.ry === 'number') p.ry = d.ry;
@@ -329,7 +396,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             return;
           }
           const seat = Number(d.seat);
-          const maxSeats = p.room === 'hall' ? 8 : p.room === 'xmas' ? 4 : 0;
+          const maxSeats = p.room === 'online' ? 8 : p.room === 'xmas' ? 4 : 0;
           if (seat < 0 || seat >= maxSeats) return;
 
           // 席が既に占有されているか確認
@@ -351,7 +418,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
           p.seat = seat;
           const b = seat >> 1;
-          const boards = p.room === 'hall' ? hallBoards : xmasBoards;
+          const boards = p.room === 'online' ? hallBoards : xmasBoards;
 
           // 対局相手（向かいの席）がいるか判定
           const oppSeat = (seat % 2 === 0) ? seat + 1 : seat - 1;
@@ -365,10 +432,9 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
           // 向かいに人がいて、まだ対局が始まっていなければ自動で対局開始！
           if (oppPlayer && !boards[b]) {
-            let code = Math.floor(1000 + Math.random() * 9000).toString();
-            while (rooms.has(code)) {
-              code = Math.floor(1000 + Math.random() * 9000).toString();
-            }
+            detachFromRooms(p.ws, p.token);
+            detachFromRooms(oppPlayer.ws, oppPlayer.token);
+            const code = newRoomCode();
             boards[b] = code;
 
             const p0 = (seat % 2 === 0) ? p : oppPlayer; // 偶数席が先手
@@ -389,7 +455,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             };
             rooms.set(code, room);
             boardGameMap.set(code, {
-              room: p.room as 'hall' | 'xmas',
+              room: p.room as 'online' | 'xmas',
               boardIndex: b,
             });
 
@@ -427,7 +493,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
         if (d.type === 'dojo_say') {
           const p = dojoPlayers.get(ws);
-          if (p) {
+          if (p && PF.noteSay(ws, String(d.text || ''))) {
             p.say = String(d.text || '').slice(0, 30);
             if (p.sayTimer) clearTimeout(p.sayTimer);
             p.sayTimer = setTimeout(() => {
@@ -448,7 +514,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             } else if (p.seat >= 0) {
               status = '対戦席で待機中';
             }
-            const roomName = p.room === 'hall' ? '大広間' : p.room === 'study' ? '稽古の間' : 'クリスマスの間';
+            const roomName = DOJO_ROOM_NAMES[p.room];
             return {
               id: p.id,
               name: p.n,
@@ -476,10 +542,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           }
 
           const game = d.game || 'shogi';
-          let code = d.code || Math.floor(1000 + Math.random() * 9000).toString();
-          while (rooms.has(code)) {
-            code = Math.floor(1000 + Math.random() * 9000).toString();
-          }
+          detachFromRooms(ws, d.token);
+          let code = typeof d.code === 'string' && /^\d{4}$/.test(d.code) && !rooms.has(d.code) ? d.code : newRoomCode();
 
           const dojoP = dojoPlayers.get(ws);
           const creatorName = dojoP?.n || '先手';
@@ -518,6 +582,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             return;
           }
 
+          detachFromRooms(ws, d.token, code);
           const dojoP = dojoPlayers.get(ws);
           const joinerName = dojoP?.n || '後手';
 
@@ -556,7 +621,9 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
           if (waiting && waiting.ws !== ws && waiting.ws.readyState === WebSocket.OPEN) {
             quickQueue.delete(game);
-            const code = Math.floor(1000 + Math.random() * 9000).toString();
+            detachFromRooms(waiting.ws, waiting.token);
+            detachFromRooms(ws, d.token);
+            const code = newRoomCode();
             const wName = waiting.name || '先手';
             const cName = dojoP?.n || '後手';
 
@@ -593,6 +660,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
               opponentName: wName,
             });
           } else {
+            detachFromRooms(ws, d.token);
             quickQueue.set(game, {
               ws,
               token: d.token || Math.random().toString(36),
@@ -626,15 +694,17 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             const oppMoves: any[] = [];
             for (let i = 0; i < found.room.moves.length; i++) {
               if (found.room.sides[i] === oppSide) {
-                oppMoves.push(found.room.moves[i]);
+                oppMoves.push({ m: found.room.moves[i], ply: i + 1 });
               }
             }
             const oppSeen = typeof d.oppSeen === 'number' ? d.oppSeen : 0;
             for (let i = oppSeen; i < oppMoves.length; i++) {
               sendJson(ws, {
                 type: 'opponent_move',
-                m: oppMoves[i],
+                m: oppMoves[i].m,
+                ply: oppMoves[i].ply,
                 game: found.room.game,
+                code: found.room.code,
               });
             }
 
@@ -699,7 +769,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           return;
         }
 
-        const context = findRoomByWs(ws);
+        const context = findRoomFor(ws, d.code);
         if (!context) {
           // If leaving queue without an active room
           if (d.type === 'leave_room') {
@@ -713,7 +783,13 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         }
 
         if (d.type === 'move') {
+          if (context.room.players.length < 2) return;
           if (d.meta && typeof d.meta.ply === 'number' && d.meta.ply <= context.room.moves.length) {
+            return;
+          }
+          /* 将棋は必ず交互：自分の番でない手（二重送信・古い画面からの手）は捨てる */
+          if (context.room.game === 'shogi' && context.room.moves.length % 2 !== context.player.side) {
+            sendJson(ws, { type: 'move_rejected', code: context.room.code, ply: context.room.moves.length });
             return;
           }
           context.room.moves.push(d.m);
@@ -724,6 +800,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
               m: d.m,
               meta: d.meta,
               game: context.room.game,
+              code: context.room.code,
+              ply: context.room.moves.length,
             });
           }
           for (const spec of context.room.spectators) {
@@ -738,11 +816,11 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
         if (d.type === 'resign') {
           if (context.opponent) {
-            recordMatchResult(context.opponent.token, context.player.token);
+            recordMatchResult(K(context.opponent.token), K(context.player.token));
             broadcastRanking();
           }
           if (context.opponent?.ws) {
-            sendJson(context.opponent.ws, { type: 'opponent_resign' });
+            sendJson(context.opponent.ws, { type: 'opponent_resign', code: context.room.code });
           }
           destroyRoom(context.room, '対局が終了しました（投了）');
           return;
@@ -762,14 +840,14 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           }
 
           if (context.opponent?.ws) {
-            sendJson(context.opponent.ws, { type: 'chat', text: d.text });
+            sendJson(context.opponent.ws, { type: 'chat', text: d.text, code: context.room.code });
           }
           return;
         }
 
         if (d.type === 'leave_room') {
           if (context.opponent?.ws) {
-            sendJson(context.opponent.ws, { type: 'opponent_left', final: true });
+            sendJson(context.opponent.ws, { type: 'opponent_left', final: true, code: context.room.code });
           }
           destroyRoom(context.room, '対局が終了しました');
           return;
@@ -780,6 +858,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', () => {
+      OG.onClose(ws);
+      PF.onClose(ws);
       // 1. Remove from quickQueue
       for (const [game, waiting] of quickQueue.entries()) {
         if (waiting.ws === ws) {
@@ -820,13 +900,13 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         if (room.players.length === 2) {
           player.connected = false;
           if (opponent?.ws && opponent.connected) {
-            sendJson(opponent.ws, { type: 'opponent_disconnected' });
+            sendJson(opponent.ws, { type: 'opponent_disconnected', code: room.code });
           }
           if (room.timeoutTimer) clearTimeout(room.timeoutTimer);
           room.timeoutTimer = setTimeout(() => {
             room.timeoutTimer = undefined;
             if (opponent?.ws && opponent.connected) {
-              sendJson(opponent.ws, { type: 'opponent_left', final: true });
+              sendJson(opponent.ws, { type: 'opponent_left', final: true, code: room.code });
             }
             destroyRoom(room, '対局相手の再接続制限時間を超過しました');
             broadcastRanking();

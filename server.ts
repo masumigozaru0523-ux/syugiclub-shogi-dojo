@@ -2,6 +2,8 @@ import express from 'express';
 import { createServer } from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
+import zlib from 'zlib';
 import { WebSocketServer } from 'ws';
 import { setupGameWebSocket } from './server/gameServer.ts';
 
@@ -40,9 +42,34 @@ if (!isProd) {
   });
   app.use(vite.middlewares);
 } else {
-  app.use(express.static(path.resolve(__dirname, 'dist')));
+  /* 読み込みを軽く：画面(html)・3Dモデル(glb/vrm)は圧縮して送る（初回に作ってメモリに置く）。
+     音楽・動画・写真はもともと圧縮済みなのでそのまま。素材は1時間ブラウザに置いておける */
+  const DIST = path.resolve(__dirname, 'dist');
+  const GZ_TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary', '.vrm': 'model/gltf-binary', '.svg': 'image/svg+xml' };
+  const gzCache = new Map<string, { gz: Buffer; type: string; etag: string; mtime: number }>();
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (!/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) return next();
+    let rel: string;
+    try { rel = decodeURIComponent(req.path); } catch { return next(); }
+    if (rel === '/' || !path.extname(rel)) rel = '/index.html';
+    const ext = path.extname(rel).toLowerCase(), type = GZ_TYPES[ext]; if (!type) return next();
+    const file = path.resolve(DIST, '.' + rel); if (!file.startsWith(DIST + path.sep)) return next();
+    let st: fs.Stats; try { st = fs.statSync(file); } catch { return next(); }
+    if (!st.isFile()) return next();
+    let c = gzCache.get(file);
+    if (!c || c.mtime !== st.mtimeMs) { const gz = zlib.gzipSync(fs.readFileSync(file), { level: 9 }); c = { gz, type, etag: 'W/"gz-' + st.size.toString(36) + '-' + Math.floor(st.mtimeMs).toString(36) + '"', mtime: st.mtimeMs }; gzCache.set(file, c); }
+    res.setHeader('Vary', 'Accept-Encoding'); res.setHeader('ETag', c.etag);
+    res.setHeader('Cache-Control', ext === '.html' ? 'no-cache' : 'public, max-age=3600');
+    if (req.headers['if-none-match'] === c.etag) { res.status(304).end(); return; }
+    res.setHeader('Content-Type', c.type); res.setHeader('Content-Encoding', 'gzip'); res.setHeader('Content-Length', String(c.gz.length));
+    if (req.method === 'HEAD') { res.end(); return; }
+    res.end(c.gz);
+  });
+  app.use(express.static(DIST, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); } }));
   app.get('*', (_req, res) => {
-    res.sendFile(path.resolve(__dirname, 'dist/index.html'));
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.resolve(DIST, 'index.html'));
   });
 }
 

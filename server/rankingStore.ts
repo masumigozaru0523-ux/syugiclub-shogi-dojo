@@ -15,6 +15,17 @@ export interface RankedPlayer {
   look?: any;
   isOnline?: boolean;
   location?: string;
+  /* 実戦タワー：コイン（遊び専用）とチェスの成績 */
+  coins?: number;
+  chessPts?: number;
+  chessWins?: number;
+  chessRank?: string;
+  /* オンライン対戦・プロフィール */
+  ogWins?: number;
+  ogPlays?: number;
+  lv?: number;
+  icon?: string;
+  pid?: string;
 }
 
 const RANKING_FILE = path.resolve(process.cwd(), 'server', 'ranking.json');
@@ -31,7 +42,7 @@ function loadFromDisk(): Map<string, RankedPlayer> {
   try {
     if (fs.existsSync(RANKING_FILE)) {
       const data = fs.readFileSync(RANKING_FILE, 'utf8');
-      const list: RankedPlayer[] = JSON.parse(data);
+      const list: RankedPlayer[] = data.trim() ? JSON.parse(data) : [];
       if (Array.isArray(list)) {
         list.forEach((p) => {
           if (p && p.token) {
@@ -58,7 +69,10 @@ function loadFromDisk(): Map<string, RankedPlayer> {
 function saveToDisk(map: Map<string, RankedPlayer>) {
   try {
     const list = Array.from(map.values());
-    fs.writeFileSync(RANKING_FILE, JSON.stringify(list, null, 2), 'utf8');
+    /* 書きかけのファイルを読まないように、一時ファイルに書いてから置きかえる */
+    const tmp = RANKING_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(list, null, 2), 'utf8');
+    fs.renameSync(tmp, RANKING_FILE);
   } catch (err) {
     console.error('Failed to write ranking.json:', err);
   }
@@ -194,4 +208,35 @@ export function getRankingsList(
   // Sort primarily by rating descending, then wins descending
   list.sort((a, b) => b.rating - a.rating || b.wins - a.wins);
   return list;
+}
+
+/* コイン・チェスの成績を記録する（書き込みはまとめて間引く） */
+let statsSaveTimer: NodeJS.Timeout | null = null;
+export function updatePlayerStats(
+  token: string,
+  name: string,
+  stats: { coins?: unknown; chessPts?: unknown; chessWins?: unknown; chessRank?: unknown; ogWins?: unknown; ogPlays?: unknown; lv?: unknown; icon?: unknown; pid?: unknown },
+): RankedPlayer {
+  const map = getRankingsMap();
+  const player = map.get(token) || registerOrUpdatePlayer(token, name);
+  const num = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : undefined);
+  const c = num(stats.coins, 99_999_999);
+  const p = num(stats.chessPts, 999_999);
+  const w = num(stats.chessWins, 999_999);
+  if (c !== undefined) player.coins = c;
+  if (p !== undefined) player.chessPts = p;
+  if (w !== undefined) player.chessWins = w;
+  if (typeof stats.chessRank === 'string') player.chessRank = stats.chessRank.slice(0, 16);
+  const ow = num(stats.ogWins, 9_999_999), op = num(stats.ogPlays, 9_999_999), lv = num(stats.lv, 999);
+  if (ow !== undefined) player.ogWins = ow;
+  if (op !== undefined) player.ogPlays = op;
+  if (lv !== undefined) player.lv = lv;
+  if (typeof stats.icon === 'string' && stats.icon.length <= 8) player.icon = stats.icon;
+  if (typeof stats.pid === 'string' && /^[A-Z2-9]{8}$/.test(stats.pid)) player.pid = stats.pid;
+  if (name) player.name = String(name).trim().slice(0, 10) || player.name;
+  player.lastActive = Date.now();
+  if (!statsSaveTimer) {
+    statsSaveTimer = setTimeout(() => { statsSaveTimer = null; saveToDisk(map); }, 5000);
+  }
+  return player;
 }

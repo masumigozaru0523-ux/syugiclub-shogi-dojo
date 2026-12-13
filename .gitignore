@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# サーバーが動かしながら書くデータ（ここには入れない）
+server/profiles.json
+server/messages.json
+server/tree.json
+server/reports.json
