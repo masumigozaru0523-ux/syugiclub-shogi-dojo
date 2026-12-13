@@ -342,7 +342,7 @@ window.load3D = function (cb, fail) {
   const next = i => {
     if (i >= src.length) return done(false);
     const s = document.createElement('script'); s.src = src[i]; let to = setTimeout(() => { to = 0; s.onload = s.onerror = null; next(i + 1); }, 12000);
-    s.onload = () => { if (!to) return; clearTimeout(to); window.THREE ? done(true) : next(i + 1); };
+    s.onload = () => { if (!to) return; clearTimeout(to); if (window.THREE && window.__perfPatch) { try { window.__perfPatch(); } catch (e) {} } window.THREE ? done(true) : next(i + 1); };
     s.onerror = () => { if (!to) return; clearTimeout(to); next(i + 1); };
     document.head.appendChild(s);
   };
@@ -470,6 +470,51 @@ window.load3D = function (cb, fail) {
 
   <div id="dojo" hidden></div>
 
+  <script id="perf">
+  /* ======================================================================
+     画面の滑らかさを自動で保つ（すべての 3D 画面に効く）
+     ・描く細かさ（解像度）の上限を 1.5 倍に（スマホは 1.25 倍）
+     ・かくかくしてきたら（毎秒 40 コマ未満が続く）解像度を少しずつ下げる。
+       いちばん下まで下げても重いときは、影の計算を 3 コマに 1 回に減らす
+     ・余裕があれば（毎秒 56 コマ以上が続く）少しずつ戻す
+     ====================================================================== */
+  (function () {
+    const coarse = matchMedia && matchMedia('(pointer:coarse)').matches;
+    const CAP = coarse ? 1.25 : 1.5, MIN = .6, STEPS = [1, .88, .76, .66, .58];
+    function patch() {
+      const T = window.THREE; if (!T || !T.WebGLRenderer || T.WebGLRenderer.__ygPerf) return !!(T && T.WebGLRenderer && T.WebGLRenderer.__ygPerf);
+      const R0 = T.WebGLRenderer;
+      function R(opts) {
+        R0.call(this, opts);
+        const r = this, setPR = r.setPixelRatio.bind(r), render = r.render.bind(r);
+        r.__pf = { base: 1, lvl: 0, last: 0, acc: 0, n: 0, slow: 0, fast: 0, shadowSkip: false, f: 0 };
+        r.setPixelRatio = function (v) { const P = r.__pf; P.base = Math.min(CAP, v || 1); setPR(Math.max(MIN, P.base * STEPS[P.lvl])); };
+        r.setPixelRatio(Math.min(CAP, window.devicePixelRatio || 1));
+        r.render = function (scene, cam) {
+          const P = r.__pf, now = performance.now(), el = r.domElement;
+          if (P.last && el && el.clientWidth * el.clientHeight > 160000) {
+            const dt = now - P.last;
+            if (dt < 1000) { P.acc += dt; P.n++; }
+            if (P.acc > 1500) {
+              const fps = 1000 * P.n / P.acc; P.acc = 0; P.n = 0;
+              if (fps < 40) { P.slow++; P.fast = 0; } else if (fps > 56) { P.fast++; P.slow = 0; } else { P.slow = 0; P.fast = 0; }
+              if (P.slow >= 2) { P.slow = 0; if (P.lvl < STEPS.length - 1) { P.lvl++; setPR(Math.max(MIN, P.base * STEPS[P.lvl])); } else if (!P.shadowSkip && r.shadowMap.enabled) { P.shadowSkip = true; r.shadowMap.autoUpdate = false; } }
+              if (P.fast >= 4) { P.fast = 0; if (P.shadowSkip) { P.shadowSkip = false; r.shadowMap.autoUpdate = true; } else if (P.lvl > 0) { P.lvl--; setPR(Math.max(MIN, P.base * STEPS[P.lvl])); } }
+            }
+          }
+          P.last = now;
+          if (P.shadowSkip && (P.f++ % 3 === 0)) r.shadowMap.needsUpdate = true;
+          return render(scene, cam);
+        };
+      }
+      R.prototype = R0.prototype; Object.setPrototypeOf(R, R0); R.__ygPerf = true;
+      T.WebGLRenderer = R; return true;
+    }
+    window.__perfPatch = patch;
+    if (!patch()) { const iv = setInterval(() => { if (patch()) clearInterval(iv); }, 50); }
+    window.YGPerf = { info: r => r && r.__pf };
+  })();
+  </script>
   <script id="engine">
   /* ===================== 将棋エンジン（盤面・指し手生成・探索） ===================== */
   const ROW = new Uint8Array(81), COL = new Uint8Array(81);
@@ -1782,26 +1827,27 @@ window.load3D = function (cb, fail) {
   /* ============ BGM（mp3）：部屋・遊んでいるものに合わせて曲を切り替える（フェードでつなぐ）============
      読み込めない曲があった時だけ、上の WebAudio の和楽BGMに戻る */
   const synthBGM=window.BGM;
-  const TR={lobby:'assets/bgm/lobby.mp3',xmas:'assets/bgm/xmas.mp3',shogi:'assets/bgm/shogi.mp3',chess:'assets/bgm/chess.mp3',slots_room:'assets/bgm/slots_room.mp3',slot_play:'assets/bgm/slot_play.mp3',slot_big:'assets/bgm/slot_big.mp3',games:'assets/bgm/games.mp3',amuse:'assets/bgm/amuse.mp3',battle:'assets/bgm/battle.mp3'};
+  /* 曲は将棋の曲だけ（ほかの階・ゲームでは鳴らさない） */
+  const TR={shogi:'assets/bgm/shogi.mp3'};
   const xmasSeason=()=>{const n=new Date(),m=n.getMonth(),d=n.getDate();return m===10||(m===11&&d<=26)||document.body.classList.contains('xm')};
   /* 部屋ごとの曲（ここを書きかえると曲の割り当てを変えられます） */
   const ROOM_TR={lobby:()=>xmasSeason()?'xmas':'lobby',hall:'shogi',online:'shogi',rank:'shogi',study:'shogi',bot:'shogi',xmas:'xmas',chess:'chess',slots:'slots_room',casino:'lobby',games:'games',amuse:'amuse',bowl:'amuse'};
   const MU={on:false,vol:.5,cur:null,el:null,old:[],bigUntil:0,bad:{},synth:false};
   function wantTrack(){
     if(!BG.on||!MU.on)return null;
-    if(Date.now()<MU.bigUntil)return'slot_big';
-    try{const og=window.YGOnline&&YGOnline.session;if(og&&!og.ended)return'battle'}catch(e){}
-    const sl=window.__slot;if(sl&&sl.ov&&!sl.ov.hidden)return'slot_play';
+    const SH={hall:1,online:1,rank:1,study:1,bot:1};
     const st=window.YGDojoState&&YGDojoState();
-    if(st&&st.active&&st.mode!=='off'){const r=ROOM_TR[st.room]||'lobby';return typeof r==='function'?r():r}
-    if(document.getElementById('intro'))return ROOM_TR.lobby();
+    if(st&&st.active&&st.mode!=='off')return SH[st.room]?'shogi':null;
+    if(document.getElementById('intro'))return null;
+    if([...document.querySelectorAll('.yg-ov')].some(e=>!e.hidden&&/^(yg_|ygChess|ygSlot|ygKart)/.test(e.id)))return null;
+    try{const og=window.YGOnline&&YGOnline.session;if(og&&!og.ended&&og.game!=='shogi')return null}catch(e){}
     return'shogi'}
   const lvl=()=>Math.min(1,MU.vol*1.45);
   function fade(el,to,ms,done){const from=el.volume,t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k<1)setTimeout(f,40);else done&&done()})()}
   function muTick(){
-    let w=wantTrack();if(w&&MU.bad[w])w=null;
-    /* mp3 が使えない時は和楽BGM（合成）で */
-    const useSynth=MU.on&&BG.on&&!w&&Object.keys(MU.bad).length>0;
+    const w0=wantTrack();let w=w0;if(w&&MU.bad[w])w=null;
+    /* 将棋の曲が読み込めない時だけ、和楽BGM（合成）で */
+    const useSynth=MU.on&&BG.on&&!!w0&&!!MU.bad[w0];
     if(useSynth&&!MU.synth){MU.synth=true;synthBGM.start(MU.vol)}else if(!useSynth&&MU.synth){MU.synth=false;synthBGM.stop()}
     if(w===MU.cur)return;
     const prev=MU.el;MU.cur=w;MU.el=null;
@@ -9666,6 +9712,10 @@ const TSU = (function () {
     sc.add(g);
     /* 部屋の照明は広い部屋用なので、ゲームの手元では弱める */
     g.traverse(o => { if (o.isLight) o.intensity *= .5; });
+    /* 軽くするため：部屋の物は影を落とさない（ゲームの台と人だけが落とす）・部屋の電球は近くの2つだけ点ける */
+    const offShadow = () => g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    offShadow(); [600, 2500].forEach(t => setTimeout(offShadow, t));
+    { const pls = []; g.traverse(o => { if (o.isPointLight || o.isSpotLight) { const v = new T.Vector3(); o.getWorldPosition(v); pls.push([v.x * v.x + v.z * v.z, o]); } }); pls.sort((a, b) => a[0] - b[0]).slice(2).forEach(([, o]) => { o.visible = false; }); if (pls.length > 2) { const hb = new T.HemisphereLight(0xffffff, 0x8a8a9a, .25); g.add(hb); } }
     /* 同じ場所にある台・椅子（小さな物だけ）を隠す */
     const bb = new T.Box3(), sz3 = new T.Vector3();
     const hide = () => g.children.forEach(o => { if (LANE != null && o.userData.lane === LANE) { o.visible = false; return; } if (o.isLight || !o.visible) return; const d = Math.hypot(o.position.x - sx, o.position.z - sz); if (d > HR) return; bb.setFromObject(o); bb.getSize(sz3); if (Math.max(sz3.x, sz3.z) < 3.2) o.visible = false; });
@@ -10931,7 +10981,7 @@ const TSU = (function () {
     /* 天井：レーンの上に光の帯、待合の上にダウンライト */
     const lampM = new T.MeshBasicMaterial({ color: 0xfff2dc, toneMapped: false }), stripM = new T.MeshBasicMaterial({ color: 0xbfe6ff, toneMapped: false });
     for (let k = 0; k <= B.N; k += 2) { const x = B.lx(0) - B.PITCH / 2 + k * B.PITCH; const s = new T.Mesh(new T.BoxGeometry(.08, .03, B.LEN - 2), stripM); s.position.set(x, B.H - .02, B.FZ - B.LEN / 2); g.add(s); }
-    [[-6, 9], [6, 9], [0, 1], [0, -7], [-14, 10], [14, 7], [-14, -4], [14, -6]].forEach(([x, z]) => { const l = new T.PointLight(0xfff6ea, .95, 18, 1.4); l.position.set(x, B.H - .5, z); g.add(l); });
+    [[0, 9], [0, -4], [-14, 4], [14, 2]].forEach(([x, z]) => { const l = new T.PointLight(0xfff6ea, 1.15, 26, 1.2); l.position.set(x, B.H - .5, z); g.add(l); });
     g.add(new T.HemisphereLight(0xffffff, 0x8a9ab8, .9));
     /* 奥の壁（入口側）の大きなネオン看板 */
     neonSign(T, g, 'JISSEN BOWL', '#ffd34a', 0, 3.6, B.Z1 - .04, Math.PI, 7, 1.4);
