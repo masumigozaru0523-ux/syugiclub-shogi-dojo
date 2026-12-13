@@ -1827,8 +1827,9 @@ window.load3D = function (cb, fail) {
   /* ============ BGM（mp3）：部屋・遊んでいるものに合わせて曲を切り替える（フェードでつなぐ）============
      読み込めない曲があった時だけ、上の WebAudio の和楽BGMに戻る */
   const synthBGM=window.BGM;
-  /* 曲は将棋の曲だけ（ほかの階・ゲームでは鳴らさない） */
-  const TR={shogi:'assets/bgm/shogi.mp3'};
+  /* 曲は将棋とチェスだけ（ほかの階・ゲームでは鳴らさない）。チェスの曲は録音の頭に「ポン」が入っているので最初の2秒を飛ばす */
+  const TR={shogi:'assets/bgm/shogi.mp3',chess:'assets/bgm/chess.mp3'};
+  const SKIP={chess:2};
   const xmasSeason=()=>{const n=new Date(),m=n.getMonth(),d=n.getDate();return m===10||(m===11&&d<=26)||document.body.classList.contains('xm')};
   /* 部屋ごとの曲（ここを書きかえると曲の割り当てを変えられます） */
   const ROOM_TR={lobby:()=>xmasSeason()?'xmas':'lobby',hall:'shogi',online:'shogi',rank:'shogi',study:'shogi',bot:'shogi',xmas:'xmas',chess:'chess',slots:'slots_room',casino:'lobby',games:'games',amuse:'amuse',bowl:'amuse'};
@@ -1837,7 +1838,10 @@ window.load3D = function (cb, fail) {
     if(!BG.on||!MU.on)return null;
     const SH={hall:1,online:1,rank:1,study:1,bot:1};
     const st=window.YGDojoState&&YGDojoState();
-    if(st&&st.active&&st.mode!=='off')return SH[st.room]?'shogi':null;
+    const chessOpen=(()=>{const c=document.getElementById('ygChess');return !!(c&&!c.hidden)})();
+    try{const og=window.YGOnline&&YGOnline.session;if(og&&!og.ended&&og.game==='chess')return'chess'}catch(e){}
+    if(chessOpen)return'chess';
+    if(st&&st.active&&st.mode!=='off')return SH[st.room]?'shogi':st.room==='chess'?'chess':null;
     if(document.getElementById('intro'))return null;
     if([...document.querySelectorAll('.yg-ov')].some(e=>!e.hidden&&/^(yg_|ygChess|ygSlot|ygKart)/.test(e.id)))return null;
     try{const og=window.YGOnline&&YGOnline.session;if(og&&!og.ended&&og.game!=='shogi')return null}catch(e){}
@@ -1853,10 +1857,14 @@ window.load3D = function (cb, fail) {
     const prev=MU.el;MU.cur=w;MU.el=null;
     if(prev){MU.old.push(prev);fade(prev,0,900,()=>{prev.pause();MU.old=MU.old.filter(x=>x!==prev)})}
     if(!w)return;
-    const el=new Audio(TR[w]);el.loop=true;el.volume=0;el.preload='auto';MU.el=el;
+    const el=new Audio(TR[w]);el.volume=0;el.preload='auto';MU.el=el;const sk=SKIP[w]||0;
+    el.loop=!sk;
     el.addEventListener('error',()=>{MU.bad[w]=1;if(MU.cur===w){MU.cur=null;MU.el=null}},{once:true});
-    const p=el.play();if(p&&p.catch)p.catch(()=>{if(MU.el===el){MU.cur=null;MU.el=null}});
-    fade(el,lvl(),1200)}
+    const go=()=>{const p=el.play();if(p&&p.catch)p.catch(()=>{if(MU.el===el){MU.cur=null;MU.el=null}});fade(el,lvl(),1200)};
+    if(sk){/* 頭の2秒を飛ばしてから鳴らし、終わったら2秒目に戻ってくり返す */
+      el.addEventListener('ended',()=>{if(MU.el===el){el.currentTime=sk;el.play().catch(()=>{})}});
+      if(el.readyState>=1){el.currentTime=sk;go()}else el.addEventListener('loadedmetadata',()=>{if(MU.el!==el)return;try{el.currentTime=sk}catch(e){}go()},{once:true});
+    }else go()}
   setInterval(muTick,400);
   /* 自動再生が止められていたら、次に画面に触れた時に鳴らす */
   addEventListener('pointerdown',()=>{if(MU.on&&!MU.el)muTick()},true);
@@ -1867,7 +1875,7 @@ window.load3D = function (cb, fail) {
   /* 効果音（mp3）：スロットの停止ボタンなど */
   const SFX={stop1:'assets/bgm/stop1.mp3',stop2:'assets/bgm/stop2.mp3',stop3:'assets/bgm/stop3.mp3'},SFXC={};
   window.YGSfx=function(k){if(!S.sound||!SFX[k])return false;try{const base=SFXC[k]||(SFXC[k]=new Audio(SFX[k]));const a=base.cloneNode();a.volume=.9;a.play().catch(()=>{});return true}catch(e){return false}};
-  window.YGMusic={big(ms){MU.bigUntil=Date.now()+(ms||125000);muTick()},bigEnd(){MU.bigUntil=0;muTick()},now:()=>MU.cur,tick:muTick};
+  window.YGMusic={big(ms){MU.bigUntil=Date.now()+(ms||125000);muTick()},bigEnd(){MU.bigUntil=0;muTick()},now:()=>MU.cur,pos:()=>MU.el?MU.el.currentTime:null,tick:muTick};
   /* ============ 盤面連携 ============ */
   const _r=render;let lastSel='';window.render=function(){const k=S.sel?JSON.stringify(S.sel):'';if(k&&k!==lastSel)tick();lastSel=k;return _r.apply(this,arguments)};
   const sb=$('bSound'),bb=sb.cloneNode();bb.id='bBgm';bb.textContent='BGM ON';sb.after(bb);
@@ -4784,7 +4792,7 @@ const TSU = (function () {
     },
     amuse: {
       name: '7F アミューズメント', bg: 0x0c0a18, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: 11.8, z: 2, ry: -Math.PI / 2 }],
-      stations: [{ x: 4.5, z: -5.0, key: 'g:bowling', label: '🎳 ボウリング', hy: 1.6 }, { x: -1.2, z: 2.6, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -9.0, z: 1.0, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: -3.9, z: 7.0, key: 'g:crane', label: '🧸 クレーンゲーム', hy: 1.6 }, { x: 2.2, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.4, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }],
+      stations: [{ x: -2.8, z: -6.2, key: 'g:crane', label: '🧸 クレーンゲーム（奥の列）', hy: 1.6 }, { x: -1.2, z: 2.6, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -9.0, z: 1.0, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: -3.9, z: 7.0, key: 'g:crane', label: '🧸 クレーンゲーム', hy: 1.6 }, { x: 2.2, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.4, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }],
       spawn: { x: 9.5, z: 2, ry: -Math.PI / 2 }, floorY: () => 0
     },
     /* 8F ボウリング場（ほかの階より広い：36m × 30m） */
@@ -7778,7 +7786,10 @@ const TSU = (function () {
       const b = new T.Mesh(new T.CylinderGeometry(.014, .014, .012, 24), btnM()); b.rotation.x = Math.PI / 2; b.position.set(x, -.002, .108); deck.add(b);
       return { b, ring, lit: false };
     });
-    const maxBet = new T.Mesh(new T.CylinderGeometry(.013, .013, .01, 24), new T.MeshStandardMaterial({ color: 0xd9dde3, metalness: .8, roughness: .25 })); maxBet.rotation.x = Math.PI / 2; maxBet.position.set(-.2, .012, .08); deck.add(maxBet);
+    /* MAX BET ボタン：赤く光る大きめのボタンと、銀の縁・「MAX BET」の札 */
+    const maxBet = new T.Mesh(new T.CylinderGeometry(.021, .021, .012, 32), new T.MeshStandardMaterial({ color: 0xd81c28, emissive: 0xff2030, emissiveIntensity: .35, roughness: .25 })); maxBet.rotation.x = Math.PI / 2; maxBet.position.set(-.2, .014, .08); deck.add(maxBet);
+    const mbRing = new T.Mesh(new T.TorusGeometry(.023, .004, 10, 32), new T.MeshStandardMaterial({ color: 0xd9dde3, metalness: .9, roughness: .2 })); mbRing.position.set(-.2, .014, .086); deck.add(mbRing);
+    const mbLab = new T.Mesh(new T.PlaneGeometry(.06, .016), new T.MeshBasicMaterial({ transparent: true, map: canvasTex(128, 34, (x, w, h) => { x.fillStyle = '#111'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd34a'; x.font = '900 24px "Arial Black",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MAX BET', w / 2, h / 2 + 1); }) })); mbLab.position.set(-.2, .045, .081); deck.add(mbLab);
     const settle = new T.Mesh(new T.CylinderGeometry(.007, .007, .008, 16), new T.MeshStandardMaterial({ color: 0xd01818, roughness: .3 })); settle.rotation.x = Math.PI / 2; settle.position.set(-.235, -.012, .08); deck.add(settle);
     const lever = new T.Group(); lever.position.set(-.135, .0, .085); deck.add(lever);
     const lstick = new T.Mesh(new T.CylinderGeometry(.0035, .0035, .04, 10), P.silver); lstick.rotation.x = Math.PI / 2; lstick.position.z = .02; lever.add(lstick);
@@ -7844,7 +7855,7 @@ const TSU = (function () {
         <button class="yg-btn og-btn" id="ysOn">🌐 オンライン対戦</button><button class="yg-btn" id="ysClose">閉じる</button></div>
       <div class="yg-pay"><b style="font-size:13px">配当（3枚掛け・中段1ライン）</b><br>7 7 7 <b>BIG 252枚</b><br>7 7 BAR <b>REG 96枚</b><br>🔔ベル×3 <b>14枚</b>　🍇ぶどう×3 <b>7枚</b><br>左リールに🍒チェリー <b>2枚</b>　REPLAY×3 <b>再遊技</b><br>「BONUS!」ランプが光ったらボーナス確定<br><span style="opacity:.75">コインは遊び専用（購入・換金なし）</span></div>
       <div class="yg-ctl">
-        <button class="yg-btn" id="ysBet">MAX BET</button><button class="yg-btn gold" id="ysLever">レバー</button>
+        <button class="yg-btn" id="ysBet">🔴 MAX BET（B）</button><button class="yg-btn gold" id="ysLever">レバー</button>
         <button class="yg-btn yg-stop" data-s="0">STOP 1</button><button class="yg-btn yg-stop" data-s="1">STOP 2</button><button class="yg-btn yg-stop" data-s="2">STOP 3</button>
       </div>
       <div class="yg-st" id="ysSt" style="bottom:calc(70px + env(safe-area-inset-bottom,0px))">レバー（スペース）で回し、Z・X・C か STOP で止めます</div>
@@ -7951,14 +7962,16 @@ const TSU = (function () {
       if (S.replay) { S.bet = 3; M.setBet(3); return true; }
       if (S.net) { if (S.games >= 30) return false; if (S.med < 3) { say('対戦メダルがありません'); return false; } S.med -= 3; }
       else { if (!Coins.can(3) && !rescue()) { say('コインが足りません（ほかのゲームで勝つと増えます）'); return false; } Coins.spend(3); }
-      S.bet = 3; M.setBet(3); tone(880, 0, .06, .08, 'square'); tone(1320, .07, .06, .08, 'square'); leds(); return true;
+      S.bet = 3; M.setBet(3); try { window.YGSfx && YGSfx('stop1'); } catch (e) {} leds(); return true;
     }
     let leverT = 0;
     function lever() {
       AX();
       if (S.phase !== 'idle') return;
       if (S.net && S.games >= 30) return;
-      if (S.bet < 3 && !bet()) return;
+      const autoBet = S.bet < 3; if (autoBet && !bet()) return;
+      /* レバーの音（2つ目の音）。ベットと同時なら少しずらす */
+      setTimeout(() => { try { window.YGSfx && YGSfx('stop2'); } catch (e) {} }, autoBet ? 160 : 0);
       S.replay = false; S.phase = 'spin'; S.stopped = [false, false, false]; S.payout = 0; S.count++; leverT = performance.now(); try { window.YGEv && YGEv('slot'); } catch (e) {}
       M.stL[0].on(false); M.stL[1].on(false);
       /* 抽選：ボーナスを持ち越し中ならそのボーナスをそろえる */
@@ -7966,7 +7979,6 @@ const TSU = (function () {
       if (S.pending) S.flag = S.pending; else { S.flag = lotFlag(S.net ? mulberry(S.net.seed + S.games * 7919) : null); if (S.flag === 'BIG' || S.flag === 'REG') { S.pending = S.flag; S.lampAt = Math.random() < .35 ? 'lever' : 'third'; S.flag = 'X'; } }
       S.want = wantOf(S.flag);
       if (S.pending && S.lampAt === 'lever' && !S.lit) { S.lit = true; setTimeout(() => { M.setChance(true); gogo(); }, 120); }
-      tone(220, 0, .12, .12, 'sawtooth');
       M.reels.forEach((r, i) => { r.state = 'acc'; r.t0 = performance.now() + i * 30; });
       setTimeout(() => { if (S.phase === 'spin') { M.setStops(true); ovStops(true); } }, 420);
       leds();
@@ -7976,8 +7988,8 @@ const TSU = (function () {
       if (S.phase !== 'spin' || S.stopped[i]) return;
       const r = M.reels[i]; if (r.state !== 'run' && r.state !== 'acc') return;
       S.stopped[i] = true; M.stopLight(i, false); ovStop(i, false);
-      /* 押した順に 1つ目・2つ目・3つ目の音（届いた mp3） */
-      try { window.YGSfx && YGSfx('stop' + S.stopped.filter(Boolean).length); } catch (e) {}
+      /* 停止ボタンの音：3つとも同じ（最後の音） */
+      try { window.YGSfx && YGSfx('stop3'); } catch (e) {}
       /* 目標の絵柄が中段に来る位置を、今の回転の先で探す（最大1周以内に止める） */
       const want = S.want[i], cur = r.ang; let best = null;
       for (let k = 0; k < NF; k++) { if (r.strip[k] !== want) continue; let a = k * STEP; while (a < cur + STEP * 1.2) a += 2 * Math.PI; if (best == null || a < best) best = a; }
@@ -8048,6 +8060,8 @@ const TSU = (function () {
     function loop(now) {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      /* ベットしていない時は MAX BET ボタンがゆっくり点滅して知らせる */
+      if (M.maxBet) M.maxBet.material.emissiveIntensity = S.phase === 'idle' && S.bet < 3 ? .3 + .6 * (.5 + .5 * Math.sin(now / 170)) : .12;
       M.reels.forEach(r => {
         if (r.state === 'acc') { if (now >= r.t0) { r.spd = Math.min(SPD, r.spd + SPD * dt * 4); r.ang += r.spd * dt; if (r.spd >= SPD) r.state = 'run'; } }
         else if (r.state === 'run') r.ang += SPD * dt;
@@ -8360,8 +8374,58 @@ const TSU = (function () {
   @media (max-width:640px){#ygElev .view,#ygElev .ind{right:34%}#ygElev .pan{width:28%}#ygElev .pan button i{width:36px;height:36px;font-size:13px}#ygElev .pan button{font-size:10px}}
   `;
   document.head.appendChild(css3);
-  function chime() { tone(1318, 0, .7, .12, 'sine'); tone(1046, .35, .9, .12, 'sine'); }
-  function hum(on) { try { const a = AX(); if (!a) return; if (on) { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = 62; g.gain.value = 0; g.gain.linearRampToValueAtTime(.05, a.currentTime + .4); o.connect(g); g.connect(a.destination); o.start(); hum.n = { o, g }; } else if (hum.n) { const { o, g } = hum.n; g.gain.linearRampToValueAtTime(0, a.currentTime + .3); o.stop(a.currentTime + .35); hum.n = null; } } catch (e) {} }
+  /* ---------- エレベーターの音（すべて WebAudio で作る） ---------- */
+  /* 鐘のような到着音：基音＋金属っぽい倍音がゆっくり消える */
+  function bell(fr, t0, v) {
+    const a = AX(); if (!a) return; const t = a.currentTime + t0;
+    [[1, 1, 2.2], [2.0, .35, 1.2], [2.76, .22, .9], [5.4, .08, .5]].forEach(([k, gv, d]) => {
+      const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = fr * k;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * gv, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + d);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .05);
+    });
+  }
+  /* 上りは「ポーン」1回、下りは「ポーン ポーン」（日本のエレベーターと同じ合図） */
+  function chime(dir) { if (dir < 0) { bell(1046, 0, .13); bell(880, .42, .13); } else bell(1175, 0, .15); }
+  /* ノイズの素（使い回す） */
+  let nzB = null;
+  const noiseBuf = a => { if (nzB) return nzB; const n = a.sampleRate * 2, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; x[i] = l * 6; } return nzB = b; };
+  /* 扉の開閉：モーターの低いうなり＋レールをすべる音、閉まり切ると「トン」 */
+  function doorSnd(open) {
+    const a = AX(); if (!a) return; const t = a.currentTime, d = .95;
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = noiseBuf(a); s.loop = true; f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(open ? 380 : 520, t); f.frequency.linearRampToValueAtTime(open ? 620 : 300, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .15); g.gain.setValueAtTime(.16, t + d - .25); g.gain.linearRampToValueAtTime(0, t + d);
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t + d + .05);
+    const o = a.createOscillator(), og = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(95, t + d * .5); o.frequency.linearRampToValueAtTime(60, t + d);
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220; og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.035, t + .1); og.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(lp); lp.connect(og); og.connect(a.destination); o.start(t); o.stop(t + d + .05);
+    if (!open) setTimeout(() => knock(.35), d * 1000 - 40);
+  }
+  /* 走行音：巻き上げ機のうなり（加速・減速で音程が上下）＋かごを流れる風の音 */
+  function hum(on) {
+    try {
+      const a = AX(); if (!a) return; const t = a.currentTime;
+      if (on) {
+        if (hum.n) return;
+        const o = a.createOscillator(), o2 = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain();
+        o.type = 'sawtooth'; o2.type = 'sine'; o.frequency.setValueAtTime(38, t); o.frequency.linearRampToValueAtTime(64, t + 1.6); o2.frequency.setValueAtTime(76, t); o2.frequency.linearRampToValueAtTime(128, t + 1.6);
+        lp.type = 'lowpass'; lp.frequency.value = 260; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .8);
+        o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(a.destination); o.start(); o2.start();
+        const s = a.createBufferSource(), bf = a.createBiquadFilter(), wg = a.createGain(); s.buffer = noiseBuf(a); s.loop = true; bf.type = 'bandpass'; bf.frequency.value = 900; bf.Q.value = .6;
+        wg.gain.setValueAtTime(0, t); wg.gain.linearRampToValueAtTime(.05, t + 1.4); s.connect(bf); bf.connect(wg); wg.connect(a.destination); s.start();
+        hum.n = { o, o2, g, s, wg };
+      } else if (hum.n) {
+        const { o, o2, g, s, wg } = hum.n; hum.n = null;
+        o.frequency.linearRampToValueAtTime(34, t + .8); o2.frequency.linearRampToValueAtTime(68, t + .8);
+        g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .9);
+        wg.gain.cancelScheduledValues(t); wg.gain.setValueAtTime(wg.gain.value, t); wg.gain.linearRampToValueAtTime(0, t + .7);
+        setTimeout(() => { try { o.stop(); o2.stop(); s.stop(); } catch (e) {} }, 1000);
+      }
+    } catch (e) {}
+  }
+  /* 階を通るたびの小さな「ピッ」と、到着の案内（声が使える端末だけ） */
+  const passTick = () => tone(2093, 0, .06, .035, 'sine');
+  function announce(txt) { try { if (!window.speechSynthesis || localStorage.getItem('yugi-elev-voice') === '0') return; const u = new SpeechSynthesisUtterance(txt); u.lang = 'ja-JP'; u.rate = 1.05; u.pitch = 1.15; u.volume = .7; const v = speechSynthesis.getVoices().find(v => /ja/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   /* エレベーター（3D）：かごの中に自分のアバターが立ち、操作盤のボタンで行き先を選ぶ。done(行き先id or null) */
   function openElevator(from, done) {
     AX();
@@ -8429,9 +8493,49 @@ const TSU = (function () {
       drawOut(from);
       const outside = new T.Mesh(new T.PlaneGeometry(3.2, 2.4), new T.MeshBasicMaterial({ map: outT, toneMapped: false })); outside.position.set(0, 1.2, 2.4); outside.rotation.y = Math.PI; sc.add(outside);
       const shaft = new T.Mesh(new T.BoxGeometry(3.4, 3.0, 1.4), new T.MeshStandardMaterial({ color: 0x0c0c0e, side: T.BackSide, roughness: .9 })); shaft.position.set(0, 1.3, 1.75); sc.add(shaft);
+      /* ガラスの壁：操作盤と反対側の壁をガラスにして、塔の外の景色が見えるようにする */
+      const fnum = f => parseInt(f.f, 10) || 1;
+      let posF = fnum(cur0) - 1, tgtF = posF;
+      const pb = (byName['btn_' + cur0.f] || byName['car_panel'] || [])[0], gSide = pb ? -Math.sign(wpos(pb).x || 1) : 1;
+      car.traverse(o => { if (!o.isMesh || !/^car_wall_side/.test(o.name)) return; if (Math.sign(new T.Box3().setFromObject(o).getCenter(new T.Vector3()).x) === gSide) o.visible = false; });
+      const GW = 1.0 * gSide;
+      const glass = new T.Mesh(new T.PlaneGeometry(1.96, 2.3), new T.MeshPhysicalMaterial({ color: 0xe6f4fa, transparent: true, opacity: .14, roughness: .04, metalness: .1, clearcoat: 1, envMapIntensity: 2.2, side: T.DoubleSide, depthWrite: false }));
+      glass.rotation.y = -gSide * Math.PI / 2; glass.position.set(GW, 1.2, 0); glass.renderOrder = 5; sc.add(glass);
+      /* ガラスに映る光の筋（斜めのハイライト） */
+      const glintCv = document.createElement('canvas'); glintCv.width = 256; glintCv.height = 256; { const x = glintCv.getContext('2d'); const g2 = x.createLinearGradient(0, 0, 256, 256); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(.42, 'rgba(255,255,255,0)'); g2.addColorStop(.47, 'rgba(255,255,255,.35)'); g2.addColorStop(.5, 'rgba(255,255,255,.08)'); g2.addColorStop(.56, 'rgba(255,255,255,.22)'); g2.addColorStop(.6, 'rgba(255,255,255,0)'); x.fillStyle = g2; x.fillRect(0, 0, 256, 256); }
+      const glint = new T.Mesh(new T.PlaneGeometry(1.96, 2.3), new T.MeshBasicMaterial({ map: T2(glintCv), transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending }));
+      glint.rotation.copy(glass.rotation); glint.position.set(GW - gSide * .004, 1.2, 0); glint.renderOrder = 6; sc.add(glint);
+      /* ステンレスの枠（縦2本・横2本） */
+      const frM = new T.MeshStandardMaterial({ color: 0xc9ced6, metalness: 1, roughness: .22 });
+      [-.99, -.33, .33, .99].forEach(z => { const b = new T.Mesh(new T.BoxGeometry(.04, 2.36, .035), frM); b.position.set(GW, 1.2, z); sc.add(b); });
+      [.06, 2.36].forEach(y => { const b = new T.Mesh(new T.BoxGeometry(.05, .05, 2.0), frM); b.position.set(GW, y, 0); sc.add(b); });
+      /* 外の景色：夜の街（下から地上・街の灯り・空）を縦長の絵にして、階に合わせて上下に流す */
+      const skyCv = document.createElement('canvas'); skyCv.width = 1024; skyCv.height = 4096;
+      { const x = skyCv.getContext('2d'), W = 1024, H = 4096, rnd = (() => { let q = 77; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();
+        const g2 = x.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, '#070a1e'); g2.addColorStop(.45, '#16163e'); g2.addColorStop(.72, '#3a2450'); g2.addColorStop(.86, '#8a4a5a'); g2.addColorStop(1, '#1a1420'); x.fillStyle = g2; x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(255,255,255,${.2 + rnd() * .7})`; const r = rnd() * 1.6 + .3; x.beginPath(); x.arc(rnd() * W, rnd() * H * .6, r, 0, 7); x.fill(); }
+        x.fillStyle = '#fff6d8'; x.shadowColor = '#fff2c0'; x.shadowBlur = 40; x.beginPath(); x.arc(W * .78, H * .18, 46, 0, 7); x.fill(); x.shadowBlur = 0;
+        /* 遠いビル → 近いビル（窓の灯り） */
+        [[.80, '#141830', .5], [.86, '#0e1124', .8], [.92, '#090b18', 1]].forEach(([base, col, k]) => {
+          let bx = -20; while (bx < W) { const bw = 40 + rnd() * 110 * k, bh = (120 + rnd() * 520) * k, by = H * base - bh + (1 - base) * H * .3; x.fillStyle = col; x.fillRect(bx, by, bw, H - by);
+            for (let wy = by + 10; wy < H - 20; wy += 14 + k * 4) for (let wx = bx + 6; wx < bx + bw - 8; wx += 10 + k * 4) if (rnd() < .42) { x.fillStyle = rnd() < .8 ? `rgba(255,${200 + rnd() * 40 | 0},${120 + rnd() * 60 | 0},${.45 + rnd() * .5})` : 'rgba(170,220,255,.7)'; x.fillRect(wx, wy, 4 + k * 2, 5 + k * 2); }
+            if (rnd() < .3) { x.fillStyle = '#ff3030'; x.beginPath(); x.arc(bx + bw / 2, by - 6, 3, 0, 7); x.fill(); }
+            bx += bw + rnd() * 14; } });
+        /* 地上：道路と車のライト */
+        x.fillStyle = '#05050a'; x.fillRect(0, H * .965, W, H * .035);
+        for (let i = 0; i < 90; i++) { x.fillStyle = rnd() < .5 ? 'rgba(255,240,200,.9)' : 'rgba(255,60,60,.85)'; x.fillRect(rnd() * W, H * (.972 + rnd() * .02), 10, 3); } }
+      const skyT = T2(skyCv); skyT.wrapS = T.ClampToEdgeWrapping; skyT.repeat.set(1, .34);
+      const sky = new T.Mesh(new T.PlaneGeometry(14, 10), new T.MeshBasicMaterial({ map: skyT, toneMapped: false }));
+      sky.rotation.y = -gSide * Math.PI / 2; sky.position.set(gSide * 5.5, 1.4, 0); sc.add(sky);
+      /* 塔の外壁の床スラブ（各階ごとに横切って、上下の動きが分かる） */
+      const slabs = new T.Group(); sc.add(slabs);
+      const slabM = new T.MeshStandardMaterial({ color: 0x2a2c33, roughness: .7, metalness: .2 }), stripM = new T.MeshBasicMaterial({ color: 0xffe2a8, toneMapped: false });
+      for (let k = -2; k <= 2; k++) { const sl = new T.Mesh(new T.BoxGeometry(.3, .26, 7), slabM); sl.position.set(gSide * 2.3, k * 3.2, 0); slabs.add(sl); const st = new T.Mesh(new T.BoxGeometry(.02, .025, 7), stripM); st.position.set(gSide * 2.14, k * 3.2 + .14, 0); slabs.add(st); }
+      const setView = () => { skyT.offset.y = .02 + (posF / 7) * .6; slabs.position.y = -.25 - ((posF * 3.2) % 3.2 + 3.2) % 3.2 + 1.6; };
+      setView();
       /* 自分のアバター（扉の方を向いて立つ） */
       let me = null;
-      try { const a = JSON.parse(localStorage.getItem('shogi-avatar-v1') || 'null'); if (window.HeroVRM && HeroVRM.ready()) { me = HeroVRM.create(a && a.look ? a.look : { orig: true }); me.g.position.set(.42, 0, -.05); sc.add(me.g); } } catch (e) { me = null; }
+      try { const a = JSON.parse(localStorage.getItem('shogi-avatar-v1') || 'null'); if (window.HeroVRM && HeroVRM.ready()) { me = HeroVRM.create(a && a.look ? a.look : { orig: true }); me.g.position.set(-.5, 0, -.2); sc.add(me.g); } } catch (e) { me = null; }
       /* 扉の開閉 */
       let doorK = 1, doorTo = 1;
       const setDoor = () => doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * .56 * ease(doorK); });
@@ -8443,13 +8547,13 @@ const TSU = (function () {
         if (tgt.f === cur0.f) { say('ここは ' + tgt.f + ' です。ほかの階を選ぶか「降りる」を押してください'); return; }
         busy = true; chosen = tgt; lit(id); tick(); say(tgt.f + '「' + tgt.name + '」へ向かいます');
         ov.querySelectorAll('#yeB button').forEach(b => b.disabled = true);
-        doorTo = 0;
+        doorTo = 0; doorSnd(false);
         const a = FLOORS.indexOf(cur0), z = FLOORS.indexOf(tgt), dir = z < a ? 1 : -1;   // FLOORS は上の階から並ぶ
         setTimeout(() => {
           hum(true); moving = dir; let i = a;
           const step = () => {
             if (!alive) return;
-            i -= dir; drawDisp(FLOORS[i].f, dir > 0 ? '▲' : '▼'); ov.querySelector('#yeF').textContent = FLOORS[i].f + '　' + FLOORS[i].name;
+            i -= dir; tgtF = fnum(FLOORS[i]) - 1; passTick(); drawDisp(FLOORS[i].f, dir > 0 ? '▲' : '▼'); ov.querySelector('#yeF').textContent = FLOORS[i].f + '　' + FLOORS[i].name;
             if (i === z) setTimeout(arrive, 700); else setTimeout(step, 1000);
           };
           setTimeout(step, 900);
@@ -8457,9 +8561,11 @@ const TSU = (function () {
       };
       let moving = 0, moveT0 = 0;
       function arrive() {
-        if (!alive) return; moving = 0; hum(false); chime(); drawDisp(chosen.f); drawOut(chosen.id); lit(null);
-        say(chosen.f + '「' + chosen.name + '」に着きました'); doorTo = 1;
-        setTimeout(() => finish(chosen.id), 1700);
+        if (!alive) return; const d0 = moving; moving = 0; hum(false); chime(d0 > 0 ? 1 : -1); drawDisp(chosen.f); drawOut(chosen.id); lit(null);
+        say(chosen.f + '「' + chosen.name + '」に着きました');
+        setTimeout(() => announce(chosen.f.replace('F', '階') + '、' + chosen.name + 'です'), 500);
+        setTimeout(() => { if (!alive) return; doorTo = 1; doorSnd(true); }, 650);
+        setTimeout(() => finish(chosen.id), 2600);
       }
       /* 描画 */
       let last = 0, mx = 0, my = 0;
@@ -8467,8 +8573,10 @@ const TSU = (function () {
       function loop(now) {
         raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
         doorK += Math.sign(doorTo - doorK) * Math.min(Math.abs(doorTo - doorK), dt / .9); setDoor();
+        /* 外の景色を今の高さへなめらかに */
+        { const dF = tgtF - posF; posF += Math.sign(dF) * Math.min(Math.abs(dF), dt * Math.min(1.1, .25 + Math.abs(dF) * 1.6)); setView(); }
         const bob = moving ? Math.sin(now / 90) * .004 + Math.sin(now / 37) * .0015 : 0;
-        cam.position.set(.1 + mx * .1, 1.7 + bob - my * .05, -.9); cam.lookAt(-.28 + mx * .15, 1.12 + bob, 1.2);
+        cam.position.set(-.1 + mx * .1, 1.66 + bob - my * .05, -.94); cam.lookAt(.32 + mx * .15, 1.15 + bob, 1.2);
         if (me) HeroVRM.pose(me, false, 0, now / 1000);
         R.render(sc, cam);
       }
@@ -10453,7 +10561,7 @@ const TSU = (function () {
      ====================================================================== */
   const PINS = [[0, 0], [-.5, 1], [.5, 1], [-1, 2], [0, 2], [1, 2], [-1.5, 3], [-.5, 3], [.5, 3], [1.5, 3]];
   YGGames.bowling = () => launchGame('bw', P => {
-    const G = gameShell({ id: 'bw', title: 'BOWLING', fov: 50, bg: 0x08070a, fogNear: 14, fogFar: 40, hemi: .5, help: '①左右に動かして立つ位置を決めてクリック<br>②ゆれる矢印で投げる向きを決めてクリック<br>③ゆれるメーターで回転（左右にカーブ）を決めてクリック<br>10フレームで合計点を競います。ストライクやスペアは次の投球の点が加算されます。点数に応じてコインがもらえます。', onOpen: () => { if (!started) newGame(); } });
+    const G = gameShell({ id: 'bw', title: 'BOWLING', fov: 50, bg: 0x08070a, fogNear: 14, fogFar: 40, hemi: .5, help: '<b>投げ方は3ステップ</b>（クリック・タップ・スペースキーで決定）<br>① <b>立ち位置</b>：マウス（指）を左右に動かす／← → キー<br>② <b>向き</b>：レーンの上の緑の線（球の通り道）が左右にゆれます。ピンの真ん中（1番ピン）に向いた瞬間に決定<br>③ <b>回転</b>：メーターがゆれます。左で左カーブ、右で右カーブ、真ん中でまっすぐ。線の曲がり方を見て決定<br>コツ：1番ピンの少し右（または左）に当てるとストライクが出やすい。<br>10フレームで合計点を競います。ストライク・スペアは次の投球の点が加算されます。点数に応じてコインがもらえます。', onOpen: () => { if (!started) newGame(); } });
     const T = G.T, sc = G.sc;
     const LEN = 18.29, LW = 1.05, PS = .3048, PIN0 = -LEN;
     /* 8F のボウリング場をそのまま周りに建てる（自分のレーンだけゲーム用に入れ替える） */
@@ -10519,7 +10627,9 @@ const TSU = (function () {
     })();
     /* ピン・ボール */
     const pins = PINS.map(([cx, r]) => { const m = P.get('bowling_pin'); sc.add(m); return { m, x0: cx * PS, z0: PIN0 + r * PS * .866 * -1, x: 0, z: 0, vx: 0, vz: 0, down: false, tilt: 0, tdir: 0, gone: false }; });
-    const ball = P.get('bowling_ball'); sc.add(ball);
+    /* 球は中心で回す（模型の原点は球の底なので、そのまま回すと床にめり込む） */
+    const centerBall = m => { const r = new T.Group(); m.position.y = -.108; r.add(m); return r; };
+    const ball = centerBall(P.get('bowling_ball')); ball.traverse(o => { if (o.isMesh) o.castShadow = true; }); sc.add(ball);
     const BRAD = .108, PR = .06;
     let net = null, frames = [], cur = { f: 0, r: [] }, phase = 'pos', bx = 0, angle = 0, spin = 0, b = null, started = false, settleT = 0;
     const hudEl = document.createElement('div'); hudEl.style.cssText = 'position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2;display:flex;gap:2px;font:600 12px var(--jp-ui);'; G.ov.appendChild(hudEl);
@@ -10626,7 +10736,7 @@ const TSU = (function () {
       const lane = laneOfSeat(seat), X = (lane - MYLANE) * PITCH8;
       if (HALL) HALL.children.forEach(o => { if (o.userData.lane === lane) o.traverse(m => { if (m.name === 'bowling_pin') m.visible = false; }); });
       const pinsO = PINS.map(([cx, r]) => { const m = P.get('bowling_pin'); m.position.set(X + cx * PS, 0, PIN0 - r * PS * .866); sc.add(m); return { m, down: false, gone: false, tilt: 0, tdir: 0 }; });
-      const bl = P.get('bowling_ball'); bl.traverse(m => { if (m.isMesh && /ball/.test(m.material.name || '')) { m.material = m.material.clone(); m.material.color.setHex([0xe8322a, 0x2ab86a, 0xff8a1a][Object.keys(OPP).length % 3]); } }); bl.visible = false; sc.add(bl);
+      const bl = centerBall(P.get('bowling_ball')); bl.traverse(m => { if (m.isMesh && /ball/.test(m.material.name || '')) { m.material = m.material.clone(); m.material.color.setHex([0xe8322a, 0x2ab86a, 0xff8a1a][Object.keys(OPP).length % 3]); } }); bl.visible = false; sc.add(bl);
       return (OPP[seat] = { seat, lane, X, pins: pinsO, ball: bl, q: [], anim: null });
     }
     function oppThrow(seat, m) { const R = oppRig(seat); R.q.push(m); }
@@ -10635,7 +10745,7 @@ const TSU = (function () {
         if (!R.anim && R.q.length) { const m = R.q.shift(); R.anim = { m, t0: now, hit: false, swept: false }; R.ball.visible = true; }
         R.pins.forEach(p => { if (p.gone) return; if (p.down) p.tilt = Math.min(Math.PI / 2, p.tilt + dt * 6); p.m.rotation.set(Math.cos(p.tdir) * -p.tilt, 0, Math.sin(p.tdir) * p.tilt); });
         const A = R.anim; if (!A) return; const t = (now - A.t0) / 1000, m = A.m, dur = 2.3;
-        if (t < dur) { const k = t / dur, z = .3 + (PIN0 - .3) * k, curve = (m.spin || 0) * .25 * Math.max(0, (k - .55) / .45) ** 2; let x = R.X + (m.bx || 0) + Math.sin(m.ang || 0) * (.3 - z) + curve; if (m.gut) x = R.X + Math.sign((m.bx || 0) + .01) * (LW / 2 + .1) * Math.min(1, k * 3); R.ball.position.set(x, m.gut ? -.06 : 0, z); R.ball.rotation.x -= dt * 8.2 / BRAD; }
+        if (t < dur) { const k = t / dur, z = .3 + (PIN0 - .3) * k, curve = (m.spin || 0) * .25 * Math.max(0, (k - .55) / .45) ** 2; let x = R.X + (m.bx || 0) + Math.sin(m.ang || 0) * (.3 - z) + curve; if (m.gut) x = R.X + Math.sign((m.bx || 0) + .01) * (LW / 2 + .1) * Math.min(1, k * 3); R.ball.position.set(x, m.gut ? .048 : .108, z); R.ball.rotation.x -= dt * 8.2 / BRAD; }
         else if (!A.hit) { A.hit = true; R.ball.visible = false; (m.down || []).forEach(i => { const p = R.pins[i]; if (p && !p.gone) { p.down = true; p.tdir = Math.random() * Math.PI * 2; } }); if ((m.down || []).length) knock(.25); }
         if (t > dur + 1.4 && !A.swept) { A.swept = true; R.pins.forEach(p => { if (p.down) { p.gone = true; p.m.visible = false; } }); if (m.reset) R.pins.forEach(p => { p.down = false; p.gone = false; p.tilt = 0; p.m.visible = true; p.m.rotation.set(0, 0, 0); }); R.anim = null; }
         if (m.frames && A.hit && !A.rowSet) { A.rowSet = true; const sq = R.seat, row = BW.rows[sq] || (BW.rows[sq] = { seat: sq, name: net ? net.name(+sq) : 'ボット', bot: !!(net && net.player(+sq) && net.player(+sq).bot) }); row.frames = m.frames; row.cur = m.done ? -1 : Math.min(9, m.frames.length - (m.fin ? 0 : 1)); BW.dirty = true; }
@@ -10657,14 +10767,46 @@ const TSU = (function () {
     }
     function resetPins(all) { pins.forEach(p => { if (all || !p.down) { p.x = p.x0; p.z = p.z0; p.vx = p.vz = 0; } if (all) { p.down = false; p.gone = false; p.tilt = 0; } p.m.visible = !p.gone && (all || !p.down); if (p.down && !all) { p.gone = true; p.m.visible = false; } p.m.rotation.set(0, 0, 0); p.m.position.set(p.x, 0, p.z); }); }
     function newGame() { started = true; frames = []; cur = { f: 0, r: [] }; resetPins(true); BW.standing.fill(true); BW.msg = null; BW.speed = 0; if (!net) { BW.rows = {}; } Object.keys(BOT).forEach(k => delete BOT[k]); BW.dirty = true; ready(); G.ctl(net ? [] : [{ t: '最初から', f: newGame }]); if (net) net.score(0, '0点 1F', false); }
-    function ready() { phase = 'pos'; b = { x: bx, z: .3, vx: 0, vz: 0, rolling: false, gut: false }; ball.position.set(bx, 0, .3); ball.visible = true; drawHud(); G.say(`第${cur.f + 1}フレーム ${cur.r.length + 1}投目　左右に動かして立ち位置を決めてクリック`); }
+    function ready() { phase = 'pos'; b = { x: bx, z: .3, vx: 0, vz: 0, rolling: false, gut: false }; ball.position.set(bx, .108, .3); ball.rotation.set(0, 0, 0); ball.visible = true; drawHud(); G.say(`第${cur.f + 1}フレーム ${cur.r.length + 1}投目`); }
     G.cv.addEventListener('pointermove', e => { if (phase === 'pos') { const n = G.ndc(e); bx = Math.max(-.42, Math.min(.42, n.x * .55)); ball.position.x = bx; b.x = bx; } });
-    G.cv.addEventListener('pointerdown', () => {
-      if (!started) return; AX();
-      if (phase === 'pos') { phase = 'aim'; G.say('ゆれる矢印で向きを決めてクリック'); }
-      else if (phase === 'aim') { phase = 'spin'; G.say('回転を決めてクリック（左右にカーブします）'); }
-      else if (phase === 'spin') { phase = 'roll'; const sp = 8.2; b.vx = Math.sin(angle) * sp; b.vz = -Math.cos(angle) * sp; b.spin = spin; b.rolling = true; tone(110, 0, 1.6, .08, 'sine'); G.say(''); BW.speed = sp * 3.6 * (.96 + Math.random() * .08) + Math.abs(spin) * .6; BW.hook = spin; BW.rel = { bx, ang: angle, spin }; }
+    /* ===== 操作の案内（いまどのステップか・何をすればいいか）と、球の通り道の予想線 ===== */
+    const guide = document.createElement('div'); guide.className = 'bwg'; G.ov.appendChild(guide);
+    const GTXT = { pos: ['① 立ち位置', 'マウス（指）を左右に動かして立つ位置を決め、クリック／タップ（← → キーとスペースでもOK）'], aim: ['② 向き', '緑の線（球の通り道）が左右にゆれます。ピンの真ん中に向いた瞬間にクリック'], spin: ['③ 回転', 'メーターがゆれます。左＝左カーブ、右＝右カーブ、真ん中＝まっすぐ。線の曲がりを見てクリック'] };
+    let gShown = '';
+    function guideDraw() {
+      const show = started && GTXT[phase] ? phase : '';
+      if (show === gShown) return; gShown = show; guide.hidden = !show; if (!show) return;
+      guide.innerHTML = `<div class="st">${['pos', 'aim', 'spin'].map(k => `<span class="${k === phase ? 'on' : (['pos', 'aim', 'spin'].indexOf(k) < ['pos', 'aim', 'spin'].indexOf(phase) ? 'ok' : '')}">${GTXT[k][0]}</span>`).join('<i>›</i>')}</div><p>${GTXT[phase][1]}</p>`;
+    }
+    { const css = document.createElement('style'); css.textContent = `.bwg{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;width:min(560px,94vw);padding:10px 14px;border-radius:14px;background:rgba(10,24,56,.82);border:1px solid rgba(90,200,255,.5);color:#fff;text-align:center;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+      .bwg .st{display:flex;justify-content:center;align-items:center;gap:6px;font:800 14px var(--jp-ui)}.bwg .st span{padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.1);opacity:.6}.bwg .st span.on{background:#ffd23a;color:#1a2a4a;opacity:1;transform:scale(1.08)}.bwg .st span.ok{opacity:.9;background:rgba(90,240,160,.3)}.bwg .st i{opacity:.5;font-style:normal}
+      .bwg p{margin:6px 0 0;font:600 13px/1.5 var(--jp-ui)}
+      .bwm-l{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom,0px));width:260px;display:flex;justify-content:space-between;font:700 11px var(--jp-ui);color:#fff;text-shadow:0 1px 3px #000;z-index:2;pointer-events:none}`; document.head.appendChild(css); }
+    const mLab = document.createElement('div'); mLab.className = 'bwm-l'; G.ov.appendChild(mLab);
+    const dots = [], dotG = new T.CircleGeometry(.04, 14), dotM = new T.MeshBasicMaterial({ color: 0x18ff7a, transparent: true, opacity: .95, depthWrite: false, toneMapped: false }), dotR = new T.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: .95, depthWrite: false, toneMapped: false });
+    for (let i = 0; i < 40; i++) { const d = new T.Mesh(dotG, dotM); d.rotation.x = -Math.PI / 2; d.renderOrder = 3; sc.add(d); dots.push(d); }
+    function pathPreview(sp) {
+      let x = bx, z = .3, vx = Math.sin(angle) * 8.2, vz = -Math.cos(angle) * 8.2, k = 0, gut = false; const step = .012;
+      for (let i = 0; i < 900 && k < dots.length; i++) {
+        if (z < -LEN * .55) vx += sp * 2.4 * step; x += vx * step; z += vz * step;
+        if (Math.abs(x) > LW / 2) gut = true;
+        if (i % 7 === 0) { const d = dots[k++]; d.visible = true; d.position.set(gut ? Math.sign(x) * (LW / 2 + .1) : x, .016, z); d.material = gut ? dotR : dotM; d.scale.setScalar(1 + k / dots.length * 1.6); }
+        if (z < PIN0 + .2) break;
+      }
+      for (; k < dots.length; k++) dots[k].visible = false;
+    }
+    addEventListener('keydown', e => {
+      if (G.ov.hidden || !started) return;
+      if (phase === 'pos' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { bx = Math.max(-.42, Math.min(.42, bx + (e.key === 'ArrowLeft' ? -.03 : .03))); ball.position.x = bx; b.x = bx; e.preventDefault(); }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); decide(); }
     });
+    G.cv.addEventListener('pointerdown', () => decide());
+    function decide() {
+      if (!started) return; AX();
+      if (phase === 'pos') { phase = 'aim'; G.say(''); }
+      else if (phase === 'aim') { phase = 'spin'; G.say(''); }
+      else if (phase === 'spin') { phase = 'roll'; dots.forEach(d => { d.visible = false; }); const sp = 8.2; b.vx = Math.sin(angle) * sp; b.vz = -Math.cos(angle) * sp; b.spin = spin; b.rolling = true; tone(110, 0, 1.6, .08, 'sine'); G.say(''); BW.speed = sp * 3.6 * (.96 + Math.random() * .08) + Math.abs(spin) * .6; BW.hook = spin; BW.rel = { bx, ang: angle, spin }; }
+    }
     const arrow = new T.Mesh(new T.ConeGeometry(.04, .25, 12), new T.MeshBasicMaterial({ color: 0x40ff90, transparent: true, opacity: .8 })); arrow.rotation.x = -Math.PI / 2; sc.add(arrow);
     const meter = document.createElement('div'); meter.style.cssText = 'position:absolute;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:260px;height:14px;border-radius:7px;background:linear-gradient(90deg,#3a7bff,#ffffff,#ff3a5a);z-index:2;display:none'; meter.innerHTML = '<i style="position:absolute;top:-4px;width:4px;height:22px;background:#111;border:1px solid #fff;left:50%"></i>'; G.ov.appendChild(meter);
     function physics(dt) {
@@ -10716,10 +10858,13 @@ const TSU = (function () {
     window.__bw = () => ({ phase, BW, frames, cur, mon: (() => { const v = monLook(); return v && v.toArray().map(x => +x.toFixed(2)); })(), mons: HALL && HALL.userData.monitors ? Object.keys(HALL.userData.monitors).map(k => k + ':' + HALL.userData.monitors[k].getWorldPosition(new T.Vector3()).toArray().map(x => x.toFixed(2)).join(',')) : null, opp: Object.keys(OPP).map(k => ({ seat: k, q: OPP[k].q.length, anim: !!OPP[k].anim, down: OPP[k].pins.filter(p => p.down || p.gone).length })) });   /* 動作確認用 */
     G.frame((dt, now) => {
       const t = now / 1000;
-      if (phase === 'aim') angle = Math.sin(t * 2.2) * .045;
-      if (phase === 'spin') { spin = Math.sin(t * 2.6); meter.style.display = ''; meter.querySelector('i').style.left = (50 + spin * 48) + '%'; } else meter.style.display = 'none';
+      if (phase === 'pos') { angle = 0; spin = 0; }
+      if (phase === 'aim') { angle = Math.sin(t * 1.6) * .045; spin = 0; }
+      if (phase === 'aim' || phase === 'spin') { if (phase === 'spin') spin = Math.sin(t * 2.0); const v = phase === 'aim' ? angle / .045 : spin; meter.style.display = ''; mLab.hidden = false; meter.querySelector('i').style.left = (50 + v * 48) + '%'; meter.style.background = phase === 'aim' ? 'linear-gradient(90deg,#ffd23a,#30e080 45%,#30e080 55%,#ffd23a)' : 'linear-gradient(90deg,#3a7bff,#ffffff,#ff3a5a)'; const lb = phase === 'aim' ? ['← 左向き', 'まっすぐ', '右向き →'] : ['↶ 左カーブ', 'まっすぐ', '右カーブ ↷']; if (mLab.dataset.k !== phase) { mLab.dataset.k = phase; mLab.innerHTML = lb.map(x => `<span>${x}</span>`).join(''); } } else { meter.style.display = 'none'; mLab.hidden = true; }
+      if (phase === 'pos' || phase === 'aim' || phase === 'spin') pathPreview(spin); else if (dots[0].visible) dots.forEach(d => { d.visible = false; });
+      guideDraw();
       arrow.visible = phase === 'pos' || phase === 'aim' || phase === 'spin'; arrow.position.set(bx + Math.sin(angle) * .6, .02, .3 - Math.cos(angle) * .6); arrow.rotation.z = -angle;
-      if (phase === 'roll') { for (let s = 0; s < 6; s++) physics(dt / 6); if (b.rolling) { ball.position.set(b.x, b.gut ? -.06 : 0, b.z); ball.rotation.x -= b.vz * dt / BRAD; } if (!b.rolling && performance.now() - settleT > 2200) { phase = 'wait'; afterRoll(); } }
+      if (phase === 'roll') { for (let s = 0; s < 6; s++) physics(dt / 6); if (b.rolling) { ball.position.set(b.x, b.gut ? .048 : .108, b.z); ball.rotation.x += b.vz * dt / BRAD; } if (!b.rolling && performance.now() - settleT > 2200) { phase = 'wait'; afterRoll(); } }
       pins.forEach(p => { if (p.gone) return; if (p.down) p.tilt = Math.min(Math.PI / 2, p.tilt + dt * 6); p.m.position.set(p.x, 0, p.z); p.m.rotation.set(Math.cos(p.tdir) * -p.tilt, 0, Math.sin(p.tdir) * p.tilt); });
       /* カメラ：投げる前は後ろから、転がると追いかけ、ピンの手前で止まる */
       oppTick(dt, now);
@@ -10878,17 +11023,10 @@ const TSU = (function () {
     wallsAndCeiling(T, g, { wallTex: patternTex(T, 256, 256, [10, 2], (x, w, h) => { const gg = x.createLinearGradient(0, 0, 0, h); gg.addColorStop(0, '#1a1040'); gg.addColorStop(1, '#2a0b3a'); x.fillStyle = gg; x.fillRect(0, 0, w, h); }), wain: 0x0a0818, trim: 0x3ad0ff, trimMetal: .5, ceil: 0x0c0a18 });
     for (let x = -9; x <= 9; x += 3) { const p = new T.Mesh(new T.BoxGeometry(2, .04, .1), new T.MeshBasicMaterial({ color: x % 2 ? 0xff3aa0 : 0x3ad0ff })); p.position.set(x, 4.15, 0); g.add(p); }
     [[-6, 2], [4, 2], [-2, -5]].forEach(p => { const l = new T.PointLight(0xffffff, .7, 14, 1.6); l.position.set(p[0], 3.6, p[1]); g.add(l); });
-    /* ボウリング（奥の壁ぞいに2レーン：x 方向に転がす） */
-    const laneT = patternTex(T, 1024, 128, [1, 1], (x, w, h) => { for (let i = 0; i < 16; i++) { const c = 205 + Math.random() * 25; x.fillStyle = `rgb(${c},${c * .78},${c * .52})`; x.fillRect(0, i * h / 16, w, h / 16 + 1); } [.2, .25, .3].forEach(k => { x.fillStyle = '#3a2410'; for (let j = 0; j < 5; j++) { x.beginPath(); x.moveTo(w * k, 20 + j * 22); x.lineTo(w * k - 14, 14 + j * 22); x.lineTo(w * k - 14, 26 + j * 22); x.fill(); } }); });
-    [-7.6, -6.2].forEach((z, li) => {
-      const lane = new T.Mesh(new T.PlaneGeometry(16, 1.05), new T.MeshPhysicalMaterial({ map: laneT, roughness: .2, clearcoat: .8 })); lane.rotation.x = -Math.PI / 2; lane.rotation.z = Math.PI; lane.position.set(-2, .005, z); g.add(lane);
-      [-1, 1].forEach(s => { const gt = new T.Mesh(new T.BoxGeometry(16, .02, .22), new T.MeshStandardMaterial({ color: 0x2a2a30, metalness: .6, roughness: .35 })); gt.position.set(-2, .0, z + s * .64); g.add(gt); });
-      for (let k = 0; k < 10; k++) { const [cx, rr] = PINS[k]; place(g, 'bowling_pin', -9.6 - rr * .264, 0, z + cx * .3048, 0, 1); }
-      place(g, 'bowling_ball', 5.4, 0, z + .1, 0, 1);
-      place(g, 'ball_return', 6.3, 0, z + .7, Math.PI / 2, 1);
-    });
-    const mask = neonSign(T, g, 'JISSEN BOWL', '#ff3aa0', -10.2, 2.2, -6.9, Math.PI / 2, 2.8, .7);
-    box(-2, -6.9, 8.6, 1.4);
+    /* 奥の壁ぞい：クレーンゲームの列（ボウリングは 8F に移ったので、ここはクレーンゲーム） */
+    [-8.4, -5.6, -2.8, 0, 2.8].forEach((x, k) => { place(g, 'crane_machine', x, 0, -7.7, 0, 1); box(x, -7.7, .55, .55); glow(x, 2.3, -7.4, 1.6, [0xff3aa0, 0x3ad0ff, 0xffd34a][k % 3], .35); });
+    const mask = neonSign(T, g, 'UFO CATCHER', '#3ad0ff', -2.8, 3.0, -8.9, 0, 4.2, .8);
+    neonSign(T, g, '🎳 BOWLING → 8F', '#ffd34a', 5.6, 2.6, -8.9, 0, 3.0, .6);
     /* ビリヤード2台（吊り下げ照明つき） */
     [[-4, 2.6], [1.6, 2.6]].forEach(p => { place(g, 'pool_table', p[0], 0, p[1], 0, 1); box(p[0], p[1], 1.35, .8); const sh = new T.Mesh(new T.BoxGeometry(1.6, .14, .32), new T.MeshStandardMaterial({ color: 0x1f5a3a, roughness: .5 })); sh.position.set(p[0], 1.85, p[1]); g.add(sh); const lm = new T.Mesh(new T.BoxGeometry(1.5, .02, .26), new T.MeshBasicMaterial({ color: 0xfff6e0 })); lm.position.set(p[0], 1.78, p[1]); g.add(lm); });
     /* ダーツ（左の壁ぞいに3台） */
