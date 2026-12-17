@@ -7659,8 +7659,8 @@ const TSU = (function () {
   function starBurst(x, cx, cy, r, n, col) { x.save(); x.fillStyle = col; x.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n - Math.PI / 2, rr = i % 2 ? r * .38 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); x.restore(); }
   /* 台ごとの配色（オリジナルの機種「LUCKY STAR」） */
   const THEMES = [
-    { main: '#9e0f1c', deep: '#4a0509', acc: '#f2c14e', lamp: 0xff2a2a, name: 'LUCKY STAR' },
-    { main: '#0f3e8e', deep: '#06183a', acc: '#ffd34a', lamp: 0x2a7bff, name: 'LUCKY STAR BLUE' },
+    { main: '#9e0f1c', deep: '#4a0509', acc: '#f2c14e', lamp: 0xff2a2a, name: '野獣先輩', panelImage: 'assets/slot_beast_top.jpg', jackpotVideo: 'assets/slot_jackpot_beast.mp4' },
+    { main: '#0f3e8e', deep: '#06183a', acc: '#ffd34a', lamp: 0x2a7bff, name: 'クレヨンしんちゃん', panelImage: 'assets/slot_shinchan_top.jpg', jackpotVideo: 'assets/slot_jackpot_shinchan.mp4' },
     { main: '#6a1a8e', deep: '#2a0638', acc: '#ffcf5a', lamp: 0xc04aff, name: 'LUCKY STAR PURPLE' }
   ];
   function topArt(th) {
@@ -7775,7 +7775,10 @@ const TSU = (function () {
     box(.07, .06, .06, P.grill, -.22, .815, -.005); box(.07, .06, .06, P.grill, .22, .815, -.005);
     /* 上パネル */
     box(W - .02, .14, .02, P.silver, 0, .72, -.014);
-    plane(.48, .12, new T.MeshBasicMaterial({ map: cachedT('top' + th.name, () => topArt(th)), toneMapped: false }), 0, .72, -.003);
+    const topMap = th.panelImage
+      ? (() => { const tx = new T.TextureLoader().load(th.panelImage); tx.encoding = T.sRGBEncoding; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; return tx; })()
+      : cachedT('top' + th.name, () => topArt(th));
+    plane(.48, .12, new T.MeshBasicMaterial({ map: topMap, toneMapped: false }), 0, .72, -.003);
     /* リールパネル（窓は透明） */
     const yP = .53, hP = .22;
     box(W - .02, hP + .02, .02, P.black, 0, yP, -.06);
@@ -8080,7 +8083,9 @@ const TSU = (function () {
     let flashUntil = 0;
     function fanfare(big) { flashUntil = performance.now() + (big ? 6000 : 3500); const n = big ? [523, 659, 784, 1047, 784, 1047, 1319, 1568] : [523, 659, 784, 1047]; n.forEach((f, i) => tone(f, i * .14, .3, .16)); burst(big ? 70 : 30); }
     function jackpotVideo() {
-      const v = document.createElement('video'); v.src = 'assets/slot_jackpot.mp4'; v.playsInline = true; v.autoplay = true;
+      const v = document.createElement('video');
+      v.src = M.th.jackpotVideo || 'assets/slot_jackpot_beast.mp4';
+      v.playsInline = true; v.autoplay = true; v.muted = false;
       const w = document.createElement('div'); w.className = 'yg-vid'; w.appendChild(v);
       v.onerror = () => w.remove(); v.onended = () => w.remove(); w.onclick = () => w.remove();
       v.addEventListener('loadeddata', () => ov.appendChild(w), { once: true });
