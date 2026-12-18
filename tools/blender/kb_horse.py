@@ -117,7 +117,7 @@ def tubeW(name, pts, r, m, res=2, taper=None):
     for p in o.data.polygons: p.use_smooth = True
     return o
 
-H = empty('kb_horse')
+H = empty('kb_horse_lo')
 # ======================== 胴体（後ろから前へ断面をつなぐ） ========================
 def bsec(y, top, bot, w): return ((0, y, (top + bot) / 2), w, (top - bot) / 2)
 body = loft('kb_body', [bsec(-1.0, 1.37, 1.23, .07), bsec(-.93, 1.5, 1.1, .17), bsec(-.78, 1.58, 1.03, .245), bsec(-.58, 1.61, 1.01, .27),

@@ -88,6 +88,23 @@ for i in range(NR):
         bx('seatb', .44, .38, .05, x, y0 + .62, z - .14, m, 0, rx=math.radians(-12))
         bx('seatleg', .05, .38, .05, x, y0 + .19, z, STD, 0) if int(x * 2) % 2 == 0 else None
         x += seat_w
+# 観客（ところどころ座っている人。体と頭だけの簡単な形）
+import random as _r
+_r.seed(11)
+CLOTHES = [pmat('ke_cl' + str(i), srgb(c), .8) for i, c in enumerate(['2a3a6a', 'c83a2a', 'e8e2d0', '3a6a3a', 'f2c040', '1a1a1a', '8a5a9a', '4a8ac8'])]
+SKINM = pmat('ke_skin', srgb('d8a888'), .6); HAIRM = pmat('ke_hairc', srgb('1a1412'), .7)
+for i in range(NR):
+    z = -.3 - i * RD - .42; y0 = .5 + i * RH
+    x = -W / 2 + .5
+    while x < W / 2 - .3:
+        if any(abs(x - ax) < .7 for ax in (-8, 0, 8)): x += seat_w; continue
+        if _r.random() < .3:
+            m = CLOTHES[_r.randrange(len(CLOTHES))]
+            bx('cr_body', .34, .42, .24, x, y0 + .64, z - .02, m, .05, 1)
+            bx('cr_leg', .3, .12, .3, x, y0 + .5, z + .2, CLOTHES[5] if _r.random() < .5 else CLOTHES[0], 0)
+            o = sphere('cr_head', .1, P3(x, y0 + .98, z - .02), SKINM, C, 8)
+            o2 = sphere('cr_hair', .102, P3(x, y0 + 1.01, z - .04), HAIRM, C, 8, (1, 1, .7))
+        x += seat_w
 # 通路の階段と手すり
 for ax in (-8, 0, 8):
     for i in range(NR * 2):
@@ -140,40 +157,74 @@ for x in (-5.5, 5.5):
     bx('vi_foot', 1.8, .3, 1.8, x, .15, -.6, CON, .03)
     for k in range(4): beam('vi_br', (x - .45, .5 + k * 1.1, -.1), (x + .45, 1.0 + k * 1.1, -.1), .04, STL)
 bx('vi_walk', SW + .4, .08, 1.0, 0, YB - .2, -.9, STL, .01)
+for s_ in (-1, 1):
+    bx('vi_spk', 1.0, 2.4, .8, s_ * (SW / 2 + 1.1), YB + SH / 2, -.3, BLK, .1, 3)
+    for k in range(4): cy('vi_cone', .28, .06, s_ * (SW / 2 + 1.1), YB + SH / 2 - .85 + k * .57, .12, STD, 24, 'z')
+    bx('vi_spkarm', .8, .2, .2, s_ * (SW / 2 + .6), YB + SH / 2, -.4, STW, .04)
+for k in range(8): bx('vi_vent', SW - 1, .03, .05, 0, YB - .05 + 0 * k, -.9 - .0, STD, .005) if k == 0 else None
 for k in range(9): beam('vi_wr', (-8 + k * 2, YB - .2, -1.4), (-8 + k * 2, YB + .7, -1.4), .02, STL)
 
 # ================= ゲートの 1 枠（幅 .95m、奥行き 3.4m）。前の扉は別ノードで開く =================
 prop('kb_gate_stall')
 GW, GD, GH = .95, 3.4, 2.6
+PADD = pmat('ke_pad_green', srgb('1f6a3a'), .55, 0, .3)
 for s in (-1, 1):
     x = s * GW / 2
-    for z in (-GD / 2, -GD / 6, GD / 6, GD / 2): beam('gs_post', (x, 0, z), (x, GH, z), .045, STW)
-    bx('gs_pad', .08, 1.1, GD - .3, x - s * .05, 1.15, 0, PADM, .03)
+    for z in (-GD / 2, -GD / 6, GD / 6, GD / 2):
+        beam('gs_post', (x, 0, z), (x, GH, z), .045, STW)
+        cy('gs_foot', .07, .06, x, .03, z, STD, 12)
+    # 厚いクッション（縫い目の段つき）2 段
+    for yy, hh in ((.82, .52), (1.42, .58)):
+        bx('gs_pad', .1, hh, GD - .36, x - s * .06, yy, 0, PADD, .045, 4)
+        bx('gs_seam', .104, .015, GD - .4, x - s * .06, yy + hh / 2 - .06, 0, STD, .004)
     beam('gs_rail_t', (x, GH, -GD / 2), (x, GH, GD / 2), .05, STW)
-    beam('gs_rail_m', (x, 1.75, -GD / 2), (x, 1.75, GD / 2), .035, STW)
+    beam('gs_rail_m', (x, 1.85, -GD / 2), (x, 1.85, GD / 2), .035, STW)
+    beam('gs_rail_l', (x, .35, -GD / 2), (x, .35, GD / 2), .03, STW)
+    for k in range(6): beam('gs_brace', (x, 1.85, -GD / 2 + k * GD / 6), (x, GH, -GD / 2 + (k + 1) * GD / 6), .018, STW)
+    # 上の手すり（係の人の足場）
+    bx('gs_walk', .22, .04, GD, x, GH + .02, 0, STD, .005)
 beam('gs_top_f', (-GW / 2, GH, GD / 2), (GW / 2, GH, GD / 2), .05, STW)
 beam('gs_top_b', (-GW / 2, GH, -GD / 2), (GW / 2, GH, -GD / 2), .05, STW)
-bx('gs_numplate', .7, .42, .05, 0, GH + .32, GD / 2 - .02, WHT, .02)
-quad('kb_gate_num', .62, .36, 0, GH + .32, GD / 2 + .01, SIGN)
-for z in (-GD / 2,):     # 後ろの扉（閉まったまま）
-    bx('gs_backdoor', GW - .1, 1.2, .05, 0, 1.05, z, STW, .02)
+beam('gs_top_m', (-GW / 2, GH, 0), (GW / 2, GH, 0), .04, STW)
+bx('gs_numframe', .76, .48, .06, 0, GH + .34, GD / 2 - .03, STW, .03)
+bx('gs_numplate', .7, .42, .05, 0, GH + .34, GD / 2 - .01, WHT, .02)
+quad('kb_gate_num', .62, .36, 0, GH + .34, GD / 2 + .02, SIGN)
+for s in (-1, 1): beam('gs_numleg', (s * .3, GH, GD / 2 - .03), (s * .3, GH + .12, GD / 2 - .03), .02, STW)
+# 後ろの扉（閉まったまま）：格子とクッション
+bx('gs_backdoor', GW - .12, .9, .05, 0, 1.0, -GD / 2, PADD, .03)
+for yy in (.5, 1.5, 1.75): bx('gs_backbar', GW - .1, .05, .05, 0, yy, -GD / 2, STW, .015)
 for s, nm in ((-1, 'kb_gate_doorL'), (1, 'kb_gate_doorR')):   # 前の扉：蝶番は外側
     D = empty(nm); D.parent = C; D.location = P3(s * (GW / 2 - .04), 0, GD / 2 + .03)
-    for k, yy in enumerate((.55, 1.0, 1.45)):
-        o = cube('gd_bar', S3(GW / 2 - .06, .05, .05), P3(s * (GW / 2 - .04) - s * (GW / 4 - .02), yy, GD / 2 + .03), STW, .01, 2)
-        mw = o.matrix_world.copy(); o.parent = D; o.matrix_parent_inverse = D.matrix_world.inverted()
-    o = cube('gd_panel', S3(GW / 2 - .08, 1.0, .03), P3(s * (GW / 2 - .04) - s * (GW / 4 - .02), 1.0, GD / 2 + .03), PADM, .01, 2)
-    o.parent = D; o.matrix_parent_inverse = D.matrix_world.inverted()
+    cx = s * (GW / 2 - .04) - s * (GW / 4 - .02)
+    parts = []
+    for yy in (.45, 1.0, 1.55): parts.append(cube('gd_bar', S3(GW / 2 - .06, .05, .05), P3(cx, yy, GD / 2 + .03), STW, .015, 2))
+    parts.append(cube('gd_panel', S3(GW / 2 - .09, .9, .05), P3(cx, 1.0, GD / 2 + .03), PADD, .025, 3))
+    parts.append(cube('gd_skirt', S3(GW / 2 - .09, .3, .02), P3(cx, .25, GD / 2 + .03), RUB, .01, 2))
+    parts.append(cube('gd_latch', S3(.04, .12, .06), P3(s * .03, 1.0, GD / 2 + .06), STL, .01, 2))
+    for k in range(3): parts.append(cube('gd_hinge', S3(.05, .1, .06), P3(s * (GW / 2 - .04), .45 + k * .55, GD / 2 + .03), STD, .01, 2))
+    for o in parts: o.parent = D; o.matrix_parent_inverse = D.matrix_world.inverted()
 
-prop('kb_gate_end')     # 端の塔（車輪と運転台）
-bx('ge_body', 1.3, 3.4, 3.6, 0, 1.9, 0, STW, .06)
-bx('ge_cab', 1.2, 1.0, 1.4, 0, 3.9, .6, GLS, .05)
-bx('ge_roof', 1.4, .12, 1.8, 0, 4.45, .6, STW, .03)
+prop('kb_gate_end')     # 端の塔（車輪・運転台・はしご・ランプ）
+bx('ge_body', 1.3, 3.2, 3.6, 0, 2.0, 0, STW, .08, 3)
+bx('ge_skirt', 1.34, .5, 3.4, 0, .55, 0, STD, .04)
+bx('ge_stripe', 1.32, .22, 3.62, 0, 2.5, 0, GRN, .02)
+bx('ge_stripe2', 1.32, .06, 3.62, 0, 2.25, 0, YEL, .01)
+bx('ge_cab', 1.2, 1.0, 1.5, 0, 4.1, .5, STW, .05)
+for s in (-1, 1): bx('ge_win', .02, .7, 1.2, s * .61, 4.15, .5, GLS, .01)
+bx('ge_winf', 1.0, .7, .02, 0, 4.15, 1.26, GLS, .01)
+bx('ge_roof', 1.45, .12, 1.9, 0, 4.66, .5, STW, .03)
+cy('ge_lamp', .09, .14, 0, 4.8, .5, RED, 16)
+cy('ge_lamp2', .05, .05, .3, 4.75, 1.1, LIT, 12)
+for k in range(9): beam('ge_ladder', (.66, .5 + k * .38, -1.2), (.66, .5 + k * .38, -.85), .015, STL)
+beam('ge_ladl', (.66, .3, -1.2), (.66, 3.7, -1.2), .02, STL); beam('ge_ladr', (.66, .3, -.85), (.66, 3.7, -.85), .02, STL)
+for s in (-1, 1): beam('ge_hand', (s * .65, 3.7, -.6), (s * .65, 3.7, 1.25), .025, STL)
 for z in (-1.3, 1.3):
     for s in (-1, 1):
-        cy('ge_wheel', .45, .3, s * .55, .45, z, RUB, 24, 'x')
-        cy('ge_hub', .2, .32, s * .55, .45, z, STL, 16, 'x')
-bx('ge_stripe', 1.32, .25, 3.62, 0, 2.4, 0, GRN, .02)
+        cy('ge_wheel', .45, .3, s * .58, .45, z, RUB, 28, 'x')
+        cy('ge_rim', .28, .32, s * .58, .45, z, STL, 20, 'x')
+        cy('ge_hub', .1, .36, s * .58, .45, z, STD, 12, 'x')
+        cy('ge_fender', .55, .34, s * .58, .5, z, STD, 20, 'x') if False else None
+        bx('ge_mud', .34, .06, 1.0, s * .58, 1.0, z, STD, .02)
 
 # ================= ゴール板 =================
 prop('kb_goal')
@@ -186,17 +237,25 @@ bx('go_base', .6, .2, .6, 0, .1, 0, CON, .03)
 
 # ================= 自動発売機 =================
 prop('kb_kiosk')
-bx('ki_body', .78, 1.5, .62, 0, .75, 0, STW, .04, 3)
-bx('ki_side', .8, 1.52, .5, 0, .76, -.07, GRN, .03, 2)
-bx('ki_face', .7, .62, .08, 0, 1.12, .3, BLK, .02, 2, rx=math.radians(-18))
-quad('kb_kiosk_screen', .58, .44, 0, 1.13, .35, SCR, rx=math.radians(-18))
-bx('ki_slot1', .28, .03, .03, -.14, .7, .31, BLK, .006)
-bx('ki_slot2', .2, .03, .03, .18, .7, .31, BLK, .006)
-bx('ki_tray', .5, .06, .14, 0, .42, .34, STL, .02)
-bx('ki_card', .12, .08, .03, .25, .86, .31, YEL, .01)
-bx('ki_top', .82, .3, .66, 0, 1.66, 0, STW, .04)
-quad('kb_kiosk_sign', .74, .22, 0, 1.66, .335, SIGN)
-for k in range(4): cy('ki_btn', .02, .02, -.25 + k * .07, .86, .315, [RED, YEL, GRN, WHT][k], 12, 'z')
+bx('ki_body', .78, 1.5, .62, 0, .75, 0, STW, .06, 4)
+bx('ki_side', .8, 1.52, .5, 0, .76, -.07, GRN, .05, 3)
+bx('ki_base', .82, .08, .66, 0, .04, 0, STD, .02)
+bx('ki_face', .7, .62, .08, 0, 1.12, .3, BLK, .03, 3, rx=math.radians(-18))
+bx('ki_bezel', .64, .5, .02, 0, 1.13, .345, STD, .015, 2, rx=math.radians(-18))
+quad('kb_kiosk_screen', .58, .44, 0, 1.13, .358, SCR, rx=math.radians(-18))
+bx('ki_panel', .7, .36, .04, 0, .7, .31, STD, .02, 2)
+bx('ki_slot1', .26, .025, .03, -.15, .8, .33, BLK, .006); bx('ki_slot1l', .28, .008, .02, -.15, .82, .335, LIT, .002)
+bx('ki_slot2', .18, .025, .03, .17, .8, .33, BLK, .006); bx('ki_slot2l', .2, .008, .02, .17, .82, .335, LIT, .002)
+bx('ki_card', .11, .07, .03, .2, .63, .33, YEL, .01); bx('ki_cardslot', .08, .006, .02, .2, .65, .35, BLK, .002)
+for k in range(5): cy('ki_btn', .022, .02, -.26 + k * .06, .62, .335, [RED, YEL, GRN, WHT, GRN][k], 16, 'z')
+bx('ki_tray', .5, .07, .16, 0, .42, .35, STL, .025, 3)
+bx('ki_trayin', .44, .04, .12, 0, .44, .36, STD, .015)
+bx('ki_ticket', .22, .03, .05, 0, .55, .34, BLK, .008); bx('ki_ticketl', .24, .008, .02, 0, .57, .345, LIT, .002)
+for s in (-1, 1): beam('ki_handle', (s * .37, .55, .25), (s * .37, 1.0, .25), .015, STL)
+bx('ki_top', .82, .32, .66, 0, 1.67, 0, STW, .05, 3)
+quad('kb_kiosk_sign', .74, .22, 0, 1.67, .335, SIGN)
+cy('ki_lamp', .05, .1, 0, 1.88, 0, LIT, 16)
+bx('ki_speaker', .2, .04, .02, 0, 1.47, .31, STD, .008)
 
 # ================= 壁のテレビ（2.4 × 1.35m） =================
 prop('kb_tv')

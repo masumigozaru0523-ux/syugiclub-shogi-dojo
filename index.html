@@ -8416,7 +8416,7 @@ const TSU = (function () {
       });
       ok();
     }, undefined, ng));
-    propsP = need3D().then(() => Promise.all([one('assets/props.glb'), one('assets/props2.glb').catch(() => {}), one('assets/props3.glb').catch(() => {}), one('assets/props4.glb').catch(() => {}), one('assets/props11.glb').catch(() => {}), one('assets/props12.glb').catch(() => {}), one('assets/keiba1.glb').catch(() => {}), one('assets/keiba2.glb').catch(() => {}), one('assets/props5.glb').catch(() => {}), one('assets/props6.glb').catch(() => {}), one('assets/props7.glb').catch(() => {}), one('assets/props8.glb').catch(() => {}), one('assets/props9.glb').catch(() => {}), one('assets/props10.glb').catch(() => {})]))
+    propsP = need3D().then(() => Promise.all([one('assets/props.glb'), one('assets/props2.glb').catch(() => {}), one('assets/props3.glb').catch(() => {}), one('assets/props4.glb').catch(() => {}), one('assets/props11.glb').catch(() => {}), one('assets/props12.glb').catch(() => {}), one('assets/keiba1.glb').catch(() => {}), one('assets/keiba2.glb').catch(() => {}), one('assets/keiba3.glb').catch(() => {}), one('assets/props5.glb').catch(() => {}), one('assets/props6.glb').catch(() => {}), one('assets/props7.glb').catch(() => {}), one('assets/props8.glb').catch(() => {}), one('assets/props9.glb').catch(() => {}), one('assets/props10.glb').catch(() => {})]))
       .then(() => ({ get: n => { const t = map[n]; return t ? t.clone(true) : null; }, names: Object.keys(map) }))
       .catch(e => { propsP = null; throw e; });
     return propsP;
@@ -13308,13 +13308,15 @@ const TSU = (function () {
   function kbHerd(T, P, grp) {
     const H = { list: [], card: null, gate: null, gateId: -1 };
     function setup(card) {
-      H.list.forEach(h => grp.remove(h.o)); H.list = [];
+      H.list.forEach(h => { grp.remove(h.hi); if (h.lo) grp.remove(h.lo); }); H.list = [];
       if (H.gate) { grp.remove(H.gate.g); H.gate = null; }
       H.card = card; if (!card || !P) return;
       card.entries.forEach((e, i) => {
-        const o = P.get('kb_horse'); if (!o) return; kbDressHorse(T, o, e, card);
-        o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
-        grp.add(o); H.list.push({ o, e, R: kbRig(o), i });
+        /* 近くは作り込んだ馬（kb_horse）、遠くは軽い馬（kb_horse_lo） */
+        const hi = P.get('kb_horse'), lo = P.get('kb_horse_lo') || null; if (!hi) return;
+        [hi, lo].forEach(o => { if (!o) return; kbDressHorse(T, o, e, card); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } }); grp.add(o); });
+        if (lo) hi.visible = false;
+        H.list.push({ o: lo || hi, hi, lo, RH: kbRig(hi), RL: lo ? kbRig(lo) : null, near: !lo, e, i });
       });
       const path = kbCourseOf(card); H.gate = kbGate(T, P, path, card.entries.length); grp.add(H.gate.g);
     }
@@ -13328,14 +13330,14 @@ const TSU = (function () {
     }
     H.sample = sample;
     /* now：サーバーの時刻（ms）。rt を渡すとレースの時刻をそれにする（リプレイ用） */
-    H.update = function (now, run, rt) {
+    H.update = function (now, run, rt, eye) {
       const card = H.card; if (!card || !H.list.length) return;
       const el = now - card.t0, T_ = card.T, path = kbCourseOf(card), lm = card.surf ? .8 : 1;
       const raceOn = run && run.id === card.id && (rt != null || now >= run.start);
       const sec = now / 1000;
       if (H.gate) H.gate.open(raceOn ? Math.min(1, ((rt != null ? rt * 1000 : now - run.start)) / 400) : 0);
       H.list.forEach(h => {
-        const o = h.o; let x, z, yaw, gait, ph, amp = 1;
+        let x, z, yaw, gait, ph, amp = 1;
         if (raceOn) {
           const t = rt != null ? rt : (now - run.start) / 1000, s = sample(run, h.i, t), sd = s[0] / run.L * path.len - path.len;
           const p = path.at(sd, s[1] * lm), p2 = path.at(sd + .8, s[1] * lm);
@@ -13352,9 +13354,11 @@ const TSU = (function () {
           x = pd.x + Math.cos(a) * pd.rx; z = pd.z + Math.sin(a) * pd.rz; yaw = Math.atan2(Math.sin(a) * pd.rx, -Math.cos(a) * pd.rz);
           gait = 1; ph = sec * 1.4 / 1.7 + h.i * .37;
         }
-        o.position.set(x, 0, z); o.rotation.y = yaw;
-        kbPose(h.R, gait, ph, amp);
-        if (h.R.jockey) h.R.jockey.visible = raceOn || el >= T_.close - 30000;   /* 締切 30 秒前に騎乗 */
+        if (h.lo && eye) { const d2 = (eye.x - x) * (eye.x - x) + (eye.z - z) * (eye.z - z), near = h.near ? d2 < 26 * 26 : d2 < 20 * 20; if (near !== h.near) { h.near = near; h.hi.visible = near; h.lo.visible = !near; } }
+        const O = h.near ? h.hi : h.lo, R = h.near ? h.RH : h.RL; h.o = O;
+        O.position.set(x, 0, z); O.rotation.y = yaw;
+        kbPose(R, gait, ph, amp);
+        if (R.jockey) R.jockey.visible = raceOn || el >= T_.close - 30000;   /* 締切 30 秒前に騎乗 */
       });
     };
     H.setup = setup;
@@ -13756,7 +13760,7 @@ const TSU = (function () {
         if (close2 && tr > fs[0] + 1.2 && tr < fs[0] + 7.5) { const u = (tr - fs[0] - 1.2) / 6.3; rt = fs[0] - 1.1 + u * 1.5; big = '写真判定'; showLine = true; replay = 1; }
         else replay = null;
       }
-      herd.update(now, run, rt);
+      herd.update(now, run, rt, cam.position);
       /* 実況 */
       if (run && Ph.ph !== 'bet') { const tr = (now - run.start) / 1000; while (lineK < lines.length && lines[lineK].t <= tr) { capT = lines[lineK].s; if (tr - lines[lineK].t < 3) kbSay(capT); lineK++; } cap = capT; }
       /* カメラ */
@@ -13784,7 +13788,7 @@ const TSU = (function () {
         else {
           const ahead = path.at(sd + 6, 4 * lm), late = lead / run.L > .82, dist = late ? 17 : 26, hgt = late ? 4.5 : 8;
           const nx = -(ahead[1] - p[1]), nz = ahead[0] - p[0], l = Math.hypot(nx, nz) || 1;
-          want.set(p[0] - nx / l * dist - (ahead[0] - p[0]) * .6, hgt, p[1] - nz / l * dist - (ahead[1] - p[1]) * .6);
+          want.set(p[0] + nx / l * dist - (ahead[0] - p[0]) * .6, hgt, p[1] + nz / l * dist - (ahead[1] - p[1]) * .6);   /* 外側から */
           look.set(ahead[0], 1.2, ahead[1]);
         }
         /* 左の並び */
@@ -13837,7 +13841,7 @@ const TSU = (function () {
       r.anim.push((t, dt) => {
         const now = kbNow(); if (performance.now() - hello > 20000) { hello = performance.now(); kbHello(true); }
         const c = KB.card; if (c && sid !== c.id) { sid = c.id; herd.setup(c); }
-        herd.update(now, KB.run && c && KB.run.id === c.id ? KB.run : null);
+        herd.update(now, KB.run && c && KB.run.id === c.id ? KB.run : null, null, window.__dojoD ? { x: __dojoD.x, z: __dojoD.z } : null);
         if (t * 1000 - vt > 250) { vt = t * 1000; let cap = ''; if (KB.run && c && KB.run.id === c.id) { const L = KB.run._calls || (KB.run._calls = kbCall(c, KB.run)), tr = (now - KB.run.start) / 1000; L.forEach(l => { if (l.t <= tr) cap = l.s; }); } kbDrawScreen(visCv, now, cap); visT.needsUpdate = true; }
         kbSoundTick(now); kbBadge(now);
       });
