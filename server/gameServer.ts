@@ -7,7 +7,7 @@ import {
   updatePlayerStats,
 } from './rankingStore';
 import { createOnlineGames } from './onlineGames';
-import { createProfiles } from './profiles';
+import { createProfiles, isReservedName } from './profiles';
 import { createKeiba } from './keiba';
 import { createDuel } from './duel';
 
@@ -303,6 +303,9 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         }
 
         /* ================== 全ゲーム共通のオンライン対戦 ================== */
+        /* 予約した名前（麻清）は運営だけ。利用停止の人は何もできない */
+        if (d && typeof d.name === 'string' && isReservedName(d.name) && !PF.isAdminWs(ws)) d.name = 'ゲスト';
+        if (PF.isBannedWs(ws) && !/^pf_/.test(String(d.type))) return;
         if (OG.handle(ws, d)) return;
         if (PF.handle(ws, d)) return;
 

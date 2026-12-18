@@ -7222,7 +7222,7 @@ const TSU = (function () {
   const Coins = {
     get: () => W.c,
     can: n => W.c >= n,
-    add(n, why) { n = Math.round(n); W.c = Math.max(0, W.c + n); if (n > 0) W.total += n; W.best = Math.max(W.best, W.c); save(); refresh(); if (why) ctoast('🪙 ' + (n > 0 ? '+' : '') + fmt(n) + '　' + why); if (n > 0) try { window.YGEv && YGEv('coins', n, why || ''); } catch (e) {} },
+    add(n, why, raw) { n = Math.round(n); const B = window.YGBoost; if (n > 0 && !raw && B && B.mult > 1 && B.until > Date.now()) { n *= B.mult; if (why) why += '（' + B.mult + '倍）'; } W.c = Math.max(0, W.c + n); if (n > 0) W.total += n; W.best = Math.max(W.best, W.c); save(); refresh(); if (why) ctoast('🪙 ' + (n > 0 ? '+' : '') + fmt(n) + '　' + why); if (n > 0) try { window.YGEv && YGEv('coins', n, why || ''); } catch (e) {} },
     total: () => W.total,
     spend(n) { if (W.c < n) return false; W.c -= n; save(); refresh(); return true; },
     pill() { const s = document.createElement('span'); s.className = 'yg-coin'; s.dataset.ygCoin = '1'; s.innerHTML = '<i>🪙</i>' + fmt(W.c); return s; }
@@ -9817,19 +9817,20 @@ const TSU = (function () {
       if (t === 'me') body = seasonLine + statsHTML(p) + achHTML() + `${myUid() ? `<h4 style="margin:12px 0 4px">👤 ユーザー名</h4><div class="row"><span class="code" style="letter-spacing:.04em">@${esc(myUid())}</span></div>` : ''}<h4 style="margin:12px 0 4px">🪪 フレンドコード</h4><div class="row"><span class="code">${PF.pid}</span><button data-a="copy">コピー</button></div><p class="pb" style="opacity:.75;font-size:12px">ユーザー名（@〜）かこのコードを友だちに教えると、フレンドになれます</p>
         <div class="row" style="margin-top:8px"><button data-a="dm">💬 メッセージ</button>${PF_ADMIN ? '' : '<button data-a="ask">🛡️ 運営に問い合わせ</button>'}</div>`;
       else if (t === 'adm') body = adminHTML();
+      else if (t === 'mng') body = manageHTML();
       else if (t === 'rep') body = reportsHTML();
       else if (t === 'edit') body = `<h4 style="margin:4px 0 6px">アイコン</h4><div class="ic">${ICONS.map(i => `<button data-ic="${i}" class="${i === PF.icon ? 'on' : ''}">${i}</button>`).join('')}</div>
         <h4 style="margin:12px 0 6px">ひとこと</h4><div class="row"><input id="pfBio" maxlength="40" value="${esc(PF.bio)}" placeholder="例：チェスが好きです！" style="flex:1"><button class="g" data-a="bio">保存</button></div>
         <p class="pb" style="opacity:.75;font-size:12px;margin-top:10px">名前と見た目は、ビルの「アバター」で変えられます</p>
         ${PF_ADMIN ? '' : '<div class="row" style="margin-top:14px;justify-content:flex-end"><button data-a="admin" style="font-size:12px;opacity:.7">🛡️ 運営ログイン</button></div>'}`;
       else body = friendsHTML();
-      el.innerHTML = `<div class="pc">${headHTML(p)}<div class="tabs"><button data-t="me" class="${t === 'me' ? 'on' : ''}">👤 プロフィール</button><button data-t="fr" class="${t === 'fr' ? 'on' : ''}" style="position:relative">👥 フレンド${pend ? `<span class="pf-badge">${pend}</span>` : ''}</button><button data-t="edit" class="${t === 'edit' ? 'on' : ''}">✏️ 編集</button>${PF_ADMIN ? `<button data-t="adm" class="${t === 'adm' ? 'on' : ''}">🛡️ 運営</button><button data-t="rep" class="${t === 'rep' ? 'on' : ''}" style="position:relative">🚩 通報箱${RP.open ? `<span class="pf-badge">${RP.open}</span>` : ''}</button>` : ''}</div>${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button data-a="x">閉じる</button></div></div>`;
+      el.innerHTML = `<div class="pc">${headHTML(p)}<div class="tabs"><button data-t="me" class="${t === 'me' ? 'on' : ''}">👤 プロフィール</button><button data-t="fr" class="${t === 'fr' ? 'on' : ''}" style="position:relative">👥 フレンド${pend ? `<span class="pf-badge">${pend}</span>` : ''}</button><button data-t="edit" class="${t === 'edit' ? 'on' : ''}">✏️ 編集</button>${PF_ADMIN ? `<button data-t="adm" class="${t === 'adm' ? 'on' : ''}">🛡️ 運営</button><button data-t="mng" class="${t === 'mng' ? 'on' : ''}">🛠️ 管理</button><button data-t="rep" class="${t === 'rep' ? 'on' : ''}" style="position:relative">🚩 通報箱${RP.open ? `<span class="pf-badge">${RP.open}</span>` : ''}</button>` : ''}</div>${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button data-a="x">閉じる</button></div></div>`;
       paintAvatar(el, p.look); el._tab = t;
     };
     el.onclick = e => {
       if (e.target === el) { close(); return; }
       const b = e.target.closest('button'); if (!b) return; tick();
-      if (b.dataset.t) { t = b.dataset.t; const GS = GSo(); if (t === 'fr' && GS) GS.send({ type: 'fr_list' }); if (t === 'adm' && GS) GS.send({ type: 'season_get' }); if (t === 'rep' && GS) GS.send({ type: 'rp_list' }); draw(); return; }
+      if (b.dataset.t) { t = b.dataset.t; const GS = GSo(); if (t === 'fr' && GS) GS.send({ type: 'fr_list' }); if (t === 'adm' && GS) GS.send({ type: 'season_get' }); if (t === 'rep' && GS) GS.send({ type: 'rp_list' }); if (t === 'mng' && GS) { GS.send({ type: 'adm_find', q: MNG.q }); GS.send({ type: 'adm_state' }); } draw(); return; }
       if (b.dataset.ic) { PF.icon = b.dataset.ic; pfSave(); pfPush(); reportSoon(); draw(); return; }
       const a = b.dataset.a, pid = b.dataset.p;
       if (a === 'x') close();
@@ -9842,6 +9843,7 @@ const TSU = (function () {
       else if (a === 'reward' || a === 'rewardp') { const S = window.ygSeason, prev = a === 'rewardp', key = prev ? S.prev.season : S.season, L = prev ? S.prev.list : S.list, i = L.findIndex(x => x.pid === pid); close(); openDM(pid, { gift: { season: key, note: `${+key.slice(5)}月のオンライン対戦ランキング ${i + 1}位、おめでとうございます！いつも実戦タワーで遊んでくれてありがとうございます。` } }); }
       else if (a === 'log') { const GS = GSo(); if (GS) GS.send({ type: 'adm_matches', pid }); }
       else if (a && a.startsWith('rp:')) reportAct(b);
+      else if (a && a.startsWith('m:')) manageAct(a.slice(2), b, el);
       else if (a === 'achv') pickTitle(b.dataset.id);
       else if (a === 'admout') { if (confirm('運営からログアウトしますか？')) { const GS = GSo(); if (GS) GS.send({ type: 'adm_logout' }); close(); } }
       else frAction(a, pid, b);
@@ -10104,6 +10106,67 @@ const TSU = (function () {
     const pw = prompt('運営パスワードを入力してください（サーバーの YUGI_ADMIN_PASSWORD）'); if (!pw) return;
     const GS = GSo(); if (GS) GS.send({ type: 'pf_admin', password: pw });
   }
+  /* ===== 運営の「管理」タブ：プレイヤーを探して コイン・書き込み禁止・利用停止、全体お知らせ、コイン○倍 ===== */
+  const MNG = { q: '', list: null, sel: null, mult: 1, until: 0 };
+  function manageHTML() {
+    const L = MNG.list, sel = MNG.sel && L && L.find(x => x.pid === MNG.sel);
+    const left = MNG.until > Date.now() ? Math.ceil((MNG.until - Date.now()) / 60000) : 0;
+    const rows = !L ? '<p class="pb">読み込み中…</p>' : L.length ? L.map(u => `<div class="fr" style="${u.pid === MNG.sel ? 'outline:2px solid #ffd24a;border-radius:10px' : ''}"><span class="fi">${esc(u.icon)}</span><div class="fx"><b>${esc(u.name)}</b> <small style="display:inline">Lv${u.lv}${u.uid ? '　@' + esc(u.uid) : ''}</small><small><span class="dot ${u.online ? 'on' : ''}"></span>${u.online ? 'オンライン' : tfmt(u.lastSeen)}　🪙${fmt(u.coins || 0)}${u.admin ? '　🛡️運営' : ''}${u.banned ? '　⛔停止中' : ''}${u.muted ? '　🔇書き込み禁止' : ''}</small></div><button data-a="m:sel" data-p="${u.pid}">${u.pid === MNG.sel ? '選択中' : '選ぶ'}</button></div>`).join('') : '<p class="pb">見つかりませんでした</p>';
+    const ops = sel ? `<div class="st" style="margin-top:10px;border-color:#ffd24a"><small>操作するプレイヤー</small><b>${esc(sel.icon)} ${esc(sel.name)}　<span style="font-size:12px;opacity:.7">${sel.pid}</span></b></div>
+      <h4 style="margin:10px 0 4px">🪙 コインを配る・減らす</h4><div class="row" style="flex-wrap:wrap">${[100, 1000, 10000, 100000].map(n => `<button data-a="m:coin" data-n="${n}">+${fmt(n)}</button>`).join('')}${[-1000, -10000].map(n => `<button data-a="m:coin" data-n="${n}">${fmt(n)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:4px"><input id="mngN" type="number" placeholder="枚数（マイナスで減らす）" style="flex:1"><button class="g" data-a="m:coinx">送る</button></div>
+      ${sel.admin ? '<p class="pb" style="font-size:12px;opacity:.75">運営アカウントは止められません</p>' : `<h4 style="margin:10px 0 4px">🔇 書き込み禁止（ツリー・あいさつ・メッセージ）</h4><div class="row" style="flex-wrap:wrap">${[1, 3, 7, 30].map(dd => `<button data-a="m:mute" data-n="${dd}">${dd}日</button>`).join('')}<button data-a="m:mute" data-n="0">解除</button></div>
+      <h4 style="margin:10px 0 4px">⛔ 利用停止（BAN）</h4><div class="row">${sel.banned ? '<button class="g" data-a="m:ban" data-n="0">停止を解除する</button>' : '<button data-a="m:ban" data-n="1" style="background:#c0392b;color:#fff">利用停止にする</button>'}</div>`}` : '<p class="pb" style="font-size:12px;opacity:.75;margin-top:8px">上の一覧から「選ぶ」と、コイン・書き込み禁止・利用停止の操作が出ます</p>';
+    return `<h4 style="margin:4px 0 4px">🔎 プレイヤーを探す（名前・@ユーザー名・フレンドコード）</h4><div class="row"><input id="mngQ" maxlength="20" value="${esc(MNG.q)}" placeholder="空欄なら最近来た人" style="flex:1"><button class="g" data-a="m:find">検索</button></div>
+      <div style="max-height:260px;overflow:auto;margin-top:6px">${rows}</div>${ops}
+      <h4 style="margin:14px 0 4px">📣 ビル全体にお知らせ</h4><div class="row"><input id="mngAnn" maxlength="120" placeholder="例：今から1時間 コイン10倍！" style="flex:1"><button class="g" data-a="m:ann">流す</button></div>
+      <h4 style="margin:14px 0 4px">🔥 獲得コイン ○倍イベント</h4><p class="pb" style="margin:0 0 4px">${left ? `いま <b>${MNG.mult}倍</b>（あと ${left} 分）` : 'いまは開催していません'}</p>
+      <div class="row" style="flex-wrap:wrap"><select id="mngMult">${[2, 3, 5, 10].map(m => `<option value="${m}" ${m === 10 ? 'selected' : ''}>${m}倍</option>`).join('')}</select><select id="mngMin">${[[15, '15分'], [30, '30分'], [60, '1時間'], [180, '3時間'], [720, '12時間'], [1440, '24時間']].map(([v, l]) => `<option value="${v}" ${v === 60 ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="g" data-a="m:boost">開始</button>${left ? '<button data-a="m:boostoff">終わらせる</button>' : ''}</div>
+      <p class="pb" style="font-size:12px;opacity:.7;margin-top:6px">○倍はゲームで増えるコインすべて（ログインボーナス含む）にかかります。運営が配るコインにはかかりません。</p>`;
+  }
+  function manageAct(a, b, el) {
+    const GS = GSo(); if (!GS) { ctoast('サーバーにつながっていません'); return; }
+    const sel = MNG.sel, n = Number(b.dataset.n), who = (MNG.list || []).find(x => x.pid === sel);
+    if (a === 'find') { MNG.q = el.querySelector('#mngQ').value.trim(); MNG.list = null; GS.send({ type: 'adm_find', q: MNG.q }); el._draw && el._draw(); }
+    else if (a === 'sel') { MNG.sel = b.dataset.p; el._draw && el._draw(); }
+    else if (a === 'coin' || a === 'coinx') { const v = a === 'coin' ? n : Math.round(Number(el.querySelector('#mngN').value) || 0); if (!v || !sel) return; if (Math.abs(v) >= 100000 && !confirm(`${who ? who.name : ''} さんに ${v > 0 ? '+' : ''}${fmt(v)} コインを送りますか？`)) return; GS.send({ type: 'adm_coin', pid: sel, n: v }); }
+    else if (a === 'mute') { if (sel) GS.send({ type: 'adm_mute', pid: sel, days: n }); }
+    else if (a === 'ban') { if (!sel) return; if (n && !confirm(`${who ? who.name : ''} さんを利用停止にしますか？（ビルのすべての機能が使えなくなります）`)) return; GS.send({ type: 'adm_ban', pid: sel, on: !!n }); }
+    else if (a === 'ann') { const t = el.querySelector('#mngAnn').value.trim(); if (!t) return; GS.send({ type: 'adm_ann', text: t }); el.querySelector('#mngAnn').value = ''; ctoast('お知らせを流しました'); }
+    else if (a === 'boost') { const m = +el.querySelector('#mngMult').value, mi = +el.querySelector('#mngMin').value; if (confirm(`獲得コイン ${m}倍 を ${mi >= 60 ? mi / 60 + '時間' : mi + '分'} 開始しますか？`)) GS.send({ type: 'adm_boost', mult: m, min: mi }); }
+    else if (a === 'boostoff') GS.send({ type: 'adm_boost', mult: 1, min: 0 });
+  }
+  /* 全員に届く：運営からのコイン・お知らせ・○倍イベント・利用停止 */
+  function boostPill() {
+    let e = document.getElementById('ygBoost'); const B = window.YGBoost, on = B && B.mult > 1 && B.until > Date.now();
+    if (!on) { if (e) e.remove(); return; }
+    if (!e) { e = document.createElement('div'); e.id = 'ygBoost'; e.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:10390;background:linear-gradient(90deg,#ff3d00,#ffb300);color:#fff;font:800 13px system-ui;padding:4px 12px;border-radius:999px;box-shadow:0 2px 10px #0006;pointer-events:none;white-space:nowrap'; document.body.appendChild(e); }
+    const m = Math.ceil((B.until - Date.now()) / 60000); e.textContent = `🔥 コイン ${B.mult}倍 開催中　あと ${m >= 60 ? Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : '') : m + '分'}`;
+  }
+  setInterval(boostPill, 15000);
+  function admAnn(text, from) {
+    const e = document.createElement('div'); e.style.cssText = 'position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:10450;max-width:min(92vw,560px);background:rgba(10,14,30,.94);border:2px solid #ffd24a;border-radius:16px;padding:14px 20px;color:#fff;font:700 17px/1.5 system-ui;text-align:center;box-shadow:0 8px 40px #000a;cursor:pointer';
+    e.innerHTML = `<div style="font-size:12px;color:#ffd24a;margin-bottom:4px">📣 運営からのお知らせ</div>${esc(text)}`; e.onclick = () => e.remove();
+    document.body.appendChild(e); setTimeout(() => e.remove(), 12000);
+  }
+  function banScreen() {
+    if (document.getElementById('ygBan')) return;
+    const e = document.createElement('div'); e.id = 'ygBan'; e.style.cssText = 'position:fixed;inset:0;z-index:20000;background:#0b0d18;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 18px/1.7 system-ui;text-align:center;padding:24px';
+    e.innerHTML = '<div style="font-size:54px">⛔</div><div>このアカウントは運営によって利用停止になっています</div><div style="font-size:13px;opacity:.7;font-weight:400">心当たりがない場合は、運営までお問い合わせください</div>';
+    document.body.appendChild(e);
+  }
+  function admWire() {
+    const GS = GSo(); if (!GS) return setTimeout(admWire, 1500); if (admWire.done) return; admWire.done = true;
+    GS.on('adm_coin', d => { const n = Math.round(Number(d.n) || 0); if (!n) return; Coins.add(n, '運営から', true); showBig('🪙', '運営から', (n > 0 ? '+' : '') + fmt(n) + ' コイン', n > 0 ? 'コインが届きました！' : 'コインが減らされました'); });
+    GS.on('adm_ann', d => admAnn(String(d.text || ''), d.from));
+    GS.on('adm_boost', d => { const was = window.YGBoost && window.YGBoost.until > Date.now(); window.YGBoost = { mult: +d.mult || 1, until: +d.until || 0 }; MNG.mult = window.YGBoost.mult; MNG.until = window.YGBoost.until; boostPill(); if (window.YGBoost.mult > 1 && window.YGBoost.until > Date.now()) { if (!was) showBig('🔥', '運営からのイベント', '獲得コイン ' + window.YGBoost.mult + '倍！', 'ゲームで増えるコインが ' + window.YGBoost.mult + '倍 になります'); } else if (was) ctoast('コイン○倍イベントが終わりました'); if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
+    GS.on('adm_state', d => { MNG.mult = +d.mult || 1; MNG.until = +d.until || 0; if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
+    GS.on('adm_found', d => { MNG.list = d.list || []; if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
+    GS.on('adm_done', d => { ctoast('✅ ' + (d.message || '完了')); GS.send({ type: 'adm_find', q: MNG.q }); });
+    GS.on('pf_banned', () => banScreen());
+    GS.on('pf_name_reserved', () => ctoast('「麻清」は運営だけが使える名前です'));
+  }
+  setTimeout(admWire, 1000);
   /* 運営の画面：今月のランキングと報酬、プレイヤーの対戦記録 */
   function adminHTML() {
     const S = window.ygSeason; if (!S) return '<p class="pb">読み込み中…</p>';
