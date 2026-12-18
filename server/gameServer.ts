@@ -11,9 +11,9 @@ import { createProfiles } from './profiles';
 import { createKeiba } from './keiba';
 
 /* 3D道場の部屋（チェスクラブ・遊技場を追加） */
-const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl', 'tote', 'turf'] as const;
+const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl', 'tote', 'turf', 'arena'] as const;
 type DojoRoomId = typeof DOJO_ROOMS[number];
-const DOJO_ROOM_NAMES: Record<DojoRoomId, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: 'チェスクラブ', slots: '遊技場', casino: 'カジノ', games: 'ゲームラウンジ', amuse: 'アミューズメント', bowl: 'ボウリング', tote: '9F 場外馬券場', turf: '屋上 競馬場' };
+const DOJO_ROOM_NAMES: Record<DojoRoomId, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: 'チェスクラブ', slots: '遊技場', casino: 'カジノ', games: 'ゲームラウンジ', amuse: 'アミューズメント', bowl: 'ボウリング', tote: '9F 場外馬券場', turf: '屋上 競馬場', arena: 'B1F 地下アリーナ' };
 const toDojoRoom = (r: unknown): DojoRoomId => (DOJO_ROOMS as readonly string[]).includes(r as string) ? (r as DojoRoomId) : 'hall';
 
 interface Player {

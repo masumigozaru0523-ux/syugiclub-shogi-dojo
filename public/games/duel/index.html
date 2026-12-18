@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ガチデュエル｜実戦タワー B1F</title>
+<meta name="claude:search" content="ガチデュエル is a fast 3D first-person arena shooter played in the browser against AI fighters: 1v1, 2v2 or a practice range, first to five rounds. Players pick a primary, a sidearm, a melee weapon and a utility from twelve toy-like weapons, then slide, jump and shoot across three colorful arenas (sunset rooftop, container harbor, cherry-blossom shrine). Block-style duel FPS, gun game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#12141c;--yel:#ffd42a;--blue:#2f86ff;--red:#ff4f3e;--paper:#f6f7fb;--disp:'Dela Gothic One','Hiragino Kaku Gothic StdN',sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#12141c;color:var(--paper);font:700 16px/1.4 'M PLUS 1p','Hiragino Sans',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* loading */
+#load{position:fixed;inset:0;z-index:50;background:var(--yel);color:var(--ink);display:grid;place-content:center;gap:18px;text-align:center}
+#load b{font:400 clamp(38px,9vw,84px)/1 var(--disp)}#load i{display:block;height:12px;width:min(420px,70vw);margin:auto;background:#0002;border-radius:6px;overflow:hidden}#load i::after{content:'';display:block;height:100%;width:var(--p,0%);background:var(--ink)}
+/* menu */
+#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(280px,340px) 1fr minmax(280px,360px);gap:16px;padding:clamp(14px,2.6vh,28px) clamp(14px,2.4vw,36px);overflow:auto;touch-action:pan-y}
+#menu::before{content:'';position:fixed;inset:0;background:linear-gradient(90deg,#12141cd9 0,#12141c99 24%,#0000 42%,#0000 58%,#12141c99 76%,#12141cd9 100%);pointer-events:none}
+#menu>*{position:relative}
+#left,#right{display:flex;flex-direction:column;gap:14px;min-height:0}
+h1{margin:0;font:400 clamp(40px,4.6vw,62px)/.98 var(--disp);color:var(--yel);transform:skewX(-6deg);transform-origin:0 100%;text-shadow:0 4px 0 #12141c}
+h2{margin:0 0 6px;font-size:15px;font-weight:900;line-height:1.2;color:#fffc}#diffs .opt{font-size:13px;padding:8px 2px;white-space:nowrap}
+.row{display:grid;gap:8px}.r3{grid-template-columns:repeat(3,1fr)}.r4{grid-template-columns:repeat(4,1fr)}.r5{grid-template-columns:repeat(5,1fr)}
+.opt{background:#1e2230e8;border-radius:10px;padding:9px 6px;min-height:44px;text-align:center;font-size:14px;line-height:1.2;box-shadow:inset 0 0 0 2px #fff0;transition:transform .12s,background .12s}
+.opt:hover{background:#2b3145;transform:translateY(-2px)}.opt.on{background:var(--yel);color:var(--ink)}.opt small{display:block;font-weight:500;font-size:13px;opacity:.75;margin-top:2px}
+.map{padding:0;overflow:hidden;position:relative;aspect-ratio:4/3;background-size:cover;background-position:center}.map span{position:absolute;inset:auto 0 0;padding:14px 4px 5px;font-size:13px;background:linear-gradient(#0000,#12141ce6);color:#fff}.map.on{background-size:cover;background-position:center;box-shadow:0 0 0 4px var(--yel)}
+#go{margin-top:auto;background:var(--red);color:#fff;font:400 clamp(26px,2.6vw,36px)/1 var(--disp);padding:20px 12px;border-radius:14px;box-shadow:0 6px 0 #a02318;transition:transform .08s,box-shadow .08s}#go:hover{filter:brightness(1.08)}#go:active{transform:translateY(5px);box-shadow:0 1px 0 #a02318}
+.lo{background:#1e2230e8;border-radius:14px;padding:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.tab{background:#12141c;border-radius:9px;padding:7px 4px 5px;font-size:13px;min-height:44px}.tab img{display:block;width:100%;height:38px;object-fit:contain}.tab.on{background:var(--yel);color:var(--ink)}
+.guns{display:grid;gap:6px}.gun{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;text-align:left;background:#12141c;border-radius:10px;padding:5px 10px 5px 6px;min-height:54px}.gun img{width:96px;height:48px;object-fit:contain}.gun b{display:block;font-size:15px}.gun small{font-weight:500;font-size:13px;line-height:1.25;display:block;opacity:.8}.gun:hover{background:#2b3145}.gun.on{background:var(--paper);color:var(--ink)}
+.stats{display:grid;gap:5px;margin-top:10px;font-size:13px}.stats div{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px}.stats i{height:8px;border-radius:4px;background:#12141c;overflow:hidden}.stats i::after{content:'';display:block;height:100%;width:var(--v);background:var(--yel);transition:width .2s}
+.skin{height:44px;border-radius:10px;position:relative;overflow:hidden;background:linear-gradient(115deg,var(--a) 0 50%,var(--b) 50% 72%,var(--c) 72%)}.skin.on{box-shadow:0 0 0 4px var(--yel)}.skin.lock::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-content:center;background:#12141cd0;font-size:13px}
+.foot{display:flex;gap:8px}.foot .opt{flex:1}
+#wins{font-size:14px}
+.b1{display:inline-block;font:900 12px/1 'M PLUS 1p',sans-serif;font-style:normal;letter-spacing:.08em;color:#12141c;background:var(--yel);padding:5px 10px;border-radius:6px;align-self:flex-start}#load .b1{margin:0 auto}
+.rw{margin:0;font-size:12px;font-weight:500;opacity:.85;line-height:1.5}
+#coin{margin:0;padding:10px;border-radius:10px;background:#ffd42a22;color:var(--yel);font-size:18px;font-weight:900;text-align:center}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+#top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:6px;filter:drop-shadow(0 3px 0 #0005)}
+.side{background:var(--blue);padding:6px 14px;border-radius:10px 4px 4px 10px;min-width:min(160px,28vw);display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:15px;white-space:nowrap}.side.r{background:var(--red);border-radius:4px 10px 10px 4px;flex-direction:row-reverse}.side b{font:400 26px/1 var(--disp)}
+#clock{background:var(--ink);padding:6px 12px;min-width:78px;text-align:center;font:400 22px/1.25 var(--disp);border-radius:4px}
+#feed{position:absolute;top:70px;right:16px;display:grid;gap:5px;justify-items:end;font-size:14px}#feed div{background:#12141cc7;padding:4px 10px;border-radius:8px;display:flex;gap:8px;align-items:center;animation:pop .18s}#feed img{height:22px;width:52px;object-fit:contain}.ca{color:#79b4ff}.cb{color:#ff8d80}.hs{color:var(--yel)}
+#hp{position:absolute;left:24px;bottom:24px;width:min(300px,36vw)}#hp b{font:400 46px/1 var(--disp);text-shadow:0 3px 0 #0006}#hp i{display:block;height:16px;margin-top:6px;background:#12141cb0;border-radius:5px;overflow:hidden;position:relative;transform:skewX(-14deg)}#hp i::before,#hp i::after{content:'';position:absolute;inset:0;width:var(--h);background:#fff;transition:width .5s .15s}#hp i::after{background:var(--hc,#45e07a);transition:width .08s}
+#am{position:absolute;right:24px;bottom:24px;text-align:right}#am b{font:400 52px/1 var(--disp);text-shadow:0 3px 0 #0006}#am span{font-size:20px;opacity:.85}#am p{margin:0 0 2px;font-size:15px;text-shadow:0 2px 0 #0008}
+#slots{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.sl{position:relative;background:#12141ca8;border-radius:8px;width:72px;height:44px;padding:3px}.sl img{width:100%;height:100%;object-fit:contain}.sl em{position:absolute;left:5px;top:2px;font:700 13px/1 inherit;font-style:normal}.sl u{position:absolute;right:5px;bottom:2px;text-decoration:none;font-size:13px}.sl.on{background:var(--yel);color:var(--ink)}.sl.out{opacity:.4}.sl s{position:absolute;inset:auto 0 0;height:100%;transform-origin:bottom;background:#12141c99;border-radius:8px;transform:scaleY(0)}
+#x{position:absolute;left:50%;top:50%}#x i{position:absolute;background:#fff;box-shadow:0 0 0 1px #0009}#x i:nth-child(-n+2){width:9px;height:2px;top:-1px}#x i:nth-child(n+3){width:2px;height:9px;left:-1px}#x u{position:absolute;width:4px;height:4px;left:-2px;top:-2px;background:#fff;border-radius:50%;box-shadow:0 0 0 1px #0009}
+#x.ads i{opacity:0}#x.ads u{background:#ff3b30;box-shadow:0 0 6px 2px #ff3b3099}#hm{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}#hm i{position:absolute;width:12px;height:3px;background:var(--hm,#fff);left:-6px;top:-1.5px;box-shadow:0 0 0 1px #0007}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0000 0 calc(38vmin - 2px),#05060a 38vmin)}#scope::before,#scope::after{content:'';position:absolute;background:#05060ad0}#scope::before{left:50%;top:0;bottom:0;width:2px;margin-left:-1px}#scope::after{top:50%;left:0;right:0;height:2px;margin-top:-1px}
+#vig{position:absolute;inset:0;background:radial-gradient(#0000 45%,#ff2a2a);opacity:0}
+#dir{position:absolute;left:50%;top:50%;width:0;height:0}#dir i{position:absolute;left:-46px;top:-150px;width:92px;height:22px;transform-origin:46px 150px;background:radial-gradient(ellipse at 50% 100%,#ff4034,#ff403400 70%);opacity:0}
+.num{position:absolute;left:0;top:0;font:400 22px/1 var(--disp);color:#fff;-webkit-text-stroke:4px #12141c;paint-order:stroke fill;will-change:transform}.num.h{color:var(--yel);font-size:30px}
+.tag{position:absolute;left:0;top:0;font-size:13px;padding:1px 8px;border-radius:6px;background:var(--blue);white-space:nowrap}
+#msg{position:absolute;left:0;right:0;top:27%;text-align:center;font:400 clamp(40px,8vw,96px)/1.05 var(--disp);transform:skewX(-6deg);text-shadow:0 5px 0 #12141c;opacity:0;transition:opacity .15s}#msg small{display:block;font:900 clamp(16px,2vw,24px)/1.4 'M PLUS 1p',sans-serif;margin-top:8px;text-shadow:0 2px 0 #12141c}#msg.on{opacity:1}#msg.pop{animation:pop .22s}
+#kb{position:absolute;left:50%;top:66%;transform:translateX(-50%);font-size:18px;background:var(--ink);padding:5px 16px;border-radius:8px;opacity:0;transition:opacity .2s;white-space:nowrap}
+#hint{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#12141cc7;border-radius:10px;padding:8px 16px;font-size:14px;font-weight:500;text-align:center;max-width:92vw}#hint b{background:#fff;color:var(--ink);border-radius:5px;padding:0 7px;margin:0 3px 0 10px}
+@keyframes pop{from{transform:scale(1.5)}to{transform:none}}
+/* panels */
+.pan{position:fixed;inset:0;z-index:20;background:#12141cbf;display:grid;place-items:center;overflow:auto;padding:16px;touch-action:pan-y}.card{background:#1b1f2c;border-radius:18px;padding:22px;width:min(440px,100%);display:grid;gap:12px}.card h3{margin:0;font:400 34px/1.1 var(--disp);color:var(--yel)}.card .opt{font-size:16px;padding:12px}
+.set{display:grid;grid-template-columns:104px 1fr 52px;align-items:center;gap:10px;font-size:15px;min-height:34px}input[type=range]{accent-color:var(--yel);width:100%;height:28px}
+#end h3{font-size:clamp(48px,10vw,84px)}#end.lose h3{color:#9fb0d0}.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.res div{background:#12141c;border-radius:10px;padding:10px 4px;font-size:13px}.res b{display:block;font:400 28px/1.2 var(--disp)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;font-weight:500;margin:0}.keys dt{font-weight:900;color:var(--yel)}.keys dd{margin:0}
+/* touch */
+#touch{position:fixed;inset:0;display:none;touch-action:none}.touch.play #touch{display:block}#stick{position:absolute;left:34px;bottom:104px;width:124px;height:124px;border-radius:50%;background:#12141c55;box-shadow:inset 0 0 0 3px #fff6}#stick i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#fffb}.tb{position:absolute;border-radius:50%;background:#12141c80;box-shadow:inset 0 0 0 3px #fff8;display:grid;place-content:center;font-size:14px;width:62px;height:62px}.tb.down{background:var(--yel);color:var(--ink)}
+.touch #hint{display:none}.touch #hp{left:50%;bottom:12px;transform:translateX(-50%);width:200px}.touch #hp b{font-size:26px}.touch #hp i{margin-top:0}.touch #am{bottom:auto;top:62px;right:14px}.touch #am b{font-size:32px}.touch #slots{pointer-events:auto}.touch #feed{top:190px}
+@media(max-width:1080px){#menu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:34vh auto;align-content:start}#menu::before{background:linear-gradient(#0000 18%,#12141cd9 42%)}#left,#right{grid-row:2;min-height:max-content}#mid{grid-column:1/-1}h1{position:fixed;top:18px;left:20px}#go{position:sticky;bottom:0}}
+@media(max-width:640px){#menu{display:block;padding-top:36vh}#left{min-height:0}#right{margin-top:16px}#go{margin-top:0}.side span{display:none}.side{min-width:54px}#hp b{font-size:32px}#am b{font-size:36px}.sl{width:50px;height:34px}}
+</style>
+</head>
+<body>
+<div id="load"><em class="b1">JISSEN TOWER　B1F 地下アリーナ</em><b>ガチデュエル</b><i></i><span>アリーナを準備中</span></div>
+<canvas id="c"></canvas>
+<div id="menu" class="hide">
+  <div id="left">
+    <em class="b1">JISSEN TOWER　B1F 地下アリーナ</em>
+    <h1>ガチ<br>デュエル</h1>
+    <p class="rw">勝つとタワーのコインがもらえる：かんたん 40・ふつう 80・むずかしい 150・鬼 300 枚（2 vs 2 は 8 割、負けても 10 枚＋取ったラウンド×5 枚）</p>
+    <div><h2>モード</h2><div class="row r3" id="modes"></div></div>
+    <div><h2>マップ</h2><div class="row r3" id="maps"></div></div>
+    <div id="dbox"><h2>相手のつよさ</h2><div class="row r4" id="diffs"></div></div>
+    <button id="go">たたかう</button>
+    <div class="foot"><button class="opt" id="bkeys">操作方法</button><button class="opt" id="bset">設定</button></div>
+  </div>
+  <div id="mid"></div>
+  <div id="right">
+    <div class="lo" id="lo1"></div>
+    <div class="lo"><h2>武器スキン <span id="wins"></span></h2><div class="row r5" id="skins"></div></div>
+  </div>
+</div>
+<div id="hud" class="hide">
+  <div id="scope" class="hide"></div><div id="vig"></div><div id="dir"></div><div id="nums"></div>
+  <div id="x"><i></i><i></i><i></i><i></i><u></u></div><div id="hm"><i></i><i></i><i></i><i></i></div>
+  <div id="top"><div class="side"><span id="na">あなた</span><b id="sa">0</b></div><div id="clock">1:30</div><div class="side r"><span id="nb"></span><b id="sb">0</b></div></div>
+  <div id="feed"></div>
+  <div id="hp"><b>100</b><i></i></div>
+  <div id="am"><p></p><b></b><span></span><div id="slots"></div></div>
+  <div id="msg"></div><div id="kb"></div><div id="hint"></div>
+</div>
+<div id="touch"><div id="stick"><i></i></div></div>
+<div id="pause" class="pan hide"><div class="card"><h3>ひとやすみ</h3><button class="opt on" id="resume">つづける</button><button class="opt" id="pset">設定</button><button class="opt" id="pkeys">操作方法</button><div><h2 id="lo2t">武器をかえる（次のラウンドから）</h2><div id="lo2"></div></div><button class="opt" id="quit">メニューにもどる</button></div></div>
+<div id="end" class="pan hide"><div class="card"><h3></h3><p style="margin:0" id="endp"></p><p id="coin" class="hide"></p><div class="res" id="res"></div><button class="opt on" id="again">もう一度たたかう</button><button class="opt" id="tomenu">メニューにもどる</button></div></div>
+<div id="sett" class="pan hide"><div class="card"><h3>設定</h3><div id="sets"></div><button class="opt on" data-close>とじる</button></div></div>
+<div id="keys" class="pan hide"><div class="card"><h3>操作方法</h3><dl class="keys"><dt>W A S D</dt><dd>移動</dd><dt>マウス</dt><dd>ねらう</dd><dt>左クリック</dt><dd>うつ、斬る、投げる</dd><dt>右クリック</dt><dd>のぞきこみ。近接は必殺技</dd><dt>スペース</dt><dd>ジャンプ</dd><dt>Shift / C</dt><dd>走りながらスライディング。途中でジャンプすると加速したまま跳べる</dd><dt>R</dt><dd>リロード</dd><dt>1 2 3 4</dt><dd>武器きりかえ（ホイールも可）</dd><dt>Q</dt><dd>近接をすぐ出す</dd><dt>G</dt><dd>ユーティリティをすぐ使う</dd><dt>F</dt><dd>武器をながめる</dd><dt>Esc</dt><dd>一時停止</dd></dl><p style="margin:0;font-size:14px;font-weight:500">スマホやタブレットでは、左で移動、右の画面をなぞってねらいます。</p><button class="opt on" data-close>とじる</button></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
