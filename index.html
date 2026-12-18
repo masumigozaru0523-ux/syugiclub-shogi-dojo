@@ -1873,8 +1873,9 @@ window.load3D = function (cb, fail) {
     stop(){MU.on=false;muTick();synthBGM.stop()},
     vol(v){MU.vol=v;if(MU.el)fade(MU.el,lvl(),500);if(MU.synth)synthBGM.vol(v)}};
   /* 効果音（mp3）：スロットの停止ボタンなど */
-  const SFX={stop1:'assets/bgm/stop1.mp3',stop2:'assets/bgm/stop2.mp3',stop3:'assets/bgm/stop3.mp3'},SFXC={};
-  window.YGSfx=function(k){if(!S.sound||!SFX[k])return false;try{const base=SFXC[k]||(SFXC[k]=new Audio(SFX[k]));const a=base.cloneNode();a.volume=.9;a.play().catch(()=>{});return true}catch(e){return false}};
+  const SFX={stop1:'assets/bgm/stop1.mp3',stop2:'assets/bgm/stop2.mp3',stop3:'assets/bgm/stop3.mp3',jlever:'assets/bgm/juggler_lever.mp3',jbutton:'assets/bgm/juggler_button.mp3',jlamp:'assets/bgm/juggler_lamp.mp3',jchance:'assets/bgm/juggler_chance.mp3',jdopa:'assets/bgm/juggler_dopamine.mp3'},SFXC={};
+  window.YGSoundOn=()=>!!S.sound;
+  window.YGSfx=function(k,v){if(!S.sound||!SFX[k])return false;try{const base=SFXC[k]||(SFXC[k]=new Audio(SFX[k]));const a=base.cloneNode();a.volume=v==null?.9:Math.max(0,Math.min(1,v));a.play().catch(()=>{});return true}catch(e){return false}};
   window.YGMusic={big(ms){MU.bigUntil=Date.now()+(ms||125000);muTick()},bigEnd(){MU.bigUntil=0;muTick()},now:()=>MU.cur,pos:()=>MU.el?MU.el.currentTime:null,tick:muTick};
   /* ============ 盤面連携 ============ */
   const _r=render;let lastSel='';window.render=function(){const k=S.sel?JSON.stringify(S.sel):'';if(k&&k!==lastSel)tick();lastSel=k;return _r.apply(this,arguments)};
@@ -8077,7 +8078,7 @@ const TSU = (function () {
       if (S.net && S.games >= 30) return;
       const autoBet = S.bet < 3; if (autoBet && !bet()) return;
       /* レバーの音（2つ目の音）。ベットと同時なら少しずらす */
-      setTimeout(() => { try { window.YGSfx && YGSfx('stop2'); } catch (e) {} }, autoBet ? 160 : 0);
+      setTimeout(() => { try { window.YGSfx && YGSfx('jlever'); } catch (e) {} }, autoBet ? 160 : 0);
       S.replay = false; S.phase = 'spin'; S.stopped = [false, false, false]; S.payout = 0; S.count++; leverT = performance.now(); try { window.YGEv && YGEv('slot'); } catch (e) {}
       M.stL[0].on(false); M.stL[1].on(false);
       /* 抽選：ボーナスを持ち越し中ならそのボーナスをそろえる */
@@ -8096,13 +8097,26 @@ const TSU = (function () {
       setTimeout(() => { if (S.phase === 'spin') { M.setStops(true); ovStops(true); } }, 420);
       leds();
     }
-    function gogo() { [660, 990, 1320, 1760].forEach((f, i) => tone(f, i * .08, .25, .14, 'triangle')); }
+    /* ランプが光る音。5% はプレミア：ランプが激しく点滅して「チャンスの音」 */
+    function gogo() {
+      if (!S.rainbow && Math.random() < .05) { S.blinkUntil = performance.now() + 4200; if (!(window.YGSfx && YGSfx('jchance'))) [660, 990, 1320, 1760, 2093].forEach((f, i) => tone(f, i * .08, .25, .14, 'triangle')); say('LUCKY!! 🌟 プレミア点灯 🌟'); return; }
+      if (!(window.YGSfx && YGSfx('jlamp'))) [660, 990, 1320, 1760].forEach((f, i) => tone(f, i * .08, .25, .14, 'triangle'));
+    }
+    /* ボーナス中の曲：7 が横一列にそろったら「GOGO チャンス」、斜めなら「GOGO 2」 */
+    const SONG = { el: null };
+    function bonusSong(diag) {
+      songStop(); if (!(window.YGSoundOn && YGSoundOn())) return;
+      const el = new Audio(diag ? 'assets/bgm/gogo2.mp3' : 'assets/bgm/gogo_chance.mp3'); el.volume = .55; SONG.el = el; window.YGSong = el;
+      el.addEventListener('ended', () => { if (SONG.el === el) { SONG.el = null; window.YGSong = null; } });
+      setTimeout(() => { if (SONG.el === el) el.play().catch(() => {}); }, 1500);   /* ドーパミンの音のあとで */
+    }
+    function songStop() { const el = SONG.el; SONG.el = null; window.YGSong = null; if (!el) return; const t0 = performance.now(), v0 = el.volume; (function f() { const k = Math.min(1, (performance.now() - t0) / 800); el.volume = v0 * (1 - k); if (k < 1) setTimeout(f, 40); else el.pause(); })(); }
     function stop(i) {
       if (S.phase !== 'spin' || S.stopped[i]) return;
       const r = M.reels[i]; if (r.state !== 'run' && r.state !== 'acc') return;
       S.stopped[i] = true; M.stopLight(i, false); ovStop(i, false);
-      /* 停止ボタンの音：3つとも同じ（最後の音） */
-      try { window.YGSfx && YGSfx('stop3'); } catch (e) {}
+      /* 停止ボタンの音（ボタンの音源） */
+      try { window.YGSfx && YGSfx('jbutton'); } catch (e) {}
       /* 押した瞬間の位置から、すべりコマ数の候補を順に試す */
       const cur = r.ang, a0 = Math.ceil((cur + STEP * 1.2) / STEP) * STEP, k0 = Math.round(a0 / STEP);
       const bonus = S.flag === 'BIG' || S.flag === 'REG', lim = bonus ? NF - 1 : 4;
@@ -8131,7 +8145,9 @@ const TSU = (function () {
           if (res === 'BIG') S.bigs++; else S.regs++;
           const nm = sup ? 'SUPER BIG' : res === 'BIG' ? 'BIG BONUS' : 'REG BONUS';
           say((sup ? '🌈 SUPER BIG 🌈 ' : res === 'BIG' ? '★BIG BONUS★ ' : 'REG BONUS ') + n + '枚！' + (mult > 1 ? `（連チャンボーナス ×${mult}）` : '')); try { window.YGEv && YGEv(res === 'BIG' ? 'big' : 'reg'); } catch (e) {} fanfare(res === 'BIG'); if (S.net) S.med += n; else Coins.add(n, nm + '！');
-          if (res === 'BIG' && !sup) { jackpotVideo(); try { window.YGMusic && YGMusic.big(125000); } catch (e) {} }
+          try { window.YGSfx && YGSfx('jdopa'); } catch (e) {}
+          if (res === 'BIG') bonusSong(big.li >= 3);
+          if (res === 'BIG' && !sup) { jackpotVideo(); }
           if (!S.net) rushAfterBonus(res, sup, n, mult);
         } else { if (S.net) S.med += n; else Coins.add(n); say((res === 'CHERRY' ? '左リールにチェリー！' + (nLines > 1 ? '（角チェリーで ' + nLines + ' ライン）' : '') : SYMJ[res] + 'がそろった！' + (nLines > 1 ? '（' + nLines + ' ライン）' : '')) + ' +' + n + '枚'); tone(1318, 0, .08, .12); tone(1568, .09, .12, .12); }
       } else say(S.pending ? (S.lit ? 'LUCKY！ ボーナス確定（7がそろいます）' : 'はずれ…') : 'はずれ… もう一回！');
@@ -8177,7 +8193,7 @@ const TSU = (function () {
     function lsPop(txt, kind) { const e = document.createElement('div'); e.className = 'ls-pop ' + (kind || ''); e.textContent = txt; ov.appendChild(e); setTimeout(() => e.remove(), 1900); }
     /* SUPER BIG の前ぶれ：暗転 → 虹色 */
     function lsBlackout() { const e = document.createElement('div'); e.className = 'ls-black'; ov.appendChild(e); tone(80, 0, .8, .3, 'sine'); setTimeout(() => { e.classList.add('rb'); M.setChance(true); [523, 659, 784, 1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * .06, .3, .12, 'square')); }, 1100); setTimeout(() => e.remove(), 2400); }
-    function lsSuper(n) { flashUntil = performance.now() + 9000; burst(120); try { window.YGMusic && YGMusic.big(125000); } catch (e) {} ygBigWin(n, { title: 'SUPER BIG', sub: '虹色の 7・STAR RUSH 確定' }); }
+    function lsSuper(n) { flashUntil = performance.now() + 9000; burst(120); ygBigWin(n, { title: 'SUPER BIG', sub: '虹色の 7・STAR RUSH 確定' }); }
     /* BIG の演出 */
     let flashUntil = 0;
     function fanfare(big) { flashUntil = performance.now() + (big ? 6000 : 3500); const n = big ? [523, 659, 784, 1047, 784, 1047, 1319, 1568] : [523, 659, 784, 1047]; n.forEach((f, i) => tone(f, i * .14, .3, .16)); burst(big ? 70 : 30); }
@@ -8236,7 +8252,7 @@ const TSU = (function () {
       /* 告知ランプのまたたき・BIG中の点滅 */
       const fl = now < flashUntil;
       M.topLamp.material.emissiveIntensity = fl ? (Math.sin(now / 70) > 0 ? 2.2 : .2) : .35 + Math.sin(now / 900) * .08;
-      if (S.lit) M.glowS.material.opacity = .75 + Math.sin(now / 120) * .2;
+      if (S.lit) M.glowS.material.opacity = S.blinkUntil > now ? (Math.sin(now / 45) > 0 ? 1 : .05) : .75 + Math.sin(now / 120) * .2;
       M.glowS.material.color.setHSL(S.rainbow ? (now / 600) % 1 : 0, S.rainbow ? 1 : 0, S.rainbow ? .6 : 1);
       isl.machines.forEach((m, i) => { if (m.data) m.data.dl.material.color.setScalar(fl && m === M ? (Math.sin(now / 90) > 0 ? 1 : .2) : .6 + .4 * Math.sin(now / 400 + i)); });
       for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i], u = c.userData; u.t += dt; u.v.y -= 2.4 * dt; c.position.addScaledVector(u.v, dt); c.rotation.x += u.w * dt; if (c.position.y < .955) { c.position.y = .955; u.v.multiplyScalar(.4); u.v.y = Math.abs(u.v.y) * .3; } if (u.t > 5) { sc.remove(c); coins.splice(i, 1); } }
@@ -8247,7 +8263,7 @@ const TSU = (function () {
     addEventListener('resize', resize);
     ov.querySelector('#ysLoad').hidden = true;
     function open() { ov.hidden = false; resize(); refresh(); leds(); cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop); }
-    function close() { rushMusic(false); if (S.net && !S.net.ended) { if (!confirm('オンライン対戦の途中です。やめると棄権になります。よろしいですか？')) return; S.net.forfeit(); } ov.hidden = true; cancelAnimationFrame(raf); try { window.YGMusic && YGMusic.bigEnd(); } catch (e) {} backToDojoOrHome(); }
+    function close() { rushMusic(false); songStop(); if (S.net && !S.net.ended) { if (!confirm('オンライン対戦の途中です。やめると棄権になります。よろしいですか？')) return; S.net.forfeit(); } ov.hidden = true; cancelAnimationFrame(raf); try { window.YGMusic && YGMusic.bigEnd(); } catch (e) {} backToDojoOrHome(); }
     SL = { ov, open, close, lever, stop, S };
     window.__slot = SL;   /* 動作確認用 */
     return SL;
@@ -12474,6 +12490,41 @@ const TSU = (function () {
   window.YGBigWin = ygBigWin;
   { const st = document.createElement('style'); st.textContent = '.yg-bigwin{position:fixed;inset:0;width:100%;height:100%;z-index:10400;cursor:pointer}'; document.head.appendChild(st); }
 
+  /* ======================================================================
+     4F 遊技場の店内の音：部屋に入ると「パチ屋の音」が聞こえる。台で遊んでいる間は小さく、ボーナスの曲が鳴っている間はさらに小さく。
+     同じ階でほかの人が VEGAS TIGER を回すと、そのレバーとボタンの音が小さく聞こえる
+     ====================================================================== */
+  const HALL = { el: null, vol: 0 };
+  function hallWant() {
+    if (!(window.YGSoundOn && YGSoundOn())) return 0;
+    const vis = id => { const e = document.getElementById(id); return !!(e && !e.hidden); };
+    const playing = vis('ygSlot') || vis('ygVegas');
+    let inRoom = false; try { const st = window.YGDojoState && YGDojoState(); inRoom = !!(st && st.active && st.room === 'slots' && st.mode === 'dojo'); } catch (e) {}
+    if (!playing && !inRoom) return 0;
+    const song = window.YGSong && !window.YGSong.paused;
+    return (playing ? .16 : .38) * (song ? .45 : 1);
+  }
+  setInterval(() => {
+    const want = hallWant();
+    if (want > 0 && !HALL.el) { const el = new Audio('assets/bgm/hall_ambience.mp3'); el.loop = true; el.volume = 0; HALL.el = el; el.play().catch(() => { HALL.el = null; }); }
+    if (!HALL.el) return;
+    HALL.vol += (want - HALL.vol) * .25; if (Math.abs(want - HALL.vol) < .01) HALL.vol = want;
+    try { HALL.el.volume = Math.max(0, Math.min(1, HALL.vol)); } catch (e) {}
+    if (want === 0 && HALL.vol < .01) { HALL.el.pause(); HALL.el = null; HALL.vol = 0; }
+  }, 200);
+  addEventListener('pointerdown', () => { if (HALL.el && HALL.el.paused) HALL.el.play().catch(() => {}); }, true);
+  (function hallWire() {
+    const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(hallWire, 1500);
+    GS.on('dojo_vt', d => {
+      if (!d || !d.g || d.g.k !== 'game') return;
+      const v = document.getElementById('ygVegas'); if (v && !v.hidden) return;   /* 自分が台に座っているときは鳴らさない */
+      let inRoom = false; try { const st = window.YGDojoState && YGDojoState(); inRoom = !!(st && st.active && st.room === 'slots' && st.mode === 'dojo'); } catch (e) {}
+      if (!inRoom || !window.YGSfx) return;
+      YGSfx('jlever', .22); [700, 1050, 1400].forEach(t => setTimeout(() => YGSfx('jbutton', .16), t + Math.random() * 200));
+      if ((d.g.ev || []).some(e => /^(AT_START|BONUS|FREEZE|GOD)/.test(e))) setTimeout(() => YGSfx('jdopa', .3), 1800);
+    });
+  })();
+
   /* ====================== VEGAS TIGER：抽選と状態（画面と切り離したゲームの中身） ======================
      AT（ラッシュ）型・荒波。小役は 3 枚掛け。
      通常：押し順ベルは押し順が当たれば 9 枚・外れると 1 枚。レア役（チェリー・チャンス目）から CZ や AT。
@@ -12909,7 +12960,7 @@ const TSU = (function () {
     }
     function lever() {
       AX(); if (U.phase !== 'idle' || U.watch) return; if (U.bet < 3 && !bet()) return;
-      setTimeout(() => { try { window.YGSfx && YGSfx('stop2'); } catch (e) {} }, 80);
+      setTimeout(() => { try { window.YGSfx && YGSfx('jlever'); } catch (e) {} }, 80);
       U.replay = false; U.bet = 0; U.phase = 'spin'; U.pressed = []; U.leverT = performance.now();
       const before = S.mode, ev = G.begin(); ev.before = before;
       try { window.YGEv && YGEv('vegas'); } catch (e) {}
@@ -12952,7 +13003,7 @@ const TSU = (function () {
     function stop(i, forced) {
       if (U.phase !== 'spin' || (U.watch && forced == null)) return; const r = M.reels[i]; if (r.state !== 'run' && r.state !== 'acc') return;
       AX(); U.pressed.push(i); if (LCD.naviDone) LCD.naviDone[i] = true;
-      try { window.YGSfx && YGSfx('stop3'); } catch (e) {}
+      try { window.YGSfx && YGSfx('jbutton'); } catch (e) {}
       let w = want(i);
       const cur = r.ang, a0 = Math.ceil((cur + VG_STEP * 1.2) / VG_STEP) * VG_STEP, k0 = Math.round(a0 / VG_STEP);
       let pick = 0;
@@ -13054,7 +13105,7 @@ const TSU = (function () {
       Object.assign(S, { mode: g.mode, atLeft: g.atLeft, atGot: g.got, czLeft: g.czLeft, bonusLeft: g.bonusLeft, tzLeft: g.tz, since: g.since });
       if ((g.ev || []).includes('AT_END')) S.hist.unshift({ g: g.hg, got: g.got });
       const ev = { role: g.role, navi: g.navi < 0 ? null : g.navi, events: g.ev || [], before: g.bf, show: g.navi >= 0 && (g.bf === 'AT' || g.bf === 'BONUS'), after: { mode: g.mode, atLeft: g.atLeft, czLeft: g.czLeft, bonusLeft: g.bonusLeft, tz: g.tz, since: g.since }, pay: 0 };
-      U.phase = 'spin'; U.pressed = []; U.leverT = performance.now(); try { window.YGSfx && YGSfx('stop2'); } catch (e) {}
+      U.phase = 'spin'; U.pressed = []; U.leverT = performance.now(); try { window.YGSfx && YGSfx('jlever'); } catch (e) {}
       startGame(ev, g.bf, { lever: g.lv || 'normal', cut: g.cut || null, step: g.step || 0 });
       if (g.lv === 'freeze') return;
       const t0 = (g.lv === 'delay' ? 650 : g.lv === 'bibri' ? 200 : 0) + 1300, ord = (g.order && g.order.length === 3) ? g.order : [0, 1, 2];

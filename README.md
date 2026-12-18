@@ -137,7 +137,20 @@ View your app in AI Studio: https://ai.studio/apps/ccb53213-5fe9-422c-9d01-a2b1d
   | 7F アミューズメント | amuse.mp3（ボス戦にありそう） |
   | オンライン対戦中（どのゲームでも） | battle.mp3（ボス戦っぽい曲） |
   | オープニング | ロビーの曲 |
-- スロットの停止ボタン：押した順に stop1 → stop2 → stop3 の音
+- スロットの音（public/assets/bgm/）：LUCKY STAR・VEGAS TIGER とも
+  | 場面 | ファイル |
+  |---|---|
+  | メダルを入れる | stop1.mp3 |
+  | レバー | juggler_lever.mp3 |
+  | 停止ボタン | juggler_button.mp3 |
+  | ランプが光る（LUCKY STAR） | juggler_lamp.mp3 |
+  | プレミア点灯（光った時の 5%・ランプが激しく点滅） | juggler_chance.mp3 |
+  | ボーナスがそろった | juggler_dopamine.mp3 |
+  | BIG 中の曲：7 が横一列 | gogo_chance.mp3 |
+  | BIG 中の曲：7 が斜め | gogo2.mp3 |
+  | 4F に入ると聞こえる店内の音（台に座ると小さく） | hall_ambience.mp3 |
+  - ボーナスの当たる確率は変えていません。プレミア点灯は「光り方」だけの演出です
+  - 4F にいると、ほかの人が VEGAS TIGER を回したレバー・ボタンの音が小さく聞こえます
 - 「BGM ON/OFF」「音 ON/OFF」ボタンにそのまま従います。曲が読み込めない時は、前の和楽BGM（合成音）に戻ります
 - 割り当ての変更：index.html の `ROOM_TR`（部屋 → 曲）と `TR`（曲 → ファイル）
 - **クリスマスツリー**（Blender：tools/blender/props6.py → public/assets/props6.glb）：1F ロビーの左の窓ぎわ。高さ約3.6mのもみの木、木の樽の鉢。飾りはまだ付けていません。11月〜12/26 だけ立ちます
