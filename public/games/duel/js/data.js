@@ -34,6 +34,7 @@ export const MODES = [
   { id: 'duel', name: '1 vs 1', note: '5ラウンド先取', team: 1 },
   { id: 'team', name: '2 vs 2', note: '味方AIと組む', team: 2 },
   { id: 'range', name: '射撃練習', note: '的がすぐ復活', team: 0 },
+  { id: 'online', name: 'オンライン', note: '人と 1 vs 1', team: 1 },
 ];
 export const SKINS = [
   { name: 'スタンダード', need: 0, Body: '#f2f4f8', Accent: '#ff7a1a', Glow: '#38e1ff' },

@@ -25,7 +25,7 @@ export class Sim {
   foes(a) { return this.actors.filter(b => b !== a && !b.dead && b.team !== a.team); }
   step(dt, frozen) {
     this.time += dt;
-    for (const a of this.actors) if (!a.dead) { this.move(a, dt, frozen); this.arms(a, dt, frozen); }
+    for (const a of this.actors) if (!a.dead && !a.remote) { this.move(a, dt, frozen); this.arms(a, dt, frozen); }   // 相手（オンライン）は通信で動く
     this.projectiles(dt);
     for (let i = this.world.smokes.length - 1; i >= 0; i--) { const s = this.world.smokes[i]; s.t += dt; s.r = Math.min(s.max, s.t * 8) * (s.t > s.life ? 0 : 1); if (s.t > s.life) this.world.smokes.splice(i, 1); }
   }
@@ -65,7 +65,7 @@ export class Sim {
     }
     const was = a.grounded, vy = v.y, ny = a.pos.y + v.y * dt, b = w.hit(a.pos.x, ny, ny + top, a.pos.z, R - .01);
     if (b) {
-      if (v.y <= 0) { a.pos.y = b[4] + .0005; a.grounded = true; if (!was && vy < -5) { play('land', a.isPlayer ? null : a.pos, .7); this.ev.land?.(a, vy); } if (a.slam) this.slam(a); } else a.pos.y = b[1] - top - .001;
+      if (v.y <= 0) { a.pos.y = b[4] + .0005; a.grounded = true; if (!was && vy < -5) { play('land', a.isPlayer ? null : a.pos, .7); this.ev.land?.(a, vy); } if (a.slam) { this.slam(a); this.ev.slam?.(a); } } else a.pos.y = b[1] - top - .001;
       v.y = 0;
     } else {
       a.pos.y = ny; a.grounded = false;
@@ -117,24 +117,24 @@ export class Sim {
   }
   muzzle(a) { if (a.isPlayer && this.ev.muzzle) return this.ev.muzzle(a); return a.rig ? a.rig.socket('muzzle', V()) : a.eye(); }
   shoot(a, w) {
-    const o = a.eye(), m = this.muzzle(a); a.shots++; a.since = 0;
+    const o = a.eye(), m = this.muzzle(a); a.shots++; a.since = 0; this._ends = null;
     if (w.type === 'rocket') {
       const d = a.dir(), hit = this.world.ray(o, d, 120), aim = o.clone().addScaledVector(d, hit ? Math.max(hit.t, 2) : 80), s = o.clone().addScaledVector(d, .5); if (a.isPlayer) s.addScaledVector(V(Math.cos(a.yaw), 0, -Math.sin(a.yaw)), .18).setY(s.y - .1); if (this.world.ray(o, d, .6)) s.copy(o);
       this.proj.push({ k: 'rocket', a, w, p: s, v: aim.sub(s).normalize().multiplyScalar(w.vel), t: 0, life: 5 }); this.ev.spawnShell?.(this.proj.at(-1));
     } else {
-      const sp = this.spread(a) * D, n = w.pellets || 1, acc = new Map();
+      const sp = this.spread(a) * D, n = w.pellets || 1, acc = new Map(), ends = [];
       for (let k = 0; k < n; k++) {
         const r = sp * Math.sqrt(Math.random()), th = Math.random() * 6.2832, d = a.dir(V(), a.pitch + a.recP + r * Math.sin(th), a.yaw + a.recY + r * Math.cos(th));
         const h = this.trace(a, o, d), end = o.clone().addScaledVector(d, h ? h.t : 90);
-        if (k < 4) this.fx.tracer(m, end, a.team ? '#ffb59a' : '#ffe9b0', w.id === 'sniper' ? .05 : .02);
+        if (k < 4) { this.fx.tracer(m, end, a.team ? '#ffb59a' : '#ffe9b0', w.id === 'sniper' ? .05 : .02); ends.push(end); }
         if (h?.b) { const fall = h.t <= w.near ? 1 : h.t >= w.far ? w.min : 1 + (w.min - 1) * (h.t - w.near) / (w.far - w.near), dm = w.dmg * fall * (h.z === 'head' ? w.head : 1), q = acc.get(h.b) || { d: 0, z: 'body', p: end }; q.d += dm; if (h.z === 'head') q.z = 'head'; acc.set(h.b, q); }
         else if (h) { this.fx.impact(end, h.n); }
       }
-      for (const [b, q] of acc) this.damage(b, q.d, a, q.z, q.p, a.dir().multiplyScalar(w.id === 'shotgun' ? 4 : .6)); if (acc.size) a.hits++;
+      for (const [b, q] of acc) this.damage(b, q.d, a, q.z, q.p, a.dir().multiplyScalar(w.id === 'shotgun' ? 4 : .6)); if (acc.size) a.hits++; this._ends = ends;
     }
     this.fx.flash(m, w.id === 'sniper' || w.id === 'shotgun' || w.id === 'rocket' ? .9 : .5, !a.isPlayer); play(w.snd, a.isPlayer ? null : a.pos, a.isPlayer ? .8 : 1.1); if (a.rig) a.rig.recoil = 1;
     const c = a.ads > .5 ? .72 : 1, pat = Math.sin(a.shotI * .55) * .8 + (a.shotI > 5 ? .35 * Math.sign(Math.sin(a.shotI * .21)) : 0); a.shotI++;
-    a.recP += w.kick[0] * D * c * (a.isPlayer ? 1 : .5); a.recY += w.kick[1] * D * c * pat * (a.isPlayer ? 1 : .5); a.bloom = Math.min(w.max, a.bloom + w.bloom); this.ev.shot?.(a, w);
+    a.recP += w.kick[0] * D * c * (a.isPlayer ? 1 : .5); a.recY += w.kick[1] * D * c * pat * (a.isPlayer ? 1 : .5); a.bloom = Math.min(w.max, a.bloom + w.bloom); this.ev.shot?.(a, w, this._ends);
     for (const b of this.actors) if (b.bot && b.team !== a.team && b.pos.distanceTo(a.pos) < 32) b.bot.hear(a);
   }
   trace(a, o, d) {                 // nearest of world / head sphere / body capsule
@@ -177,6 +177,7 @@ export class Sim {
   }
   explode(q) {
     this.fx.boom(q.p, q.w.radius * .62); play('boom', q.p, 1.4); const c = q.p.clone().setY(q.p.y + .1);
+    if (q.ghost) { for (const b of this.actors) if (b.isPlayer) this.fx.shake(clamp(1 - b.chest().distanceTo(c) / 14, 0, .8)); return; }   // 相手の弾の見た目だけ（ダメージは相手の画面が決める）
     for (const b of this.actors) {
       if (b.dead || (b.team === q.a.team && b !== q.a)) continue; const t = b.chest(), d = t.clone().sub(c), L = Math.max(0, d.length() - .35);
       if (b.isPlayer) this.fx.shake(clamp(1 - L / 14, 0, .8)); if (b !== q.direct && L > q.w.radius) continue;
@@ -186,7 +187,8 @@ export class Sim {
     }
   }
   damage(b, d, a, zone, p, push) {
-    if (b.dead || b.inv0 > 0 || this.over) return; if (a.bot && b !== a) d *= a.bot.df.dmg; d = Math.max(1, Math.round(d)); if (b.dummy && b === a) return;
+    if (b.dead || b.inv0 > 0 || this.over) return;
+    if (b.remote) { d = Math.max(1, Math.round(d)); if (a !== b) a.dealt += d; this.fx.burst(p, zone === 'head' ? 12 : 6, 4, .06, .45, zone === 'head' ? ['#ffe14d', '#fff'] : ['#ff6b5e', '#fff'], 1.5); this.ev.hit(a, b, d, zone, p); this.ev.netDmg?.(b, d, a, zone, p, push); return; } if (a.bot && b !== a) d *= a.bot.df.dmg; d = Math.max(1, Math.round(d)); if (b.dummy && b === a) return;
     if (push && !b.dummy) { b.vel.add(push); if (push.y > 2) { b.grounded = false; b.coy = 0; } }
     d = Math.min(d, Math.ceil(b.hp)); b.hp -= d; b.flash = .09; if (b.healLeft > 0 && b !== a) b.healLeft *= .5; if (a !== b) { a.dealt += d; b.lastHitBy = a; }
     this.fx.burst(p, zone === 'head' ? 12 : 6, 4, .06, .45, zone === 'head' ? ['#ffe14d', '#fff'] : ['#ff6b5e', '#fff'], 1.5); b.bot?.hurt(a); this.ev.hit(a, b, d, zone, p);

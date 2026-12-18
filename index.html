@@ -12949,7 +12949,7 @@ const TSU = (function () {
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(annWire, 1500);
     GS.on('dojo_ann', d => {
       const esc = x => String(x || '').replace(/[<>&"]/g, ''), n = esc(d.n);
-      const txt = d.kind === 'keiba' ? `🏇 ${n} さんが ${esc(d.race)} の ${esc(d.bt)} <b>${esc(d.k)}</b> を的中！ <b>${(Number(d.v) / 100).toFixed(1)} 倍</b>${Number(d.v) >= 10000 ? '（万馬券！）' : ''}` : d.kind === 'jackpot' ? `🎰 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>JACKPOT</b>！！` : `🐯 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！`;
+      const txt = d.kind === 'duel_wait' ? `🔫 ${n} さんが B1F 地下アリーナの「ガチデュエル」で対戦相手を待っています！` : d.kind === 'keiba' ? `🏇 ${n} さんが ${esc(d.race)} の ${esc(d.bt)} <b>${esc(d.k)}</b> を的中！ <b>${(Number(d.v) / 100).toFixed(1)} 倍</b>${Number(d.v) >= 10000 ? '（万馬券！）' : ''}` : d.kind === 'jackpot' ? `🎰 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>JACKPOT</b>！！` : `🐯 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！`;
       const b = document.createElement('div'); b.className = 'vg-ann'; b.innerHTML = `<span>${txt}</span>`; document.body.appendChild(b);
       try { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, .2, .08, 'triangle')); } catch (e) {}
       setTimeout(() => b.classList.add('out'), 7000); setTimeout(() => b.remove(), 7800);
@@ -13900,7 +13900,7 @@ const TSU = (function () {
      部屋：コンクリートの地下に、光るゲーム席がならぶ。大きな画面にマップと武器の紹介、通算の勝ち数
      ====================================================================== */
   const DUEL = { lastPay: 0 };
-  const duelReward = (win, mode, diff, a) => mode === 2 ? 0 : win ? Math.round([40, 80, 150, 300][diff] * (mode === 1 ? .8 : 1)) : 10 + 5 * a;
+  const duelReward = (win, mode, diff, a) => mode === 3 ? (win ? 120 : 20 + 5 * a) : mode === 2 ? 0 : win ? Math.round([40, 80, 150, 300][diff] * (mode === 1 ? .8 : 1)) : 10 + 5 * a;
   function openDuel() {
     AX();
     const old = document.getElementById('ygDuel'); if (old) old.remove();
@@ -13916,8 +13916,17 @@ const TSU = (function () {
     const fsb = ov.querySelector('.bbf'), touchDev = matchMedia('(pointer:coarse)').matches;
     if (touchDev && document.fullscreenEnabled) { fsb.hidden = false; fsb.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await ov.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } } catch (e) {} try { fr.contentWindow.focus(); } catch (e) {} }; }
     fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
+    DUEL.fr = fr;
     const onMsg = e => {
-      if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'duel_end') return;
+      if (e.source !== fr.contentWindow || !e.data) return;
+      /* オンライン対戦：ゲームからの頼みをタワーの通信で送る */
+      if (e.data.type === 'duel_net') {
+        const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return;
+        const m = d.op === 'queue' ? { type: 'du_queue', map: String(d.map || '') } : d.op === 'cancel' ? { type: 'du_cancel' } : d.op === 'peek' ? { type: 'du_peek' } : d.op === 'leave' ? { type: 'du_leave' } : d.op === 'rel' ? { type: 'du_rel', id: String(d.id || ''), d: d.d } : null;
+        if (m) try { GS.send(m); } catch (err) {}
+        return;
+      }
+      if (e.data.type !== 'duel_end') return;
       const d = e.data, mode = d.mode | 0, diff = Math.max(0, Math.min(3, d.diff | 0)), a = Math.max(0, Math.min(5, d.a | 0)), b = Math.max(0, Math.min(5, d.b | 0)), win = a > b && a === 5;
       if (Date.now() - DUEL.lastPay < 40000 || (a < 5 && b < 5)) return;     /* 1 試合は 40 秒以上かかる。終わっていない試合は払わない */
       DUEL.lastPay = Date.now();
@@ -13929,10 +13938,15 @@ const TSU = (function () {
     ov.querySelector('.bbx').onclick = () => {
       let playing = false; try { const g = fr.contentWindow.__g; playing = !!(g && (g.state === 'play' || g.state === 'pause')); } catch (e) {}
       if (playing && !confirm('試合の途中です。席を立ちますか？')) return;
-      removeEventListener('message', onMsg); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} fr.src = 'about:blank'; ov.remove(); backToDojoOrHome();
+      removeEventListener('message', onMsg); DUEL.fr = null; try { window.GameServer && GameServer.send({ type: 'du_cancel' }); window.GameServer && GameServer.send({ type: 'du_leave' }); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} fr.src = 'about:blank'; ov.remove(); backToDojoOrHome();
     };
   }
   YGGames.duel = openDuel;
+  /* サーバーからのオンライン対戦のメッセージを、開いているゲームへ渡す */
+  (function duWire() {
+    const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(duWire, 1500);
+    ['du_q', 'du_match', 'du_rel', 'du_left'].forEach(k => GS.on(k, m => { if (DUEL.fr && DUEL.fr.contentWindow) try { DUEL.fr.contentWindow.postMessage({ type: 'duel_net', m }, location.origin); } catch (e) {} }));
+  })();
   { const st = document.createElement('style'); st.textContent = '#ygDuel{position:fixed;inset:0;z-index:9850;background:#12141c;display:flex;flex-direction:column}#ygDuel iframe{flex:1;border:0;width:100%}#ygDuel .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#12141c;color:#ffd42a;font:700 15px var(--jp-ui);border-bottom:2px solid #ffd42a}#ygDuel .bbh small{color:#fff;opacity:.7}body:has(#ygDuel) #xmfx,body:has(#ygBase) #xmfx{display:none!important}#ygDuel .bbx,#ygDuel .bbf{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid #ffd42a;background:#1e2230;color:#ffd42a;cursor:pointer}@media (max-height:500px){#ygDuel .bbh{position:absolute;top:0;right:0;z-index:2;background:none;border:0;padding:calc(4px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) 4px 4px;gap:6px}#ygDuel .bbh b,#ygDuel .bbh small,#ygDuel .bbh .yg-coin,#ygDuel .bbh>span[style]{display:none}#ygDuel .bbx,#ygDuel .bbf{padding:5px 10px;font-size:12px;background:#12141ccc}}'; document.head.appendChild(st); }
 
   ROOMB.arena = function (ctx) {

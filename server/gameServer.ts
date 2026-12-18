@@ -9,6 +9,7 @@ import {
 import { createOnlineGames } from './onlineGames';
 import { createProfiles } from './profiles';
 import { createKeiba } from './keiba';
+import { createDuel } from './duel';
 
 /* 3D道場の部屋（チェスクラブ・遊技場を追加） */
 const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl', 'tote', 'turf', 'arena'] as const;
@@ -70,6 +71,12 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   const hallBoards = ['', '', '', '']; // 4 boards
   /* 競馬（3 分ごとにビル中のみんなで同じレース） */
   const KB = createKeiba({ all: () => Array.from(dojoPlayers.values()).filter(p => p.ws.readyState === WebSocket.OPEN).map(p => ({ ws: p.ws, n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) })), send: (ws, d) => sendJson(ws, d) });
+  /* ガチデュエルのオンライン対戦（B1F） */
+  const DU = createDuel({
+    send: (ws, d) => sendJson(ws, d),
+    who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
+    announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); }
+  });
   const xmasBoards = ['', ''];         // 2 boards
   const boardGameMap = new Map<string, { room: 'online' | 'xmas'; boardIndex: number }>();
 
@@ -550,6 +557,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           return;
         }
 
+        if (typeof d.type === 'string' && d.type.startsWith('du_')) { DU.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('kb_')) {
           const p = dojoPlayers.get(ws);
           KB.handle(ws, d, p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n } : null);
@@ -909,6 +917,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', () => {
+      DU.onClose(ws);
       OG.onClose(ws);
       PF.onClose(ws);
       // 1. Remove from quickQueue
