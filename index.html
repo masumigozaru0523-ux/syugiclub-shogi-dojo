@@ -8084,7 +8084,9 @@ const TSU = (function () {
       /* 抽選：ボーナスを持ち越し中ならそのボーナスをそろえる */
       if (S.net) S.games++;
       if (S.pending) S.flag = S.pending; else {
-        S.flag = lotFlag(S.net ? mulberry(S.net.seed + S.games * 7919) : null, S.net ? FLAGS_NET : S.rush ? FLAGS_RUSH : FLAGS);
+        const F = window.YGForce;   /* 運営が「チャンス」にした台（オンライン対戦の台は除く） */
+        if (F && F.ls && !S.net) { S.flag = F.ls; F.ls = null; }
+        else S.flag = lotFlag(S.net ? mulberry(S.net.seed + S.games * 7919) : null, S.net ? FLAGS_NET : S.rush ? FLAGS_RUSH : FLAGS);
         if (S.flag === 'SUPER') { S.superP = true; S.flag = 'BIG'; }
         if (S.flag === 'BIG' || S.flag === 'REG') { S.pending = S.flag; const lr = Math.random(); S.lampAt = S.superP ? 'super' : S.rush ? (lr < .5 ? 'lever' : 'third') : lr < .3 ? 'lever' : lr < .85 ? 'third' : 'next'; S.flag = 'X'; S.waitG = 0; }
       }
@@ -10113,6 +10115,9 @@ const TSU = (function () {
     const left = MNG.until > Date.now() ? Math.ceil((MNG.until - Date.now()) / 60000) : 0;
     const rows = !L ? '<p class="pb">読み込み中…</p>' : L.length ? L.map(u => `<div class="fr" style="${u.pid === MNG.sel ? 'outline:2px solid #ffd24a;border-radius:10px' : ''}"><span class="fi">${esc(u.icon)}</span><div class="fx"><b>${esc(u.name)}</b> <small style="display:inline">Lv${u.lv}${u.uid ? '　@' + esc(u.uid) : ''}</small><small><span class="dot ${u.online ? 'on' : ''}"></span>${u.online ? 'オンライン' : tfmt(u.lastSeen)}　🪙${fmt(u.coins || 0)}${u.admin ? '　🛡️運営' : ''}${u.banned ? '　⛔停止中' : ''}${u.muted ? '　🔇書き込み禁止' : ''}</small></div><button data-a="m:sel" data-p="${u.pid}">${u.pid === MNG.sel ? '選択中' : '選ぶ'}</button></div>`).join('') : '<p class="pb">見つかりませんでした</p>';
     const ops = sel ? `<div class="st" style="margin-top:10px;border-color:#ffd24a"><small>操作するプレイヤー</small><b>${esc(sel.icon)} ${esc(sel.name)}　<span style="font-size:12px;opacity:.7">${sel.pid}</span></b></div>
+      <h4 style="margin:10px 0 4px">🎰 スロットをチャンスにする（次のレバーで当たる）</h4><p class="pb" style="font-size:12px;opacity:.75;margin:0 0 4px">${sel.online ? 'いま：' + esc(sel.where || 'オンライン') : 'オフラインです（オンラインの人だけ）'}</p>
+      ${sel.online ? `<div class="row" style="flex-wrap:wrap"><b style="font-size:12px;width:100%">LUCKY STAR</b><button data-a="m:slot" data-w="ls:REG">REG</button><button data-a="m:slot" data-w="ls:BIG">BIG（ペカ）</button><button data-a="m:slot" data-w="ls:SUPER">SUPER BIG</button></div>
+      <div class="row" style="flex-wrap:wrap;margin-top:4px"><b style="font-size:12px;width:100%">VEGAS TIGER</b><button data-a="m:slot" data-w="vt:BONUS">ボーナス</button><button data-a="m:slot" data-w="vt:FREEZE">フリーズ（RUSH 300G）</button><button data-a="m:slot" data-w="vt:GOD">TIGER GOD</button></div>` : ''}
       <h4 style="margin:10px 0 4px">🪙 コインを配る・減らす</h4><div class="row" style="flex-wrap:wrap">${[100, 1000, 10000, 100000].map(n => `<button data-a="m:coin" data-n="${n}">+${fmt(n)}</button>`).join('')}${[-1000, -10000].map(n => `<button data-a="m:coin" data-n="${n}">${fmt(n)}</button>`).join('')}</div>
       <div class="row" style="margin-top:4px"><input id="mngN" type="number" placeholder="枚数（マイナスで減らす）" style="flex:1"><button class="g" data-a="m:coinx">送る</button></div>
       ${sel.admin ? '<p class="pb" style="font-size:12px;opacity:.75">運営アカウントは止められません</p>' : `<h4 style="margin:10px 0 4px">🔇 書き込み禁止（ツリー・あいさつ・メッセージ）</h4><div class="row" style="flex-wrap:wrap">${[1, 3, 7, 30].map(dd => `<button data-a="m:mute" data-n="${dd}">${dd}日</button>`).join('')}<button data-a="m:mute" data-n="0">解除</button></div>
@@ -10130,6 +10135,7 @@ const TSU = (function () {
     if (a === 'find') { MNG.q = el.querySelector('#mngQ').value.trim(); MNG.list = null; GS.send({ type: 'adm_find', q: MNG.q }); el._draw && el._draw(); }
     else if (a === 'sel') { MNG.sel = b.dataset.p; el._draw && el._draw(); }
     else if (a === 'coin' || a === 'coinx') { const v = a === 'coin' ? n : Math.round(Number(el.querySelector('#mngN').value) || 0); if (!v || !sel) return; if (Math.abs(v) >= 100000 && !confirm(`${who ? who.name : ''} さんに ${v > 0 ? '+' : ''}${fmt(v)} コインを送りますか？`)) return; GS.send({ type: 'adm_coin', pid: sel, n: v }); }
+    else if (a === 'slot') { if (sel) GS.send({ type: 'adm_slot', pid: sel, what: b.dataset.w }); }
     else if (a === 'mute') { if (sel) GS.send({ type: 'adm_mute', pid: sel, days: n }); }
     else if (a === 'ban') { if (!sel) return; if (n && !confirm(`${who ? who.name : ''} さんを利用停止にしますか？（ビルのすべての機能が使えなくなります）`)) return; GS.send({ type: 'adm_ban', pid: sel, on: !!n }); }
     else if (a === 'ann') { const t = el.querySelector('#mngAnn').value.trim(); if (!t) return; GS.send({ type: 'adm_ann', text: t }); el.querySelector('#mngAnn').value = ''; ctoast('お知らせを流しました'); }
@@ -10159,6 +10165,7 @@ const TSU = (function () {
     const GS = GSo(); if (!GS) return setTimeout(admWire, 1500); if (admWire.done) return; admWire.done = true;
     GS.on('adm_coin', d => { const n = Math.round(Number(d.n) || 0); if (!n) return; Coins.add(n, '運営から', true); showBig('🪙', '運営から', (n > 0 ? '+' : '') + fmt(n) + ' コイン', n > 0 ? 'コインが届きました！' : 'コインが減らされました'); });
     GS.on('adm_ann', d => admAnn(String(d.text || ''), d.from));
+    GS.on('adm_slot', d => { const m = /^(ls|vt):(\w+)$/.exec(String(d.what || '')); if (!m) return; const F = window.YGForce || (window.YGForce = {}); F[m[1]] = m[2]; });
     GS.on('adm_boost', d => { const was = window.YGBoost && window.YGBoost.until > Date.now(); window.YGBoost = { mult: +d.mult || 1, until: +d.until || 0 }; MNG.mult = window.YGBoost.mult; MNG.until = window.YGBoost.until; boostPill(); if (window.YGBoost.mult > 1 && window.YGBoost.until > Date.now()) { if (!was) showBig('🔥', '運営からのイベント', '獲得コイン ' + window.YGBoost.mult + '倍！', 'ゲームで増えるコインが ' + window.YGBoost.mult + '倍 になります'); } else if (was) ctoast('コイン○倍イベントが終わりました'); if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
     GS.on('adm_state', d => { MNG.mult = +d.mult || 1; MNG.until = +d.until || 0; if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
     GS.on('adm_found', d => { MNG.list = d.list || []; if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
@@ -13025,6 +13032,8 @@ const TSU = (function () {
       AX(); if (U.phase !== 'idle' || U.watch) return; if (U.bet < 3 && !bet()) return;
       setTimeout(() => { try { window.YGSfx && YGSfx('jlever'); } catch (e) {} }, 80);
       U.replay = false; U.bet = 0; U.phase = 'spin'; U.pressed = []; U.leverT = performance.now();
+      /* 運営が「チャンス」にした台：次のゲームでその役を引く */
+      try { const F = window.YGForce; if (F && F.vt) { S.force = F.vt; F.vt = null; } } catch (e) {}
       const before = S.mode, ev = G.begin(); ev.before = before;
       try { window.YGEv && YGEv('vegas'); } catch (e) {}
       startGame(ev, before, plan(ev));

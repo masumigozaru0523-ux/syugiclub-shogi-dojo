@@ -265,7 +265,7 @@ export function createProfiles(sendJson: Send) {
         const q = clip(d.q, 20).trim().toLowerCase(), qc = q.toUpperCase().replace(/[^A-Z2-9]/g, '');
         const all = [...P.values()].filter(p => !q || p.name.toLowerCase().includes(q) || (qc.length >= 4 && p.pid.includes(qc)) || (p.uid && ('@' + p.uid).includes(q)));
         all.sort((a, b) => (online(b.pid) ? 1 : 0) - (online(a.pid) ? 1 : 0) || b.lastSeen - a.lastSeen);
-        sendJson(ws, { type: 'adm_found', q, list: all.slice(0, 40).map(p => ({ pid: p.pid, name: p.name, uid: p.uid || '', icon: p.icon, lv: p.lv, coins: p.coins, online: online(p.pid), lastSeen: p.lastSeen, admin: isAdmin(p.pid), banned: !!bans[p.pid], muted: mutedUntil(p.pid) })) });
+        sendJson(ws, { type: 'adm_found', q, list: all.slice(0, 40).map(p => ({ pid: p.pid, name: p.name, uid: p.uid || '', icon: p.icon, lv: p.lv, coins: p.coins, online: online(p.pid), where: where.get(p.pid) || '', lastSeen: p.lastSeen, admin: isAdmin(p.pid), banned: !!bans[p.pid], muted: mutedUntil(p.pid) })) });
         return true;
       }
       case 'adm_coin': {
@@ -274,6 +274,15 @@ export function createProfiles(sendJson: Send) {
         if (!t || !n) return true;
         if (online(t.pid)) toPid(t.pid, { type: 'adm_coin', n }); else { t.qcoin = (t.qcoin || 0) + n; save(); }
         sendJson(ws, { type: 'adm_done', message: `${t.name} さんに ${n > 0 ? '+' : ''}${n.toLocaleString('ja-JP')} コイン${online(t.pid) ? '' : '（次に来た時に届きます）'}` }); return true;
+      }
+      case 'adm_slot': {
+        if (!isAdmin(pid)) return true;
+        const t = P.get(String(d.pid || '')), what = String(d.what || '');
+        if (!t || !/^(ls:(REG|BIG|SUPER)|vt:(BONUS|FREEZE|GOD))$/.test(what)) return true;
+        if (!online(t.pid)) { sendJson(ws, { type: 'adm_done', message: `${t.name} さんはオフラインです` }); return true; }
+        toPid(t.pid, { type: 'adm_slot', what });
+        const nm: Record<string, string> = { 'ls:REG': 'LUCKY STAR の REG', 'ls:BIG': 'LUCKY STAR の BIG', 'ls:SUPER': 'LUCKY STAR の SUPER BIG', 'vt:BONUS': 'VEGAS TIGER のボーナス', 'vt:FREEZE': 'VEGAS TIGER のフリーズ', 'vt:GOD': 'VEGAS TIGER の TIGER GOD' };
+        sendJson(ws, { type: 'adm_done', message: `${t.name} さんの台に ${nm[what]} を仕込みました（次のレバーで当たります）` }); return true;
       }
       case 'adm_mute': {
         if (!isAdmin(pid)) return true;
