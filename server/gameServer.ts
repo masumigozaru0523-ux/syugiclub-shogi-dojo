@@ -547,9 +547,10 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           if (!p || PF.isMutedWs(ws)) return;
           const now = Date.now();
           if (p.annAt && now - p.annAt < 30000) return;
-          const kind = d.kind === 'jackpot' ? 'jackpot' : 'rush';
-          const v = Number(d.v);
-          if (!Number.isFinite(v) || v < (kind === 'jackpot' ? 0 : 1000) || v > 999999) return;
+          /* jackpot・god（VEGAS TIGER のプレミア）・super（LUCKY STAR の SUPER BIG）は枚数なし、rush・lsrush は 1000 枚以上 */
+          const kind = ['jackpot', 'god', 'super', 'lsrush'].includes(d.kind) ? d.kind : 'rush';
+          const v = Number(d.v), noV = kind === 'jackpot' || kind === 'god' || kind === 'super';
+          if (!Number.isFinite(v) || v < (noV ? 0 : 1000) || v > 9999999) return;
           p.annAt = now;
           const floor = p.room === 'slots' ? '4F' : '';
           const msg = { type: 'dojo_ann', n: PF.isAdminWs(p.ws) ? '運営' : p.n, kind, v: Math.round(v), floor };

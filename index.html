@@ -7912,13 +7912,24 @@ const TSU = (function () {
   /* ======================================================================
      パチスロ（遊技）：MAXベット → レバー → ストップ×3。中段1ライン。コインは遊び専用
      ====================================================================== */
-  const FLAGS = [   // 1ゲームあたりの確率（合計して約97%の払い戻し）
+  /* 1 ゲームあたりの確率。爆発型：ふだんのボーナスは少し重く、そのぶん STAR RUSH（連チャン）と SUPER BIG で大きく増える。
+     2000 万ゲームの計算で払い戻し 約 98〜99%（/tmp/lssim.js）。オンライン対戦（30 ゲーム）は前の確率のまま */
+  const FLAGS = [
+    { k: 'SUPER', p: 1 / 16384 }, { k: 'BIG', p: 1 / 400 }, { k: 'REG', p: 1 / 625 }, { k: 'BELL', p: 1 / 1092 }, { k: 'STAR', p: 1 / 1092 }, { k: 'GRAPE', p: 1 / 6.5 }, { k: 'RP', p: 1 / 7.3 }, { k: 'CHERRY', p: 1 / 36 }
+  ];
+  const FLAGS_RUSH = [   // STAR RUSH 中：ボーナスが 1/22（BIG 6 割）
+    { k: 'SUPER', p: 1 / 16384 }, { k: 'BIG', p: .6 / 22 }, { k: 'REG', p: .4 / 22 }, { k: 'BELL', p: 1 / 1092 }, { k: 'STAR', p: 1 / 1092 }, { k: 'GRAPE', p: 1 / 6.5 }, { k: 'RP', p: 1 / 7.3 }, { k: 'CHERRY', p: 1 / 36 }
+  ];
+  const FLAGS_NET = [
     { k: 'BIG', p: 1 / 287 }, { k: 'REG', p: 1 / 455 }, { k: 'BELL', p: 1 / 1092 }, { k: 'STAR', p: 1 / 1092 }, { k: 'GRAPE', p: 1 / 6.5 }, { k: 'RP', p: 1 / 7.3 }, { k: 'CHERRY', p: 1 / 36 }
   ];
+  /* STAR RUSH：BIG の後 17%・REG の後 8%・SUPER BIG は必ず。40 ゲームのあいだボーナスが 1/22。
+     ボーナスのたびに 68%（SUPER からは 85%）で 40 ゲームに戻って続く。5 連目から BIG・REG が 2 倍、10 連目から 3 倍 */
+  const RUSH = { len: 40, inBig: .17, inReg: .08, cont: .68, contSuper: .85, superPay: 1500 };
   /* 配当（3 枚掛け）：BIG は 280 枚を超えるまで・REG は 98 枚を超えるまで払い出す（ここではまとめて 294 枚・112 枚） */
   const PAY = { BIG: 294, REG: 112, BELL: 14, STAR: 10, GRAPE: 8, CHERRY: 1 };
   const SYMJ = { BELL: 'ベル', GRAPE: 'ぶどう', CHERRY: 'チェリー', RP: 'リプレイ', STAR: 'スター' };
-  function lotFlag(rnd) { let r = (rnd || Math.random)(); for (const f of FLAGS) { if ((r -= f.p) < 0) return f.k; } return 'X'; }
+  function lotFlag(rnd, tbl) { let r = (rnd || Math.random)(); for (const f of (tbl || FLAGS)) { if ((r -= f.p) < 0) return f.k; } return 'X'; }
   function lineOf(a, b, c) { if (a === '7' && b === '7' && c === '7') return 'BIG'; if (a === '7' && b === '7' && c === 'BAR') return 'REG'; if (a === b && b === c && a !== '7' && a !== 'BAR') return a; if (a === 'CHERRY') return 'CHERRY'; return 'X'; }
   /* 止まった位置（各リールの中段のコマ番号）から、5 ラインの当たりを全部出す */
   const symAt = (r, c, o) => STRIPS[r][(c + o + NF * 2) % NF];
@@ -7938,7 +7949,7 @@ const TSU = (function () {
       <div class="yg-bar"><span class="yg-ttl">LUCKY STAR</span><span class="yg-coin" data-yg-coin="1"></span>
         <select class="yg-sel" id="ysTh">${THEMES.map((t, i) => `<option value="${i}">台：${t.name}</option>`).join('')}</select>
         <button class="yg-btn og-btn" id="ysOn">🌐 オンライン対戦</button><button class="yg-btn" id="ysClose">閉じる</button></div>
-      <div class="yg-pay"><b style="font-size:13px">配当（3枚掛け・5ライン）</b><br>7 7 7 <b>BIG 294枚</b>（280枚を超えるまで）<br>7 7 BAR <b>REG 112枚</b>（98枚を超えるまで）<br>🔔ベル×3 <b>14枚</b>　⭐スター×3 <b>10枚</b><br>🍇ぶどう×3 <b>8枚</b>　左リールに🍒 <b>1枚</b>（ラインごと）<br>REPLAY×3 <b>再遊技</b><br>「LUCKY!」ランプが光ったらボーナス確定<br><span style="opacity:.75">コインは遊び専用（購入・換金なし）</span></div>
+      <div class="yg-pay"><b style="font-size:13px">配当（3枚掛け・5ライン）</b><br><b style="color:#ff6ad8">🌈 虹の 7 7 7 SUPER BIG 1500枚</b>（1/16384・STAR RUSH 確定）<br>7 7 7 <b>BIG 294枚</b>（280枚を超えるまで）<br>7 7 BAR <b>REG 112枚</b>（98枚を超えるまで）<br>🔔ベル×3 <b>14枚</b>　⭐スター×3 <b>10枚</b><br>🍇ぶどう×3 <b>8枚</b>　左リールに🍒 <b>1枚</b>（ラインごと）<br>REPLAY×3 <b>再遊技</b><br>「LUCKY!」ランプが光ったらボーナス確定（レバー・第3停止・次のゲームのどれかで光る）<br><b style="color:#7ad0ff">★ STAR RUSH</b>：BIG の後 17%・REG の後 8%。40G のあいだボーナス 1/22、当たるたび 68% で継続。5 連目から ×2、10 連目から ×3<br><span style="opacity:.75">コインは遊び専用（購入・換金なし）</span></div>
       <div class="yg-ctl">
         <button class="yg-btn" id="ysBet">🔴 MAX BET（B）</button><button class="yg-btn gold" id="ysLever">レバー</button>
         <button class="yg-btn yg-stop" data-s="0">STOP 1</button><button class="yg-btn yg-stop" data-s="1">STOP 2</button><button class="yg-btn yg-stop" data-s="2">STOP 3</button>
@@ -7949,6 +7960,16 @@ const TSU = (function () {
   }
   const css2 = document.createElement('style');
   css2.textContent = `.yg-ctl{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;z-index:2}
+  .ls-rush{position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:3;display:flex;gap:12px;align-items:center;padding:8px 18px;border-radius:999px;background:linear-gradient(90deg,#0a1a6a,#3a1a8a,#0a1a6a);border:2px solid #7ad0ff;color:#fff;font:800 15px var(--jp-ui);box-shadow:0 0 24px #3a8aff;white-space:nowrap;pointer-events:none}
+  .ls-rush b{font:900 18px Arial;color:#ffe66a;text-shadow:0 0 10px #ffd24a}.ls-rush em{font-style:normal;background:#ff2a8a;padding:2px 10px;border-radius:999px;font-weight:900;animation:lsBl .5s infinite alternate}.ls-rush em.nx{background:#2a3a8a;animation:none}
+  @keyframes lsBl{to{filter:brightness(1.5)}}
+  .ls-stars{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}.ls-stars i{position:absolute;top:-30px;color:#ffe66a;text-shadow:0 0 8px #7ad0ff;font-style:normal;animation:lsFall linear infinite}
+  @keyframes lsFall{to{transform:translateY(110vh) rotate(360deg)}}
+  .ls-pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;font:900 clamp(40px,8vw,90px) "Arial Black",Impact,var(--jp-ui);color:#fff;-webkit-text-stroke:3px #1a0a4a;text-shadow:0 0 24px #7ad0ff;pointer-events:none;animation:lsPop 1.9s ease-out forwards;white-space:nowrap}
+  .ls-pop.rainbow{background:linear-gradient(90deg,#ff3a3a,#ffd23a,#3aff6a,#3ad0ff,#c43aff);-webkit-background-clip:text;color:transparent}
+  @keyframes lsPop{0%{transform:translate(-50%,-50%) scale(1.8);opacity:0}12%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+  .ls-black{position:absolute;inset:0;z-index:5;background:#000;pointer-events:none;transition:background .6s}.ls-black.rb{background:linear-gradient(120deg,rgba(255,40,40,.5),rgba(255,210,40,.5),rgba(40,255,110,.5),rgba(40,200,255,.5),rgba(200,40,255,.5));animation:lsFade 1.3s forwards}
+  @keyframes lsFade{to{opacity:0}}
   .yg-ctl .yg-btn{padding:11px 16px;font-size:15px}.yg-stop.on{background:linear-gradient(180deg,#ff5a5a,#b01010);border-color:#ffd0d0;color:#fff}
   .yg-ov:has(> .yg-ctl:not([style*="none"]):not(:empty)) > .yg-st{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   @media (max-width:640px){.yg-pay{display:none}.yg-ctl .yg-btn{padding:10px 10px;font-size:13px}}`;
@@ -8061,9 +8082,16 @@ const TSU = (function () {
       M.stL[0].on(false); M.stL[1].on(false);
       /* 抽選：ボーナスを持ち越し中ならそのボーナスをそろえる */
       if (S.net) S.games++;
-      if (S.pending) S.flag = S.pending; else { S.flag = lotFlag(S.net ? mulberry(S.net.seed + S.games * 7919) : null); if (S.flag === 'BIG' || S.flag === 'REG') { S.pending = S.flag; S.lampAt = Math.random() < .35 ? 'lever' : 'third'; S.flag = 'X'; } }
+      if (S.pending) S.flag = S.pending; else {
+        S.flag = lotFlag(S.net ? mulberry(S.net.seed + S.games * 7919) : null, S.net ? FLAGS_NET : S.rush ? FLAGS_RUSH : FLAGS);
+        if (S.flag === 'SUPER') { S.superP = true; S.flag = 'BIG'; }
+        if (S.flag === 'BIG' || S.flag === 'REG') { S.pending = S.flag; const lr = Math.random(); S.lampAt = S.superP ? 'super' : S.rush ? (lr < .5 ? 'lever' : 'third') : lr < .3 ? 'lever' : lr < .85 ? 'third' : 'next'; S.flag = 'X'; S.waitG = 0; }
+      }
+      if (S.pending && !S.lit && S.lampAt === 'next' && S.waitG > 0) { S.lit = true; setTimeout(() => { M.setChance(true); gogo(); say('LUCKY！ ボーナス確定'); }, 120); }
       S.pos = [null, null, null]; for (let i = 0; i < 5; i++) M.lineLit(i, false);
       if (S.pending && S.lampAt === 'lever' && !S.lit) { S.lit = true; setTimeout(() => { M.setChance(true); gogo(); }, 120); }
+      /* SUPER BIG：レバーで画面が真っ暗になってから虹色のランプ */
+      if (S.pending && S.lampAt === 'super' && !S.lit) { S.lit = true; S.rainbow = true; lsBlackout(); }
       M.reels.forEach((r, i) => { r.state = 'acc'; r.t0 = performance.now() + i * 30; });
       setTimeout(() => { if (S.phase === 'spin') { M.setStops(true); ovStops(true); } }, 420);
       leds();
@@ -8096,19 +8124,60 @@ const TSU = (function () {
       const res = big ? big.res : wins.length ? wins[0].res : 'X', nLines = wins.filter(w => w.res === res).length;
       if (res === 'RP') { S.replay = true; M.stL[1].on(true); say('リプレイ！ 次のゲームはコイン不要'); tone(1046, 0, .1, .1); }
       else if (PAY[res]) {
-        const n = res === 'BIG' || res === 'REG' ? PAY[res] : PAY[res] * nLines; S.payout = n;
+        const sup = res === 'BIG' && S.superP, mult = S.rush && !S.net ? (S.rush.chain >= 10 ? 3 : S.rush.chain >= 5 ? 2 : 1) : 1;
+        const n = sup ? RUSH.superPay : res === 'BIG' || res === 'REG' ? PAY[res] * mult : PAY[res] * nLines; S.payout = n;
         if (res === 'BIG' || res === 'REG') {
-          S.pending = null; S.lit = false; M.setChance(false); S.count = 0;
+          S.pending = null; S.lit = false; S.superP = false; S.rainbow = false; M.setChance(false); S.count = 0;
           if (res === 'BIG') S.bigs++; else S.regs++;
-          say(res === 'BIG' ? '★BIG BONUS★ 294枚！' : 'REG BONUS 112枚！'); try { window.YGEv && YGEv(res === 'BIG' ? 'big' : 'reg'); } catch (e) {} fanfare(res === 'BIG'); if (S.net) S.med += n; else Coins.add(n, res === 'BIG' ? 'BIG BONUS！' : 'REG BONUS！');
-          if (res === 'BIG') { jackpotVideo(); try { window.YGMusic && YGMusic.big(125000); } catch (e) {} }
+          const nm = sup ? 'SUPER BIG' : res === 'BIG' ? 'BIG BONUS' : 'REG BONUS';
+          say((sup ? '🌈 SUPER BIG 🌈 ' : res === 'BIG' ? '★BIG BONUS★ ' : 'REG BONUS ') + n + '枚！' + (mult > 1 ? `（連チャンボーナス ×${mult}）` : '')); try { window.YGEv && YGEv(res === 'BIG' ? 'big' : 'reg'); } catch (e) {} fanfare(res === 'BIG'); if (S.net) S.med += n; else Coins.add(n, nm + '！');
+          if (res === 'BIG' && !sup) { jackpotVideo(); try { window.YGMusic && YGMusic.big(125000); } catch (e) {} }
+          if (!S.net) rushAfterBonus(res, sup, n, mult);
         } else { if (S.net) S.med += n; else Coins.add(n); say((res === 'CHERRY' ? '左リールにチェリー！' + (nLines > 1 ? '（角チェリーで ' + nLines + ' ライン）' : '') : SYMJ[res] + 'がそろった！' + (nLines > 1 ? '（' + nLines + ' ライン）' : '')) + ' +' + n + '枚'); tone(1318, 0, .08, .12); tone(1568, .09, .12, .12); }
       } else say(S.pending ? (S.lit ? 'LUCKY！ ボーナス確定（7がそろいます）' : 'はずれ…') : 'はずれ… もう一回！');
-      /* 後告知：第3停止のあとにランプ点灯 */
-      if (S.pending && !S.lit) { S.lit = true; setTimeout(() => { M.setChance(true); gogo(); say('LUCKY！ ボーナス確定。次のゲームで7がそろいます'); }, 260); }
+      if (S.rush && !S.net && !(res === 'BIG' || res === 'REG')) { if (S.payout > 0) S.rush.got += S.payout; if (!S.pending) { S.rush.left--; if (S.rush.left <= 0) endRush(); } rushHud(); }
+      if (S.pending) S.waitG = (S.waitG || 0) + 1;
+      /* 後告知：第3停止のあとにランプ点灯（次ゲーム告知のときは、次のレバーで） */
+      if (S.pending && !S.lit && S.lampAt !== 'next') { S.lit = true; setTimeout(() => { M.setChance(true); gogo(); say('LUCKY！ ボーナス確定。次のゲームで7がそろいます'); }, 260); }
       leds();
       if (S.net) { const done = S.games >= 30 || (S.med < 3 && !S.replay); S.net.score(S.med, S.med + '枚 ' + S.games + '/30G', done); if (done) setTimeout(() => say(`30ゲーム終了！ のこり ${S.med} 枚。みんなの結果を待っています`), 1200); }
     }
+    /* ---------- STAR RUSH（連チャン）と SUPER BIG ---------- */
+    const rushEl = document.createElement('div'); rushEl.className = 'ls-rush'; rushEl.hidden = true; ov.appendChild(rushEl);
+    const starsEl = document.createElement('div'); starsEl.className = 'ls-stars'; starsEl.hidden = true; starsEl.innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:-${(i * .73) % 5}s;animation-duration:${3.5 + (i % 5) * .7}s;font-size:${12 + (i * 7) % 18}px">${i % 3 ? '★' : '✦'}</i>`).join(''); ov.appendChild(starsEl);
+    let rushBgm = 0;
+    function rushMusic(on) { clearInterval(rushBgm); rushBgm = 0; if (!on) return; let k = 0; const arp = [523, 659, 784, 1047, 784, 659, 587, 740, 880, 1175, 880, 740]; rushBgm = setInterval(() => { tone(arp[k % arp.length], 0, .12, .05, 'triangle'); if (k % 4 === 0) tone(131, 0, .2, .12, 'sine'); k++; }, 140); }
+    function rushHud() {
+      const R0 = S.rush; rushEl.hidden = starsEl.hidden = !R0; if (!R0) return;
+      const m = R0.chain >= 10 ? 3 : R0.chain >= 5 ? 2 : 1;
+      rushEl.innerHTML = `<b>★ STAR RUSH ★</b><span>${R0.chain}連</span><span>のこり ${R0.left}G</span><span>合計 ${R0.got.toLocaleString()}枚</span>${m > 1 ? `<em>BONUS ×${m}</em>` : R0.chain >= 3 ? `<em class="nx">あと ${5 - R0.chain} 連で ×2</em>` : ''}`;
+      sc.background.setHex(R0.chain >= 10 ? 0x2a0a30 : R0.chain >= 5 ? 0x0a1440 : 0x061030);
+    }
+    function startRush(chain, got, cont) {
+      S.rush = { left: RUSH.len, chain, got, cont, start: performance.now() };
+      lsPop('STAR RUSH!!', 'rush'); [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(f, .9 + i * .07, .25, .12, 'square')); rushMusic(true); rushHud();
+      say('★ STAR RUSH 突入！ 40 ゲームのあいだボーナスが 1/22。当たるたびに 40 ゲームに戻る（5 連目から BIG・REG が 2 倍）');
+    }
+    function rushAfterBonus(res, sup, n, mult) {
+      if (sup) { lsSuper(n); vgAnnounce('super', 0); if (S.rush) { S.rush.chain++; S.rush.got += n; S.rush.left = RUSH.len; S.rush.cont = Math.max(S.rush.cont, RUSH.contSuper); rushHud(); } else setTimeout(() => startRush(1, n, RUSH.contSuper), 2600); return; }
+      if (S.rush) {
+        S.rush.chain++; S.rush.got += n; const c = S.rush.chain;
+        if (Math.random() < S.rush.cont) { S.rush.left = RUSH.len; setTimeout(() => { lsPop(c + '連!! 継続', c >= 10 ? 'rainbow' : 'rush'); if (c === 5 || c === 10) setTimeout(() => lsPop('BONUS ×' + (c >= 10 ? 3 : 2) + '!!', 'rainbow'), 1300); tone(1568, 0, .2, .12, 'square'); tone(2093, .12, .3, .12, 'square'); }, 1400); rushHud(); }
+        else setTimeout(endRush, 1800);
+      } else if (Math.random() < (res === 'BIG' ? RUSH.inBig : RUSH.inReg)) setTimeout(() => startRush(1, n, RUSH.cont), 2200);
+    }
+    function endRush() {
+      const R0 = S.rush; if (!R0) return; S.rush = null; rushMusic(false); rushHud(); sc.background.setHex(0x0d0610);
+      say(`STAR RUSH 終了：${R0.chain} 連・合計 ${R0.got.toLocaleString()} 枚`);
+      if (R0.got >= 1000) vgAnnounce('lsrush', R0.got);
+      if (R0.got >= 300) ygBigWin(R0.got, { title: R0.got >= 1000 ? null : 'STAR RUSH', sub: `STAR RUSH ${R0.chain} 連` });
+      else lsPop(R0.chain + '連 終了', 'rush');
+    }
+    /* 画面の上に出す大きな文字 */
+    function lsPop(txt, kind) { const e = document.createElement('div'); e.className = 'ls-pop ' + (kind || ''); e.textContent = txt; ov.appendChild(e); setTimeout(() => e.remove(), 1900); }
+    /* SUPER BIG の前ぶれ：暗転 → 虹色 */
+    function lsBlackout() { const e = document.createElement('div'); e.className = 'ls-black'; ov.appendChild(e); tone(80, 0, .8, .3, 'sine'); setTimeout(() => { e.classList.add('rb'); M.setChance(true); [523, 659, 784, 1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * .06, .3, .12, 'square')); }, 1100); setTimeout(() => e.remove(), 2400); }
+    function lsSuper(n) { flashUntil = performance.now() + 9000; burst(120); try { window.YGMusic && YGMusic.big(125000); } catch (e) {} ygBigWin(n, { title: 'SUPER BIG', sub: '虹色の 7・STAR RUSH 確定' }); }
     /* BIG の演出 */
     let flashUntil = 0;
     function fanfare(big) { flashUntil = performance.now() + (big ? 6000 : 3500); const n = big ? [523, 659, 784, 1047, 784, 1047, 1319, 1568] : [523, 659, 784, 1047]; n.forEach((f, i) => tone(f, i * .14, .3, .16)); burst(big ? 70 : 30); }
@@ -8168,6 +8237,7 @@ const TSU = (function () {
       const fl = now < flashUntil;
       M.topLamp.material.emissiveIntensity = fl ? (Math.sin(now / 70) > 0 ? 2.2 : .2) : .35 + Math.sin(now / 900) * .08;
       if (S.lit) M.glowS.material.opacity = .75 + Math.sin(now / 120) * .2;
+      M.glowS.material.color.setHSL(S.rainbow ? (now / 600) % 1 : 0, S.rainbow ? 1 : 0, S.rainbow ? .6 : 1);
       isl.machines.forEach((m, i) => { if (m.data) m.data.dl.material.color.setScalar(fl && m === M ? (Math.sin(now / 90) > 0 ? 1 : .2) : .6 + .4 * Math.sin(now / 400 + i)); });
       for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i], u = c.userData; u.t += dt; u.v.y -= 2.4 * dt; c.position.addScaledVector(u.v, dt); c.rotation.x += u.w * dt; if (c.position.y < .955) { c.position.y = .955; u.v.multiplyScalar(.4); u.v.y = Math.abs(u.v.y) * .3; } if (u.t > 5) { sc.remove(c); coins.splice(i, 1); } }
       cam.position.set(mx * .16, 1.34 - my * .1, 1.78); cam.lookAt(0, 1.3, 0);
@@ -8177,7 +8247,7 @@ const TSU = (function () {
     addEventListener('resize', resize);
     ov.querySelector('#ysLoad').hidden = true;
     function open() { ov.hidden = false; resize(); refresh(); leds(); cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop); }
-    function close() { if (S.net && !S.net.ended) { if (!confirm('オンライン対戦の途中です。やめると棄権になります。よろしいですか？')) return; S.net.forfeit(); } ov.hidden = true; cancelAnimationFrame(raf); try { window.YGMusic && YGMusic.bigEnd(); } catch (e) {} backToDojoOrHome(); }
+    function close() { rushMusic(false); if (S.net && !S.net.ended) { if (!confirm('オンライン対戦の途中です。やめると棄権になります。よろしいですか？')) return; S.net.forfeit(); } ov.hidden = true; cancelAnimationFrame(raf); try { window.YGMusic && YGMusic.bigEnd(); } catch (e) {} backToDojoOrHome(); }
     SL = { ov, open, close, lever, stop, S };
     window.__slot = SL;   /* 動作確認用 */
     return SL;
@@ -12345,20 +12415,83 @@ const TSU = (function () {
   .yg-watch .wl-p{flex:1;display:flex;gap:8px;align-items:center;min-width:200px}.yg-watch .wl-p span{opacity:.6;font-size:12px}.yg-watch small{opacity:.7;font-size:12px}
   `; document.head.appendChild(css); }
 
+  /* ======================================================================
+     大当たりの演出（スロット共通）：画面いっぱいにコインが降って、獲得枚数がカウントアップ
+     枚数で段階が変わる：BIG WIN → MEGA WIN（1000）→ SUPER MEGA WIN（5000）→ EPIC WIN（20000）→ LEGENDARY（50000）
+     画面をタップすると早送り。終わると Promise が解決する
+     ====================================================================== */
+  function ygBigWin(n, opt) {
+    opt = opt || {};
+    return new Promise(done => {
+      const tiers = [[50000, 'LEGENDARY WIN', 'rainbow', 9], [20000, 'EPIC WIN', 'rainbow', 8], [5000, 'SUPER MEGA WIN', 'pink', 7], [1000, 'MEGA WIN', 'gold', 6], [0, 'BIG WIN', 'gold', 4.2]];
+      const [, label, col, secs] = tiers.find(t => n >= t[0]);
+      const cv = document.createElement('canvas'); cv.className = 'yg-bigwin'; document.body.appendChild(cv);
+      const x = cv.getContext('2d'); let W = 0, H = 0, dpr = Math.min(2, devicePixelRatio || 1);
+      const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }; fit(); addEventListener('resize', fit);
+      const coins = [], t0 = performance.now(), dur = secs * 1000; let fast = false, shown = 0, lastTick = 0, end = 0, ms = [1000, 5000, 20000, 50000].filter(m => m <= n), msI = 0, flashT = 0;
+      cv.onclick = () => { fast = true; };
+      const addCoin = big => coins.push({ x: Math.random() * W, y: -40 - Math.random() * H * .3, vy: 160 + Math.random() * 260, vx: (Math.random() - .5) * 80, r: (big ? 18 : 10) + Math.random() * 10, a: Math.random() * 6, va: 4 + Math.random() * 8, gem: col === 'rainbow' && Math.random() < .25, hue: Math.random() * 360 });
+      const fanfare = () => { [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * .09, .3, .12, 'square')); };
+      fanfare(); if (n >= 5000) setTimeout(fanfare, 900);
+      const txt = (s, y, sz, fill, stroke) => { x.save(); x.font = `900 ${sz}px "Arial Black",Impact,"Zen Kaku Gothic New",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = sz / 7; x.strokeStyle = stroke || '#2a0a00'; x.lineJoin = 'round'; x.strokeText(s, W / 2, y); x.fillStyle = fill; x.fillText(s, W / 2, y); x.restore(); };
+      function frame(now) {
+        const k = Math.min(1, (now - t0) / (fast ? dur * .25 : dur)), e = 1 - Math.pow(1 - Math.min(1, k / .85), 3), t = now / 1000;
+        if (!end) shown = Math.round(n * e);
+        /* 節目を越えたら光って音 */
+        while (msI < ms.length && shown >= ms[msI]) { msI++; flashT = now; [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * .05, .2, .12, 'triangle')); }
+        if (now - lastTick > 55 && shown < n) { lastTick = now; tone(1800 + Math.random() * 600, 0, .04, .04, 'sine'); }
+        const rate = n >= 20000 ? 6 : n >= 5000 ? 4 : n >= 1000 ? 3 : 2; for (let i = 0; i < rate; i++) if (coins.length < 420 && (!end || now - end < 400)) addCoin(n >= 5000);
+        x.clearRect(0, 0, W, H);
+        const bg = x.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, Math.max(W, H) * .8);
+        if (col === 'rainbow') { bg.addColorStop(0, `hsla(${t * 120 % 360},100%,60%,.55)`); bg.addColorStop(1, 'rgba(0,0,0,.72)'); } else if (col === 'pink') { bg.addColorStop(0, 'rgba(255,80,180,.5)'); bg.addColorStop(1, 'rgba(20,0,20,.75)'); } else { bg.addColorStop(0, 'rgba(255,210,80,.45)'); bg.addColorStop(1, 'rgba(10,6,0,.7)'); }
+        x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        /* 光の筋 */
+        x.save(); x.translate(W / 2, H * .45); x.rotate(t * .4); for (let i = 0; i < 18; i++) { x.rotate(Math.PI * 2 / 18); x.fillStyle = col === 'rainbow' ? `hsla(${(i * 20 + t * 90) % 360},100%,70%,.12)` : 'rgba(255,240,180,.1)'; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.max(W, H), -60); x.lineTo(Math.max(W, H), 60); x.fill(); } x.restore();
+        if (now - flashT < 300) { x.fillStyle = `rgba(255,255,255,${.6 * (1 - (now - flashT) / 300)})`; x.fillRect(0, 0, W, H); }
+        /* コイン */
+        const dt = 1 / 60;
+        for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.vy += 600 * dt; c.y += c.vy * dt; c.x += c.vx * dt; c.a += c.va * dt; if (c.y > H + 40) { coins.splice(i, 1); continue; }
+          const sx = Math.abs(Math.cos(c.a)) * c.r + 1.5; x.save(); x.translate(c.x, c.y);
+          if (c.gem) { x.fillStyle = `hsl(${(c.hue + t * 200) % 360},100%,60%)`; x.beginPath(); x.moveTo(0, -c.r); x.lineTo(sx, 0); x.lineTo(0, c.r); x.lineTo(-sx, 0); x.fill(); }
+          else { const g = x.createLinearGradient(-sx, -c.r, sx, c.r); g.addColorStop(0, '#fff6c0'); g.addColorStop(.5, '#f2b020'); g.addColorStop(1, '#a06a08'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, sx, c.r, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(120,70,0,.7)'; x.lineWidth = 1.5; x.stroke(); }
+          x.restore(); }
+        /* 文字 */
+        const s = Math.min(W / 760, H / 520, 1.6), pulse = 1 + .05 * Math.sin(t * 9);
+        const lg = x.createLinearGradient(0, H * .3 - 60, 0, H * .3 + 60);
+        if (col === 'rainbow') for (let i = 0; i <= 6; i++) lg.addColorStop(i / 6, `hsl(${(i * 60 + t * 200) % 360},100%,65%)`); else if (col === 'pink') { lg.addColorStop(0, '#ffe0f4'); lg.addColorStop(1, '#ff2a9a'); } else { lg.addColorStop(0, '#fff8d0'); lg.addColorStop(1, '#ffb020'); }
+        txt(opt.title || label, H * .3, 84 * s * pulse, lg, '#2a0010');
+        if (opt.sub) txt(opt.sub, H * .3 + 70 * s, 30 * s, '#fff', '#1a0010');
+        const ng = x.createLinearGradient(0, H * .55 - 60, 0, H * .55 + 60); ng.addColorStop(0, '#ffffff'); ng.addColorStop(1, '#ffd24a');
+        txt('+' + shown.toLocaleString('ja-JP'), H * .55, 120 * s * (end ? pulse : 1), ng, '#2a1400');
+        txt('枚', H * .55 + 92 * s, 40 * s, '#fff', '#2a1400');
+        if (k >= 1 && !end) { end = now; tone(2093, 0, .5, .15, 'square'); tone(1568, 0, .5, .1, 'square'); }
+        if (end && now - end > (fast ? 500 : 1600)) { cv.style.transition = 'opacity .5s'; cv.style.opacity = '0'; setTimeout(() => { removeEventListener('resize', fit); cv.remove(); done(); }, 520); return; }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  window.YGBigWin = ygBigWin;
+  { const st = document.createElement('style'); st.textContent = '.yg-bigwin{position:fixed;inset:0;width:100%;height:100%;z-index:10400;cursor:pointer}'; document.head.appendChild(st); }
+
   /* ====================== VEGAS TIGER：抽選と状態（画面と切り離したゲームの中身） ======================
      AT（ラッシュ）型・荒波。小役は 3 枚掛け。
      通常：押し順ベルは押し順が当たれば 9 枚・外れると 1 枚。レア役（チェリー・チャンス目）から CZ や AT。
      CZ「ROULETTE CHANCE」10G → 成功で TIGER RUSH。VEGAS BONUS（20G・ナビ付き）→ 後半で RUSH 抽選。
      TIGER RUSH：毎ゲーム押し順ナビ、レア役でルーレット上乗せ。0G で終了（引き戻しあり）。天井 999G。
-     プレミア：1/8192 のフリーズ → JACKPOT（RUSH 300G＋TIGER ROULETTE）。 */
+     プレミア：1/8192 のフリーズ → JACKPOT（RUSH 300G＋TIGER ROULETTE）。
+     爆発のしくみ（平均の払い戻しは約 98% のまま、たまに巨大）：
+       ・倍率：RUSH の始まりに ×1〜×10 を抽選。RUSH 中の払い出しがその倍になる。強いレア役で倍率アップ
+       ・猛虎ラッシュ（ROAR）：RUSH 中のレア役から。8G のあいだ毎ゲームルーレットで上乗せ（最大 +1000G）
+       ・TIGER GOD：1/262144。RUSH 300G・×10・猛虎ラッシュ 10G */
   const VT = (() => {
     const ORDERS = ['左中右', '左右中', '中左右', '中右左', '右左中', '右中左'];
     /* 1 ゲームの小役（確率は 1 ゲームあたり） */
     const ROLES_N = [ // 通常時
-      ['FREEZE', 1 / 8192], ['BONUS', 1 / 520], ['SCHERRY', 1 / 300], ['CHANCE', 1 / 200], ['WCHERRY', 1 / 80], ['CBELL', 1 / 40], ['OBELL', 1 / 3.2], ['REPLAY', 1 / 7.3]
+      ['GOD', 1 / 262144], ['FREEZE', 1 / 8192], ['BONUS', 1 / 1000], ['SCHERRY', 1 / 300], ['CHANCE', 1 / 200], ['WCHERRY', 1 / 80], ['CBELL', 1 / 40], ['OBELL', 1 / 3.2], ['REPLAY', 1 / 7.3]
     ];
     const ROLES_AT = [ // RUSH・ボーナス中（押し順ベルの割合が多い）
-      ['FREEZE', 1 / 8192], ['SCHERRY', 1 / 400], ['CHANCE', 1 / 300], ['WCHERRY', 1 / 80], ['CBELL', 1 / 40], ['OBELL', 1 / 2.1], ['REPLAY', 1 / 7.3]
+      ['GOD', 1 / 262144], ['FREEZE', 1 / 8192], ['SCHERRY', 1 / 400], ['CHANCE', 1 / 300], ['WCHERRY', 1 / 80], ['CBELL', 1 / 40], ['OBELL', 1 / 2.1], ['REPLAY', 1 / 7.3]
     ];
     const PAYV = { OBELL: 9, CBELL: 9, WCHERRY: 2, SCHERRY: 2, CHANCE: 1 };
     const draw = (rnd, tbl) => { let r = rnd(); for (const [k, p] of tbl) { if ((r -= p) < 0) return k; } return 'NONE'; };
@@ -12366,15 +12499,18 @@ const TSU = (function () {
     const ROUL = {
       weak: [[10, .45], [20, .3], [30, .15], [50, .08], [100, .02]],
       strong: [[10, .3], [20, .3], [30, .2], [50, .12], [100, .06], [300, .02]],
-      tz: [[10, .4], [20, .3], [30, .17], [50, .1], [300, .03]]
+      tz: [[10, .4], [20, .3], [30, .17], [50, .1], [300, .03]],
+      roar: [[5, .45], [10, .3], [20, .15], [50, .07], [100, .025], [300, .004], [1000, .001]]
     };
+    /* 倍率：RUSH の始まりの抽選と、上がり方 */
+    const MULT = { start: [[1, .99], [2, .006], [3, .0025], [5, .001], [10, .0005]], jackpot: [[1, .75], [2, .17], [3, .06], [5, .015], [10, .005]] }, MSTEP = [1, 2, 3, 5, 10];
     const pick = (rnd, tbl) => { let r = rnd(); for (const [v, p] of tbl) { if ((r -= p) < 0) return v; } return tbl[0][0]; };
     function create(rnd) {
       rnd = rnd || Math.random;
-      const S = { preLeft: 0, preTo: null, mode: 'N', g: 0, since: 0, atLeft: 0, atGot: 0, atGames: 0, czLeft: 0, czWin: false, bonusLeft: 0, bonusAt: false, tzLeft: 0, total: 0, hist: [], ceil: 999, zen: 0, zenResult: null, rush: 0 };
+      const S = { mult: 1, roarLeft: 0, best: 0, preLeft: 0, preTo: null, mode: 'N', g: 0, since: 0, atLeft: 0, atGot: 0, atGames: 0, czLeft: 0, czWin: false, bonusLeft: 0, bonusAt: false, tzLeft: 0, total: 0, hist: [], ceil: 999, zen: 0, zenResult: null, rush: 0 };
       /* 1 ゲーム回す。order：プレイヤーが押した順（0..5）。返り値：この回の出来事 */
       function begin() {
-        const ev = { role: null, navi: null, pay: 0, replay: false, events: [], mode: S.mode };
+        const ev = { role: null, navi: null, pay: 0, replay: false, events: [], mode: S.mode, mult: S.mode === 'AT' ? S.mult : 1 };
         S.g++; S.since++;
         const inAT = S.mode === 'AT' || S.mode === 'BONUS' || S.mode === 'TZ';
         let role = S.force || draw(rnd, inAT ? ROLES_AT : ROLES_N); S.force = null;   // force は動作確認用
@@ -12385,8 +12521,9 @@ const TSU = (function () {
         if (role === 'REPLAY') ev.replay = true;
         else if (PAYV[role] && role !== 'OBELL') ev.pay = PAYV[role];
         // 状態ごとの抽選
-        const toAT = (g, why) => { if (S.mode === 'N') { S.mode = 'PRE'; S.preLeft = 3 + ((rnd() * 5) | 0); S.preTo = { g, why }; ev.events.push('PRE'); return; } if (S.mode !== 'AT') { S.atGot = 0; S.atGames = 0; } S.mode = 'AT'; S.atLeft += g; S.rush++; ev.events.push('AT_START:' + why); if (rnd() < 1 / 8) { S.tzLeft = 5; ev.events.push('TZ'); } };
-        if (role === 'FREEZE') { ev.events.push('FREEZE'); if (S.mode === 'AT' || S.mode === 'TZ') { S.atLeft += 300; ev.events.push('UP:300'); } else { S.mode = 'AT'; S.atLeft = 300; S.atGot = 0; S.atGames = 0; S.rush++; ev.events.push('AT_START:JACKPOT'); } S.tzLeft += 5; ev.events.push('TZ'); }
+        const toAT = (g, why) => { if (S.mode === 'N') { S.mode = 'PRE'; S.preLeft = 3 + ((rnd() * 5) | 0); S.preTo = { g, why }; ev.events.push('PRE'); return; } if (S.mode !== 'AT') { S.atGot = 0; S.atGames = 0; S.mult = pick(rnd, MULT.start); ev.events.push('MULT:' + S.mult); } S.mode = 'AT'; S.atLeft += g; S.rush++; ev.events.push('AT_START:' + why); if (rnd() < 1 / 8) { S.tzLeft = 5; ev.events.push('TZ'); } };
+        if (role === 'GOD') { ev.events.push('GOD'); if (S.mode !== 'AT') { S.atGot = 0; S.atGames = 0; S.atLeft = 0; S.rush++; } S.mode = 'AT'; S.atLeft += 300; S.mult = 10; S.roarLeft += 10; ev.events.push('AT_START:GOD', 'MULT:10', 'ROAR'); }
+        else if (role === 'FREEZE') { ev.events.push('FREEZE'); if (S.mode === 'AT' || S.mode === 'TZ') { S.atLeft += 300; ev.events.push('UP:300'); } else { S.mode = 'AT'; S.atLeft = 300; S.atGot = 0; S.atGames = 0; S.rush++; S.mult = pick(rnd, MULT.jackpot); ev.events.push('AT_START:JACKPOT', 'MULT:' + S.mult); } S.tzLeft += 5; ev.events.push('TZ'); }
         else if (S.mode === 'PRE') {
           /* 前兆：数ゲームかけて盛り上げ、最後のゲームでバトル（preTo が無ければガセ＝負け） */
           if (--S.preLeft <= 0) { const to = S.preTo; S.preTo = null; ev.events.push(to ? 'BATTLE_WIN' : 'BATTLE_LOSE'); if (to) { S.mode = 'N2'; toAT(to.g, to.why); } else { S.mode = 'N'; } }
@@ -12394,36 +12531,43 @@ const TSU = (function () {
         }
         else if (S.mode === 'N') {
           if (ev.events.includes('CEIL')) { S.atGot = 0; S.atGames = 0; toAT(100, 'CEIL'); }
-          else if (role === 'BONUS') { S.mode = 'BONUS'; S.bonusLeft = 20; S.bonusAt = rnd() < .5; ev.events.push('BONUS'); }
+          else if (role === 'BONUS') { S.mode = 'BONUS'; S.bonusLeft = 20; S.bonusAt = rnd() < .35; ev.events.push('BONUS'); }
           else if (role === 'SCHERRY' || role === 'CHANCE' || role === 'WCHERRY') {
-            const pAT = role === 'SCHERRY' ? .12 : role === 'CHANCE' ? .06 : .0, pCZ = role === 'SCHERRY' ? .45 : role === 'CHANCE' ? .35 : .12;
-            const r = rnd(); if (r < pAT) { S.atGot = 0; S.atGames = 0; toAT(50, role); } else if (r < pAT + pCZ) { S.mode = 'CZ'; S.czLeft = 10; S.czWin = rnd() < (role === 'WCHERRY' ? .3 : .45); ev.events.push('CZ'); }
+            const pAT = role === 'SCHERRY' ? .1 : role === 'CHANCE' ? .05 : .0, pCZ = role === 'SCHERRY' ? .42 : role === 'CHANCE' ? .35 : .12;
+            const r = rnd(); if (r < pAT) { S.atGot = 0; S.atGames = 0; toAT(40, role); } else if (r < pAT + pCZ) { S.mode = 'CZ'; S.czLeft = 10; S.czWin = rnd() < (role === 'WCHERRY' ? .25 : .38); ev.events.push('CZ'); }
           }
           else if (role === 'NONE' && rnd() < 1 / 120) { S.mode = 'PRE'; S.preLeft = 3 + ((rnd() * 4) | 0); S.preTo = null; ev.events.push('PRE'); }
           else if (role === 'REPLAY' && rnd() < 1 / 60) { S.mode = 'CZ'; S.czLeft = 10; S.czWin = rnd() < .25; ev.events.push('CZ'); }
         } else if (S.mode === 'CZ') {
           if ((role === 'SCHERRY' || role === 'CHANCE') && !S.czWin) S.czWin = rnd() < .7;
-          if (--S.czLeft <= 0) { if (S.czWin) { S.atGot = 0; S.atGames = 0; toAT(50, 'CZ'); } else { S.mode = 'N'; ev.events.push('CZ_FAIL'); } }
+          if (--S.czLeft <= 0) { if (S.czWin) { S.atGot = 0; S.atGames = 0; toAT(40, 'CZ'); } else { S.mode = 'N'; ev.events.push('CZ_FAIL'); } }
         } else if (S.mode === 'BONUS') {
-          if (--S.bonusLeft <= 0) { if (S.bonusAt) { S.atGot = 0; S.atGames = 0; toAT(50, 'BONUS'); } else { S.mode = 'N'; S.since = 0; ev.events.push('BONUS_END'); } }
+          if (--S.bonusLeft <= 0) { if (S.bonusAt) { S.atGot = 0; S.atGames = 0; toAT(40, 'BONUS'); } else { S.mode = 'N'; S.since = 0; ev.events.push('BONUS_END'); } }
         } else if (S.mode === 'AT') {
           S.atGames++;
-          if (S.tzLeft > 0) { const v = pick(rnd, ROUL.tz); S.atLeft += v; S.tzLeft--; ev.events.push('TZUP:' + v); }
+          if (S.roarLeft > 0) { const v = pick(rnd, ROUL.roar); S.atLeft += v; S.roarLeft--; ev.events.push('ROARUP:' + v); if (!S.roarLeft) ev.events.push('ROAR_END'); }
+          else if (S.tzLeft > 0) { const v = pick(rnd, ROUL.tz); S.atLeft += v; S.tzLeft--; ev.events.push('TZUP:' + v); }
           else if (role === 'WCHERRY' && rnd() < .35) { const v = pick(rnd, ROUL.weak); S.atLeft += v; ev.events.push('UP:' + v); }
-          else if (role === 'SCHERRY' || role === 'CHANCE') { const v = pick(rnd, ROUL.strong); S.atLeft += v; ev.events.push('UP:' + v); if (rnd() < .1) { S.tzLeft += 5; ev.events.push('TZ'); } }
+          else if (role === 'SCHERRY' || role === 'CHANCE') {
+            const r = rnd();
+            if (r < .06) { S.roarLeft += 8; ev.events.push('ROAR'); }
+            else { const v = pick(rnd, ROUL.strong); S.atLeft += v; ev.events.push('UP:' + v); if (rnd() < .1) { S.tzLeft += 5; ev.events.push('TZ'); } }
+            if (rnd() < .015 && S.mult < 10) { S.mult = MSTEP[MSTEP.indexOf(S.mult) + 1] || 10; ev.events.push('MULTUP:' + S.mult); }
+          }
           else if (role === 'REPLAY' && rnd() < 1 / 100) { const v = pick(rnd, ROUL.weak); S.atLeft += v; ev.events.push('UP:' + v); }
-          if (S.tzLeft === 0) S.atLeft--;
+          if (S.tzLeft === 0 && S.roarLeft === 0) S.atLeft--;
           if (S.atLeft <= 0) {
-            if (rnd() < .15) { S.atLeft = 20; ev.events.push('HIKIMODOSHI'); }
-            else { ev.events.push('AT_END'); S.hist.unshift({ g: S.atGames, got: S.atGot }); S.hist = S.hist.slice(0, 20); S.mode = 'N'; S.since = 0; S.atLeft = 0; }
+            if (rnd() < .1) { S.atLeft = 20; ev.events.push('HIKIMODOSHI'); }
+            else { ev.events.push('AT_END'); S.best = Math.max(S.best, S.atGot); S.hist.unshift({ g: S.atGames, got: S.atGot, m: S.mult }); S.hist = S.hist.slice(0, 20); S.mode = 'N'; S.since = 0; S.atLeft = 0; S.mult = 1; S.roarLeft = 0; }
           }
         }
-        ev.after = { mode: S.mode, atLeft: S.atLeft, czLeft: S.czLeft, bonusLeft: S.bonusLeft, tz: S.tzLeft, since: S.since };
+        ev.after = { mode: S.mode, mult: S.mult, roar: S.roarLeft, atLeft: S.atLeft, czLeft: S.czLeft, bonusLeft: S.bonusLeft, tz: S.tzLeft, since: S.since };
         return ev;
       }
       /* 押した順が決まったら払い出しを決める（押し順ベルは正解で 9 枚・外れで 1 枚） */
       function finish(ev, order) {
         if (ev.role === 'OBELL') ev.pay = order === ev.navi ? 9 : 1;
+        ev.pay *= ev.mult || 1;
         const net = ev.pay - (ev.replay ? 0 : 3);
         if (ev.mode === 'AT' || ev.mode === 'BONUS' || S.mode === 'AT') S.atGot += net;
         S.total += net; return ev;
@@ -12431,7 +12575,7 @@ const TSU = (function () {
       const play = order => { const ev = begin(); return finish(ev, order == null ? (ev.show ? ev.navi : -1) : order); };
       return { S, begin, finish, play, ORDERS };
     }
-    return { create, ORDERS, ROLES_N, ROLES_AT, PAYV };
+    return { create, ORDERS, ROLES_N, ROLES_AT, PAYV, ROUL, MULT };
   })();
 
   /* ======================================================================
@@ -12599,6 +12743,11 @@ const TSU = (function () {
     heart() { this.osc('sine', 70, 40, 0, .25, .5); this.osc('sine', 70, 40, .22, .25, .4); },
     boom() { this.osc('sine', 90, 30, 0, 1.4, .8); this.noise(0, 1.2, .6, 400); },
     coin() { this.osc('sine', 2400 + Math.random() * 600, 0, 0, .08, .05); },
+    /* 虎の咆哮（低いうなり＋ノイズ） */
+    roar() { this.osc('sawtooth', 160, 60, 0, 1.3, .3); this.osc('sawtooth', 120, 45, .05, 1.4, .25); this.noise(0, 1.3, .5, 700); this.osc('square', 80, 40, .2, 1.0, .2); },
+    /* 倍率アップ：きらきら上がる音 */
+    mult(m) { for (let i = 0; i < 6 + m; i++) this.osc('triangle', 880 * Math.pow(1.06, i * 2), 0, i * .05, .18, .1); this.osc('square', 1760, 3520, .3, .5, .08); },
+    god() { [0, .5, 1.0].forEach(t => this.osc('sine', 55, 30, t, .45, .7)); [261, 329, 392, 523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => { this.osc('sawtooth', f, 0, 1.6 + i * .1, .5, .08); this.osc('square', f * 2, 0, 1.6 + i * .1, .4, .05); }); this.noise(1.6, 2.2, .35, 6000); },
     /* ラッシュ中の BGM（簡単な 4 つ打ち） */
     bgm(on) { clearInterval(this.bt); this.bt = 0; if (!on) return; let k = 0; const bass = [55, 55, 82, 73, 55, 55, 98, 82]; this.bt = setInterval(() => { const a = this.out(); if (!a) return; if (k % 2 === 0) this.osc('sine', 120, 45, 0, .18, .5); this.noise(0, .04, k % 2 ? .18 : .08, 8000); if (k % 4 === 2) this.noise(0, .12, .2, 1800); this.osc('sawtooth', bass[(k >> 1) % 8], 0, 0, .2, .07); k++; }, 125); }
   };
@@ -12632,7 +12781,9 @@ const TSU = (function () {
     L.go = (scene, info) => { L.scene = scene; L.t0 = performance.now(); if (info) Object.assign(L.info, info); };
     L.draw = (now, st) => {
       const t = now / 1000, ts = (now - L.t0) / 1000; x.save();
-      if (L.freeze) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); if (L.freeze === 2) { x.fillStyle = rainbow(t, 1); x.fillRect(0, 0, W, H); rays(t, 'rgba(255,255,255,.25)', 16); bigText('JACKPOT', H / 2, 110 + Math.sin(t * 8) * 6, '#fff8d0', '#ffb020'); } x.restore(); return; }
+      if (L.freeze) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); if (L.freeze === 2) { x.fillStyle = rainbow(t, 1); x.fillRect(0, 0, W, H); rays(t, 'rgba(255,255,255,.25)', 16); bigText('JACKPOT', H / 2, 110 + Math.sin(t * 8) * 6, '#fff8d0', '#ffb020'); }
+      if (L.freeze === 3) { const g = x.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * .7); g.addColorStop(0, '#fff6c0'); g.addColorStop(.5, '#d89a10'); g.addColorStop(1, '#2a1400'); x.fillStyle = g; x.fillRect(0, 0, W, H); rays(t * 2, 'rgba(255,255,255,.3)', 24); vgTiger(x, W / 2, 230, 1.2 + .05 * Math.sin(t * 6), { t, mood: 'win', shine: true }); bigText('TIGER GOD', 62, 74 + Math.sin(t * 8) * 4, '#ffffff', '#ffb020', '#3a1a00'); bigText('×10', H - 60, 90, '#fff', '#ff2a8a'); }
+      if (L.freeze === 4) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); const k = (t % 1); x.fillStyle = `rgba(255,210,80,${.15 + .15 * Math.sin(t * 9)})`; x.fillRect(W / 2 - 6 - k * 8, 0, 12 + k * 16, H); } x.restore(); return; }
       const sc = L.scene;
       // 背景
       if (sc === 'stage' || sc === 'pre') { x.drawImage(sky, 0, 0); for (let i = 0; i < 3; i++) { x.save(); x.translate(120 + i * 260, H); x.rotate(Math.sin(t * .6 + i * 2) * .5); x.fillStyle = 'rgba(180,200,255,.07)'; x.beginPath(); x.moveTo(-6, 0); x.lineTo(-60, -H); x.lineTo(60, -H); x.lineTo(6, 0); x.fill(); x.restore(); }
@@ -12643,6 +12794,12 @@ const TSU = (function () {
       else if (sc === 'bonus') { const g = x.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * .7); g.addColorStop(0, '#ffe28a'); g.addColorStop(1, '#a05a00'); x.fillStyle = g; x.fillRect(0, 0, W, H); rays(t, 'rgba(255,255,255,.12)', 18); }
       else if (sc === 'at' || sc === 'tz') { x.fillStyle = sc === 'tz' ? rainbow(t * .3, 1) : '#06001a'; x.fillRect(0, 0, W, H); if (sc === 'at') { for (let i = 0; i < 14; i++) { const z = ((t * 1.4 + i / 14) % 1), s = z * z; x.strokeStyle = `hsla(${(i * 40 + t * 90) % 360},100%,60%,${s})`; x.lineWidth = 2 + s * 6; x.strokeRect(W / 2 - s * W * .6, H / 2 - s * H * .6, s * W * 1.2, s * H * 1.2); } } else rays(t, 'rgba(255,255,255,.25)', 16); }
       else if (sc === 'result') { x.fillStyle = '#0a0014'; x.fillRect(0, 0, W, H); rays(t * .3, 'rgba(255,210,80,.12)', 12); }
+      else if (sc === 'roar') {
+        /* 猛虎ラッシュ：赤い炎の背景 */
+        const g = x.createLinearGradient(0, H, 0, 0); g.addColorStop(0, '#ff6a00'); g.addColorStop(.45, '#a00010'); g.addColorStop(1, '#1a0000'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 26; i++) { const fx_ = (i * 37 + t * 60) % W, fh = 60 + 80 * Math.abs(Math.sin(t * 3 + i)), fy = H - ((t * 180 + i * 50) % (H + 120)) + 60; x.fillStyle = `rgba(255,${120 + (i * 13) % 120},0,${.25 + .2 * Math.sin(t * 5 + i)})`; x.beginPath(); x.ellipse(fx_, fy, 10 + (i % 4) * 6, fh * .3, 0, 0, 7); x.fill(); }
+        rays(t * 1.5, 'rgba(255,200,60,.1)', 14);
+      }
       // 主役
       const inf = L.info;
       if (sc === 'stage' || sc === 'pre') vgTiger(x, 560, 300 + Math.sin(t * 2) * 6, .9, { t, shine: true, tilt: Math.sin(t) * .05 });
@@ -12661,6 +12818,17 @@ const TSU = (function () {
         vgTiger(x, 140, 250 + Math.sin(t * 6) * 6, .6, { t, mood: 'win', shine: true, tilt: Math.sin(t * 6) * .08 });
         x.save(); x.textAlign = 'center'; x.font = '900 112px "Arial Black",Impact,sans-serif'; x.lineWidth = 14; x.strokeStyle = '#1a0010'; const gs = String(inf.atLeft ?? ''); x.strokeText(gs, 470, 220); x.fillStyle = '#fff'; x.fillText(gs, 470, 220); x.font = '900 40px sans-serif'; x.fillText('G', 470 + gs.length * 34 + 30, 232);
         x.font = '800 28px sans-serif'; x.fillStyle = '#ffd24a'; x.fillText('獲得 ' + Math.max(0, inf.got || 0) + ' 枚', 470, 300); if (inf.tz) { x.fillStyle = '#fff'; x.fillText('ルーレットのこり ' + inf.tz + ' 回', 470, 340); } x.restore();
+      }
+      if (sc === 'roar') {
+        bigText('猛虎ラッシュ', 52, 56, '#fff8d0', '#ff6a00');
+        vgTiger(x, W / 2, 255 + Math.sin(t * 14) * 4, 1.05 + .04 * Math.sin(t * 10), { t, mood: 'win', shine: true, tilt: Math.sin(t * 12) * .06 });
+        x.save(); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, H - 64, W, 64); x.font = '900 34px "Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.fillStyle = '#ffd24a'; x.fillText(`毎ゲーム上乗せ！ のこり ${inf.roar || 0} 回　RUSH ${inf.atLeft || 0}G`, W / 2, H - 22); x.restore();
+      }
+      /* 倍率のバッジ（RUSH 中、×2 以上のとき） */
+      if ((sc === 'at' || sc === 'tz' || sc === 'roar') && (inf.mult || 1) > 1) {
+        const m = inf.mult; x.save(); x.translate(W - 92, 70); x.rotate(-.12 + Math.sin(t * 4) * .04); const s2 = 1 + .06 * Math.sin(t * 8); x.scale(s2, s2);
+        x.fillStyle = m >= 10 ? rainbow(t, 1) : m >= 5 ? '#ff2a8a' : '#ffb020'; x.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = i % 2 ? 58 : 76; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill(); x.lineWidth = 5; x.strokeStyle = '#fff'; x.stroke();
+        x.font = '900 52px "Arial Black",Impact,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = '#2a0010'; x.strokeText('×' + m, 0, 2); x.fillStyle = '#fff'; x.fillText('×' + m, 0, 2); x.restore();
       }
       if (sc === 'result') { bigText('RUSH 終了', 80, 56, '#fff', '#ffd24a'); bigText((inf.total || 0) + ' 枚', 210, 110, '#fff8d0', '#ffb020'); x.fillStyle = '#fff'; x.font = '800 28px sans-serif'; x.textAlign = 'center'; x.fillText((inf.games || 0) + ' ゲーム', W / 2, 300); }
       // 上に重ねるもの
@@ -12705,7 +12873,9 @@ const TSU = (function () {
         ・チェリーやチャンス目、<b>前兆</b>（画面が赤くなる）から <b>バトル</b>や <b>ROULETTE CHANCE</b> へ。勝てば <b>TIGER RUSH</b><br>
         ・RUSH 中はずっとナビ。レア役で <b>ルーレット上乗せ</b>。<b>TIGER ROULETTE</b> は毎ゲーム上乗せ<br>
         ・<b>VEGAS BONUS</b>（20G）は最後に RUSH をかけたルーレット<br>
-        ・<b>PUSH</b> が出たら押す（Enter）。1/8192 で <b>フリーズ → JACKPOT</b>。999G ハマると RUSH 確定<br>
+        ・<b>PUSH</b> が出たら押す（Enter）。1/8192 で <b>フリーズ → JACKPOT</b>。999G ハマると RUSH 確定<br>        ・<b>倍率</b>：RUSH の始まりに <b>×2・×3・×5・×10</b> がつくことがある。RUSH 中の払い出しがその倍に。レア役で<b>倍率アップ</b><br>
+        ・<b>猛虎ラッシュ</b>：RUSH 中のレア役から。毎ゲームルーレットで上乗せ（最大 <b>+1000G</b>）<br>
+        ・<b>TIGER GOD</b>（1/262144）：RUSH 300G・<b>×10</b>・猛虎ラッシュ 10 回。数万枚の夢<br>
         ・「演出：控えめ」にすると音と点滅が弱くなります。コインは遊び専用です</div>
       <div class="yg-load" id="vgLoad">台を組み立てています…</div>`;
     document.body.appendChild(ov); refresh();
@@ -12730,6 +12900,7 @@ const TSU = (function () {
     function plan(ev) {
       const E = ev.events, hot = E.some(e => /^(PRE|BATTLE_WIN|AT_START|CZ|BONUS|FREEZE|TZ|UP)/.test(e)) || ev.role === 'SCHERRY' || ev.role === 'CHANCE';
       const p = { lever: 'normal', cut: null, step: 0 };
+      if (E.includes('GOD')) { p.lever = 'god'; return p; }
       if (E.includes('FREEZE')) { p.lever = 'freeze'; return p; }
       const r = Math.random();
       if (hot) { p.lever = r < .25 ? 'delay' : r < .5 ? 'bibri' : 'normal'; const c = Math.random(); p.cut = E.some(e => /BATTLE_WIN|AT_START|BONUS/.test(e)) ? (c < .1 ? 'rainbow' : c < .4 ? 'gold' : c < .8 ? 'red' : 'green') : (c < .4 ? 'red' : c < .8 ? 'green' : 'blue'); p.step = Math.random() < .5 ? 2 + (Math.random() * 3 | 0) : 0; }
@@ -12752,12 +12923,13 @@ const TSU = (function () {
       if (before === 'PRE' || ev.events.includes('PRE')) LCD.go(ev.events.some(e => /^BATTLE/.test(e)) ? 'battle' : 'pre', { res: null });
       if (before === 'CZ' || ev.events.includes('CZ')) LCD.go('cz', { czLeft: af.czLeft || 0, wAng: null });
       if (before === 'BONUS' || ev.events.includes('BONUS')) LCD.go('bonus', { bonusLeft: af.bonusLeft });
-      if (before === 'AT') LCD.go(S.tzLeft > 0 || ev.events.some(e => /^TZUP/.test(e)) ? 'tz' : 'at', { atLeft: af.atLeft, tz: af.tz, got: S.atGot });
+      if (before === 'AT') LCD.go(ev.events.some(e => /^ROARUP/.test(e)) ? 'roar' : S.tzLeft > 0 || ev.events.some(e => /^TZUP/.test(e)) ? 'tz' : 'at', { atLeft: af.atLeft, tz: af.tz, got: S.atGot, mult: af.mult || 1, roar: af.roar || 0 });
       U.naviAll = ev.role === 'OBELL' ? [...VT.ORDERS[ev.navi]].map(ch => '左中右'.indexOf(ch)) : null;
       if (ev.role === 'OBELL' && (ev.show || before === 'AT' || before === 'BONUS')) { LCD.navi = U.naviAll; LCD.naviDone = [false, false, false]; U.navi = U.naviAll; ev.show = true; } else U.navi = null;
       if (ev.events.includes('BONUS')) LCD.navi7 = true;
       const p = U.plan, start = (delay) => { M.reels.forEach((r, i) => { r.state = 'acc'; r.dir = 1; r.t0 = performance.now() + delay + i * 30; }); setTimeout(() => { if (U.phase === 'spin') stopsOn(true); }, delay + 420); };
       if (p.lever === 'freeze') return freeze();
+      if (p.lever === 'god') return godFreeze();
       if (p.lever === 'delay') { VGA.heart(); start(650); } else if (p.lever === 'bibri') { U.shake = performance.now() + 900; VGA.boom(); try { navigator.vibrate && navigator.vibrate([80, 40, 80]); } catch (e) {} start(200); } else start(0);
       if (p.step) for (let i = 1; i <= p.step; i++) setTimeout(() => { LCD.step(i); VGA.cut(i); }, 150 + i * 380);
       if (p.cut) setTimeout(() => { LCD.cut(p.cut === 'rainbow' ? '激アツ!!' : p.cut === 'gold' ? 'チャンス!!' : p.cut === 'red' ? 'アツい!' : 'チャンス?', p.cut, 1500); VGA.cut(p.cut === 'rainbow' ? 5 : p.cut === 'gold' ? 4 : p.cut === 'red' ? 3 : 1); if (p.cut === 'rainbow') U.rainbow = performance.now() + 3000; }, 150 + p.step * 380 + 200);
@@ -12768,7 +12940,7 @@ const TSU = (function () {
     /* リールの止まる絵柄（中段）を決める */
     function want(i) {
       const ev = U.ev, r = ev.role, okSoFar = !!U.naviAll && U.pressed.every((ri, k) => U.naviAll[k] === ri);
-      if (ev.events.includes('FREEZE') || ev.events.includes('BONUS')) return '7';
+      if (ev.events.includes('FREEZE') || ev.events.includes('GOD') || ev.events.includes('BONUS')) return '7';
       if (r === 'REPLAY') return 'RP';
       if (r === 'CBELL') return 'BELL';
       if (r === 'OBELL') return okSoFar ? 'BELL' : (U.pressed.length === 3 ? 'BAR' : 'BELL');
@@ -12824,15 +12996,22 @@ const TSU = (function () {
         const win = !E.includes('BONUS_END'), vals = ['RUSH', 'LOSE', 'RUSH', 'LOSE', 'RUSH', 'LOSE'], idx = win ? 2 : 3;
         return askPush(() => { LCD.roul(vals, idx, 3200, 'RUSH CHANCE'); wait(() => { if (win) { confirmWin('TIGER RUSH!!'); wait(done, 3000); } else { VGA.lose(); say('ボーナス終了'); LCD.go('stage'); done(); } }, 3300); });
       }
-      if (E.includes('FREEZE')) { say('JACKPOT！ TIGER RUSH 300G＋TIGER ROULETTE'); return wait(done, 600); }
-      if (E.some(e => e.startsWith('AT_START'))) { confirmWin(E.some(e => /JACKPOT/.test(e)) ? 'JACKPOT!!' : 'TIGER RUSH!!'); return wait(done, 3000); }
+      if (E.includes('GOD')) { say('TIGER GOD！！ RUSH 300G・払い出し ×10・猛虎ラッシュ 10 回'); confirmWin('TIGER GOD!!'); return wait(() => { LCD.go('roar', { atLeft: S.atLeft, mult: S.mult, roar: S.roarLeft, got: S.atGot }); done(); }, 3200); }
+      if (E.includes('FREEZE')) { say('JACKPOT！ TIGER RUSH 300G＋TIGER ROULETTE' + (S.mult > 1 ? '　払い出し ×' + S.mult : '')); return wait(() => { if (S.mult > 1) { LCD.pop('×' + S.mult + ' MULTIPLIER', 'rainbow', 2200); VGA.mult(S.mult); } done(); }, 600); }
+      const multE = E.find(e => /^MULT:/.test(e)), mv = multE ? +multE.split(':')[1] : 1;
+      if (E.some(e => e.startsWith('AT_START'))) { confirmWin(E.some(e => /JACKPOT/.test(e)) ? 'JACKPOT!!' : 'TIGER RUSH!!'); return wait(() => { if (mv > 1) { LCD.pop('×' + mv + ' MULTIPLIER!!', mv >= 5 ? 'rainbow' : 'gold', 2400); VGA.mult(mv); U.rainbow = performance.now() + 2500; say('払い出し ' + mv + ' 倍の RUSH！！'); return wait(done, 2400); } done(); }, 3000); }
+      const mu = E.find(e => /^MULTUP:/.test(e));
+      if (mu) { const m = +mu.split(':')[1]; LCD.pop('倍率アップ ×' + m, 'rainbow', 2200); VGA.mult(m); U.rainbow = performance.now() + 2500; say('倍率アップ！ 払い出し ×' + m); }
+      if (E.includes('ROAR')) { VGA.roar(); U.shake = performance.now() + 1200; LCD.go('roar', { atLeft: S.atLeft, mult: S.mult, roar: S.roarLeft, got: S.atGot }); LCD.pop('猛虎ラッシュ!!', 'red', 2200); say('猛虎ラッシュ突入！ 毎ゲーム上乗せ'); return wait(done, 2400); }
+      const ru = E.find(e => /^ROARUP:/.test(e));
+      if (ru) { const v = +ru.split(':')[1], vals = [5, 10, 20, 50, 100, 300, 1000], idx = Math.max(0, vals.indexOf(v)); LCD.roul(vals, idx, 1800, '猛虎ルーレット'); VGA.tick(); return wait(() => { VGA.up(v); LCD.pop('+' + v + 'G', v >= 100 ? 'rainbow' : 'gold', 1200); if (v >= 100) { U.rainbow = performance.now() + 2500; VGA.kyuin(); } if (v >= 1000) VGA.roar(); say('+' + v + 'G！' + (E.includes('ROAR_END') ? '　猛虎ラッシュ終了' : '')); mile(); wait(() => { if (E.includes('ROAR_END')) refreshScene(); done(); }, 500); }, 1900); }
       const ups = E.filter(e => /^(UP|TZUP):/.test(e)).map(e => +e.split(':')[1]);
       if (E.includes('TZ')) { LCD.pop('TIGER ROULETTE', 'rainbow', 1800); VGA.kyuin(); U.rainbow = performance.now() + 2500; }
       if (ups.length) { const v = ups[0], vals = [10, 20, 30, 50, 100, 300], idx = Math.max(0, vals.indexOf(v)); LCD.roul(vals, idx, 2400, '上乗せルーレット'); VGA.tick(); return wait(() => { VGA.up(v); LCD.pop('+' + v + 'G', v >= 100 ? 'rainbow' : 'gold', 1400); if (v >= 100) { U.rainbow = performance.now() + 2500; VGA.kyuin(); } say('+' + v + 'G 上乗せ！'); wait(done, 600); }, 2500); }
       if (E.includes('HIKIMODOSHI')) { LCD.pop('REVIVAL!!', 'rainbow', 2000); VGA.kyuin(); U.rainbow = performance.now() + 2500; say('引き戻し！ RUSH 復活'); return wait(done, 2000); }
-      if (E.includes('AT_END')) { const h = S.hist[0] || { g: 0, got: 0 }; VGA.bgm(false); LCD.go('result', { total: Math.max(0, h.got), games: h.g }); say(`TIGER RUSH 終了：${h.g} ゲームで ${Math.max(0, h.got)} 枚`); announce(h); return wait(() => { LCD.go('stage'); done(); }, 3500); }
+      if (E.includes('AT_END')) { const h = S.hist[0] || { g: 0, got: 0 }; VGA.bgm(false); lastMile = 0; LCD.go('result', { total: Math.max(0, h.got), games: h.g }); say(`TIGER RUSH 終了：${h.g} ゲームで ${Math.max(0, h.got)} 枚` + ((h.m || 1) > 1 ? `（×${h.m}）` : '')); announce(h); const fin = () => { LCD.go('stage'); done(); }; if (h.got >= 300 && !U.watch) return wait(() => ygBigWin(h.got, { title: h.got >= 1000 ? null : 'TIGER RUSH', sub: `TIGER RUSH ${h.g} ゲーム` + ((h.m || 1) > 1 ? `・×${h.m}` : '') }).then(fin), 1600); return wait(fin, 3500); }
       if (E.includes('PRE')) { LCD.go('pre'); say('……何かが起こりそう'); }
-      done();
+      mile(); done();
     }
     function askPush(fn) { if (U.watch) { U.pushWait = fn; LCD.push = true; VGA.pushReady(); clearTimeout(U.pushTO); U.pushTO = setTimeout(() => { if (U.pushWait) doPush(true); }, 4000); return; } U.pushWait = fn; LCD.push = true; VGA.pushReady(); M.pushM.emissiveIntensity = 1.2; ov.querySelector('#vgPush').classList.add('on'); say('PUSH ボタンを押せ！（Enter）'); }
     function doPush(remote) { if (!U.pushWait || (U.watch && !remote)) return; if (!U.watch) sendVT({ k: 'push' }); const f = U.pushWait; U.pushWait = null; LCD.push = false; M.pushM.emissiveIntensity = .2; ov.querySelector('#vgPush').classList.remove('on'); VGA.push(); U.pushT = performance.now(); setTimeout(f, 250); }
@@ -12846,6 +13025,19 @@ const TSU = (function () {
       setTimeout(() => { LCD.freeze = 2; VGA.kyuin(); VGA.fanfare(); U.rainbow = performance.now() + 9000; U.diceT = performance.now(); for (let i = 0; i < 80; i++) setTimeout(spawnCoin, i * 25); }, 5600);
       setTimeout(() => { LCD.freeze = 0; U.phase = 'spin'; U.pressed = [0, 1, 2]; finish(); }, 9000);
     }
+    /* TIGER GOD：真っ暗 → 金色の光の筋 → 心臓の音 → 咆哮 → 金色の画面（×10） */
+    function godFreeze() {
+      U.phase = 'freeze'; LCD.freeze = 1; VGA.bgm(false); say('……………'); U.godT = performance.now();
+      setTimeout(() => { LCD.freeze = 4; VGA.heart(); }, 1200);
+      setTimeout(() => VGA.heart(), 2000); setTimeout(() => VGA.heart(), 2700);
+      setTimeout(() => { VGA.roar(); U.shake = performance.now() + 1500; try { navigator.vibrate && navigator.vibrate([200, 80, 300]); } catch (e) {} M.reels.forEach(r => { r.state = 'rev'; r.dir = -1; }); }, 3400);
+      setTimeout(() => { M.reels.forEach((r, i) => { const k = VG_STRIPS[i].indexOf('7'); r.state = 'dec'; r.from = r.ang; r.target = Math.floor(r.ang / (Math.PI * 2)) * Math.PI * 2 - Math.PI * 2 + k * VG_STEP; r.t0 = performance.now() + i * 500; r.d = 1200; }); }, 5200);
+      setTimeout(() => { LCD.freeze = 3; VGA.god(); U.rainbow = performance.now() + 14000; U.gold = performance.now() + 14000; U.diceT = performance.now(); for (let i = 0; i < 160; i++) setTimeout(spawnCoin, i * 20); if (!U.watch) vgAnnounce('god', 0); }, 7200);
+      setTimeout(() => { LCD.freeze = 0; U.phase = 'spin'; U.pressed = [0, 1, 2]; finish(); }, 12500);
+    }
+    /* RUSH 中の獲得枚数の節目 */
+    let lastMile = 0;
+    function mile() { if (S.mode !== 'AT') { lastMile = 0; return; } const m = [500, 1000, 2000, 3000, 5000, 10000, 20000, 50000, 100000].filter(v => S.atGot >= v).pop() || 0; if (m > lastMile) { lastMile = m; LCD.pop(m.toLocaleString() + '枚 突破!!', m >= 5000 ? 'rainbow' : 'gold', 1800); VGA.win(); if (m >= 2000) U.rainbow = performance.now() + 2500; } }
     /* ビルのみんなにお知らせ（大きな RUSH・JACKPOT） */
     function announce(h) { if (U.watch || !h || h.got < 1000) return; vgAnnounce('rush', h.got); }
     /* 同じ階の人へ、この台の 1 ゲームを送る（後ろから見る用） */
@@ -12882,7 +13074,7 @@ const TSU = (function () {
       const box = document.createElement('div'); box.className = 'vg-help'; box.innerHTML = '<b>同じ階で VEGAS TIGER を打っている人</b><br>' + (list.length ? list.map((p, i) => `<button class="yg-btn" data-i="${i}" style="margin:4px 4px 0 0">${String(p.n).replace(/[<>&]/g, '')}（${({ AT: 'RUSH 中 ' + p.vt.atLeft + 'G', CZ: 'CZ 中', BONUS: 'ボーナス中', PRE: '前兆？' })[p.vt.mode] || '通常'}）</button>`).join('') : '今はだれも打っていません（4F の VEGAS TIGER の島で、ほかの人が打つと出てきます）') + '<br><button class="yg-btn" data-x="1" style="margin-top:8px">閉じる</button>';
       ov.appendChild(box); box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i != null) startWatch(list[+b.dataset.i]); box.remove(); };
     };
-    function refreshScene() { const s = S.mode; if (s === 'AT') LCD.go(S.tzLeft > 0 ? 'tz' : 'at', { atLeft: S.atLeft, tz: S.tzLeft, got: S.atGot }); else if (s === 'CZ') LCD.go('cz', { czLeft: S.czLeft }); else if (s === 'BONUS') LCD.go('bonus', { bonusLeft: S.bonusLeft, got: S.atGot }); else if (s === 'PRE') LCD.go('pre'); else if (LCD.scene !== 'result') LCD.go('stage', { since: S.since }); LCD.info.since = S.since; }
+    function refreshScene() { const s = S.mode; if (s === 'AT') LCD.go(S.roarLeft > 0 ? 'roar' : S.tzLeft > 0 ? 'tz' : 'at', { atLeft: S.atLeft, tz: S.tzLeft, got: S.atGot, mult: S.mult, roar: S.roarLeft }); else if (s === 'CZ') LCD.go('cz', { czLeft: S.czLeft }); else if (s === 'BONUS') LCD.go('bonus', { bonusLeft: S.bonusLeft, got: S.atGot }); else if (s === 'PRE') LCD.go('pre'); else if (LCD.scene !== 'result') LCD.go('stage', { since: S.since }); LCD.info.since = S.since; }
     /* メダル */
     const coinG = new T.CylinderGeometry(.012, .012, .0025, 20), coinM = new T.MeshStandardMaterial({ color: 0xd8c070, roughness: .25, metalness: 1 });
     function spawnCoin() { if (U.coins.length > 120) return; const m = new T.Mesh(coinG, coinM); m.position.set((Math.random() - .5) * .16, .66, .1); m.userData = { v: new T.Vector3((Math.random() - .5) * .3, .4 + Math.random() * .4, .25 + Math.random() * .2), w: Math.random() * 20, t: 0 }; sc.add(m); U.coins.push(m); if (Math.random() < .3) VGA.coin(); }
@@ -12949,7 +13141,7 @@ const TSU = (function () {
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(annWire, 1500);
     GS.on('dojo_ann', d => {
       const esc = x => String(x || '').replace(/[<>&"]/g, ''), n = esc(d.n);
-      const txt = d.kind === 'duel_wait' ? `🔫 ${n} さんが B1F 地下アリーナの「ガチデュエル」で対戦相手を待っています！` : d.kind === 'keiba' ? `🏇 ${n} さんが ${esc(d.race)} の ${esc(d.bt)} <b>${esc(d.k)}</b> を的中！ <b>${(Number(d.v) / 100).toFixed(1)} 倍</b>${Number(d.v) >= 10000 ? '（万馬券！）' : ''}` : d.kind === 'jackpot' ? `🎰 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>JACKPOT</b>！！` : `🐯 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！`;
+      const txt = d.kind === 'duel_wait' ? `🔫 ${n} さんが B1F 地下アリーナの「ガチデュエル」で対戦相手を待っています！` : d.kind === 'keiba' ? `🏇 ${n} さんが ${esc(d.race)} の ${esc(d.bt)} <b>${esc(d.k)}</b> を的中！ <b>${(Number(d.v) / 100).toFixed(1)} 倍</b>${Number(d.v) >= 10000 ? '（万馬券！）' : ''}` : d.kind === 'god' ? `🐯👑 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>TIGER GOD</b> を引いた！！！ RUSH 300G・払い出し×10` : d.kind === 'super' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR で <b>SUPER BIG</b>！！ 1500 枚＋STAR RUSH` : d.kind === 'lsrush' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR の STAR RUSH で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！` : d.kind === 'jackpot' ? `🎰 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>JACKPOT</b>！！` : `🐯 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！`;
       const b = document.createElement('div'); b.className = 'vg-ann'; b.innerHTML = `<span>${txt}</span>`; document.body.appendChild(b);
       try { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, .2, .08, 'triangle')); } catch (e) {}
       setTimeout(() => b.classList.add('out'), 7000); setTimeout(() => b.remove(), 7800);
