@@ -14,9 +14,11 @@ const TO = 5, ROUND = 90, TEAMC = ['#2f7bff', '#ff4f3e', '#35c2ff', '#ff8a2b'];
 
 // ---------- saved per browser
 const SAVE = 'yugi-duel-v1';   /* 実戦タワーの保存の名前にそろえた（前の 'gachi-duel-v1' も読み込む） */
+const PHONE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 const cfg = { load: DEFAULT_LOADOUT.slice(), mode: 0, map: 'rooftop', diff: 1, skin: 0, wins: 0, sens: 1, fov: 95, sfx: .8, mus: .45, q: 1, shake: 1 };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(SAVE) || localStorage.getItem('gachi-duel-v1') || '{}')); } catch { }
 cfg.load = cfg.load.map((id, i) => W[id]?.slot === i ? id : DEFAULT_LOADOUT[i]); if (!MAPS[cfg.map]) cfg.map = 'rooftop';
+if (PHONE && !cfg.qSet) cfg.q = 0;   /* スマホは、自分で画質を変えるまでは「低」 */
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(cfg)); } catch { } };
 
 // ---------- 実戦タワー（B1F 地下アリーナ）とのつなぎ：名前を受け取り、試合の結果を知らせてコインをもらう
@@ -24,7 +26,8 @@ const TOWER = window.parent !== window, QS = new URLSearchParams(location.search
 export const REWARD = (win, mode, diff, a) => mode === 3 ? (win ? 120 : 20 + 5 * a) : mode === 2 ? 0 : win ? Math.round([40, 80, 150, 300][diff] * (mode === 1 ? .8 : 1)) : 10 + 5 * a;
 addEventListener('message', e => { if (e.source !== window.parent || !e.data || e.data.type !== 'duel_paid') return; const el = document.querySelector('#coin'); if (el) { el.textContent = `🪙 +${e.data.add} 枚（いま ${e.data.coins.toLocaleString()} 枚）`; el.classList.remove('hide'); } });
 // ---------- renderer
-const canvas = $('#c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+/* スマホ（指で操作する端末）は軽い設定：アンチエイリアスなし・影は小さく・画質は「低」から */
+const canvas = $('#c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: !PHONE, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.autoClear = false; renderer.info.autoReset = false;
 const camera = new THREE.PerspectiveCamera(70, 1, .05, 1200); let pr = 1;
 function quality() { pr = [.7, 1, Math.min(devicePixelRatio, 2)][cfg.q]; renderer.setPixelRatio(pr); if (env) env.sun.castShadow = cfg.q > 0; resize(); }
@@ -40,7 +43,8 @@ const pack = j => {
   const raw = atob(j.buffers[0].uri.split(',')[1]), bl = raw.length + 3 & ~3; delete j.buffers[0].uri; let t = new TextEncoder().encode(JSON.stringify(j)); const tl = t.length + 3 & ~3, out = new ArrayBuffer(28 + tl + bl), d = new DataView(out), u = new Uint8Array(out);
   [0x46546c67, 2, out.byteLength, tl, 0x4e4f534a].forEach((v, i) => d.setUint32(i * 4, v, true)); u.fill(32, 20, 20 + tl); u.set(t, 20); d.setUint32(20 + tl, bl, true); d.setUint32(24 + tl, 0x004e4942, true); for (let i = 0, o = 28 + tl; i < raw.length; i++) u[o + i] = raw.charCodeAt(i); return out;
 };
-const glb = async n => { const r = await fetch(`assets/${n}.gltf.json`); if (!r.ok) throw Error(n + ' ' + r.status); const g = await gl.parseAsync(pack(await r.json()), ''); tick(); return g.scene; };
+/* 軽量化：モデルは バイナリの .glb で配る（base64 の JSON より 25% 小さく、文字列の展開もいらない）。.glb が無ければ前の形式を読む */
+const glb = async n => { let r = await fetch(`assets/${n}.glb`), buf; if (r.ok) buf = await r.arrayBuffer(); else { r = await fetch(`assets/${n}.gltf.json`); if (!r.ok) throw Error(n + ' ' + r.status); buf = pack(await r.json()); } const g = await gl.parseAsync(buf, ''); tick(); return g.scene; };
 let R = null; const rbuf = [];   // オンラインの相手と、届いた位置の記録
 let guns = {}, fighter, arm, tiles = {}, env = null, view = null, sim, fx, me, rigs = [], state = 'load', match = null, menuRig;
 const cache = {}, scene = new THREE.Scene();
@@ -64,7 +68,7 @@ async function loadMap(id) {
       }
       o.material = m; o.castShadow = !bg; o.receiveShadow = !bg; o.matrixAutoUpdate = false; o.updateMatrix();
     });
-    const sun = new THREE.DirectionalLight(d.sun.color, d.sun.power); const sd = V(...d.sun.dir).normalize(); sun.position.copy(sd).multiplyScalar(60); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = -28; c.right = 28; c.top = 24; c.bottom = -24; c.near = 10; c.far = 110; sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; root.add(sun);
+    const sun = new THREE.DirectionalLight(d.sun.color, d.sun.power); const sd = V(...d.sun.dir).normalize(); sun.position.copy(sd).multiplyScalar(60); sun.castShadow = true; sun.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048); const c = sun.shadow.camera; c.left = -28; c.right = 28; c.top = 24; c.bottom = -24; c.near = 10; c.far = 110; sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; root.add(sun);
     const es = sky.clone(); es.uniforms.m.value.lerp(new THREE.Color('#e8ecff'), .45); es.uniforms.t.value.lerp(new THREE.Color('#e8ecff'), .25); const ps = new THREE.Scene(), pd = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), es); ps.add(pd); const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: g.getObjectByName('arena') ? '#8f8a90' : '#999' })); floor.position.y = -6; ps.add(floor);
     const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; const pm = new THREE.PMREMGenerator(renderer), et = pm.fromScene(ps, .03).texture; renderer.toneMapping = tm;
     cache[id] = { id, root, sun, env: et, world: new World(d), d, fog: new THREE.Fog(...th.fog) };
@@ -294,7 +298,7 @@ function loop(t) { const r = Math.min(.1, (t - last) / 1000 || .016); last = t; 
 
 // ---------- settings
 const SET = [['sens', '感度', .2, 3, .05], ['fov', '視野角', 75, 120, 1], ['sfx', '効果音', 0, 1, .05], ['mus', '音楽', 0, 1, .05], ['shake', '画面ゆれ', 0, 1, .1], ['q', '画質', 0, 2, 1]];
-function settings() { $('#sets').innerHTML = SET.map(([k, n, a, b, s]) => `<label class="set">${n}<input id="s_${k}" type="range" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"><span></span></label>`).join(''); for (const [k] of SET) { const e = $('#s_' + k), f = () => { cfg[k] = +e.value; e.nextSibling.textContent = k === 'q' ? ['軽い', '標準', '高い'][cfg.q] : k === 'sens' ? cfg[k].toFixed(2) : k === 'fov' ? cfg[k] + '°' : Math.round(cfg[k] * 100); }; f(); e.oninput = () => { f(); save(); if (k === 'q') quality(); setVol(cfg.sfx, cfg.mus); }; } }
+function settings() { $('#sets').innerHTML = SET.map(([k, n, a, b, s]) => `<label class="set">${n}<input id="s_${k}" type="range" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"><span></span></label>`).join(''); for (const [k] of SET) { const e = $('#s_' + k), f = () => { cfg[k] = +e.value; e.nextSibling.textContent = k === 'q' ? ['軽い', '標準', '高い'][cfg.q] : k === 'sens' ? cfg[k].toFixed(2) : k === 'fov' ? cfg[k] + '°' : Math.round(cfg[k] * 100); }; f(); e.oninput = () => { f(); if (k === 'q') cfg.qSet = 1; save(); if (k === 'q') quality(); setVol(cfg.sfx, cfg.mus); }; } }
 const open = id => () => { initAudio(); play('ui'); $(id).classList.remove('hide'); }; $('#bset').onclick = $('#pset').onclick = open('#sett'); $('#bkeys').onclick = $('#pkeys').onclick = open('#keys'); document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.pan').classList.add('hide'));
 $('#go').onclick = $('#again').onclick = start; $('#mmx').onclick = () => { NET.cancel(); clearTimeout(findMatch.t); $('#mm').classList.add('hide'); }; $('#resume').onclick = resume; $('#quit').onclick = $('#tomenu').onclick = toMenu;
 

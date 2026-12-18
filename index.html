@@ -6122,6 +6122,9 @@ const TSU = (function () {
   /* ---------- メインループ ---------- */
   function tick(now) {
     if (!D.active || D.mode !== 'dojo') return; D.raf = requestAnimationFrame(tick);
+    /* 軽量化：ガンゲー・スロット・野球・カートなど、画面いっぱいの別ゲームを開いている間は、後ろのビルを描かない（スマホで2つ同時に3D を動かすと重くて落ちる） */
+    if (now - (tick.cT || 0) > 400) { tick.cT = now; tick.cov = ['ygDuel', 'ygSlot', 'ygVegas', 'ygBase', 'ygKart'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; }); }
+    if (tick.cov) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000, rm = cur();
     let spd = 0;
     if (D.seat < 0) {
