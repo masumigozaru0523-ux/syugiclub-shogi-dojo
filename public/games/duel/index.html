@@ -70,6 +70,11 @@ h2{margin:0 0 6px;font-size:15px;font-weight:900;line-height:1.2;color:#fffc}#di
 .touch #hint{display:none}.touch #hp{left:50%;bottom:12px;transform:translateX(-50%);width:200px}.touch #hp b{font-size:26px}.touch #hp i{margin-top:0}.touch #am{bottom:auto;top:62px;right:14px}.touch #am b{font-size:32px}.touch #slots{pointer-events:auto}.touch #feed{top:190px}
 @media(max-width:1080px){#menu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:34vh auto;align-content:start}#menu::before{background:linear-gradient(#0000 18%,#12141cd9 42%)}#left,#right{grid-row:2;min-height:max-content}#mid{grid-column:1/-1}h1{position:fixed;top:18px;left:20px}#go{position:sticky;bottom:0}}
 @media(max-width:640px){#menu{display:block;padding-top:36vh}#left{min-height:0}#right{margin-top:16px}#go{margin-top:0}.side span{display:none}.side{min-width:54px}#hp b{font-size:32px}#am b{font-size:36px}.sl{width:50px;height:34px}}
+
+/* スマホ：横向きで高さが低いときは、弾数と武器を左上へ（右の撃つボタンと重ならないように） */
+@media (max-height:500px){.touch #am{top:8px;right:auto;left:74px;text-align:left}.touch #am p{font-size:12px;margin:0}.touch #am b{font-size:24px}.touch #am span{font-size:14px}.touch #slots{justify-content:flex-start;margin-top:3px}.touch .sl{width:46px;height:30px}.touch #feed{top:64px;font-size:12px}.touch #top{top:6px;transform:translateX(-50%) scale(.86);transform-origin:50% 0}.touch #msg{top:20%}}
+#rot{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;display:none;background:#12141ce6;border:2px solid var(--yel);color:var(--yel);border-radius:12px;padding:8px 14px;font-size:14px;text-align:center;pointer-events:none;white-space:nowrap}
+@media (orientation:portrait){.touch.play #rot{display:block}}
 </style>
 </head>
 <body>
@@ -102,6 +107,7 @@ h2{margin:0 0 6px;font-size:15px;font-weight:900;line-height:1.2;color:#fffc}#di
   <div id="msg"></div><div id="kb"></div><div id="hint"></div>
 </div>
 <div id="touch"><div id="stick"><i></i></div></div>
+<div id="rot">📱 スマホを横向きにすると遊びやすいよ</div>
 <div id="pause" class="pan hide"><div class="card"><h3>ひとやすみ</h3><button class="opt on" id="resume">つづける</button><button class="opt" id="pset">設定</button><button class="opt" id="pkeys">操作方法</button><div><h2 id="lo2t">武器をかえる（次のラウンドから）</h2><div id="lo2"></div></div><button class="opt" id="quit">メニューにもどる</button></div></div>
 <div id="end" class="pan hide"><div class="card"><h3></h3><p style="margin:0" id="endp"></p><p id="coin" class="hide"></p><div class="res" id="res"></div><button class="opt on" id="again">もう一度たたかう</button><button class="opt" id="tomenu">メニューにもどる</button></div></div>
 <div id="sett" class="pan hide"><div class="card"><h3>設定</h3><div id="sets"></div><button class="opt on" data-close>とじる</button></div></div>

@@ -13906,11 +13906,15 @@ const TSU = (function () {
     const old = document.getElementById('ygDuel'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'ygDuel';
     let nm = ''; try { nm = (window.YGDojoState && YGDojoState().name) || JSON.parse(localStorage.getItem('shogi-avatar-v1') || '{}').n || ''; } catch (e) {}
-    ov.innerHTML = `<div class="bbh"><b>🔫 ガチデュエル</b><small>B1F 地下アリーナ</small><span style="flex:1"></span><span class="yg-coin" data-yg-coin="1"></span><button class="bbx">席を立つ</button></div>
+    ov.innerHTML = `<div class="bbh"><b>🔫 ガチデュエル</b><small>B1F 地下アリーナ</small><span style="flex:1"></span><span class="yg-coin" data-yg-coin="1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">席を立つ</button></div>
       <iframe title="ガチデュエル" allow="autoplay; fullscreen; pointer-lock" src="games/duel/index.html?n=${encodeURIComponent(nm)}"></iframe>`;
     document.body.appendChild(ov);
     const fr = ov.querySelector('iframe');
     try { window.YGEv && YGEv('duel'); } catch (e) {}
+    try { Coins.add(0); } catch (e) {}
+    /* スマホ：全画面にできる端末（Android など）は全画面＋横向きに。iPhone は横向きにしてもらう */
+    const fsb = ov.querySelector('.bbf'), touchDev = matchMedia('(pointer:coarse)').matches;
+    if (touchDev && document.fullscreenEnabled) { fsb.hidden = false; fsb.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await ov.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } } catch (e) {} try { fr.contentWindow.focus(); } catch (e) {} }; }
     fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
     const onMsg = e => {
       if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'duel_end') return;
@@ -13925,11 +13929,11 @@ const TSU = (function () {
     ov.querySelector('.bbx').onclick = () => {
       let playing = false; try { const g = fr.contentWindow.__g; playing = !!(g && (g.state === 'play' || g.state === 'pause')); } catch (e) {}
       if (playing && !confirm('試合の途中です。席を立ちますか？')) return;
-      removeEventListener('message', onMsg); fr.src = 'about:blank'; ov.remove(); backToDojoOrHome();
+      removeEventListener('message', onMsg); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} fr.src = 'about:blank'; ov.remove(); backToDojoOrHome();
     };
   }
   YGGames.duel = openDuel;
-  { const st = document.createElement('style'); st.textContent = '#ygDuel{position:fixed;inset:0;z-index:9850;background:#12141c;display:flex;flex-direction:column}#ygDuel iframe{flex:1;border:0;width:100%}#ygDuel .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#12141c;color:#ffd42a;font:700 15px var(--jp-ui);border-bottom:2px solid #ffd42a}#ygDuel .bbh small{color:#fff;opacity:.7}body:has(#ygDuel) #xmfx,body:has(#ygBase) #xmfx{display:none!important}#ygDuel .bbx{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid #ffd42a;background:#1e2230;color:#ffd42a;cursor:pointer}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '#ygDuel{position:fixed;inset:0;z-index:9850;background:#12141c;display:flex;flex-direction:column}#ygDuel iframe{flex:1;border:0;width:100%}#ygDuel .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#12141c;color:#ffd42a;font:700 15px var(--jp-ui);border-bottom:2px solid #ffd42a}#ygDuel .bbh small{color:#fff;opacity:.7}body:has(#ygDuel) #xmfx,body:has(#ygBase) #xmfx{display:none!important}#ygDuel .bbx,#ygDuel .bbf{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid #ffd42a;background:#1e2230;color:#ffd42a;cursor:pointer}@media (max-height:500px){#ygDuel .bbh{position:absolute;top:0;right:0;z-index:2;background:none;border:0;padding:calc(4px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) 4px 4px;gap:6px}#ygDuel .bbh b,#ygDuel .bbh small,#ygDuel .bbh .yg-coin,#ygDuel .bbh>span[style]{display:none}#ygDuel .bbx,#ygDuel .bbf{padding:5px 10px;font-size:12px;background:#12141ccc}}'; document.head.appendChild(st); }
 
   ROOMB.arena = function (ctx) {
     const { T, g, r, box, glow } = ctx;
