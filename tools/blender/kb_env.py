@@ -163,6 +163,12 @@ for s_ in (-1, 1):
     bx('vi_spkarm', .8, .2, .2, s_ * (SW / 2 + .6), YB + SH / 2, -.4, STW, .04)
 for k in range(8): bx('vi_vent', SW - 1, .03, .05, 0, YB - .05 + 0 * k, -.9 - .0, STD, .005) if k == 0 else None
 for k in range(9): beam('vi_wr', (-8 + k * 2, YB - .2, -1.4), (-8 + k * 2, YB + .7, -1.4), .02, STL)
+# 裏側：グレーの点検パネル（黒い板のままだと、後ろから見た時に空に黒い穴が開いたように見える）
+bx('vi_back', SW + .7, SH + .7, .06, 0, YB + SH / 2, -.93, CON2, .01, 1)
+for k in range(1, 8): bx('vi_seam', .05, SH + .5, .03, -SW / 2 + k * SW / 8, YB + SH / 2, -.975, STD, .005, 1)
+for k in range(1, 4): bx('vi_seamh', SW + .5, .05, .03, 0, YB + k * SH / 4, -.975, STD, .005, 1)
+for x in (-6, -2, 2, 6): bx('vi_door', .9, 1.4, .04, x, YB + 1.1, -.99, STW, .01, 1)
+for k in range(6): beam('vi_ladder', (-7.2 + k * 0, YB - .2, -1.05), (-7.2, YB + SH, -1.05), .02, STL) if k == 0 else None
 
 # ================= ゲートの 1 枠（幅 .95m、奥行き 3.4m）。前の扉は別ノードで開く =================
 prop('kb_gate_stall')

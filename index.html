@@ -8515,7 +8515,7 @@ const TSU = (function () {
       });
       ok();
     }, undefined, ng));
-    propsP = need3D().then(() => Promise.all([one('assets/props.glb'), one('assets/props2.glb').catch(() => {}), one('assets/props3.glb').catch(() => {}), one('assets/props4.glb').catch(() => {}), one('assets/props11.glb').catch(() => {}), one('assets/props12.glb').catch(() => {}), one('assets/keiba1.glb').catch(() => {}), one('assets/keiba2.glb').catch(() => {}), one('assets/keiba3.glb').catch(() => {}), one('assets/arena1.glb').catch(() => {}), one('assets/props5.glb').catch(() => {}), one('assets/props6.glb').catch(() => {}), one('assets/props7.glb').catch(() => {}), one('assets/props8.glb').catch(() => {}), one('assets/props9.glb').catch(() => {}), one('assets/props10.glb').catch(() => {})]))
+    propsP = need3D().then(() => Promise.all([one('assets/props.glb'), one('assets/props2.glb').catch(() => {}), one('assets/props3.glb').catch(() => {}), one('assets/props4.glb').catch(() => {}), one('assets/props11.glb').catch(() => {}), one('assets/props12.glb').catch(() => {}), one('assets/keiba1.glb').catch(() => {}), one('assets/keiba2.glb').catch(() => {}), one('assets/keiba3.glb').catch(() => {}), one('assets/keiba4.glb').catch(() => {}), one('assets/arena1.glb').catch(() => {}), one('assets/props5.glb').catch(() => {}), one('assets/props6.glb').catch(() => {}), one('assets/props7.glb').catch(() => {}), one('assets/props8.glb').catch(() => {}), one('assets/props9.glb').catch(() => {}), one('assets/props10.glb').catch(() => {})]))
       .then(() => ({ get: n => { const t = map[n]; return t ? t.clone(true) : null; }, names: Object.keys(map) }))
       .catch(e => { propsP = null; throw e; });
     return propsP;
@@ -13463,6 +13463,68 @@ const TSU = (function () {
   const kbGrassT = () => kbTex(256, 256, (x, w, h) => { x.fillStyle = '#5a9a44'; x.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(${40 + Math.random() * 50 | 0},${110 + Math.random() * 60 | 0},${30 + Math.random() * 30 | 0},.4)`; x.fillRect(Math.random() * w, Math.random() * h, 1, 3); } }, true);
   const kbDeckT = () => kbTex(256, 256, (x, w, h) => { x.fillStyle = '#9a9894'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(60,60,60,.35)'; x.lineWidth = 2; for (let i = 0; i <= w; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } for (let i = 0; i < 2000; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},.05)`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, true);
 
+  /* 敷石（スタンドの前の広場）：大きさのそろった石を ずらして並べ、色を少しずつ変える */
+  const kbPaveT = () => kbTex(512, 512, (x, w, h) => {
+    x.fillStyle = '#7a7670'; x.fillRect(0, 0, w, h);
+    const bw = 64, bh = 32;
+    for (let r = 0; r < h / bh; r++) for (let c = -1; c < w / bw + 1; c++) {
+      const ox = c * bw + (r % 2 ? bw / 2 : 0), v = 150 + Math.random() * 40 | 0, t = Math.random() * 12 | 0;
+      x.fillStyle = `rgb(${v + t},${v + t - 4},${v - 10})`; x.fillRect(ox + 2, r * bh + 2, bw - 4, bh - 4);
+      for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '40,40,40'},.06)`; x.fillRect(ox + 2 + Math.random() * (bw - 6), r * bh + 2 + Math.random() * (bh - 6), 2, 2); }
+    }
+  }, true);
+  /* 同じモデルを たくさん並べる（1 回の描画にまとめる＝スマホでも重くならない）。list：[x, z, 向き, 大きさ] */
+  function kbInst(T, P, name, list, grp, shadow) {
+    const o = P && P.get(name); if (!o || !list.length) return;
+    o.updateMatrixWorld(true); const M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+    o.traverse(m => {
+      if (!m.isMesh) return;
+      const im = new T.InstancedMesh(m.geometry, m.material, list.length);
+      list.forEach(([x, z, ry, sc], i) => { Q.setFromAxisAngle(Y, ry || 0); V.set(x, 0, z); S.setScalar(sc || 1); M4.compose(V, Q, S).multiply(m.matrixWorld); im.setMatrixAt(i, M4); });
+      im.castShadow = shadow !== false; im.receiveShadow = true; im.frustumCulled = false; grp.add(im);
+    });
+  }
+  /* 屋上の飾り：スタンド前の広場（街灯・ベンチ・植え込み・ごみ箱・屋台・パラソル席）、
+     コースの外（木・生け垣・旗）、内馬場の木、パドックのまわり */
+  function kbDecor(T, P, grp) {
+    if (!P) return [];
+    const ob = []; let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const PI = Math.PI, t = KBP.turf, farZ = t.c.zN - 2 * t.c.R - t.c.W, endX = KBC.S + t.c.R + t.c.W;
+    /* 広場：手前（コース側）に街灯、ベンチはコースを向く */
+    kbInst(T, P, 'kb_lamp', [-40, -28, -16, -5, 5, 16, 28, 40, 54].map(x => [x, 1.2, 0]), grp);
+    kbInst(T, P, 'kb_bench', [-34, -22, -10.5, 10.5, 22, 34].flatMap(x => [[x - 1.1, 2.4, PI], [x + 1.1, 2.4, PI]]), grp);
+    [-34, -22, -10.5, 10.5, 22, 34].forEach(x => ob.push([x, 2.4, 2.1, .4]));
+    kbInst(T, P, 'kb_planter', [-40, -20, 20].map(x => [x, 6.4, 0]), grp); [-40, -20, 20].forEach(x => ob.push([x, 6.4, .85, .38]));
+    [-40, -28, -16, -5, 5, 16, 28, 40, 54].forEach(x => ob.push([x, 1.2, .25, .25]));
+    kbInst(T, P, 'kb_bin', [-20, 0, 20].map(x => [x + 1.6, 10.1, PI]), grp); [-20, 0, 20].forEach(x => ob.push([x + 1.6, 10.1, .5, .3]));
+    /* 屋台とパラソル席（左の端、エレベーターの近く） */
+    const stalls = [['やきそば', '#c8282c', -38.5], ['からあげ', '#e08a1c', -34.5], ['ドリンク', '#1c6ad8', 58.5]];
+    stalls.forEach(([nm, col, x]) => {
+      const o = P.get('kb_stall'); if (!o) return; o.position.set(x, 0, 9.4); o.rotation.y = PI; grp.add(o); ob.push([x, 9.4, 1.6, 1.1]);
+      o.traverse(m => { if (m.isMesh && /kb_stall_sign/.test(m.name)) { const tx = T2(artCanvas(512, 96, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '900 64px "Zen Kaku Gothic New",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nm, w / 2, h / 2 + 3); })); tx.flipY = false; m.material = new T.MeshBasicMaterial({ map: tx, toneMapped: false }); } });
+    });
+    kbInst(T, P, 'kb_parasol', [[-40, 5.2, .3], [-35.5, 4.4, 1.1]], grp); ob.push([-40, 5.2, 1, 1], [-35.5, 4.4, 1, 1]);
+    /* パドックのまわり：生け垣と木 */
+    const pd = KBC.pad, hed = [];
+    for (let i = 0; i < 22; i++) { const a = i / 22 * PI * 2; if (Math.abs(a - PI) < .5) continue; hed.push([pd.x + Math.cos(a) * pd.rx * 1.62, pd.z + Math.sin(a) * pd.rz * 1.75, -a + PI / 2]); }
+    const hin = hed.filter(h => h[1] > .9 && h[1] < 10.6); kbInst(T, P, 'kb_hedge', hin, grp); hin.forEach(h => ob.push([h[0], h[1], 1.1, 1.1]));
+    /* コースの外：奥の直線の向こうに旗と木の列、左右の端にも木 */
+    const flags = []; for (let x = -30; x <= 50; x += 10) flags.push([x, farZ - 4, 0]);
+    const fl = P.get('kb_flag'); flags.forEach(([x, z], i) => { const o = fl ? P.get('kb_flag') : null; if (!o) return; o.position.set(x, 0, z); o.rotation.y = 0; grp.add(o);
+      o.traverse(m => { if (m.isMesh && /kb_flag_cloth/.test(m.name)) { const cols = [['#163a24', '#ffe08a'], ['#c8282c', '#fff'], ['#1c4ad8', '#fff'], ['#f2c020', '#222']][i % 4]; const tx = T2(artCanvas(256, 170, (c, w, h) => { c.fillStyle = cols[0]; c.fillRect(0, 0, w, h); c.fillStyle = cols[1]; c.font = '900 40px "Arial Black",Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('JISSEN', w / 2, h / 2 - 22); c.font = '900 34px "Arial Black",Arial'; c.fillText('TURF', w / 2, h / 2 + 24); })); tx.flipY = false; m.material = new T.MeshStandardMaterial({ map: tx, side: T.DoubleSide, roughness: .8 }); } }); });
+    const trees = [];
+    for (let x = -70; x <= 90; x += 9) trees.push([x + (rnd() - .5) * 3, farZ - 10 - rnd() * 6, rnd() * 6, .9 + rnd() * .35]);
+    for (let z = -70; z <= -4; z += 9) { trees.push([-endX + KBC.xf - 8 - rnd() * 4, z + (rnd() - .5) * 3, rnd() * 6, .9 + rnd() * .3]); trees.push([endX + KBC.xf + 8 + rnd() * 4, z + (rnd() - .5) * 3, rnd() * 6, .9 + rnd() * .3]); }
+    /* 内馬場（池と花壇をよけて） */
+    [[-30, -30], [-28, -42], [30, -28], [31, -43], [-36, -36], [36, -36], [-22, -46], [24, -46], [0, -26], [6, -45], [-4, -44]].forEach(([x, z]) => trees.push([x, z, rnd() * 6, .8 + rnd() * .3]));
+    kbInst(T, P, 'kb_tree', trees, grp);
+    /* 生け垣：コースの外の芝生と広場のさかい（左右の端） */
+    const hg = []; for (let z = -2; z >= -60; z -= 3.1) { hg.push([-endX + KBC.xf - 3.2, z, PI / 2]); hg.push([endX + KBC.xf + 3.2, z, PI / 2]); }
+    for (let x = -endX + KBC.xf; x <= endX + KBC.xf; x += 3.1) hg.push([x, farZ - 2.6, 0]);
+    kbInst(T, P, 'kb_hedge', hg, grp, false);
+    return ob;
+  }
+
   /* 帯（コースの面）：path の内ラチ i0 から外 i1 まで */
   function kbBand(T, path, l0, l1, mat, step, y, uScale) {
     const pos = [], uv = [], idx = []; let k = 0;
@@ -13472,6 +13534,8 @@ const TSU = (function () {
       if (k) { const i = k * 2; idx.push(i - 2, i, i - 1, i - 1, i, i + 1); } k++;
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    /* 面の向き：上から見える向きにそろえる（逆だと上から見えず、下の床が透けて見える） */
+    if (g.attributes.normal.getY(0) < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t_ = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t_; } g.computeVertexNormals(); }
     const m = new T.Mesh(g, mat); m.receiveShadow = true; return m;
   }
   /* ラチ（白い柵）：上の管と柱 */
@@ -13502,8 +13566,11 @@ const TSU = (function () {
   /* ---------- コースいっさい（芝・ダート・内馬場・ラチ・ゴール・ハロン棒・パドック・屋上の床と柵） ---------- */
   function kbCourse(T, P, grp, opt) {
     opt = opt || {};
-    const deckT = kbDeckT(); deckT.repeat.set(60, 45);
-    const deck = new T.Mesh(new T.PlaneGeometry(240, 180), new T.MeshStandardMaterial({ map: deckT, roughness: .95 })); deck.rotation.x = -Math.PI / 2; deck.position.set(10, -.02, -30); deck.receiveShadow = true; grp.add(deck);
+    /* 屋上の地面：芝生（屋上庭園）。スタンドの前の広場とパドックのまわりは敷石 */
+    const lawnT = kbGrassT(); lawnT.repeat.set(70, 52);
+    const deck = new T.Mesh(new T.PlaneGeometry(240, 180), new T.MeshStandardMaterial({ map: lawnT, color: 0xd8e8c8, roughness: 1 }));
+    { const pv = kbPaveT(); pv.repeat.set(30, 4); const ap = new T.Mesh(new T.PlaneGeometry(120, 14.2), new T.MeshStandardMaterial({ map: pv, roughness: .9 })); ap.rotation.x = -Math.PI / 2; ap.position.set(9, -.008, 8.5); ap.receiveShadow = true; grp.add(ap);
+      const cb = new T.Mesh(new T.BoxGeometry(120, .12, .25), new T.MeshStandardMaterial({ color: 0xbdb8ae, roughness: .8 })); cb.position.set(9, .02, 1.45); grp.add(cb); } deck.rotation.x = -Math.PI / 2; deck.position.set(10, -.02, -30); deck.receiveShadow = true; grp.add(deck);
     /* 屋上のふちの柵（ガラス）と縁石 */
     const edgeM = new T.MeshStandardMaterial({ color: 0xd8d8d4, roughness: .7 }), glsM = new T.MeshPhysicalMaterial({ color: 0xcfe6f2, transparent: true, opacity: .25, roughness: .05, depthWrite: false });
     [[10, 60, 240, 0], [10, -120, 240, 0], [130, -30, 180, 1], [-110, -30, 180, 1]].forEach(([x, z, L, rot]) => { const e = new T.Mesh(new T.BoxGeometry(L, .9, .4), edgeM); e.position.set(x, .45, z); if (rot) e.rotation.y = Math.PI / 2; grp.add(e); const gl = new T.Mesh(new T.PlaneGeometry(L, 1.6), glsM); gl.position.set(x, 1.7, z); if (rot) gl.rotation.y = Math.PI / 2; grp.add(gl); });
@@ -13520,8 +13587,7 @@ const TSU = (function () {
     const fl = new T.InstancedMesh(new T.SphereGeometry(.35, 6, 4), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8 }), 260), M4 = new T.Matrix4(), C = new T.Color();
     for (let i = 0; i < 260; i++) { const a = i / 260 * Math.PI * 2; M4.makeTranslation(18 + Math.cos(a) * 6 + (Math.random() - .5), .25, -33 + Math.sin(a) * 3 + (Math.random() - .5)); fl.setMatrixAt(i, M4); fl.setColorAt(i, C.setHex([0xff4a6a, 0xffd23a, 0xffffff, 0xff8ac0][i % 4])); }
     grp.add(fl);
-    const trunk = new T.MeshStandardMaterial({ color: 0x5a3a22, roughness: .9 }), leaf = new T.MeshStandardMaterial({ color: 0x2f7a3a, roughness: .8 });
-    [[-30, -30], [-28, -42], [30, -28], [31, -43], [-36, -36], [36, -36], [-22, -46], [24, -46]].forEach(([x, z]) => { const tr = new T.Mesh(new T.CylinderGeometry(.18, .26, 2.4, 8), trunk); tr.position.set(x, 1.2, z); grp.add(tr); const lf = new T.Mesh(new T.IcosahedronGeometry(1.8, 1), leaf); lf.position.set(x, 3.4, z); lf.scale.y = 1.2; lf.castShadow = true; grp.add(lf); });
+    /* 内馬場の木は kbDecor（Blender の木）で置く */
     /* ラチ */
     const railM = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .4 });
     kbRail(T, t, -.25, grp, railM, 1.0); kbRail(T, t, t.c.W + .3, grp, railM, 1.0); kbRail(T, d, -.25, grp, railM, .9); kbRail(T, d, d.c.W + .3, grp, railM, .9);
@@ -13570,49 +13636,90 @@ const TSU = (function () {
       else if (/kb_pat_yoke/.test(m.name)) m.visible = pat === 3;
     });
   }
-  /* 節（関節）を名前で集める */
+  /* 節（関節）を名前で集める。脚は「付け根 → ひざ（後ろ脚は飛節）→ 球節」の長さと向きも覚えておく */
   function kbRig(o) {
     const R = { legs: {} }, byN = n => { let f = null; o.traverse(x => { if (!f && x !== o && x.name === n) f = x; }); return f; };
-    ['fl', 'fr', 'hl', 'hr'].forEach(k => { R.legs[k] = { up: byN('kb_leg_' + k), lo: byN('kb_knee_' + k), fe: byN('kb_fet_' + k), front: k[0] === 'f' }; });
-    R.neck = byN('kb_neck'); R.tail = byN('kb_tail'); R.jockey = byN('kb_jockey'); R.root = byN('kb_horse');
+    ['fl', 'fr', 'hl', 'hr'].forEach(k => {
+      const L = { up: byN('kb_leg_' + k), lo: byN('kb_knee_' + k), fe: byN('kb_fet_' + k), front: k[0] === 'f' };
+      if (L.up && L.lo && L.fe) {
+        /* (前, 下) の 2 次元で：前 = -z、下 = -y */
+        const u = L.lo.position, l = L.fe.position;
+        L.top = [-L.up.position.z, -L.up.position.y]; L.L1 = Math.hypot(u.z, u.y); L.L2 = Math.hypot(l.z, l.y);
+        L.a1 = Math.atan2(-u.z, -u.y); L.a2 = Math.atan2(-l.z, -l.y);
+        L.fh = -(L.up.position.y + u.y + l.y);   /* 立っている時の球節の高さ（の符号反転＝下向き座標） */
+        L.p0 = [L.up.position.y, L.up.position.z];
+      }
+      R.legs[k] = L;
+    });
+    R.neck = byN('kb_neck'); R.tail = byN('kb_tail'); R.jockey = byN('kb_jockey'); R.root = byN('kb_horse') || byN('kb_horse_lo') || o;
     R.base = {}; [R.neck, R.tail, R.jockey, R.root].concat(...Object.values(R.legs).map(l => [l.up, l.lo, l.fe])).forEach(n => { if (n) R.base[n.uuid] = [n.rotation.x, n.rotation.y, n.rotation.z, n.position.y]; });
     return R;
   }
   const kbRot = (R, n, x, z) => { if (!n) return; const b = R.base[n.uuid]; n.rotation.x = b[0] + x; if (z != null) n.rotation.z = b[2] + z; };
-  /* 歩き方：gait 0 立ち・1 常歩（なみあし）・2 駈歩～襲歩（ギャロップ）。ph は 1 歩ごとに 0→1 */
+  const kbSS = u => u * u * (3 - 2 * u), kbFr = v => ((v % 1) + 1) % 1;
+  /* 歩き方（ひづめの通り道を決めて、脚の関節の角度を逆算する＝IK）
+     ・接地中のひづめは地面に止まったまま、体の後ろへ流れる（滑らない）
+     ・ひづめが浮いている間は、前脚はひざから下を後ろへたたみ、後ろ脚は飛節を曲げて体の下へ引き込む
+     ・襲歩（ギャロップ）は 左後 → 右後 → 左前 → 右前 の順に着地して、最後に 4 本とも浮く（右手前） */
+  const KBG = {
+    2: { stride: 4.6, off: { hl: 0, hr: .13, fl: .33, fr: .46 }, duty: { f: .16, h: .18 }, reach: { f: .34, h: .26 }, lift: { f: .46, h: .3 }, scap: { f: .12, h: .05 }, flex: { f: 1.5, h: 1.1 } },
+    1: { stride: 1.05, off: { hl: 0, fl: .25, hr: .5, fr: .75 }, duty: { f: .62, h: .62 }, reach: { f: .3, h: .22 }, lift: { f: .09, h: .09 }, scap: { f: .1, h: .05 }, flex: { f: .55, h: .45 } }
+  };
+  function kbLeg(L, pitch, by, gt, f, amp) {
+    const fr = L.front, dty = gt.duty[fr ? 'f' : 'h'], sweep = dty * gt.stride * amp, reach = gt.reach[fr ? 'f' : 'h'] * amp;
+    /* 体の座標（前, 下）で、付け根の真下を 0 として ひづめ（球節）の前後位置と高さ */
+    let hf, hy, hoof = 0, flex = 0;
+    if (f < dty) { const u = f / dty; hf = reach - sweep * u; hy = 0; hoof = (u > .7 ? (u - .7) / .3 : 0) * .55 - (u < .15 ? (1 - u / .15) * .12 : 0); }
+    else { const u = (f - dty) / (1 - dty), e = kbSS(Math.min(1, u * 1.08)); hf = reach - sweep + sweep * e + Math.sin(Math.PI * u) * .05 * amp; hy = gt.lift[fr ? 'f' : 'h'] * amp * Math.pow(Math.sin(Math.PI * Math.pow(u, fr ? .75 : .9)), 1.2); flex = Math.sin(Math.PI * Math.min(1, u * 1.15)); }
+    /* 地面（親の座標）→ 体（root）の座標へ。体は by だけ上下し pitch だけ前後に傾く */
+    const fy = L.fh - hy, wf = L.top[0] + hf + .0, wd = fy;   /* wd：下向き座標で、地面の上の球節の位置（体が動かない時） */
+    const c = Math.cos(-pitch), sn = Math.sin(-pitch);
+    /* 親座標で (z, y) = (-wf, -wd + 0)。root は y に by 上がる → 体から見ると球節は by だけ下 */
+    const zy = [-wf, -wd - by];
+    const lz = zy[1] * sn + zy[0] * c, ly = zy[1] * c - zy[0] * sn;   /* Rx(-pitch) */
+    let tf = -lz, td = -ly;
+    /* 付け根も脚の振りに合わせて少し前後に動く（肩甲骨・腰） */
+    const sw = Math.max(-1, Math.min(1, (hf) / .45)), sc = gt.scap[fr ? 'f' : 'h'] * amp;
+    const T0 = L.top[0] + sw * sc, T1 = L.top[1] + Math.abs(sw) * sc * .25;
+    if (L.up) { L.up.position.z = L.p0[1] - sw * sc; L.up.position.y = L.p0[0] - Math.abs(sw) * sc * .25; }
+    let dx = tf - T0, dy = td - T1, D = Math.hypot(dx, dy); const Lmax = (L.L1 + L.L2) * .998, Lmin = Math.abs(L.L1 - L.L2) + .02;
+    if (D > Lmax) { dx *= Lmax / D; dy *= Lmax / D; D = Lmax; } if (D < Lmin) { dx *= Lmin / D; dy *= Lmin / D; D = Lmin; }
+    const ad = Math.atan2(dx, dy), al = Math.acos(Math.max(-1, Math.min(1, (L.L1 * L.L1 + D * D - L.L2 * L.L2) / (2 * L.L1 * D))));
+    const au = fr ? ad + al : ad - al;   /* 前脚はひざが前、後ろ脚は飛節が後ろ */
+    const kx = T0 + Math.sin(au) * L.L1, ky = T1 + Math.cos(au) * L.L1, alo = Math.atan2(T0 + dx - kx, T1 + dy - ky);
+    const t1 = au - L.a1, t2 = alo - L.a2 - t1;
+    /* ひづめ：接地中は地面と平行（蹴り出しで かかとが上がる）、浮いている間は球節を曲げて後ろへたたむ */
+    const flat = -pitch - t1 - t2, t3 = f < dty ? flat - hoof : flat * (1 - Math.min(1, flex * 2)) - flex * gt.flex[fr ? 'f' : 'h'] * amp;
+    L.up.rotation.x = t1; L.lo.rotation.x = t2; L.fe.rotation.x = t3;
+  }
+  /* 歩き方：gait 0 立ち・1 常歩（なみあし）・2 駈歩～襲歩（ギャロップ）。ph は 1 完歩ごとに 0→1 */
   function kbPose(R, gait, ph, amp) {
-    const TAU = Math.PI * 2;
+    const TAU = Math.PI * 2, gt = KBG[gait], rb = R.root ? R.base[R.root.uuid] : null;
+    let pitch = 0, by = 0;
     if (gait === 2) {
-      const off = { hl: 0, hr: .1, fl: .38, fr: .48 };
-      for (const k in R.legs) {
-        const L = R.legs[k], f = ((ph + off[k]) % 1 + 1) % 1, st = .38;
-        let a, flex;
-        if (f < st) { a = (1 - f / st * 2) * (L.front ? .62 : .5); flex = 0; }
-        else { const u = (f - st) / (1 - st); a = (-1 + 2 * (u * u * (3 - 2 * u))) * (L.front ? .62 : .5); flex = Math.sin(Math.PI * u); }
-        kbRot(R, L.up, a * amp); kbRot(R, L.lo, (L.front ? -1.5 : .9) * flex * amp); kbRot(R, L.fe, (L.front ? -.6 : -.5) * flex * amp + (f < st ? .25 * Math.sin(Math.PI * f / st) : 0) * amp);
-      }
-      kbRot(R, R.root, Math.sin(ph * TAU) * .05 * amp); if (R.root) R.root.position.y = R.base[R.root.uuid][3] + Math.abs(Math.sin(ph * Math.PI)) * .07 * amp;
-      kbRot(R, R.neck, Math.sin(ph * TAU + 1.6) * .13 * amp - .05 * amp);
-      kbRot(R, R.tail, -.75 * amp + Math.sin(ph * TAU) * .06, Math.sin(ph * TAU * .5) * .05);
-      if (R.jockey) { kbRot(R, R.jockey, -Math.sin(ph * TAU) * .045 * amp); R.jockey.position.y = R.base[R.jockey.uuid][3] - Math.abs(Math.sin(ph * Math.PI)) * .05 * amp; }
+      /* 後ろ脚で着地 → 前が上がる、前脚で着地 → 前が下がる。4 本とも浮く所で一番高い */
+      pitch = Math.sin(TAU * (ph + .1)) * .06 * amp;
+      const susp = kbFr(ph - .62) < .38 ? Math.sin(Math.PI * kbFr(ph - .62) / .38) : 0;
+      by = (-.03 + susp * .06 + Math.sin(TAU * ph * 2) * .008) * amp;
+      kbRot(R, R.neck, Math.sin(TAU * ph + 1.9) * .14 * amp - .06 * amp);
+      kbRot(R, R.tail, -.7 * amp + Math.sin(TAU * ph) * .08, Math.sin(TAU * ph * .5) * .05);
+      if (R.jockey) { kbRot(R, R.jockey, -pitch * .8 - .02 * amp); R.jockey.position.y = R.base[R.jockey.uuid][3] - by * .7 - Math.max(0, -by) * .5; }
     } else if (gait === 1) {
-      const off = { hl: 0, fl: .25, hr: .5, fr: .75 };
-      for (const k in R.legs) {
-        const L = R.legs[k], f = ((ph + off[k]) % 1 + 1) % 1, st = .62;
-        let a, flex;
-        if (f < st) { a = (1 - f / st * 2) * .28; flex = 0; } else { const u = (f - st) / (1 - st); a = (-1 + 2 * u) * .28; flex = Math.sin(Math.PI * u); }
-        kbRot(R, L.up, a); kbRot(R, L.lo, (L.front ? -.9 : .55) * flex); kbRot(R, L.fe, -.3 * flex);
-      }
-      kbRot(R, R.root, 0); if (R.root) R.root.position.y = R.base[R.root.uuid][3] + Math.sin(ph * TAU * 2) * .012;
-      kbRot(R, R.neck, Math.sin(ph * TAU * 2) * .05); kbRot(R, R.tail, -.05, Math.sin(ph * TAU) * .08);
+      pitch = Math.sin(TAU * ph * 2) * .01; by = -.035 + Math.sin(TAU * ph * 2 + .6) * .01;
+      kbRot(R, R.neck, Math.sin(TAU * ph * 2) * .06); kbRot(R, R.tail, -.05, Math.sin(TAU * ph) * .08);
       if (R.jockey) { kbRot(R, R.jockey, 0); R.jockey.position.y = R.base[R.jockey.uuid][3]; }
     } else {
-      for (const k in R.legs) { const L = R.legs[k]; kbRot(R, L.up, 0); kbRot(R, L.lo, 0); kbRot(R, L.fe, 0); }
-      kbRot(R, R.root, 0); if (R.root) R.root.position.y = R.base[R.root.uuid][3];
       kbRot(R, R.neck, Math.sin(ph * 1.3) * .06 - .03); kbRot(R, R.tail, 0, Math.sin(ph * 2.1) * .12);
       if (R.jockey) { kbRot(R, R.jockey, 0); R.jockey.position.y = R.base[R.jockey.uuid][3]; }
     }
+    if (R.root && rb) { R.root.rotation.x = rb[0] + pitch; R.root.position.y = rb[3] + by; }
+    for (const k in R.legs) {
+      const L = R.legs[k]; if (!L.L1) continue;
+      if (!gt) { L.up.rotation.x = 0; L.lo.rotation.x = 0; L.fe.rotation.x = 0; L.up.position.y = L.p0[0]; L.up.position.z = L.p0[1]; continue; }
+      kbLeg(L, pitch, by, gt, kbFr(ph - gt.off[k]), gait === 2 ? amp : 1);
+    }
   }
+  kbPose.stride = g => KBG[g] ? KBG[g].stride : 1;
 
   /* ---------- ゲート（12 枠 ＋ 両端の塔） ---------- */
   function kbGate(T, P, path, n) {
@@ -13640,7 +13747,7 @@ const TSU = (function () {
       card.entries.forEach((e, i) => {
         /* 近くは作り込んだ馬（kb_horse）、遠くは軽い馬（kb_horse_lo） */
         const hi = P.get('kb_horse'), lo = P.get('kb_horse_lo') || null; if (!hi) return;
-        [hi, lo].forEach(o => { if (!o) return; kbDressHorse(T, o, e, card); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } }); grp.add(o); });
+        [hi, lo].forEach(o => { if (!o) return; kbDressHorse(T, o, e, card); o.rotation.order = 'YXZ'; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } }); grp.add(o); });
         if (lo) hi.visible = false;
         H.list.push({ o: lo || hi, hi, lo, RH: kbRig(hi), RL: lo ? kbRig(lo) : null, near: !lo, e, i });
       });
@@ -13668,17 +13775,18 @@ const TSU = (function () {
           const t = rt != null ? rt : (now - run.start) / 1000, s = sample(run, h.i, t), sd = s[0] / run.L * path.len - path.len;
           const p = path.at(sd, s[1] * lm), p2 = path.at(sd + .8, s[1] * lm);
           x = p[0]; z = p[1]; yaw = Math.atan2(p2[0] - p[0], p2[1] - p[1]);
-          gait = s[2] > 2.2 ? 2 : s[2] > .25 ? 1 : 0; ph = gait === 2 ? s[0] / 4.2 + h.i * .13 : gait === 1 ? s[0] / 1.7 : sec + h.i; amp = gait === 2 ? Math.min(1, s[2] / 6) : 1;
+          const vw = s[2] / run.L * path.len; gait = vw > 2.2 ? 2 : vw > .25 ? 1 : 0; const wd = s[0] / run.L * path.len;   /* 実際に走った長さ（画面の単位）で脚を運ぶ＝ひづめが滑らない */
+          ph = gait === 2 ? wd / KBG[2].stride + h.i * .13 : gait === 1 ? wd / KBG[1].stride : sec + h.i; amp = gait === 2 ? Math.min(1, vw / 6) : 1;
         } else if (el >= T_.post) {
           /* ゲートの後ろ → ゲートの中 */
           const k = Math.min(1, Math.max(0, (el - T_.gate) / 4000)), lane = .8 + h.i * .95, sd = -path.len - 4.5 + k * 4.5;
           const p = path.at(sd, lane * lm); x = p[0]; z = p[1]; yaw = Math.atan2(p[2], p[3]);
-          gait = k > 0 && k < 1 ? 1 : 0; ph = gait ? (sd * 1.4) : sec + h.i;
+          gait = k > 0 && k < 1 ? 1 : 0; ph = gait ? (sd + path.len + 4.5) / KBG[1].stride : sec + h.i;
         } else {
           /* パドックを周回（右回り） */
           const pd = KBC.pad, per = Math.PI * (pd.rx + pd.rz), u = ((-(sec * 1.4) / per + h.i / card.entries.length) % 1 + 1) % 1, a = u * Math.PI * 2;
           x = pd.x + Math.cos(a) * pd.rx; z = pd.z + Math.sin(a) * pd.rz; yaw = Math.atan2(Math.sin(a) * pd.rx, -Math.cos(a) * pd.rz);
-          gait = 1; ph = sec * 1.4 / 1.7 + h.i * .37;
+          gait = 1; ph = sec * 1.4 / KBG[1].stride + h.i * .37;
         }
         if (h.lo && eye) { const d2 = (eye.x - x) * (eye.x - x) + (eye.z - z) * (eye.z - z), near = h.near ? d2 < 26 * 26 : d2 < 20 * 20; if (near !== h.near) { h.near = near; h.hi.visible = near; h.lo.visible = !near; } }
         const O = h.near ? h.hi : h.lo, R = h.near ? h.RH : h.RL; h.o = O;
@@ -14054,7 +14162,7 @@ const TSU = (function () {
     sc.fog = new T.Fog(0xc8dcef, 160, 700);
     sc.add(new T.HemisphereLight(0xdfefff, 0x6a7a5a, .85));
     const sun = new T.DirectionalLight(0xfff2dc, 1.25); sun.position.set(30, 60, 40); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const shc = sun.shadow.camera; shc.left = -30; shc.right = 30; shc.top = 30; shc.bottom = -30; shc.near = 1; shc.far = 160; sun.shadow.bias = -.0005; sc.add(sun); sc.add(sun.target);
-    const world = new T.Group(); sc.add(world); kbSky(T, world); kbCourse(T, P, world);
+    const world = new T.Group(); sc.add(world); kbSky(T, world); kbCourse(T, P, world); kbDecor(T, P, world);
     [-24, 0, 24].forEach((x, i) => { const s = P.get('kb_stand'); if (!s) return; s.position.set(x, 0, KBC.stand); s.rotation.y = Math.PI; world.add(s); kbStandSign(T, s, i); });
     const visCv = artCanvas(1024, 448, () => {}), visT = T2(visCv); visT.flipY = false; { const v = P.get('kb_vision'); if (v) { v.position.set(0, 0, -44); world.add(v); kbVisionSkin(T, v, visT); } }
     const herd = kbHerd(T, P, world);
@@ -14159,7 +14267,7 @@ const TSU = (function () {
     const { T, g, r, box } = ctx;
     kbSky(T, g);
     YGProps().then(P => {
-      kbCourse(T, P, g);
+      kbCourse(T, P, g); kbDecor(T, P, g).forEach(([x, z, hw, hd]) => box(x, z, hw, hd));
       [-24, 0, 24].forEach((x, i) => { const s = P.get('kb_stand'); if (!s) return; s.position.set(x, 0, KBC.stand); s.rotation.y = Math.PI; g.add(s); kbStandSign(T, s, i); });
       const visCv = artCanvas(1024, 448, () => {}), visT = T2(visCv); visT.flipY = false; { const v = P.get('kb_vision'); if (v) { v.position.set(0, 0, -44); g.add(v); kbVisionSkin(T, v, visT); } }
       [-30, -10, 10, 30].forEach(x => { const k = P.get('kb_kiosk'); if (k) { k.position.set(x, 0, KBC.stand - .45); k.rotation.y = Math.PI; g.add(k); k.traverse(m => { if (m.isMesh && /kb_kiosk_(screen|sign)/.test(m.name)) m.material = new T.MeshBasicMaterial({ map: m.name === 'kb_kiosk_screen' ? visT : T2f(artCanvas(256, 64, (x2, w, h) => { x2.fillStyle = '#1c6a3a'; x2.fillRect(0, 0, w, h); x2.fillStyle = '#fff'; x2.font = '900 30px "Zen Kaku Gothic New",sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText('勝馬投票券', w / 2, h / 2 + 2); })), toneMapped: false }); }); } });
@@ -14204,6 +14312,31 @@ const TSU = (function () {
     });
     const sign = new T.Mesh(new T.PlaneGeometry(6, .7), new T.MeshBasicMaterial({ map: T2(artCanvas(768, 90, (x, w, h) => { x.fillStyle = '#0b3a22'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffe08a'; x.font = '900 52px "Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('場外馬券場  TURF SQUARE', w / 2, h / 2 + 3); })), toneMapped: false }));
     sign.position.set(0, 3.85, -8.9); g.add(sign); glow(0, 2.4, -8.6, 9, 0x6affa0, .18);
+    /* 柱（中継の小さな画面つき）・壁のポスター・払戻窓口・ごみ箱で、広い壁と床のすきまを埋める */
+    { const colM = new T.MeshStandardMaterial({ color: 0xeee8dc, roughness: .8 }), baseM = new T.MeshStandardMaterial({ color: 0x3a2414, roughness: .5 }), scrM = new T.MeshBasicMaterial({ map: scrT, toneMapped: false });
+      [[-7.8, -6.2], [7.8, -6.2], [-7.8, 3.6], [7.8, 3.6]].forEach(([x, z]) => {
+        const c = new T.Mesh(new T.BoxGeometry(.8, 4.2, .8), colM); c.position.set(x, 2.1, z); c.castShadow = true; g.add(c);
+        const b = new T.Mesh(new T.BoxGeometry(.86, .35, .86), baseM); b.position.set(x, .175, z); g.add(b);
+        const cap = new T.Mesh(new T.BoxGeometry(.9, .12, .9), baseM); cap.position.set(x, 4.1, z); g.add(cap);
+        [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(ry => { const fr = new T.Mesh(new T.BoxGeometry(.74, .46, .05), new T.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .3 })); const sg = new T.PlaneGeometry(.68, .4), ua = sg.attributes.uv; for (let i = 0; i < ua.count; i++) ua.setY(i, 1 - ua.getY(i)); const sc_ = new T.Mesh(sg, scrM); const gp = new T.Group(); gp.add(fr); sc_.position.z = .03; gp.add(sc_); gp.position.set(x + Math.sin(ry) * .43, 2.5, z + Math.cos(ry) * .43); gp.rotation.y = ry; g.add(gp); });
+        box(x, z, .45, .45);
+      });
+      const poster = (title, sub, c1, c2) => T2(artCanvas(300, 420, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, c1); gr.addColorStop(1, c2); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+        x.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(w / 2, h * .55, 40 + i * 26, 0, Math.PI * 2); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.1)'; x.stroke(); }
+        x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.ellipse(w / 2, h * .57, 70, 30, 0, 0, Math.PI * 2); x.fill(); x.fillRect(w / 2 - 50, h * .57, 10, 70); x.fillRect(w / 2 + 40, h * .57, 10, 70); x.fillRect(w / 2 - 30, h * .57, 10, 60); x.fillRect(w / 2 + 20, h * .57, 10, 60); x.beginPath(); x.moveTo(w / 2 + 60, h * .55); x.lineTo(w / 2 + 110, h * .4); x.lineTo(w / 2 + 125, h * .44); x.lineTo(w / 2 + 75, h * .6); x.fill();
+        x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '900 42px "Zen Kaku Gothic New",sans-serif'; x.fillText(title, w / 2, 70); x.font = '700 22px "Zen Kaku Gothic New",sans-serif'; x.fillText(sub, w / 2, 110); x.font = '900 20px Arial'; x.fillText('JISSEN TURF', w / 2, h - 30); }));
+      [['実戦カップ', '3分ごとに発走', '#163a24', '#0b1a10', -9.8], ['夢の三連単', '大穴をねらえ', '#5a1018', '#1a0408', -6.3], ['ダート王決定戦', '屋上競馬場', '#5a3a14', '#1a1004', 6.3], ['ナイター開催', 'JISSEN NIGHT', '#14205a', '#05081a', 9.8]].forEach(([t1, t2, c1, c2, x]) => {
+        const fr = new T.Mesh(new T.BoxGeometry(1.24, 1.7, .05), baseM); fr.position.set(x, 2.3, -8.95); g.add(fr);
+        const pm = new T.Mesh(new T.PlaneGeometry(1.14, 1.6), new T.MeshStandardMaterial({ map: poster(t1, t2, c1, c2), roughness: .5 })); pm.position.set(x, 2.3, -8.92); g.add(pm); });
+      /* 払戻・発売窓口（後ろの壁の右） */
+      const ctr = new T.Mesh(new T.BoxGeometry(4.2, 1.05, .8), baseM); ctr.position.set(8.6, .525, 8.4); g.add(ctr);
+      const top = new T.Mesh(new T.BoxGeometry(4.3, .06, .9), new T.MeshStandardMaterial({ color: 0xe8e2d4, roughness: .4 })); top.position.set(8.6, 1.08, 8.4); g.add(top);
+      const gls = new T.Mesh(new T.BoxGeometry(4.2, 1.3, .04), new T.MeshPhysicalMaterial({ color: 0xcfe6f2, transparent: true, opacity: .3, roughness: .05 })); gls.position.set(8.6, 1.76, 8.1); g.add(gls);
+      for (let i = 0; i < 4; i++) { const f = new T.Mesh(new T.BoxGeometry(.06, 1.3, .08), baseM); f.position.set(6.55 + i * 1.37, 1.76, 8.1); g.add(f); }
+      const ws = new T.Mesh(new T.PlaneGeometry(4.2, .5), new T.MeshBasicMaterial({ map: T2(artCanvas(640, 76, (x, w, h) => { x.fillStyle = '#0b3a22'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffe08a'; x.font = '900 40px "Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('払戻・発売窓口  CASHIER', w / 2, h / 2 + 2); })), toneMapped: false }));
+      ws.position.set(8.6, 2.75, 8.12); ws.rotation.y = Math.PI; g.add(ws); box(8.6, 8.4, 2.2, .5);
+    }
+    YGProps().then(P => { [[-6.9, -6.2], [6.9, 3.6]].forEach(([x, z]) => { const o = P.get('kb_bin'); if (o) { o.position.set(x, 0, z); o.rotation.y = Math.PI / 2; g.add(o); box(x, z, .3, .5); } }); });
     let vt = 0, hello = 0;
     r.anim.push(t => { const now = kbNow(); if (performance.now() - hello > 20000) { hello = performance.now(); kbHello(true); } if (t * 1000 - vt > 250) { vt = t * 1000; let cap = ''; const c = KB.card; if (KB.run && c && KB.run.id === c.id) { const L = KB.run._calls || (KB.run._calls = kbCall(c, KB.run)), tr = (now - KB.run.start) / 1000; L.forEach(l => { if (l.t <= tr) cap = l.s; }); } kbDrawScreen(scrCv, now, cap); scrT.needsUpdate = true; } kbBadge(now); kbSoundTick(now); });
   };
@@ -14295,11 +14428,11 @@ const TSU = (function () {
     const scr = new T.Mesh(new T.PlaneGeometry(8.4, 3.68), new T.MeshBasicMaterial({ map: scT, toneMapped: false })); scr.position.set(0, 2.45, -8.92); g.add(scr);
     const sfr = new T.Mesh(new T.BoxGeometry(8.8, 4.0, .14), new T.MeshStandardMaterial({ color: 0x0c0d10, roughness: .3, metalness: .4 })); sfr.position.set(0, 2.45, -9.0); g.add(sfr);
     glow(0, 2.4, -8.6, 10, 0x38e1ff, .16);
-    const thumbs = ['rooftop', 'harbor', 'shrine'].map(id => { const im = new Image(); im.src = 'games/duel/assets/thumb_' + id + '.webp'; return [id, im]; });
-    const MAPN = { rooftop: 'サンセット屋上', harbor: 'コンテナ港', shrine: '桜の神社' };
+    const thumbs = ['rooftop', 'harbor', 'shrine', 'alley'].map(id => { const im = new Image(); im.src = 'games/duel/assets/thumb_' + id + '.webp'; return [id, im]; });
+    const MAPN = { rooftop: 'サンセット屋上', harbor: 'コンテナ港', shrine: '桜の神社', alley: 'ネオン横丁' };
     const icons = ['ar', 'smg', 'shotgun', 'sniper', 'rocket', 'pistol', 'revolver', 'katana', 'hammer', 'grenade', 'medkit', 'smoke'].map(n => { const im = new Image(); im.src = 'games/duel/assets/icon_' + n + '.webp'; return im; });
     function drawScreen(t) {
-      const x = scCv.getContext('2d'), w = scCv.width, h = scCv.height, k = Math.floor(t / 6) % 3, [id, im] = thumbs[k];
+      const x = scCv.getContext('2d'), w = scCv.width, h = scCv.height, k = Math.floor(t / 6) % thumbs.length, [id, im] = thumbs[k];
       x.fillStyle = '#12141c'; x.fillRect(0, 0, w, h);
       if (im.complete && im.naturalWidth) x.drawImage(im, 0, 0, w * .62, h);
       x.fillStyle = 'rgba(18,20,28,.55)'; x.fillRect(0, h - 56, w * .62, 56); x.fillStyle = '#fff'; x.font = '900 30px "M PLUS 1p","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('MAP ' + (k + 1) + '  ' + MAPN[id], 18, h - 28);

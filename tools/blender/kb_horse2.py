@@ -108,7 +108,10 @@ def sym(L):
         else: out += [((c[0], c[1], c[2]), r, a), ((-c[0], c[1], c[2]), r, a)]
     return out
 def node(name, loc, parent):
-    e = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(e); e.location = loc; e.parent = parent
+    # loc は世界座標。親（空の節・回転なし）の位置を引いて、親から見た位置にする（関節の回転の中心が正しい位置に来るように）
+    bpy.context.view_layer.update()
+    e = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(e); e.parent = parent
+    e.location = Vector(loc) - (parent.matrix_world.translation if parent else Vector((0, 0, 0)))
     return e
 def attach(o, parent):
     bpy.context.view_layer.update()

@@ -9,7 +9,7 @@ import type { WebSocket } from 'ws';
 type Who = { n: string; muted: boolean };
 type Wait = { ws: WebSocket; n: string; map: string; at: number };
 type Match = { id: string; a: WebSocket; b: WebSocket; at: number };
-const MAPS = new Set(['rooftop', 'harbor', 'shrine']);
+const MAPS = new Set(['rooftop', 'harbor', 'shrine', 'alley']);
 
 /* 中継する中身：数・短い文字・数の配列だけを残す（深さ 3 まで） */
 function clean(v: any, depth = 0): any {

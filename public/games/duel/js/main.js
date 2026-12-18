@@ -61,7 +61,7 @@ async function loadMap(id) {
     g.traverse(o => {
       if (!o.isMesh) return; const bg = /^bg/.test(o.name) || /^bg/.test(o.material.name) || o.parent?.name === 'bg', n = o.material.name; let m = ms.get(n);
       if (!m) {
-        const glow = /^neon/.test(n), map = TX[n] && !(bg && id !== 'rooftop' && TX[n] === 'window') ? tiles[TX[n]] : null;
+        const glow = /^neon/.test(n), map = TX[n] && !(bg && id !== 'rooftop' && id !== 'alley' && TX[n] === 'window') ? tiles[TX[n]] : null;
         m = glow ? new THREE.MeshBasicMaterial({ color: o.material.color.clone().multiplyScalar(1.25) }) : new THREE.MeshLambertMaterial({ color: o.material.color, map });
         if (bg) { m.emissive = o.material.color.clone(); m.emissiveIntensity = n === 'bg_cloud' ? .62 : id === 'rooftop' ? .4 : .42; if (map) m.emissiveMap = map; } else if (!glow) { m.lightMap = lm; m.lightMapIntensity = d.light * Math.PI; }
         m.name = n; ms.set(n, m);
@@ -93,7 +93,7 @@ function menu() {
   fill('#skins', SKINS.map((s, i) => { const lock = cfg.wins < s.need, b = opt('skin' + (lock ? ' lock' : ''), '', cfg.skin === i, () => { if (lock) return; cfg.skin = i; save(); menu(); stage(); }); b.style.cssText = `--a:${s.Body};--b:${s.Accent};--c:${s.Glow}`; b.dataset.n = s.need + '勝'; b.title = b.ariaLabel = s.name + (lock ? `（${s.need}勝で解放）` : ''); return b; }));
   $('#wins').textContent = `通算 ${cfg.wins}勝`; loadouts();
 }
-const STAGE = { rooftop: [-14.5, 0, 8.6, -2.35], harbor: [-10.7, 0, 7.7, 1.94], shrine: [-9.4, 0, 1.4, -1.75] };
+const STAGE = { rooftop: [-14.5, 0, 8.6, -2.35], harbor: [-10.7, 0, 7.7, 1.94], shrine: [-9.4, 0, 1.4, -1.75], alley: [-8.6, 0, 1.2, -1.6] };
 function stage() { // live hero shot behind the menu
   clearActors(); fx.clear(); const [x, y, z, yaw] = STAGE[env.id]; const r = new Rig(fighter, guns, env.env, TEAMC[0], 0, SKINS[cfg.skin]); scene.add(r.root);
   menuRig = { r, show: cfg.load[tab], a: { pos: V(x, y, z), vel: V(), yaw: yaw + Math.PI, pitch: 0, grounded: true, reloadT: 0, flash: 0, w: W[cfg.load[tab]] }, yaw, t: 0 }; rigs = [r];
@@ -226,6 +226,11 @@ function hud(dt) {
   const gap = w.mag ? 4 + Math.tan(sim.spread(me) * Math.PI / 180) / Math.tan(camera.fov * Math.PI / 360) * innerHeight / 2 : 5, k = X.children; k[0].style.left = -gap - 9 + 'px'; k[1].style.left = gap + 'px'; k[2].style.top = -gap - 9 + 'px'; k[3].style.top = gap + 'px';
   hmT -= dt; const H = $('#hm'); H.style.opacity = hmT > 0 ? 1 : 0; H.style.transform = `scale(${1 + Math.max(0, hmT) * 2})`; hurtT = Math.max(0, hurtT - dt * 2.2); $('#vig').style.opacity = Math.max(hurtT * .5, me.hp < 30 && !me.dead ? .32 : 0);
   if (me.healLeft > 0) hudHp(); if (me.reloadT > 0 || me._r) { me._r = me.reloadT > 0; hudAmmo(); } if (me._a !== me.ammo) { me._a = me.ammo; hudAmmo(); }
+  /* リロード：照準のまわりに進み具合の輪。弾が少ない時・弾切れの時は知らせる */
+  { const R = $('#rl'), gun = w.mag > 0, rel = me.reloadT > 0 && !me.dead, low = gun && !rel && !me.dead && me.ammo <= Math.ceil(w.mag * .25);
+    R.style.opacity = rel ? 1 : 0; if (rel) { const k = 1 - me.reloadT / (me.reloadMax || w.reload); R.firstElementChild.lastElementChild.style.strokeDashoffset = (1 - k) * 113; R.lastElementChild.textContent = me.tac ? 'リロード＋1' : 'リロード'; }
+    const L = $('#lowammo'), msg = !low ? '' : me.ammo <= 0 ? '弾切れ！' : (touch ? '残りわずか：装填でリロード' : '残りわずか：R でリロード'); if (L.textContent !== msg) L.textContent = msg; L.classList.toggle('out', low && me.ammo <= 0);
+    const rb = document.querySelector('.tb.rl'); if (rb) rb.classList.toggle('warn', low); }
   const cdv = me.inv[2].d.altcd, se = $('#slots').children[2]; if (se) se.firstChild.style.transform = `scaleY(${clamp(me.altCd / cdv, 0, 1)})`;
   for (let i = nums.length - 1; i >= 0; i--) { const n = nums[i]; n.t += dt; if (n.t > .8) { n.e.remove(); nums.splice(i, 1); continue; } const p = proj(n.p); n.e.style.opacity = !p ? 0 : n.t > .5 ? (.8 - n.t) / .3 : 1; if (p) n.e.style.transform = `translate(${p[0] + 18 + n.x * Math.min(1, n.t * 3)}px,${p[1] - 20 - 60 * Math.min(1, n.t * 2)}px) scale(${1 + Math.max(0, .12 - n.t) * 5})`; }
   for (const d of dirs) { d.t -= dt; d.e.style.opacity = clamp(d.t, 0, 1); if (d.t > 0) { const a = Math.atan2(-(d.p.x - me.pos.x), -(d.p.z - me.pos.z)) - me.yaw; d.e.style.transform = `rotate(${-a}rad)`; } }
@@ -250,7 +255,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { key[e.code] = 0; }); addEventListener('blur', () => { for (const k in key) key[k] = 0; mb = 0; }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 // touch controls
 const TB = { fire: ['うつ', 'right:28px;bottom:120px;width:88px;height:88px'], ads: ['のぞく', 'right:128px;bottom:150px'], jump: ['ジャンプ', 'right:30px;bottom:40px;width:72px;height:72px'], slide: ['すべる', 'right:116px;bottom:54px'], reload: ['装填', 'right:196px;bottom:84px;width:54px;height:54px'], pause: ['停止', 'left:14px;top:12px;width:50px;height:50px'] }, tst = { f: 0, s: 0 };
-for (const k in TB) { const b = document.createElement('div'); b.className = 'tb'; b.textContent = TB[k][0]; b.style.cssText = TB[k][1]; $('#touch').append(b); let lx, ly; b.addEventListener('pointerdown', e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); if (k === 'pause') return pause(); if (k === 'ads' && me.w.type !== 'melee') tst.ads = !tst.ads; else tst[k] = 1; b.classList.toggle('down', !!tst[k]); lx = e.clientX; ly = e.clientY; }); b.addEventListener('pointermove', e => { if (k === 'fire' && tst.fire) { mx += (e.clientX - lx) * 2.2; my += (e.clientY - ly) * 2.2; lx = e.clientX; ly = e.clientY; } }); const up = () => { if (k !== 'ads' || me?.w.type === 'melee') { tst[k] = 0; b.classList.remove('down'); } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
+for (const k in TB) { const b = document.createElement('div'); b.className = 'tb' + (k === 'reload' ? ' rl' : ''); b.textContent = TB[k][0]; b.style.cssText = TB[k][1]; $('#touch').append(b); let lx, ly; b.addEventListener('pointerdown', e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); if (k === 'pause') return pause(); if (k === 'ads' && me.w.type !== 'melee') tst.ads = !tst.ads; else tst[k] = 1; b.classList.toggle('down', !!tst[k]); lx = e.clientX; ly = e.clientY; }); b.addEventListener('pointermove', e => { if (k === 'fire' && tst.fire) { mx += (e.clientX - lx) * 2.2; my += (e.clientY - ly) * 2.2; lx = e.clientX; ly = e.clientY; } }); const up = () => { if (k !== 'ads' || me?.w.type === 'melee') { tst[k] = 0; b.classList.remove('down'); } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
 { const T = $('#touch'), S = $('#stick'), pts = new Map(); T.addEventListener('pointerdown', e => { T.setPointerCapture(e.pointerId); const l = e.clientX < innerWidth * .42; if (l) { S.style.left = clamp(e.clientX - 62, 0, 999) + 'px'; S.style.bottom = clamp(innerHeight - e.clientY - 62, 0, 999) + 'px'; } pts.set(e.pointerId, { l, x: e.clientX, y: e.clientY }); });
   T.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; if (p.l) { const dx = clamp((e.clientX - p.x) / 48, -1, 1), dy = clamp((e.clientY - p.y) / 48, -1, 1); tst.s = dx; tst.f = -dy; S.firstChild.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; } else { mx += (e.clientX - p.x) * 2.2; my += (e.clientY - p.y) * 2.2; p.x = e.clientX; p.y = e.clientY; } });
   const up = e => { const p = pts.get(e.pointerId); if (p?.l) { tst.f = tst.s = 0; S.firstChild.style.transform = ''; } pts.delete(e.pointerId); }; T.addEventListener('pointerup', up); T.addEventListener('pointercancel', up); }

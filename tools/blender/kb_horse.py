@@ -92,8 +92,10 @@ def loft(name, secs, m, ring=18, side=(1, 0, 0), sub=0, dens=3, cap=True, flat=N
         sm = o.modifiers.new('sub', 'SUBSURF'); sm.levels = sm.render_levels = sub
     return o
 def node(name, loc, parent):
-    e = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(e); e.location = loc
-    e.parent = parent
+    # loc は世界座標。親（空の節・回転なし）の位置を引いて、親から見た位置にする（関節の回転の中心が正しい位置に来るように）
+    bpy.context.view_layer.update()
+    e = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(e); e.parent = parent
+    e.location = Vector(loc) - (parent.matrix_world.translation if parent else Vector((0, 0, 0)))
     return e
 def attach(o, parent):
     """世界の位置のまま parent の子にする"""

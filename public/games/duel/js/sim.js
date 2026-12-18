@@ -4,6 +4,8 @@ import { W, HP } from './data.js';
 import { play } from './audio.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), D = Math.PI / 180;
 export const R = .34, GRAV = 21, JUMP = 7.6, SPEED = 6.9;
+/* 弾倉の銃：弾を残してリロードすると、薬室に 1 発残る（＋1） */
+const CHAMBER = new Set(['ar', 'smg', 'sniper', 'pistol']);
 export const newInput = () => ({ f: 0, s: 0, jump: 0, slide: 0, fire: 0, alt: 0, reload: 0, slot: -1 });
 
 export class Actor {
@@ -87,14 +89,15 @@ export class Sim {
     if (i.slot >= 0 && i.slot !== a.slot) { const n = a.inv[i.slot]; if (!(n.d.slot === 3 && n.ammo <= 0)) { a.lastSlot = a.slot; a.slot = i.slot; a.swapT = .26; a.reloadT = 0; a.ads = 0; a.bloom = 0; a.fireHeld = true; if (a.isPlayer) play('swap'); this.ev.swap?.(a); } i.slot = -1; Object.assign(a.prev, i); return; }
     i.slot = -1;
     if (a.swapT > 0) a.swapT -= dt;
-    if (a.reloadT > 0 && (a.reloadT -= dt) <= 0) { it.ammo = w.mag; a.reloadT = 0; }
+    /* リロードが終わった：弾が残っていたら（タクティカルリロード）薬室の 1 発が足される */
+    if (a.reloadT > 0 && (a.reloadT -= dt) <= 0) { it.ammo = w.mag + (a.tac && CHAMBER.has(w.id) ? 1 : 0); a.reloadT = 0; a.tac = false; }
     if (a.swingT > 0 && (a.swingT -= dt) <= 0) this.strike(a, w.dmg, w.range, w.arc, w.knock);
     if (a.dashHit) { for (const b of this.foes(a)) if (!a.dashHit.has(b) && b.pos.distanceTo(a.pos) < 2.1) { a.dashHit.add(b); this.damage(b, 50, a, 'body', b.chest(), V(a.vel.x, 2, a.vel.z).multiplyScalar(.4)); } if (a.dashT <= 0) a.dashHit = null; }
     const ready = !frozen && a.swapT <= 0;
     if (!i.fire) a.fireHeld = false;
     if (w.type === 'gun' || w.type === 'rocket') {
       const want = i.fire && (w.auto || !a.fireHeld);
-      if (ready && a.reloadT <= 0 && ((i.reload && !p.reload && it.ammo < w.mag) || (it.ammo <= 0 && a.since > .18))) { a.reloadT = w.reload; play('magout', a.isPlayer ? null : a.pos, .7); setTimeout(() => a.reloadT > 0 && play('magin', a.isPlayer ? null : a.pos, .7), w.reload * 620); this.ev.reload?.(a); }
+      if (ready && a.reloadT <= 0 && ((i.reload && !p.reload && it.ammo < w.mag) || (it.ammo <= 0 && a.since > .18))) { a.tac = it.ammo > 0; a.reloadMax = a.reloadT = w.reload * (a.tac ? .82 : 1); play('magout', a.isPlayer ? null : a.pos, .7); setTimeout(() => a.reloadT > 0 && play('magin', a.isPlayer ? null : a.pos, .7), a.reloadMax * 620); this.ev.reload?.(a); }
       if (ready && want && a.reloadT <= 0) {
         // shots are scheduled on a clock, so the fire rate does not depend on the frame rate
         if (a.next < this.time - 1 / w.rate) a.next = this.time;
