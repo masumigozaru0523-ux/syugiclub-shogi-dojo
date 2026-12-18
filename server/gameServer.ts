@@ -8,11 +8,12 @@ import {
 } from './rankingStore';
 import { createOnlineGames } from './onlineGames';
 import { createProfiles } from './profiles';
+import { createKeiba } from './keiba';
 
 /* 3D道場の部屋（チェスクラブ・遊技場を追加） */
-const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl'] as const;
+const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl', 'tote', 'turf'] as const;
 type DojoRoomId = typeof DOJO_ROOMS[number];
-const DOJO_ROOM_NAMES: Record<DojoRoomId, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: 'チェスクラブ', slots: '遊技場', casino: 'カジノ', games: 'ゲームラウンジ', amuse: 'アミューズメント', bowl: 'ボウリング' };
+const DOJO_ROOM_NAMES: Record<DojoRoomId, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: 'チェスクラブ', slots: '遊技場', casino: 'カジノ', games: 'ゲームラウンジ', amuse: 'アミューズメント', bowl: 'ボウリング', tote: '9F 場外馬券場', turf: '屋上 競馬場' };
 const toDojoRoom = (r: unknown): DojoRoomId => (DOJO_ROOMS as readonly string[]).includes(r as string) ? (r as DojoRoomId) : 'hall';
 
 interface Player {
@@ -67,6 +68,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   // 3D道場マルチプレイヤー状態
   const dojoPlayers = new Map<WebSocket, DojoPlayer>();
   const hallBoards = ['', '', '', '']; // 4 boards
+  /* 競馬（3 分ごとにビル中のみんなで同じレース） */
+  const KB = createKeiba({ all: () => Array.from(dojoPlayers.values()).filter(p => p.ws.readyState === WebSocket.OPEN).map(p => ({ ws: p.ws, n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) })), send: (ws, d) => sendJson(ws, d) });
   const xmasBoards = ['', ''];         // 2 boards
   const boardGameMap = new Map<string, { room: 'online' | 'xmas'; boardIndex: number }>();
 
@@ -279,6 +282,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
   wss.on('close', () => {
     clearInterval(dojoTickInterval);
+    KB.stop();
   });
 
   wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
@@ -543,6 +547,12 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           const floor = p.room === 'slots' ? '4F' : '';
           const msg = { type: 'dojo_ann', n: PF.isAdminWs(p.ws) ? '運営' : p.n, kind, v: Math.round(v), floor };
           for (const q of dojoPlayers.values()) if (q.ws.readyState === WebSocket.OPEN) sendJson(q.ws, msg);
+          return;
+        }
+
+        if (typeof d.type === 'string' && d.type.startsWith('kb_')) {
+          const p = dojoPlayers.get(ws);
+          KB.handle(ws, d, p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n } : null);
           return;
         }
 
