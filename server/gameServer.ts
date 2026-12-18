@@ -49,6 +49,9 @@ interface DojoPlayer {
   say: string;
   sayTimer?: NodeJS.Timeout;
   lastActive: number;
+  vt?: { t: number; mode: string; atLeft: number; got: number };
+  vtAt?: number;
+  annAt?: number;
 }
 
 export function setupGameWebSocket(wss: WebSocketServer) {
@@ -238,6 +241,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         seat: p.seat,
         say: p.say,
         pid: PF.pidOfWs(p.ws) || '',
+        vt: p.vt && Date.now() - p.vt.t < 90000 ? { mode: p.vt.mode, atLeft: p.vt.atLeft, got: p.vt.got } : null,
       })),
       boards,
     };
@@ -502,6 +506,43 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             }, 5000);
             broadcastDojoState(p.room);
           }
+          return;
+        }
+
+        /* VEGAS TIGER：打っている台の様子を同じ階の人へ（後ろから見る用）。中身は数と短い文字だけに絞る */
+        if (d.type === 'dojo_vt') {
+          const p = dojoPlayers.get(ws);
+          if (!p) return;
+          const now = Date.now();
+          if (p.vtAt && now - p.vtAt < 250) return;
+          p.vtAt = now;
+          const g = d.g && typeof d.g === 'object' ? d.g : {};
+          const num = (v: any, lo: number, hi: number) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : 0);
+          const str = (v: any, n: number) => String(v ?? '').replace(/[^A-Za-z0-9_:+\-]/g, '').slice(0, n);
+          const safe = {
+            k: str(g.k, 12), bf: str(g.bf, 8), hg: num(g.hg, 0, 99999), mode: str(g.mode, 8), role: str(g.role, 10), navi: num(g.navi, -1, 5),
+            ev: Array.isArray(g.ev) ? g.ev.slice(0, 8).map((e: any) => str(e, 24)) : [],
+            lv: str(g.lv, 8), cut: str(g.cut, 8), step: num(g.step, 0, 5), stops: Array.isArray(g.stops) ? g.stops.slice(0, 3).map((v: any) => num(v, 0, 20)) : [],
+            order: Array.isArray(g.order) ? g.order.slice(0, 3).map((v: any) => num(v, 0, 2)) : [],
+            atLeft: num(g.atLeft, 0, 99999), got: num(g.got, -99999, 999999), czLeft: num(g.czLeft, 0, 99), bonusLeft: num(g.bonusLeft, 0, 99), tz: num(g.tz, 0, 99), since: num(g.since, 0, 99999)
+          };
+          p.vt = { t: now, mode: safe.mode, atLeft: safe.atLeft, got: safe.got };
+          for (const q of dojoPlayers.values()) if (q !== p && q.room === p.room && q.ws.readyState === WebSocket.OPEN) sendJson(q.ws, { type: 'dojo_vt', id: p.id, n: PF.isAdminWs(p.ws) ? '運営' : p.n, g: safe });
+          return;
+        }
+        /* ビル中へのお知らせ（大当たり）。文はサーバーで作る。30 秒に 1 回まで、書き込み停止中の人は出さない */
+        if (d.type === 'dojo_ann') {
+          const p = dojoPlayers.get(ws);
+          if (!p || PF.isMutedWs(ws)) return;
+          const now = Date.now();
+          if (p.annAt && now - p.annAt < 30000) return;
+          const kind = d.kind === 'jackpot' ? 'jackpot' : 'rush';
+          const v = Number(d.v);
+          if (!Number.isFinite(v) || v < (kind === 'jackpot' ? 0 : 1000) || v > 999999) return;
+          p.annAt = now;
+          const floor = p.room === 'slots' ? '4F' : '';
+          const msg = { type: 'dojo_ann', n: PF.isAdminWs(p.ws) ? '運営' : p.n, kind, v: Math.round(v), floor };
+          for (const q of dojoPlayers.values()) if (q.ws.readyState === WebSocket.OPEN) sendJson(q.ws, msg);
           return;
         }
 
