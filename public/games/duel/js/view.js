@@ -2,8 +2,9 @@
 import * as THREE from '../lib/three.module.js';
 import { paint } from './rig.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
-const HIP = { rocket: [.22, -.24, -.46], pistol: [.18, -.18, -.58], revolver: [.18, -.19, -.58], katana: [.27, -.3, -.56], hammer: [.28, -.42, -.6], grenade: [.22, -.2, -.48], smoke: [.22, -.2, -.48], medkit: [.12, -.24, -.55], smg: [.17, -.19, -.5] };
-const ADSZ = { pistol: -.4, revolver: -.4, smg: -.46, rocket: -.3 };
+const HIP = { rocket: [.22, -.24, -.46], pistol: [.19, -.135, -.55], revolver: [.19, -.14, -.56], katana: [.27, -.3, -.56], hammer: [.28, -.42, -.6], grenade: [.22, -.2, -.48], smoke: [.22, -.2, -.48], medkit: [.12, -.24, -.55], smg: [.17, -.19, -.5], deagle: [.19, -.14, -.57], mpistol: [.18, -.13, -.53], stim: [.15, -.2, -.45], axe: [.28, -.36, -.6] };
+const HIPYAW = { pistol: .16, revolver: .15, deagle: .15, mpistol: .17 };   /* 拳銃は少し内向きにして、横の形が見えるように */
+const ADSZ = { pistol: -.4, revolver: -.4, smg: -.46, rocket: -.3, deagle: -.42, mpistol: -.4, lmg: -.42, dmr: -.42 };
 export class View {
   constructor(src, armSrc, env, skin, color, sun) {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(56, 1, .01, 10); this.scene.add(this.cam); this.root = new THREE.Group(); this.cam.add(this.root);
@@ -28,6 +29,7 @@ export class View {
     r.position.x += (Math.sin(this.bob) * .012 * move + this.sway.x) * q; r.position.y += (-Math.abs(Math.cos(this.bob)) * .012 * move + Math.sin(this.bob * .3) * .002 + this.sway.y - this.land * .06 + clamp(a.vel.y * -.003, -.03, .03)) * q - this.eq * .34;
     const ks = w.kick ? clamp(w.kick[0] / 2.4, .4, 1.7) : 1; r.position.z += this.kick * .075 * ks * (1 - k * .35);
     r.rotation.set(this.kick * .13 * ks * (1 - k * .75) + this.sway.y * 1.4 * q - this.eq * .9, this.sway.x * 2.2 * q, (this.sl * .38 + Math.sin(this.bob) * .018 * move - this.sway.x * 2) * q);
+    r.rotation.y += (HIPYAW[id] || 0) * (1 - k); r.rotation.z -= (HIPYAW[id] || 0) * .35 * (1 - k);
     if (id === 'katana') r.rotation.x -= .62, r.rotation.z += .3; if (id === 'hammer' || id === 'axe') r.rotation.x -= .5, r.rotation.z += .22;
     if (this.sw > 0 && !w.kick) { const t = 1 - this.sw, u = t < .16 ? -ease(t / .16) * .35 : -.35 + 1.5 * ease(Math.min(1, (t - .16) / .3)), bk = t > .5 ? 1 - ease((t - .5) / .5) : 1, s = this.swS;
       if (mel) { const u2 = u * bk; if (id === 'hammer' || id === 'axe') { r.rotation.x -= u2 * 1.5; r.position.y += u2 * .05; r.position.x -= u2 * .16; r.position.z -= u2 * .12; } else { r.rotation.z += s * u2 * 1.75; r.rotation.x -= Math.abs(u2) * .75; r.rotation.y += s * u2 * .7; r.position.x -= s * u2 * .3 - (s > 0 ? 0 : -.1); r.position.z -= Math.abs(u2) * .13; } }
@@ -40,7 +42,7 @@ export class View {
     const hide = w.scope && k > .8; r.visible = !hide; r.updateMatrixWorld(true); const inv = this.cam.matrixWorld.clone().invert();
     const place = (arm, p, e) => { arm.visible = !hide; const h = p.applyMatrix4(r.matrix); const d = h.clone().sub(e).normalize(); arm.position.copy(h).addScaledVector(d, -.395); arm.quaternion.setFromUnitVectors(V(0, 0, -1), d); };
     place(this.arms[0], V(0, mel ? -.02 : -.06, .02), V(.4, -.6, .0));
-    const two = !['katana', 'grenade', 'smoke'].includes(id); if (two) place(this.arms[1], this.so.clone().add(off), V(-.3, -.62, -.12)); else { this.arms[1].visible = !hide; this.arms[1].position.set(-.36, -.52 + this.sway.y, -.3); this.arms[1].quaternion.setFromEuler(new THREE.Euler(.35, -.35, 0)); }
+    const two = !['katana', 'grenade', 'smoke', 'stim'].includes(id); if (two) place(this.arms[1], this.so.clone().add(off), V(-.3, -.62, -.12)); else { this.arms[1].visible = !hide; this.arms[1].position.set(-.36, -.52 + this.sway.y, -.3); this.arms[1].quaternion.setFromEuler(new THREE.Euler(.35, -.35, 0)); }
     if (this.flash) { this.ft -= dt; this.flash.visible = this.ft > 0 && !hide; if (this.flash.visible) this.flash.position.copy(this.mu.getWorldPosition(V()).applyMatrix4(inv)); }
   }
   shot(w) { this.kick = Math.min(1.5, this.kick + 1); this.ft = .04; if (this.flash) { this.flash.scale.setScalar((w.kick[0] > 3 ? .42 : .24) * (.8 + Math.random() * .4)); this.flash.material.rotation = Math.random() * 6; } }

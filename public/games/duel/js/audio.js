@@ -11,15 +11,22 @@ export function initAudio() {
 }
 export function setVol(s, m) { vol = { sfx: s, music: m }; if (!ac) return; sfx.gain.value = s * s; music.gain.value = m * m * .55; }
 export function setListener(x, z, yaw) { listener = { x, z, yaw }; }
-function out(pos, g = 1) {
-  const G = ac.createGain(); let v = g, pan = 0;
+/* 距離で音を小さく・こもらせる。kind：'gun'（遠くまで聞こえる）・'step'（足音：近くでよく聞こえ、遠いと消える）・その他 */
+const GUNS = new Set(['ar', 'smg', 'shotgun', 'sniper', 'rocket', 'pistol', 'revolver', 'lmg', 'dmr', 'deagle', 'mpistol', 'boom']);
+const STEPS = new Set(['step', 'land', 'jump', 'slide', 'magout', 'magin', 'empty']);
+function out(pos, g = 1, kind = '') {
+  const G = ac.createGain(); let v = g, pan = 0, cut = 0, d = 0;
   if (pos) {
-    const dx = pos.x - listener.x, dz = pos.z - listener.z, d = Math.hypot(dx, dz);
-    v *= 1 / (1 + d * d * .006); if (d > .5) pan = (dx * Math.cos(listener.yaw) - dz * Math.sin(listener.yaw)) / d * .8;
+    const dx = pos.x - listener.x, dz = pos.z - listener.z; d = Math.hypot(dx, dz);
+    if (kind === 'gun') { v *= Math.max(.16, 1 / (1 + (d / 15) ** 2)); cut = d > 8 ? Math.max(1400, 16000 / (1 + (d - 8) * .09)) : 0; }
+    else if (kind === 'step') { v *= d > 34 ? 0 : 1 / (1 + (d / 7) ** 2) * (1 - d / 34); cut = d > 6 ? Math.max(2200, 9000 - d * 200) : 0; }
+    else v *= 1 / (1 + d * d * .006);
+    if (d > .5) pan = (dx * Math.cos(listener.yaw) - dz * Math.sin(listener.yaw)) / d * .9;
   }
-  G.gain.value = v;
-  if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); G.connect(p).connect(sfx); } else G.connect(sfx);
-  return G;
+  G.gain.value = v; let tail = G;
+  if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = .5; G.connect(f); tail = f; }
+  if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); tail.connect(p).connect(sfx); } else tail.connect(sfx);
+  G.dist = d; return G;
 }
 function N(o, t, dur, f0, f1, g, type = 'lowpass', q = .8) {
   const s = ac.createBufferSource(); s.buffer = noise; s.playbackRate.value = .85 + Math.random() * .3;
@@ -33,15 +40,21 @@ function T(o, t, dur, f0, f1, g, type = 'sine') {
   s.connect(e).connect(o); s.start(t); s.stop(t + dur + .02);
 }
 const S = {
-  ar: (o, t) => { N(o, t, .16, 5200, 500, .8); T(o, t, .11, 190, 48, .8); N(o, t, .03, 7000, 4000, .5, 'highpass'); N(o, t + .03, .28, 1300, 200, .14); },
-  smg: (o, t) => { N(o, t, .1, 4200, 700, .55); T(o, t, .07, 240, 70, .5); N(o, t, .02, 8000, 5000, .3, 'highpass'); },
+  /* 銃の音：「パン」（高い音）＋「ドン」（低い胴の音）＋「バリッ」（スマホでも聞こえる中くらいの音）＋ 残響 */
+  lmg: (o, t) => { N(o, t, .2, 4200, 380, .9); T(o, t, .14, 150, 40, .95); N(o, t, .05, 2600, 1200, .45, 'bandpass', 1.2); N(o, t + .04, .32, 1100, 160, .18); },
+  dmr: (o, t) => { N(o, t, .03, 9000, 5000, .6, 'highpass'); N(o, t, .22, 6200, 300, 1.05); T(o, t, .2, 160, 36, 1.05); N(o, t, .06, 2400, 1100, .5, 'bandpass', 1.3); N(o, t + .06, .7, 1400, 140, .26); },
+  deagle: (o, t) => { N(o, t, .03, 8000, 4000, .55, 'highpass'); N(o, t, .3, 4400, 200, 1.15); T(o, t, .26, 130, 30, 1.2); N(o, t, .07, 2000, 900, .5, 'bandpass', 1.2); N(o, t + .05, .6, 1000, 130, .26); },
+  mpistol: (o, t) => { N(o, t, .08, 5200, 900, .5); T(o, t, .05, 300, 90, .4); N(o, t, .03, 3000, 1600, .35, 'bandpass', 1.4); N(o, t, .015, 9000, 6000, .25, 'highpass'); },
+  ar: (o, t) => { N(o, t, .16, 5200, 500, .8); T(o, t, .11, 190, 48, .8); N(o, t, .04, 2800, 1300, .4, 'bandpass', 1.2); N(o, t, .03, 7000, 4000, .5, 'highpass'); N(o, t + .03, .28, 1300, 200, .14); },
+  smg: (o, t) => { N(o, t, .1, 4200, 700, .55); T(o, t, .07, 240, 70, .5); N(o, t, .03, 3200, 1500, .32, 'bandpass', 1.3); N(o, t, .02, 8000, 5000, .3, 'highpass'); },
   shotgun: (o, t) => { N(o, t, .34, 3600, 180, 1.2); T(o, t, .24, 140, 34, 1.2); N(o, t + .05, .5, 900, 120, .35); S.rack(o, t + .34); },
   sniper: (o, t) => { N(o, t, .3, 8000, 260, 1.2); T(o, t, .28, 170, 32, 1.2); N(o, t + .08, 1.0, 1500, 120, .32); S.rack(o, t + .5); },
   rocket: (o, t) => { N(o, t, .55, 900, 2600, .7, 'bandpass', .6); T(o, t, .35, 120, 40, .9); },
-  pistol: (o, t) => { N(o, t, .13, 4800, 600, .7); T(o, t, .1, 230, 60, .65); },
+  pistol: (o, t) => { N(o, t, .13, 4800, 600, .7); T(o, t, .1, 230, 60, .65); N(o, t, .04, 2600, 1200, .4, 'bandpass', 1.2); N(o, t + .03, .25, 1200, 180, .12); },
   revolver: (o, t) => { N(o, t, .26, 5200, 260, 1); T(o, t, .2, 170, 40, 1); N(o, t + .04, .5, 1100, 150, .2); },
   rack: (o, t) => { N(o, t, .05, 2600, 1400, .3, 'bandpass', 3); N(o, t + .11, .06, 1800, 900, .36, 'bandpass', 3); },
   slash: (o, t) => { N(o, t, .2, 1200, 5200, .5, 'bandpass', 1.6); T(o, t, .12, 1900, 2600, .04, 'triangle'); },
+  chop: (o, t) => { N(o, t, .28, 240, 1100, .8, 'bandpass', 1.2); N(o, t + .02, .2, 600, 2400, .25, 'bandpass', 2); },
   swing: (o, t) => { N(o, t, .3, 300, 1300, .7, 'bandpass', 1.3); },
   thud: (o, t) => { T(o, t, .2, 130, 38, 1); N(o, t, .12, 1200, 200, .6); },
   boom: (o, t) => { T(o, t, .6, 110, 24, 1.6); N(o, t, .9, 2600, 70, 1.5); N(o, t, .08, 6000, 2000, .6, 'highpass'); },
@@ -49,9 +62,10 @@ const S = {
   head: (o, t) => { T(o, t, .14, 2100, 1900, .34, 'triangle'); T(o, t + .03, .16, 3150, 2900, .24, 'triangle'); },
   kill: (o, t) => { [660, 880, 1320].forEach((f, i) => T(o, t + i * .055, .22, f, f, .24, 'triangle')); },
   hurt: (o, t) => { T(o, t, .13, 210, 90, .6, 'sawtooth'); N(o, t, .09, 900, 300, .5); },
-  step: (o, t) => { N(o, t, .07, 700 + Math.random() * 300, 180, .16); },
-  jump: (o, t) => { N(o, t, .12, 500, 1300, .16, 'bandpass', 1); },
-  land: (o, t) => { N(o, t, .12, 600, 120, .34); T(o, t, .08, 110, 50, .25); },
+  /* 足音：かかとの「コツ」（中高音：スマホでも聞こえる）＋ 低い「トン」＋ こすれる音 */
+  step: (o, t) => { const k = .85 + Math.random() * .3; N(o, t, .045, 2400 * k, 1300, .34, 'bandpass', 1.6); N(o, t, .09, 650 * k, 160, .4); T(o, t, .06, 120 * k, 60, .22); N(o, t + .03, .08, 3600, 2000, .08, 'bandpass', .8); },
+  jump: (o, t) => { N(o, t, .12, 500, 1300, .2, 'bandpass', 1); N(o, t, .04, 2000, 1200, .2, 'bandpass', 1.4); },
+  land: (o, t) => { N(o, t, .12, 600, 120, .45); T(o, t, .08, 110, 50, .3); N(o, t, .05, 2200, 1200, .3, 'bandpass', 1.4); },
   slide: (o, t) => { N(o, t, .5, 2200, 500, .26, 'bandpass', .7); },
   magout: (o, t) => { N(o, t, .06, 1800, 900, .34, 'bandpass', 2.5); }, magin: (o, t) => { N(o, t, .05, 1200, 600, .4, 'bandpass', 2); S.rack(o, t + .14); },
   empty: (o, t) => N(o, t, .03, 3200, 2600, .3, 'bandpass', 4),
@@ -68,7 +82,12 @@ const S = {
 const last = {};
 export function play(n, pos, g = 1) {
   if (!ac || ac.state !== 'running') return; const t = ac.currentTime;
-  if (t - (last[n] || 0) < .018) return; last[n] = t; S[n]?.(out(pos, g), t);
+  const kind = GUNS.has(n) ? 'gun' : STEPS.has(n) ? 'step' : '';
+  const key = pos && kind ? n + (pos.x * 7 + pos.z | 0) : n;                 /* ちがう人の音は同時に鳴らせる */
+  if (t - (last[key] || 0) < .018) return; last[key] = t;
+  const o = out(pos, g, kind); S[n]?.(o, t);
+  /* 遠くの銃声：少しおくれて返ってくる響き（どこで撃っているかわかるように） */
+  if (kind === 'gun' && pos && o.dist > 12) { const e = out(pos, g * Math.min(.5, o.dist / 60), 'gun'); N(e, t + .09 + o.dist * .002, .55, 900, 140, .3); }
 }
 // --- music: layered 8-bar loop; drums and lead join when a fight is on
 let intensity = 0, step = 0, next = 0;

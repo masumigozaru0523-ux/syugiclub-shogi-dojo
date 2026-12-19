@@ -329,7 +329,11 @@ export function frame(rdt) {
   const sh = fx.trauma ** 2 * cfg.shake;
   if (me.dead && deathCam) { deathCam.t += rdt; const ally = sim.actors.find(a => a.team === 0 && a !== me && !a.dead), k = ally && deathCam.t > 1.6 ? ally : null, c = k ? k.pos.clone().setY(k.pos.y + 1.5) : deathCam.p, y = k ? k.yaw : me.yaw + deathCam.t * .25, dir = V(Math.sin(y), .35, Math.cos(y)).normalize(), h = env.world.ray(c, dir, 4), want = c.clone().addScaledVector(dir, h ? Math.max(.4, h.t - .3) : 3.8); camera.position.lerp(want, 1 - Math.exp(-6 * rdt)); camera.lookAt(k ? c : deathCam.k && !deathCam.k.dead ? deathCam.k.chest() : c); }
   else { me.eye(camera.position); camera.position.y += me.stepOff; camera.rotation.set(me.pitch + me.recP + sh * .05 * Math.sin(T * 51), me.yaw + me.recY + sh * .05 * Math.sin(T * 69), (me.sliding ? -.045 : 0) + sh * .06 * Math.sin(T * 33), 'YXZ'); }
-  setListener(camera.position.x, camera.position.z, camera.rotation.y); fx.update(dt, rdt); if (!me.dead) view.update(me, dt, vx, vy); hud(rdt); draw();
+  setListener(camera.position.x, camera.position.z, camera.rotation.y);
+  for (const a of sim.actors) if (a.remote && !a.dead) {           /* 通信の相手の足音（位置の動きから） */
+    const lp = a._lp || (a._lp = a.pos.clone()), hs = Math.hypot(a.pos.x - lp.x, a.pos.z - lp.z) / Math.max(dt, 1e-3), dy = Math.abs(a.pos.y - lp.y); lp.copy(a.pos);
+    if (hs > 2 && hs < 14 && dy < .08) { a.stepT = (a.stepT || 0) + hs * dt; if (a.stepT > 2.5) { a.stepT = 0; play('step', a.pos, 1.6); } }
+  } fx.update(dt, rdt); if (!me.dead) view.update(me, dt, vx, vy); hud(rdt); draw();
 }
 function draw() { renderer.clear(); renderer.render(scene, camera); if (view && me && !me.dead && state !== 'menu') { renderer.clearDepth(); renderer.render(view.scene, view.cam); } }
 function loop(t) { const r = Math.min(.1, (t - last) / 1000 || .016); last = t; if (!window.__manual) { frame(r); ft += (r * 1000 - ft) * .03; if (state === 'play' && ++ftN > 240) { ftN = 0; if (ft > 26 && pr > .6) { pr = Math.max(.6, pr * .82); renderer.setPixelRatio(pr); resize(); } } } }
