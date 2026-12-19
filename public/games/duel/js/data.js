@@ -37,6 +37,8 @@ export const MAPS = {
   forest: { name: '森のキャンプ場', top: '#3f8ae0', mid: '#cfe8f4', low: '#8ab07a', glow: '#fff4d8', fog: ['#cfe2e8', 50, 320] },
   moon: { name: '月面基地', top: '#000004', mid: '#0a0c18', low: '#14161e', glow: '#ffffff', fog: ['#0a0b12', 80, 500] },
   mall: { name: 'ショッピングモール', top: '#cfe0f4', mid: '#eef2f6', low: '#d8d4cc', glow: '#ffffff', fog: ['#e8ecf0', 60, 300] },
+  factory: { name: '廃工場', wide: true, top: '#4a6a9a', mid: '#f2b07a', low: '#7a6a60', glow: '#ffe2b8', fog: ['#d8b496', 70, 320] },
+  town: { name: '住宅街', wide: true, top: '#5a9ae8', mid: '#d8ecfa', low: '#9ab88a', glow: '#fff8e8', fog: ['#d8e8f2', 70, 340] },
 };
 /* ボットの強さ（ゆるい順）。react：見つけてから撃つまで（秒）、err：ねらいのずれ（度）、settle：ねらいが落ち着くまで、turn：振り向く速さ、
    head：頭をねらう割合、strafe：左右に動く・跳ぶ・すべる多さ、dmg：与えるダメージの倍率、burst：連射する長さと休み、smart：先読み（隠れた所をねらって待つ・弾を残して持ち替え） */

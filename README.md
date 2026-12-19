@@ -429,7 +429,7 @@ View your app in AI Studio: https://ai.studio/apps/ccb53213-5fe9-422c-9d01-a2b1d
 
 - **ロビー**：受付やゲーム席で開く。🤖 ボット対戦（1 vs 1 / 2 vs 2・つよさ・マップ）／🎯 射撃練習／🌐 ランダムマッチ／🚪 部屋で対戦（4 けたの番号の部屋を作る・番号で入る・公開の部屋の一覧）。待っている人・部屋・対戦中の数はその場で更新（サーバー `server/duel.ts` の `du_lobby`・`du_room_make`・`du_room_join`）
 - ゲームは `games/duel/index.html?auto=bot|team|range|random|make|join&map=..&lv=..&code=..` で、メニューをとばしてすぐ始まる
-- マップは 10：サンセット屋上・コンテナ港・桜の神社・ネオン横丁・雪の貨物ヤード・砂漠の遺跡・地下鉄ホーム・森のキャンプ場・月面基地・ショッピングモール（Blender：`tools/blender/du_alley.py`・`du_maps2.py`・`du_map_*.py`、道具は `du_mapkit.py`。光と影は Cycles で焼き込み、模様のタイルは `du_tiles_gen.py` → `tile_*.webp`）
+- マップは 12：サンセット屋上・コンテナ港・桜の神社・ネオン横丁・雪の貨物ヤード・砂漠の遺跡・地下鉄ホーム・森のキャンプ場・月面基地・ショッピングモール、2対2向けの広いマップ 廃工場・住宅街（約 2 倍の広さ。地図の json の half で大きさを決める。Blender：`tools/blender/du_alley.py`・`du_maps2.py`・`du_map_*.py`、道具は `du_mapkit.py`。光と影は Cycles で焼き込み、模様のタイルは `du_tiles_gen.py` → `tile_*.webp`）
 - スマホ：武器の枠をタップ、または「武器⇄」ボタンで切り替え
 - B1F はネオンのロビー：床に GD のロゴとネオンの輪、正面に PLAY のゲート、左に武器ショップ、右に大きな画面、まん中の台で武器が回る。B1F にいる間は画面に PLAY ボタン・武器・ショップと自分の成績が出る
 - 武器ショップ（タワーのコイン）：ライトマシンガン 3,000／マークスマン 4,000／ハンドキャノン 2,500／マシンピストル 2,000／オノ 1,800／スティム 1,500。買った物は `yugi-duel-owned` に保存、装備はゲームのメニューで（ゲームのメニューのロックした武器を押しても買える）。モデルは `tools/blender/du_weapons.py` → `weapons2.glb`
