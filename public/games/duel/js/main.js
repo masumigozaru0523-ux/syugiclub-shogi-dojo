@@ -46,6 +46,7 @@ const pack = j => {
 /* 軽量化：モデルは バイナリの .glb で配る（base64 の JSON より 25% 小さく、文字列の展開もいらない）。.glb が無ければ前の形式を読む */
 const glb = async n => { let r = await fetch(`assets/${n}.glb`), buf; if (r.ok) buf = await r.arrayBuffer(); else { r = await fetch(`assets/${n}.gltf.json`); if (!r.ok) throw Error(n + ' ' + r.status); buf = pack(await r.json()); } const g = await gl.parseAsync(buf, ''); tick(); return g.scene; };
 let R = null; const rbuf = [];   // オンラインの相手と、届いた位置の記録
+const TILES = ['panel', 'plaster', 'plank', 'stone', 'grass', 'window', 'brick', 'conc', 'metalp', 'tiles', 'asph', 'rock', 'dirt', 'hex'];
 let guns = {}, fighter, arm, tiles = {}, env = null, view = null, sim, fx, me, rigs = [], state = 'load', match = null, menuRig;
 const cache = {}, scene = new THREE.Scene();
 
@@ -57,11 +58,12 @@ async function loadMap(id) {
     const d = await (await fetch(`assets/${id}.json`)).json(), [g, lm] = await Promise.all([glb(`map_${id}`), tex(`${id}_light.webp`)]); lm.flipY = false; lm.channel = 1; lm.anisotropy = 4;
     const th = MAPS[id], root = new THREE.Group(), sky = new THREE.ShaderMaterial({ ...SKY, uniforms: THREE.UniformsUtils.clone(SKY.uniforms) }); const u = sky.uniforms; u.t.value.set(th.top); u.m.value.set(th.mid); u.l.value.set(th.low); u.g.value.set(th.glow); u.s.value.set(...d.sun.dir);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), sky); dome.renderOrder = -1; root.add(dome, g);
-    const ms = new Map(), TX = { floor: 'panel', stone: 'stone', wall: 'plaster', wood: 'plank', metal: 'plaster', grass: 'grass', roof: 'plank', teamA: 'plaster', teamB: 'plaster', trim: 'plaster', bg_tower: 'window', bg_tower2: 'window' };
+    const ms = new Map(), TX = { floor: 'panel', stone: 'stone', wall: 'plaster', wood: 'plank', metal: 'plaster', grass: 'grass', roof: 'plank', teamA: 'plaster', teamB: 'plaster', trim: 'plaster', bg_tower: 'window', bg_tower2: 'window', brick: 'brick', conc: 'conc', metalp: 'metalp', tiles: 'tiles', asph: 'asph', rock: 'rock', dirt: 'dirt', hex: 'hex' };
+    const txOf = n => TX[n] || TX[n.replace(/\d+$/, '')];   /* brick2 なども brick の模様（色だけちがう） */
     g.traverse(o => {
       if (!o.isMesh) return; const bg = /^bg/.test(o.name) || /^bg/.test(o.material.name) || o.parent?.name === 'bg', n = o.material.name; let m = ms.get(n);
       if (!m) {
-        const glow = /^neon/.test(n), map = TX[n] && !(bg && id !== 'rooftop' && id !== 'alley' && TX[n] === 'window') && !(bg && (id === 'yard' || id === 'temple')) ? tiles[TX[n]] : null;
+        const glow = /^neon/.test(n), map = txOf(n) && !(bg && id !== 'rooftop' && id !== 'alley' && txOf(n) === 'window') && !(bg && (id === 'yard' || id === 'temple')) ? tiles[txOf(n)] : null;
         m = glow ? new THREE.MeshBasicMaterial({ color: o.material.color.clone().multiplyScalar(1.25) }) : new THREE.MeshLambertMaterial({ color: o.material.color, map });
         if (bg) { m.emissive = o.material.color.clone(); m.emissiveIntensity = n === 'bg_cloud' ? .62 : id === 'rooftop' ? .4 : .42; if (map) m.emissiveMap = map; } else if (!glow) { m.lightMap = lm; m.lightMapIntensity = d.light * Math.PI; }
         m.name = n; ms.set(n, m);
@@ -107,7 +109,7 @@ function menu() {
   fill('#skins', SKINS.map((s, i) => { const lock = cfg.wins < s.need, b = opt('skin' + (lock ? ' lock' : ''), '', cfg.skin === i, () => { if (lock) return; cfg.skin = i; save(); menu(); stage(); }); b.style.cssText = `--a:${s.Body};--b:${s.Accent};--c:${s.Glow}`; b.dataset.n = s.need + '勝'; b.title = b.ariaLabel = s.name + (lock ? `（${s.need}勝で解放）` : ''); return b; }));
   $('#wins').textContent = `通算 ${cfg.wins}勝`; loadouts();
 }
-const STAGE = { rooftop: [-14.5, 0, 8.6, -2.35], harbor: [-10.7, 0, 7.7, 1.94], shrine: [-9.4, 0, 1.4, -1.75], alley: [-8.6, 0, 1.2, -1.6], yard: [-12, 0, -2.6, 1.36], temple: [-13.6, 0, -5.1, 1.22] };
+const STAGE = { rooftop: [-14.5, 0, 8.6, -2.35], harbor: [-10.7, 0, 7.7, 1.94], shrine: [-9.4, 0, 1.4, -1.75], alley: [-8.6, 0, 1.2, -1.6], yard: [-12, 0, -2.6, 1.36], temple: [-13.6, 0, -5.1, 1.22], subway: [-13.5, 0, -8.2, 1.75], forest: [-12.5, 0, -6.2, 1.15], moon: [-11.5, 0, 3.2, 1.75], mall: [-11, 0, -3.4, 1.5] };
 function stage() { // live hero shot behind the menu
   clearActors(); fx.clear(); const [x, y, z, yaw] = STAGE[env.id]; const r = new Rig(fighter, guns, env.env, TEAMC[0], 0, SKINS[cfg.skin]); scene.add(r.root);
   menuRig = { r, show: cfg.load[tab], a: { pos: V(x, y, z), vel: V(), yaw: yaw + Math.PI, pitch: 0, grounded: true, reloadT: 0, flash: 0, w: W[cfg.load[tab]] }, yaw, t: 0 }; rigs = [r];
@@ -340,8 +342,8 @@ $('#go').onclick = $('#again').onclick = start; $('#mmx').onclick = () => { NET.
 
 // ---------- boot
 try {
-  renderer.setPixelRatio(1); const [wp, wp2, fg, fa, ...tx] = await Promise.all([glb('weapons'), glb('weapons2').catch(() => null), glb('fighter'), glb('fparm'), ...['panel', 'plaster', 'plank', 'stone', 'grass', 'window'].map(n => tex(`tile_${n}.webp`))]);
-  ['panel', 'plaster', 'plank', 'stone', 'grass', 'window'].forEach((n, i) => { const t = tx[i]; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; tiles[n] = t; });
+  renderer.setPixelRatio(1); const [wp, wp2, fg, fa, ...tx] = await Promise.all([glb('weapons'), glb('weapons2').catch(() => null), glb('fighter'), glb('fparm'), ...TILES.map(n => tex(`tile_${n}.webp`))]);
+  TILES.forEach((n, i) => { const t = tx[i]; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; tiles[n] = t; });
   for (const o of [...wp.children]) guns[o.name] = o; if (wp2) for (const o of [...wp2.children]) guns[o.name] = o; fighter = fg.getObjectByName('fighter') || fg; arm = fa.getObjectByName('fparm') || fa; fx = new FX(scene); setVol(cfg.sfx, cfg.mus);
   /* ロビー（B1F）から来た時：?auto= で、すぐに始める（bot / team / range / random / make / join） */
   const AUTO = QS.get('auto'), qm = QS.get('map');

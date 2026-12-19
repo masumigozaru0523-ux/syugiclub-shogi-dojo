@@ -33,6 +33,10 @@ export const MAPS = {
   alley: { name: 'ネオン横丁', top: '#070a26', mid: '#3a1f5e', low: '#120a22', glow: '#ff6ac8', fog: ['#24183c', 45, 260] },
   yard: { name: '雪の貨物ヤード', top: '#8a9cb8', mid: '#dfe6ef', low: '#eef2f6', glow: '#ffffff', fog: ['#dfe6ef', 40, 260] },
   temple: { name: '砂漠の遺跡', top: '#3f8ae0', mid: '#f4dcae', low: '#d8b98a', glow: '#fff0c8', fog: ['#f0dcb4', 60, 420] },
+  subway: { name: '地下鉄ホーム', top: '#1a1e26', mid: '#2a3038', low: '#14181e', glow: '#dfe8ff', fog: ['#1a1e24', 40, 200] },
+  forest: { name: '森のキャンプ場', top: '#3f8ae0', mid: '#cfe8f4', low: '#8ab07a', glow: '#fff4d8', fog: ['#cfe2e8', 50, 320] },
+  moon: { name: '月面基地', top: '#000004', mid: '#0a0c18', low: '#14161e', glow: '#ffffff', fog: ['#0a0b12', 80, 500] },
+  mall: { name: 'ショッピングモール', top: '#cfe0f4', mid: '#eef2f6', low: '#d8d4cc', glow: '#ffffff', fog: ['#e8ecf0', 60, 300] },
 };
 /* ボットの強さ（ゆるい順）。react：見つけてから撃つまで（秒）、err：ねらいのずれ（度）、settle：ねらいが落ち着くまで、turn：振り向く速さ、
    head：頭をねらう割合、strafe：左右に動く・跳ぶ・すべる多さ、dmg：与えるダメージの倍率、burst：連射する長さと休み、smart：先読み（隠れた所をねらって待つ・弾を残して持ち替え） */

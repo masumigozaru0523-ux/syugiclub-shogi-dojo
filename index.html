@@ -14412,7 +14412,7 @@ const TSU = (function () {
      B1F ロビー：ボット対戦・射撃練習・ランダムマッチ・部屋（作る／番号で入る／公開の部屋の一覧）
      サーバーから du_lobby（待っている人・公開の部屋・対戦中の数）を受け取って、そのつど表示を直す
      ====================================================================== */
-  const MAPL = [['random', '🎲 ランダム'], ['rooftop', 'サンセット屋上'], ['harbor', 'コンテナ港'], ['shrine', '桜の神社'], ['alley', 'ネオン横丁'], ['yard', '雪の貨物ヤード'], ['temple', '砂漠の遺跡']];
+  const MAPL = [['random', '🎲 ランダム'], ['rooftop', 'サンセット屋上'], ['harbor', 'コンテナ港'], ['shrine', '桜の神社'], ['alley', 'ネオン横丁'], ['yard', '雪の貨物ヤード'], ['temple', '砂漠の遺跡'], ['subway', '地下鉄ホーム'], ['forest', '森のキャンプ場'], ['moon', '月面基地'], ['mall', 'ショッピングモール']];
   const LOB = { el: null, info: { queue: [], rooms: [], nRooms: 0, playing: 0 }, mode: 'bot', lv: 1, map: 'random', team: false, pub: true };
   try { const c = JSON.parse(localStorage.getItem('yugi-duel-lobby') || '{}'); Object.assign(LOB, { lv: c.lv ?? 1, map: c.map || 'random', team: !!c.team, pub: c.pub !== false }); } catch (e) {}
   const lobSave = () => { try { localStorage.setItem('yugi-duel-lobby', JSON.stringify({ lv: LOB.lv, map: LOB.map, team: LOB.team, pub: LOB.pub })); } catch (e) {} };
@@ -14604,8 +14604,8 @@ const TSU = (function () {
     const scr = new T.Mesh(new T.PlaneGeometry(8.0, 3.5), new T.MeshBasicMaterial({ map: scT, toneMapped: false })); scr.position.set(11.9, 2.4, 1); scr.rotation.y = -Math.PI / 2; g.add(scr);
     const sfr = new T.Mesh(new T.BoxGeometry(8.4, 3.85, .14), new T.MeshStandardMaterial({ color: 0x0c0d10, roughness: .3, metalness: .4 })); sfr.position.set(11.98, 2.4, 1); sfr.rotation.y = -Math.PI / 2; g.add(sfr);
     glow(11.4, 2.4, 1, 8, CY, .14);
-    const thumbs = ['rooftop', 'harbor', 'shrine', 'alley', 'yard', 'temple'].map(id => { const im = new Image(); im.src = 'games/duel/assets/thumb_' + id + '.webp'; return [id, im]; });
-    const MAPN = { rooftop: 'サンセット屋上', harbor: 'コンテナ港', shrine: '桜の神社', alley: 'ネオン横丁', yard: '雪の貨物ヤード', temple: '砂漠の遺跡' };
+    const thumbs = ['rooftop', 'harbor', 'shrine', 'alley', 'yard', 'temple', 'subway', 'forest', 'moon', 'mall'].map(id => { const im = new Image(); im.src = 'games/duel/assets/thumb_' + id + '.webp'; return [id, im]; });
+    const MAPN = { rooftop: 'サンセット屋上', harbor: 'コンテナ港', shrine: '桜の神社', alley: 'ネオン横丁', yard: '雪の貨物ヤード', temple: '砂漠の遺跡', subway: '地下鉄ホーム', forest: '森のキャンプ場', moon: '月面基地', mall: 'ショッピングモール' };
     function drawScreen(t) {
       const x = scCv.getContext('2d'), w = scCv.width, h = scCv.height, k = Math.floor(t / 6) % thumbs.length, [id, im] = thumbs[k];
       x.fillStyle = '#12141c'; x.fillRect(0, 0, w, h);

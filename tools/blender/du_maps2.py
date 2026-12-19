@@ -70,7 +70,7 @@ if MAPID == 'yard':
         box(xa, 0, 13.8, xb, h, 15, m); box(xa, h, 13.6, xb, h + .2, 15, ROOF, col=False)
         box(xa - .02, h + .2, 13.6, xb + .02, h + .45, 15, SNOW, col=False)           # 屋根の雪
         for k in range(int((xb - xa) / 2.5)): box(xa + 1 + k * 2.5, 3.2, 13.74, xa + 2 + k * 2.5, 4.4, 13.8, DARK, col=False)
-    box(-22, 0, -13.8, -21.2, 4.0, 13.8, TA); box(-22, 4.0, -13.8, -21.2, 4.25, 13.8, SNOW, col=False)
+    box(-22, 0, -13.8, -21.2, 4.0, 13.8, TA, mirror=False); box(21.2, 0, -13.8, 22, 4.0, 13.8, TB, mirror=False); box(-22, 4.0, -13.8, -21.2, 4.25, 13.8, SNOW, col=False)
     # 街灯（ヤードの照明）
     for x, z in ((-13, -3.2), (-1, 4.0), (1, -4.0), (13, 3.2)):
         box(x - .08, 0, z - .08, x + .08, 6.0, z + .08, RAIL, col=False, mirror=False)
@@ -120,7 +120,7 @@ else:
     for xa, xb, h in ((-22, -10, 6.0), (-10, -2, 4.5), (-2, 10, 7.5), (10, 22, 5.0)):
         box(xa, 0, 13.8, xb, h, 15, SST2); box(xa - .05, h, 13.6, xb + .05, h + .35, 15, SST, col=False)
         for k in range(int((xb - xa) / 3)): box(xa + 1.2 + k * 3, 1.0, 13.74, xa + 1.8 + k * 3, h - .8, 13.8, SST, col=False)   # 浮き彫りの柱
-    box(-22, 0, -13.8, -21.2, 4.2, 13.8, TA)
+    box(-22, 0, -13.8, -21.2, 4.2, 13.8, TA, mirror=False); box(21.2, 0, -13.8, 22, 4.2, 13.8, TB, mirror=False)
     for x in (-18, -6, 6, 18): box(x - .7, 2.2, 13.55, x + .7, 5.0, 13.6, CLOTH if x > 0 else TA, col=False, mirror=False)   # 垂れ幕
     # かがり火
     for x, z in ((-6.2, 5.0), (6.2, -5.0), (-6.2, -5.0), (6.2, 5.0)):

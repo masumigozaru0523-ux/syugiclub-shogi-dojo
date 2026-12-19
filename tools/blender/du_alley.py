@@ -83,7 +83,7 @@ for i, (xa, xb, h, m) in enumerate([(-22, -14, 7.5, WALL), (-14, -6.5, 5.2, WALL
         if h > 8: box(wx - .5, 6.6, 13.74, wx + .5, 7.6, 13.8, WIN if (k + i) % 2 else DARK, col=False, lst=objs_neon if (k + i) % 2 else None)
     box(xa + .3, 2.6, 13.1, xb - .3, 2.75, 13.8, ROOF, col=False)                # 1 階の上のひさし
 # 左右の端：チームの色の壁（出現する所）
-box(-22, 0, -13.8, -21.2, 4.5, 13.8, TA)
+box(-22, 0, -13.8, -21.2, 4.5, 13.8, TA, mirror=False); box(21.2, 0, -13.8, 22, 4.5, 13.8, TB, mirror=False)
 box(-22, 4.5, -13.8, -21.2, 4.8, 13.8, ROOF, col=False)
 
 # ================= 左半分の地形（右は点対称で自動） =================
