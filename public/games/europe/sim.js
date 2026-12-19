@@ -83,6 +83,7 @@ let emit = () => { };
 const count = (S, c) => { let n = 0; for (const p of S.P) if (p.o === c) n++; return n };
 const capOf = (S, c) => S.C[c].cap;
 const atWar = (S, a, b) => a !== b && !!S.war[key(a, b)];
+const hum = (S, c) => S.H ? !!S.H[c] : c === S.me;   // 人が動かす国（オンラインでは全員、ひとりの時は自分だけ）
 const allied = (S, a, b) => a === b || !!S.ally[key(a, b)];
 const enemiesOf = (S, c) => S._en[c] || [];
 const alliesOf = (S, c) => S._al[c] || [];
@@ -127,11 +128,11 @@ const provPop = i => MAP.countries[PV[i].c].pop * PV[i].w;
 function provTax(S, i) { const p = S.P[i], m = MAP.countries[PV[i].c]; return (provPop(i) * m.rich * .68 + 1.5 + (PV[i].m ? 3 : 0)) * (1 + .22 * (p.t - 1)) * calm(S, i) }
 const provMan = (S, i) => (provPop(i) * 32 + 22) * (1 + .1 * (S.P[i].t - 1)) * calm(S, i);
 const ECO = [0, .1, .2, .35, .55], MAN = [0, .25, .5, .5, 1], POL = [0, .2, .4, .4, .8];
-function taxOf(S, c) { let t = 0; S.P.forEach((p, i) => { if (p.o === c) t += provTax(S, i) }); return t * (1 + ECO[tl(S, c, 'eco')]) * (c === S.me ? 1.1 : [.8, 1, 1.25][S.diff]) }
+function taxOf(S, c) { let t = 0; S.P.forEach((p, i) => { if (p.o === c) t += provTax(S, i) }); return t * (1 + ECO[tl(S, c, 'eco')]) * (hum(S, c) ? 1.1 : S.H ? 1 : [.8, 1, 1.25][S.diff]) }
 function manOf(S, c) { let t = 0; S.P.forEach((p, i) => { if (p.o === c) t += provMan(S, i) }); return t * (1 + MAN[tl(S, c, 'man')]) }
 const upOf = (S, c) => S.A.reduce((s, a) => a.o === c ? s + a.n / 1000 * UNIT[a.t].up : s, 0);
 const ppOf = (S, c) => (.8 + Math.min(1.2, count(S, c) * .02)) * (1 + POL[tl(S, c, 'pol')]);
-const atkOf = (S, c, t) => UNIT[t].atk * (c === S.me ? [1.5, 1.15, 1][S.diff] : 1) * (1 + (t === 'inf' ? [0, .1, .2, .32, .47] : [0, 0, .12, .24, .42])[tl(S, c, t)]);
+const atkOf = (S, c, t) => UNIT[t].atk * (c === S.me && !S.H ? [1.5, 1.15, 1][S.diff] : 1) * (1 + (t === 'inf' ? [0, .1, .2, .32, .47] : [0, 0, .12, .24, .42])[tl(S, c, t)]);
 const power = (S, c) => S.A.reduce((s, a) => a.o === c ? s + a.n * atkOf(S, c, a.t) : s, 0) + Math.min(S.C[c].mp, S.C[c].money / 4 * 1000) * .45 + 3000;
 const sidePower = (S, c) => power(S, c) + alliesOf(S, c).reduce((s, x) => s + power(S, x) * .6, 0);
 
@@ -172,7 +173,7 @@ function justify(S, a, b) {
 function setWar(S, a, b) { if (a === b || atWar(S, a, b)) return; delete S.ally[key(a, b)]; S.war[key(a, b)] = { d: S.day, by: a, c: 0 }; S.just = S.just.filter(j => !(j.a === a && j.b === b || j.a === b && j.b === a)); addRel(S, a, b, -60); reindex(S) }
 function declare(S, a, b) {
   if (!S.cb[a + '>' + b]) return R(0, '先に戦争を正当化してください'); delete S.cb[a + '>' + b]; setWar(S, a, b); emit('war', { a, b });
-  for (const x of alliesOf(S, b).slice()) if (x !== a && !atWar(S, x, a)) { if (x === S.me) emit('call', { a, b }); else if (allied(S, x, a)) { delete S.ally[key(x, a)]; reindex(S) } else { setWar(S, x, a); emit('join', { x, b, a }) } }
+  for (const x of alliesOf(S, b).slice()) if (x !== a && !atWar(S, x, a)) { if (hum(S, x)) emit('call', { a, b, x }); else if (allied(S, x, a)) { delete S.ally[key(x, a)]; reindex(S) } else { setWar(S, x, a); emit('join', { x, b, a }) } }
   return R(1, S.C[b].n + 'に宣戦布告しました')
 }
 function joinWar(S, x, b, a) { setWar(S, x, a); addRel(S, x, b, 30); emit('join', { x, b, a }) }
@@ -183,12 +184,12 @@ function peace(S, a, b) {
 function sendHome(S, u) { let b = -1, bd = 1e9; S.P.forEach((p, i) => { if (p.o === u.o) { const d = dist(u.p, i); if (d < bd) { bd = d; b = i } } }); if (b >= 0) { u.p = b; u.path = []; u.pr = 0 } }
 // 相手が講和に応じる見込み 0-1
 function peaceChance(S, a, b) { const w = S.war[key(a, b)]; if (!w) return 0; const r = sidePower(S, a) / sidePower(S, b), long = (S.day - w.d) / 120; return clamp(.12 + (r - 1) * .35 + long * .3, .02, .95) }
-function offerPeace(S, a, b) { const C = S.C[a]; if (C.pp < 10) return R(0, '政治力が足りません(10必要)'); C.pp -= 10; if (rnd() < peaceChance(S, a, b)) { peace(S, a, b); return R(1, S.C[b].n + 'が講和に応じました') } return R(0, S.C[b].n + 'は講和を断りました') }
+function offerPeace(S, a, b) { const C = S.C[a]; if (C.pp < 10) return R(0, '政治力が足りません(10必要)'); C.pp -= 10; if (S.H && S.H[b]) { (S.pend = S.pend || {})['p' + a + '>' + b] = S.day; emit('offer', { a, to: b, h: 1 }); return R(1, S.C[b].n + 'に講和を申し出ました。返事を待っています') } if (rnd() < peaceChance(S, a, b)) { peace(S, a, b); return R(1, S.C[b].n + 'が講和に応じました') } return R(0, S.C[b].n + 'は講和を断りました') }
 function allyChance(S, a, b) {
   if (atWar(S, a, b) || allied(S, a, b) || alliesOf(S, b).length >= 4 || alliesOf(S, a).length >= 4) return 0; const ce = enemiesOf(S, a).filter(x => atWar(S, b, x)).length;
   return clamp(.15 + rel(S, a, b) / 90 + ce * .3 + (power(S, a) / power(S, b) > 1.3 ? .12 : 0) - (enemiesOf(S, a).length && !ce ? .3 : 0), 0, .95)
 }
-function offerAlly(S, a, b) { const C = S.C[a]; if (C.pp < 15) return R(0, '政治力が足りません(15必要)'); C.pp -= 15; if (rnd() < allyChance(S, a, b)) { makeAlly(S, a, b); return R(1, S.C[b].n + 'と同盟を結びました') } addRel(S, a, b, -4); return R(0, S.C[b].n + 'に断られました。関係を良くしてみましょう') }
+function offerAlly(S, a, b) { const C = S.C[a]; if (C.pp < 15) return R(0, '政治力が足りません(15必要)'); C.pp -= 15; if (S.H && S.H[b]) { (S.pend = S.pend || {})['a' + a + '>' + b] = S.day; emit('propose', { a, to: b, h: 1 }); return R(1, S.C[b].n + 'に同盟を申し出ました。返事を待っています') } if (rnd() < allyChance(S, a, b)) { makeAlly(S, a, b); return R(1, S.C[b].n + 'と同盟を結びました') } addRel(S, a, b, -4); return R(0, S.C[b].n + 'に断られました。関係を良くしてみましょう') }
 function makeAlly(S, a, b) { S.ally[key(a, b)] = 1; addRel(S, a, b, 30); S.just = S.just.filter(j => !(j.a === a && j.b === b || j.a === b && j.b === a)); reindex(S); emit('ally', { a, b }) }
 function breakAlly(S, a, b) { delete S.ally[key(a, b)]; addRel(S, a, b, -40); S.truce[key(a, b)] = S.day + 20; reindex(S); emit('unally', { a, b }); return R(1, S.C[b].n + 'との同盟を解消しました') }
 function improve(S, a, b) { const C = S.C[a]; if (C.pp < 10) return R(0, '政治力が足りません(10必要)'); C.pp -= 10; addRel(S, a, b, 18); return R(1, S.C[b].n + 'との関係が良くなりました') }
@@ -228,7 +229,7 @@ function take(S, i, c) {
   const p = S.P[i], o = p.o; if (o === c) return; p.o = c; p.oc = S.day; p.k = 0; p.kb = null; p.aa = 0; p.d = Math.max(0, p.d - 1); p.h.push([Math.floor(S.day), c]); if (p.h.length > 12) p.h.splice(1, 1); S.C[c].money += 6 + provTax(S, i) * 2; S.Q = S.Q.filter(q => q.p !== i);
   const w = S.war[key(c, o)]; if (w) w.c = S.day; S.C[c].max = Math.max(S.C[c].max, count(S, c)); if (c === S.me) S.st.took++; if (o === S.me) S.st.lost++; emit('take', { i, o, c });
   const left = core(S, o), C = S.C[o], lostCap = C.cap === i; if (lostCap) { C.hold = c; if (left.length) C.cap = left.sort((a, b) => provPop(b) - provPop(a))[0] }
-  if (!left.length) return kill(S, o, c); if (o !== S.me && C.hold && S.P[core0(o)].o !== o && left.length <= Math.max(1, C.max * .3)) { const win = atWar(S, C.hold, o) && S.C[C.hold].alive ? C.hold : c; for (const j of left) { S.P[j].o = win; S.P[j].oc = S.day; S.P[j].k = 0; S.P[j].h.push([Math.floor(S.day), win]) } S.Q = S.Q.filter(q => q.o !== o); emit('cap', { o, c: win }); kill(S, o, win) }
+  if (!left.length) return kill(S, o, c); if (!hum(S, o) && C.hold && S.P[core0(o)].o !== o && left.length <= Math.max(1, C.max * .3)) { const win = atWar(S, C.hold, o) && S.C[C.hold].alive ? C.hold : c; for (const j of left) { S.P[j].o = win; S.P[j].oc = S.day; S.P[j].k = 0; S.P[j].h.push([Math.floor(S.day), win]) } S.Q = S.Q.filter(q => q.o !== o); emit('cap', { o, c: win }); kill(S, o, win) }
 }
 const C0 = {}; PV.forEach((p, i) => { if (p.cap) C0[p.c] = i }); const core0 = c => C0[c];
 function kill(S, o, c) {
@@ -268,13 +269,13 @@ function step(S, dt) {
       const dm = new Map(); for (const a of L) {
         const foes = L.filter(b => atWar(S, a.o, b.o)); if (!foes.length) continue; a.bt = 1; const tot = foes.reduce((s, b) => s + b.n, 0); const def = allied(S, a.o, own);
         const nv = tl(S, a.o, 'nav'), lnd = a.land > 0 && !def ? (nv >= 4 ? 1 : nv >= 2 ? .82 : .65) : 1; const pw = a.n * atkOf(S, a.o, a.t) * .075 * dt * (.75 + rnd() * .5) * lnd;
-        for (const b of foes) { const bd = (allied(S, b.o, own) ? 1.12 + .16 * P.d : 1) * (b.o === S.me ? [1.5, 1.15, 1][S.diff] : 1); dm.set(b, (dm.get(b) || 0) + pw * b.n / tot / bd) }
+        for (const b of foes) { const bd = (allied(S, b.o, own) ? 1.12 + .16 * P.d : 1) * (b.o === S.me && !S.H ? [1.5, 1.15, 1][S.diff] : 1); dm.set(b, (dm.get(b) || 0) + pw * b.n / tot / bd) }
       }
       for (const [b, v] of dm) b.n -= v
     }
     const inv = L.filter(u => atWar(S, u.o, own) && u.n > 0); const guard = L.some(u => allied(S, u.o, own) && inv.some(v => atWar(S, u.o, v.o)));
     if (inv.length && !guard) {
-      const lead = inv.reduce((a, b) => b.n > a.n ? b : a); if (P.kb !== lead.o) { P.kb = lead.o; P.k = 0; if (own === S.me || lead.o === S.me) emit('siege', { i, c: lead.o }) }
+      const lead = inv.reduce((a, b) => b.n > a.n ? b : a); if (P.kb !== lead.o) { P.kb = lead.o; P.k = 0; if (hum(S, own) || hum(S, lead.o)) emit('siege', { i, c: lead.o }) }
       const rt = dt / capDays(S, i, inv.filter(u => u.o === lead.o).reduce((t, u) => t + u.n, 0), lead.o); P.k += rt; lead.n -= (600 + 800 * P.d + 200 * P.t) * rt; if (P.k >= 1) { for (const u of inv) if (u.o === lead.o) u.rest = 2; take(S, +i, lead.o) }
     }
   }
@@ -285,13 +286,14 @@ function step(S, dt) {
 function daily(S, n) {
   const tax = {}, man = {}, cnt = {}; S.P.forEach((p, i) => { tax[p.o] = (tax[p.o] || 0) + provTax(S, i); man[p.o] = (man[p.o] || 0) + provMan(S, i); cnt[p.o] = (cnt[p.o] || 0) + 1 }); const up = {}; for (const a of S.A) up[a.o] = (up[a.o] || 0) + a.n / 1000 * UNIT[a.t].up;
   for (const c in S.C) {
-    const C = S.C[c]; if (!C.alive) continue; const m = c === S.me ? 1.1 : [.8, 1, 1.25][S.diff]; C.inc = (tax[c] || 0) * (1 + ECO[tl(S, c, 'eco')]) * m; C.up = up[c] || 0; C.money += (C.inc - C.up) * n; C.mp = Math.min(C.mp + (man[c] || 0) * (1 + MAN[tl(S, c, 'man')]) * n, (man[c] || 0) * 420 + 20000); C.pp = Math.min(999, C.pp + (.8 + Math.min(1.2, (cnt[c] || 0) * .02)) * (1 + POL[tl(S, c, 'pol')]) * n);
-    if (C.money < 0) { for (const u of S.A) if (u.o === c) u.n *= .985; if (c === S.me && Math.floor(S.day) % 5 === 0) emit('broke', {}); C.money = Math.max(C.money, -200) }
+    const C = S.C[c]; if (!C.alive) continue; const m = hum(S, c) ? 1.1 : S.H ? 1 : [.8, 1, 1.25][S.diff]; C.inc = (tax[c] || 0) * (1 + ECO[tl(S, c, 'eco')]) * m; C.up = up[c] || 0; C.money += (C.inc - C.up) * n; C.mp = Math.min(C.mp + (man[c] || 0) * (1 + MAN[tl(S, c, 'man')]) * n, (man[c] || 0) * 420 + 20000); C.pp = Math.min(999, C.pp + (.8 + Math.min(1.2, (cnt[c] || 0) * .02)) * (1 + POL[tl(S, c, 'pol')]) * n);
+    if (C.money < 0) { for (const u of S.A) if (u.o === c) u.n *= .985; if (hum(S, c) && Math.floor(S.day) % 5 === 0) emit('broke', { c }); C.money = Math.max(C.money, -200) }
   }
   for (const k in S.rel) S.rel[k] *= .997; for (const k in S.cb) if (S.cb[k] < S.day) delete S.cb[k];
-  for (const c in S.C) { const C = S.C[c]; if (!C.alive) continue; if (c !== S.me) { C.nx -= n; if (C.nx <= 0) { C.nx = 2 + rnd() * 2; think(S, c) } C.dn -= n; if (C.dn <= 0) { C.dn = 10 + rnd() * 14; diplo(S, c) } } else { const au = S.A.filter(u => u.o === c && u.auto); if (au.length) command(S, c, au) } }
-  if (!S.won && count(S, S.me) >= N * .6) { S.won = 1; emit('win', {}) }
-  while (S.mis < MISSION.length && S.C[S.me].alive && MISSION[S.mis].ok(S, S.me)) { const m = MISSION[S.mis++]; S.C[S.me].money += m.r; emit('mission', { m }) }
+  for (const c in S.C) { const C = S.C[c]; if (!C.alive) continue; if (S.H && !S.H[c]) { } else if (c !== S.me && !S.H) { C.nx -= n; if (C.nx <= 0) { C.nx = 2 + rnd() * 2; think(S, c) } C.dn -= n; if (C.dn <= 0) { C.dn = 10 + rnd() * 14; diplo(S, c) } } else { const au = S.A.filter(u => u.o === c && u.auto); if (au.length) command(S, c, au) } }
+  if (S.H) { for (const c in S.H) if (!S.won && S.C[c].alive && count(S, c) >= N * .6) { S.won = c; emit('win', { c }) } }
+  else if (!S.won && count(S, S.me) >= N * .6) { S.won = 1; emit('win', {}) }
+  while (!S.H && S.mis < MISSION.length && S.C[S.me].alive && MISSION[S.mis].ok(S, S.me)) { const m = MISSION[S.mis++]; S.C[S.me].money += m.r; emit('mission', { m }) }
 }
 
 // AI --------------------------------------------------------------
@@ -348,6 +350,19 @@ function diplo(S, c) {
   if (rnd() < .35 && alliesOf(S, c).length < 3) { const t = nb.concat(nb.flatMap(x => neigh(S, x))).filter(b => b !== c && !allied(S, c, b) && !atWar(S, c, b) && alliesOf(S, b).length < 3 && rel(S, c, b) > -10); if (t.length) { const b = pick(t); if (b === S.me) { if (S.day > 10 && rel(S, c, b) > -5) emit('propose', { a: c }) } else { addRel(S, c, b, 12); if (rnd() < .35 + rel(S, c, b) / 100) makeAlly(S, c, b) } } }
 }
 
+// 人どうしの申し出への返事・部隊の操作（オンラインではホストのところで行う） ----------------
+function answer(S, me, from, k, yes) {
+  const id = k + from + '>' + me; if (!S.pend || S.pend[id] == null) return R(0, 'その申し出はもうありません'); delete S.pend[id];
+  if (!yes) { addRel(S, me, from, -8); emit('refuse', { a: me, to: from, k }); return R(1, '断りました') }
+  if (k === 'p') { if (!atWar(S, me, from)) return R(0, 'もう戦争していません'); peace(S, me, from); return R(1, S.C[from].n + 'と講和しました') }
+  if (!S.C[from].alive || atWar(S, me, from)) return R(0, '同盟は結べません'); makeAlly(S, me, from); return R(1, S.C[from].n + 'と同盟を結びました')
+}
+const mine = (S, c, ids) => S.A.filter(u => u.o === c && ids.includes(u.id));
+function setAuto(S, c, ids, on) { for (const u of mine(S, c, ids)) u.auto = on ? 1 : 0; return R(1, '') }
+function split(S, c, id) { const u = mine(S, c, [id])[0]; if (!u || u.n < 1000) return R(0, '分けられません'); const n = Math.floor(u.n / 2); u.n -= n; u.mx = u.n; const b = { ...u, id: S.id++, n, mx: n, path: [] }; delete b.x; delete b.z; delete b.sp; S.A.push(b); return R(1, '') }
+function merge(S, c, ids) { const L = mine(S, c, ids); if (L.length < 2) return R(0, ''); const u = L[0]; u.n = L.reduce((s, a) => s + a.n, 0); u.mx = u.n; const d = new Set(L.slice(1).map(a => a.id)); S.A = S.A.filter(a => !d.has(a.id)); return R(1, '') }
+function halt(S, c, ids) { for (const u of mine(S, c, ids)) { if (u.pr > 0) u.path = u.path.slice(0, 1); else u.path = [] } return R(1, '') }
+function disband(S, c, ids) { const d = new Set(mine(S, c, ids).map(u => u.id)); S.A.forEach(u => { if (d.has(u.id)) S.C[c].mp += Math.round(u.n * .9) }); S.A = S.A.filter(u => !d.has(u.id)); return R(1, '') }
 for (const f of FORM) for (const n of f.need || []) if (byName[n] == null) throw new Error('都市名まちがい: ' + n);
-root.SIM = { PV, N, NB, UNIT, TECH, TDAYS, ROM, FORM, MISSION, JCOST, AACOST, AIRCOST, newGame, step, reindex, count, atWar, allied, enemiesOf, alliesOf, rel, tl, taxOf, manOf, upOf, ppOf, atkOf, power, sidePower, provPop, capDays, provTax, provMan, unlocked, train, build, tierCost, defCost, techCost, research, justify, declare, joinWar, peace, peaceChance, offerPeace, allyChance, offerAlly, makeAlly, breakAlly, improve, aid, formables, form, findPath, move, edge, strike, strikeInfo, canEnter, core, neigh, dist, key, clamp, on: f => { emit = f } };
+root.SIM = { answer, setAuto, split, merge, halt, disband, hum, PV, N, NB, UNIT, TECH, TDAYS, ROM, FORM, MISSION, JCOST, AACOST, AIRCOST, newGame, step, reindex, count, atWar, allied, enemiesOf, alliesOf, rel, tl, taxOf, manOf, upOf, ppOf, atkOf, power, sidePower, provPop, capDays, provTax, provMan, unlocked, train, build, tierCost, defCost, techCost, research, justify, declare, joinWar, peace, peaceChance, offerPeace, allyChance, offerAlly, makeAlly, breakAlly, improve, aid, formables, form, findPath, move, edge, strike, strikeInfo, canEnter, core, neigh, dist, key, clamp, on: f => { emit = f } };
 })(typeof window !== 'undefined' ? window : globalThis);

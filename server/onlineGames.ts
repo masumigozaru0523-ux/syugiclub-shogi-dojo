@@ -138,7 +138,7 @@ export function createOnlineGames(sendJson: Send, metaOf: Meta = () => null, onM
     switch (d.type) {
       case 'og_quick': {
         const cfg = cfgOf(d.game); if (!cfg) return true;
-        let r = [...rooms.values()].find(x => x.isPublic && !x.started && x.game === d.game && x.players.length < x.max && !x.players.some(p => p.ws === ws));
+        let r = [...rooms.values()].find(x => x.isPublic && !x.started && x.game === d.game && x.players.length < x.max && !x.players.some(p => p.ws === ws || (!!d.token && p.token === String(d.token).slice(0, 64))));
         if (!r) { r = { code: newCode(), game: d.game, min: cfg.min, max: cfg.max, isPublic: true, players: [], started: false, seed: 0, startedAt: 0, created: Date.now() }; rooms.set('og' + r.code, r); }
         join(ws, r, clean(d.name), String(d.token || '').slice(0, 64));
         return true;

@@ -61,7 +61,7 @@ export function createDuel(o: { send: (ws: WebSocket, d: any) => void; who: (ws:
       if (d.type === 'du_queue') {
         endMatch(ws, 'requeue'); leaveQueue(ws); closeRoom(ws);
         const map = MAPS.has(d.map) ? d.map : 'rooftop';
-        const other = queue.find(w => w.ws !== ws && w.ws.readyState === 1);
+        const other = queue.find(w => w.ws !== ws && w.ws.readyState === 1 && w.n !== me.n);   // 同じ名前（同じ人の別のタブ）どうしでは組まない
         if (other) { queue.splice(queue.indexOf(other), 1); pair(other, ws, me.n, 'random'); tellQueue(); return; }
         queue.push({ ws, n: me.n, map, at: Date.now() }); tellQueue(); tellLobby();
         if (!me.muted && Date.now() - (annAt.get(me.n) || 0) > 120000) { annAt.set(me.n, Date.now()); o.announce({ type: 'dojo_ann', kind: 'duel_wait', n: me.n, floor: 'B1F' }); }
@@ -81,7 +81,7 @@ export function createDuel(o: { send: (ws: WebSocket, d: any) => void; who: (ws:
       if (d.type === 'du_room_join') {
         const code = String(d.code || '').replace(/\D/g, '').slice(0, 4), r = rooms.get(code);
         if (!r || r.ws.readyState !== 1) { if (r) rooms.delete(code); o.send(ws, { type: 'du_room_err', why: 'none', code }); tellLobby(); return; }
-        if (r.ws === ws) { o.send(ws, { type: 'du_room_err', why: 'self', code }); return; }
+        if (r.ws === ws || r.n === me.n) { o.send(ws, { type: 'du_room_err', why: 'self', code }); return; }
         endMatch(ws, 'requeue'); leaveQueue(ws); closeRoom(ws);
         rooms.delete(code); pair(r, ws, me.n, 'room'); return;
       }

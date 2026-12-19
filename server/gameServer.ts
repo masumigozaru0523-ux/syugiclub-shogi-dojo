@@ -10,11 +10,12 @@ import { createOnlineGames } from './onlineGames';
 import { createProfiles, isReservedName } from './profiles';
 import { createKeiba } from './keiba';
 import { createDuel } from './duel';
+import { createEurope } from './europe';
 
 /* 3D道場の部屋（チェスクラブ・遊技場を追加） */
-const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl', 'tote', 'turf', 'arena', 'europe'] as const;
+const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl', 'tote', 'turf', 'arena'] as const;
 type DojoRoomId = typeof DOJO_ROOMS[number];
-const DOJO_ROOM_NAMES: Record<DojoRoomId, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: 'チェスクラブ', slots: '遊技場', casino: 'カジノ', games: 'ゲームラウンジ', amuse: 'アミューズメント', bowl: 'ボウリング', tote: '9F 場外馬券場', turf: '屋上 競馬場', arena: 'B1F 地下アリーナ', europe: 'B2F 作戦司令室' };
+const DOJO_ROOM_NAMES: Record<DojoRoomId, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: 'チェスクラブ', slots: '遊技場', casino: 'カジノ', games: 'ゲームラウンジ', amuse: 'アミューズメント', bowl: 'ボウリング', tote: '9F 場外馬券場', turf: '屋上 競馬場', arena: 'B1F 地下アリーナ' };
 const toDojoRoom = (r: unknown): DojoRoomId => (DOJO_ROOMS as readonly string[]).includes(r as string) ? (r as DojoRoomId) : 'hall';
 
 interface Player {
@@ -73,6 +74,12 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   const KB = createKeiba({ all: () => Array.from(dojoPlayers.values()).filter(p => p.ws.readyState === WebSocket.OPEN).map(p => ({ ws: p.ws, n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) })), send: (ws, d) => sendJson(ws, d) });
   /* ガチデュエルのオンライン対戦（B1F） */
   const DU = createDuel({
+    send: (ws, d) => sendJson(ws, d),
+    who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
+    announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); }
+  });
+  /* ヨーロッパをコントロールのオンライン対戦（7F アミューズメント） */
+  const EU = createEurope({
     send: (ws, d) => sendJson(ws, d),
     who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
     announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); }
@@ -562,6 +569,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         }
 
         if (typeof d.type === 'string' && d.type.startsWith('du_')) { DU.handle(ws, d); return; }
+        if (typeof d.type === 'string' && d.type.startsWith('eu_')) { EU.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('kb_')) {
           const p = dojoPlayers.get(ws);
           KB.handle(ws, d, p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n } : null);
@@ -596,6 +604,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         }
 
         /* ================== 通常ルーム作成・参加・マッチング ================== */
+        if (d.type === 'create_room' || d.type === 'join_room') { for (const [g, w] of quickQueue.entries()) if (w.ws === ws) quickQueue.delete(g); }
         if (d.type === 'create_room') {
           // 同じ ws が作った古い待機部屋（players が1人）を先に削除
           for (const r of Array.from(rooms.values())) {
@@ -678,11 +687,16 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         }
 
         if (d.type === 'quick_match') {
-          const game = d.game || 'shogi';
+          const game: 'chess' | 'shogi' = d.game === 'chess' ? 'chess' : 'shogi';
           const dojoP = dojoPlayers.get(ws);
+          /* 前に別のゲームで待っていたら、そちらの待ちはやめる（遊んでいない対局に呼ばれないように） */
+          for (const [g, w] of quickQueue.entries()) if (w.ws === ws && g !== game) quickQueue.delete(g);
           const waiting = quickQueue.get(game);
+          /* 待っている人がもう閉じていたら消す。同じ人（同じ端末の合言葉・同じ名前）どうしでは組まない */
+          if (waiting && waiting.ws.readyState !== WebSocket.OPEN) quickQueue.delete(game);
+          const self = waiting && (waiting.ws === ws || (d.token && waiting.token === d.token) || (dojoP && waiting.name && waiting.name === dojoP.n));
 
-          if (waiting && waiting.ws !== ws && waiting.ws.readyState === WebSocket.OPEN) {
+          if (waiting && !self && waiting.ws.readyState === WebSocket.OPEN) {
             quickQueue.delete(game);
             detachFromRooms(waiting.ws, waiting.token);
             detachFromRooms(ws, d.token);
@@ -921,7 +935,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', () => {
-      DU.onClose(ws);
+      DU.onClose(ws); EU.onClose(ws);
       OG.onClose(ws);
       PF.onClose(ws);
       // 1. Remove from quickQueue

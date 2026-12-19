@@ -15,7 +15,7 @@ function toast(t, k = '') { const d = document.createElement('div'); d.className
 const say = r => { if (r.m) toast(r.m, r.ok ? 'ok' : 'bad'); r.ok ? sfx.ok() : sfx.no(); draw(true); return r.ok };
 const note = (t, k) => { if (!S) return; S.log.unshift([Math.floor(S.day), t]); S.log.length = Math.min(S.log.length, 60); if (k) toast(t, k) };
 const nm = c => S.C[c].n;
-M.on((t, d) => {
+M.on(window.__euH = (t, d) => {
   if (!S || !started) return; const my = (...x) => x.includes(S.me);
   switch (t) {
     case 'take': V.dirty(); if (d.c === S.me) { toast(PV[d.i].n + 'を占領しました', 'ok'); sfx.ok() } else if (d.o === S.me) { toast(PV[d.i].n + 'を失いました', 'bad'); sfx.no() } break;
@@ -24,8 +24,8 @@ M.on((t, d) => {
     case 'war': V.dirty(); note(nm(d.a) + 'が' + nm(d.b) + 'に宣戦布告', my(d.a, d.b) ? 'bad' : ''); if (d.b === S.me) { sfx.war(); ask({ t: '宣戦布告された！', h: `<p>${nm(d.a)}が我が国に攻めてきます。国境に部隊を集めましょう。</p>` + powerCmp(d.a), b: [['国境を見る', 'r', () => V.focus(front(d.a), 34)]] }) } else if (d.a === S.me) sfx.war(); break;
     case 'join': V.dirty(); note(nm(d.x) + 'が' + nm(d.b) + '側で参戦', my(d.a, d.b) ? 'bad' : ''); break;
     case 'call': ask({ t: '同盟国から参戦の要請', h: `<p>同盟国の${nm(d.b)}が${nm(d.a)}に攻められました。いっしょに戦いますか？断ると同盟は解消されます。</p>` + powerCmp(d.a), b: [['参戦する', 'r', () => { if (S.C[d.a].alive && S.C[d.b].alive) M.joinWar(S, S.me, d.b, d.a) }], ['断る', '', () => { if (M.allied(S, S.me, d.b)) M.breakAlly(S, S.me, d.b) }]] }); break;
-    case 'offer': if (!modalQ.some(q => q.k === 'o' + d.a)) ask({ k: 'o' + d.a, t: '講和の申し出', h: `<p>${nm(d.a)}が戦争をやめたいと言っています。国境は今のままになります。</p>`, b: [['講和する', 'g', () => { if (M.atWar(S, S.me, d.a)) M.peace(S, S.me, d.a) }], ['戦いを続ける', '', () => { }]] }); break;
-    case 'propose': if (!modalQ.some(q => q.k === 'p' + d.a)) ask({ k: 'p' + d.a, t: '同盟の申し出', h: `<p>${nm(d.a)}が同盟を結びたいと言っています。どちらかが攻められたら、いっしょに戦います。</p>` + powerCmp(d.a), b: [['同盟を結ぶ', 'g', () => { if (S.C[d.a].alive && !M.atWar(S, S.me, d.a)) M.makeAlly(S, S.me, d.a) }], ['断る', '', () => { S.rel[M.key(S.me, d.a)] = M.rel(S, S.me, d.a) - 8 }]] }); break;
+    case 'offer': if (d.h) { if (d.to === S.me && !modalQ.some(q => q.k === 'o' + d.a)) { sfx.war(); ask({ k: 'o' + d.a, t: '講和の申し出', h: `<p>${nm(d.a)}（${hname(d.a)}）が戦争をやめたいと言っています。国境は今のままになります。</p>`, b: [['講和する', 'g', () => say(M.answer(S, S.me, d.a, 'p', 1))], ['戦いを続ける', '', () => M.answer(S, S.me, d.a, 'p', 0)]] }) } break } if (!modalQ.some(q => q.k === 'o' + d.a)) ask({ k: 'o' + d.a, t: '講和の申し出', h: `<p>${nm(d.a)}が戦争をやめたいと言っています。国境は今のままになります。</p>`, b: [['講和する', 'g', () => { if (M.atWar(S, S.me, d.a)) M.peace(S, S.me, d.a) }], ['戦いを続ける', '', () => { }]] }); break;
+    case 'propose': if (d.h) { if (d.to === S.me && !modalQ.some(q => q.k === 'p' + d.a)) { sfx.ok(); ask({ k: 'p' + d.a, t: '同盟の申し出', h: `<p>${nm(d.a)}（${hname(d.a)}）が同盟を結びたいと言っています。どちらかが攻められたら、いっしょに戦います。</p>` + powerCmp(d.a), b: [['同盟を結ぶ', 'g', () => say(M.answer(S, S.me, d.a, 'a', 1))], ['断る', '', () => M.answer(S, S.me, d.a, 'a', 0)]] }) } break } if (!modalQ.some(q => q.k === 'p' + d.a)) ask({ k: 'p' + d.a, t: '同盟の申し出', h: `<p>${nm(d.a)}が同盟を結びたいと言っています。どちらかが攻められたら、いっしょに戦います。</p>` + powerCmp(d.a), b: [['同盟を結ぶ', 'g', () => { if (S.C[d.a].alive && !M.atWar(S, S.me, d.a)) M.makeAlly(S, S.me, d.a) }], ['断る', '', () => { S.rel[M.key(S.me, d.a)] = M.rel(S, S.me, d.a) - 8 }]] }); break;
     case 'peace': V.dirty(); note(nm(d.a) + 'と' + nm(d.b) + 'が講和', my(d.a, d.b) ? 'ok' : ''); break;
     case 'ally': note(nm(d.a) + 'と' + nm(d.b) + 'が同盟', my(d.a, d.b) ? 'ok' : ''); break;
     case 'cap': V.dirty(); note(nm(d.o) + 'が' + nm(d.c) + 'に降伏', d.c === S.me ? 'ok' : ''); if (d.c === S.me) sfx.win(); break;
@@ -39,13 +39,16 @@ M.on((t, d) => {
     case 'broke': toast('お金が足りず、兵士が逃げています！', 'bad'); break;
     case 'mission': toast('目標達成：' + d.m.n + ' +' + yen(d.m.r), 'ok'); sfx.win(); break;
     case 'form': V.dirty(); V.refont(); note(d.old + 'が' + nm(d.c) + 'になりました', d.c === S.me ? 'ok' : 'x'); if (d.c === S.me) sfx.win(); break;
-    case 'win': sfx.win(); ask({ t: 'ヨーロッパを制覇！', h: `<p>${date(S.day)}、${nm(S.me)}がヨーロッパの60%を支配しました。</p>` + result(), b: [['このまま続ける', 'g', () => { }], ['別の国で遊ぶ', '', title]] }); break
+    case 'refuse': if (d.to === S.me) { toast(nm(d.a) + 'に' + (d.k === 'p' ? '講和' : '同盟') + 'を断られました', 'bad'); sfx.no() } break;
+    case 'win': if (S.H) { modalQ = []; if (d.c === S.me) { sfx.win(); ask({ t: 'ヨーロッパを制覇！', h: `<p>${date(S.day)}、${nm(S.me)}がヨーロッパの60%を支配しました。あなたの勝ちです！</p>` + result(), b: [['このまま続ける', 'g', () => { }], ['ロビーへもどる', '', () => window.EUON && EUON.leave()]] }) } else { sfx.no(); ask({ t: nm(d.c) + 'の勝利', h: `<p>${date(S.day)}、${nm(d.c)}（${hname(d.c)}）がヨーロッパの60%を支配しました。</p>` + result(), b: [['このまま見る', 'g', () => { }], ['ロビーへもどる', '', () => window.EUON && EUON.leave()]] }) } break }
+      sfx.win(); ask({ t: 'ヨーロッパを制覇！', h: `<p>${date(S.day)}、${nm(S.me)}がヨーロッパの60%を支配しました。</p>` + result(), b: [['このまま続ける', 'g', () => { }], ['別の国で遊ぶ', '', title]] }); break
   }
 });
 const front = c => { for (let i = 0; i < M.N; i++)if (S.P[i].o === S.me && M.NB[i].some(e => S.P[e.j].o === c)) return i; return S.C[S.me].cap };
 const powerCmp = c => { const a = M.sidePower(S, S.me), b = M.sidePower(S, c), p = Math.round(a / (a + b) * 100); return `<p>戦力の差（同盟国をふくむ目安）</p><div style="display:flex;border:2.5px solid var(--ink);border-radius:10px;overflow:hidden;color:#fff;margin-bottom:14px"><span style="width:${p}%;background:var(--grn);padding:6px 10px;white-space:nowrap;min-width:62px">自国 ${p}</span><span style="flex:1;background:var(--red);padding:6px 10px;text-align:right;white-space:nowrap;min-width:62px">${100 - p} 相手</span></div>` };
 const result = () => `<div class="big"><div>都市<b>${M.count(S, S.me)}</b></div><div>占領した都市<b>${S.st.took}</b></div><div>倒した国<b>${S.st.kills}</b></div><div>日数<b>${Math.floor(S.day)}</b></div></div>`;
-function over(c) { store.del(KEY); modalQ = []; ask({ t: '国が滅びました', h: `<p>${nm(S.me)}は${nm(c)}に敗れました。</p>` + result(), b: [['もう一度この国で', 'g', () => begin(M.newGame(S.me, S.diff))], ['国を選び直す', '', title]] }) }
+const hname = c => (S.H && S.H[c]) || 'だれも動かしていない国';
+function over(c) { if (S.H) { modalQ = []; ask({ t: '国が滅びました', h: `<p>${nm(S.me)}は${nm(c)}に敗れました。ほかの人の戦いを見ることができます。</p>` + result(), b: [['このまま見る', 'g', () => { }], ['ロビーへもどる', '', () => window.EUON && EUON.leave()]] }); return } store.del(KEY); modalQ = []; ask({ t: '国が滅びました', h: `<p>${nm(S.me)}は${nm(c)}に敗れました。</p>` + result(), b: [['もう一度この国で', 'g', () => begin(M.newGame(S.me, S.diff))], ['国を選び直す', '', title]] }) }
 
 // 確認の窓 -------------------------------------------------------------
 function ask(q) { modalQ.push(q); if (modalQ[0] === q) { win = { k: 'ask' }; draw(true) } }
@@ -127,24 +130,24 @@ function act(a) {
     case 'pickhere': V.arm = new Set(S.A.filter(u => u.o === m && u.p === i && !u.pr).map(u => u.id)); V.sel = -1; break;
     case 'sel': { const u = S.A.find(u => u.id == v); if (u) { deselect(); V.arm.add(u.id); V.focus(u.p, Math.min(V.cam.td, 38)); win = null } break }
     case 'all': deselect(); V.arm = new Set(S.A.filter(u => u.o === m).map(u => u.id)); win = null; break;
-    case 'allauto': { const A = S.A.filter(u => u.o === m), on = !A.every(u => u.auto); A.forEach(u => u.auto = on ? 1 : 0); break }
-    case 'auto': { const on = !L.every(u => u.auto); L.forEach(u => u.auto = on ? 1 : 0); toast(on ? '自動で敵の都市を攻めます' : '自動をやめました', 'ok'); break }
-    case 'split': { const u = L[0]; if (u) { const n = Math.floor(u.n / 2); u.n -= n; u.mx = u.n; const b = { ...u, id: S.id++, n, mx: n, path: [] }; delete b.x; delete b.sp; S.A.push(b) } break }
-    case 'merge': { const u = L[0]; u.n = L.reduce((s, a) => s + a.n, 0); u.mx = u.n; const d = new Set(L.slice(1).map(a => a.id)); S.A = S.A.filter(a => !d.has(a.id)); V.arm = new Set([u.id]); break }
-    case 'halt': L.forEach(u => { if (u.pr > 0) u.path = u.path.slice(0, 1); else u.path = [] }); break;
-    case 'disband': ask({ t: '部隊を解散しますか？', h: `<p>${man(L.reduce((s, u) => s + u.n, 0))}人が人員に戻ります。使ったお金は戻りません。</p>`, b: [['解散する', 'r', () => { const d = new Set(L.filter(u => S.A.includes(u)).map(u => u.id)); S.A.forEach(u => { if (d.has(u.id)) S.C[m].mp += Math.round(u.n * .9) }); S.A = S.A.filter(u => !d.has(u.id)); V.arm.clear() }], ['やめる', '', () => { }]] }); return;
+    case 'allauto': { const A = S.A.filter(u => u.o === m), on = !A.every(u => u.auto); M.setAuto(S, m, A.map(u => u.id), on); break }
+    case 'auto': { const on = !L.every(u => u.auto); M.setAuto(S, m, L.map(u => u.id), on); toast(on ? '自動で敵の都市を攻めます' : '自動をやめました', 'ok'); break }
+    case 'split': { const u = L[0]; if (u) M.split(S, m, u.id); break }
+    case 'merge': { const u = L[0]; M.merge(S, m, L.map(a => a.id)); V.arm = new Set([u.id]); break }
+    case 'halt': M.halt(S, m, L.map(u => u.id)); break;
+    case 'disband': ask({ t: '部隊を解散しますか？', h: `<p>${man(L.reduce((s, u) => s + u.n, 0))}人が人員に戻ります。使ったお金は戻りません。</p>`, b: [['解散する', 'r', () => { M.disband(S, m, L.map(u => u.id)); V.arm.clear() }], ['やめる', '', () => { }]] }); return;
     case 'just': return say(M.justify(S, m, v)); case 'declare': return say(M.declare(S, m, v)); case 'peace': return say(M.offerPeace(S, m, v)); case 'ally': return say(M.offerAlly(S, m, v)); case 'unally': return say(M.breakAlly(S, m, v)); case 'imp': return say(M.improve(S, m, v)); case 'aid': return say(M.aid(S, m, v, aidM()));
     case 'loc': deselect(); V.sel = +v; V.focus(+v, 38); win = null; break;
     case 'front': { let t = -1; for (let j = 0; j < M.N; j++)if (S.P[j].o === v && (t < 0 || M.NB[j].some(e => S.P[e.j].o === m))) { t = j; if (M.NB[j].some(e => S.P[e.j].o === m)) break } if (t >= 0) V.focus(t, 36); win = null; break }
     case 'tech': return say(M.research(S, m, v)); case 'form': if (say(M.form(S, m, v))) V.refont(); return;
     case 'ans': { const q = modalQ[0]; if (!q) break; closeWin(); q.b[+v][2](); break }
-    case 'sound': sound = !sound; break; case 'save': save(); toast('セーブしました', 'ok'); break; case 'title': save(); win = null; title(); return
+    case 'sound': sound = !sound; break; case 'save': if (S.H) { toast('オンライン対戦はセーブしません', 'bad'); break } save(); toast('セーブしました', 'ok'); break; case 'title': if (S.H) { win = null; window.EUON && EUON.leave(); return } save(); win = null; title(); return
   } draw(true)
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && b.dataset.a && !b.disabled && started) act(b.dataset.a) });
 $('wx').onclick = closeWin; $('veil').addEventListener('click', e => { if (e.target === $('veil') && win && win.k !== 'ask') closeWin() });
 $('body').addEventListener('input', e => { if (e.target.id === 'tr') { trainN = +e.target.value; const U = M.UNIT[trainT]; $('tn').textContent = trainN.toLocaleString() + '人'; $('tc').textContent = yen(trainN / 1000 * U.cost); $('tu').textContent = yen(trainN / 1000 * U.up) } });
-$('spd').onclick = e => { const b = e.target.closest('button'); if (b) { speed = +b.dataset.s; sfx.tap(); draw(true) } };
+$('spd').onclick = e => { const b = e.target.closest('button'); if (b && S && S.H && window.EUON && !EUON.host) { toast('速さはホスト（' + EUON.hostName() + '）が決めます'); return } if (b) { speed = +b.dataset.s; sfx.tap(); draw(true) } };
 addEventListener('pointerdown', () => { down = true }, true); addEventListener('pointerup', () => { setTimeout(() => { down = false }, 60) }, true); addEventListener('pointercancel', () => { down = false }, true);
 // 地図の操作 --------------------------------------------------------------
 const cv = $('gl'), pts = new Map(); let mv = 0, btnR = false, pinch = 0, ang = 0, grab = null;
@@ -165,7 +168,7 @@ function tap(x, y, right) {
   if (V.arm.size && t >= 0) { const L = S.A.filter(u => V.arm.has(u.id)); let ok = 0, r = null; for (const u of L) { r = M.move(S, u, t); if (r.ok) { ok++; u.auto = 0 } } if (ok) { toast(PV[t].n + (M.atWar(S, S.me, S.P[t].o) ? 'を攻撃します' : 'へ移動します'), 'ok'); sfx.ok(); if (speed === 0) toast('一時停止中です。再生を押すと動きます') } else { V.arm.clear(); V.sel = t; toast(r.m, 'bad'); sfx.no() } return draw(true) }
   if (right) { deselect(); return draw(true) } V.arm.clear(); V.sel = t === V.sel ? -1 : t; if (t >= 0) sfx.tap(); draw(true)
 }
-const keys = new Set(); addEventListener('keydown', e => { if (e.target.matches?.('input')) return; keys.add(e.code); if (!started) return; if (e.code === 'Space') { e.preventDefault(); if (speed) { held = speed; speed = 0 } else speed = held || 1; draw(true) } else if (/^Digit[1-3]$/.test(e.code)) { speed = +e.code[5]; draw(true) } else if (e.code === 'Escape') { if (win) { if (win.k !== 'ask') closeWin() } else { deselect(); draw(true) } } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+const keys = new Set(); addEventListener('keydown', e => { if (e.target.matches?.('input')) return; keys.add(e.code); if (!started || (S && S.H && window.EUON && !EUON.host && /^(Space|Digit[1-3])$/.test(e.code))) return; if (e.code === 'Space') { e.preventDefault(); if (speed) { held = speed; speed = 0 } else speed = held || 1; draw(true) } else if (/^Digit[1-3]$/.test(e.code)) { speed = +e.code[5]; draw(true) } else if (e.code === 'Escape') { if (win) { if (win.k !== 'ask') closeWin() } else { deselect(); draw(true) } } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 // 国選び -----------------------------------------------------------------
 const stars = c => { const p = C0[c].pop * C0[c].rich; return p > 38 ? 1 : p > 14 ? 2 : p > 5 ? 3 : p > 1 ? 4 : 5 }, SN = ['', 'とても強い', '強い', 'ふつう', '弱い', 'とても弱い'];
 function listDraw() { const q = $('q').value.trim(), ks = Object.keys(C0).filter(c => C0[c].n.includes(q)).sort((a, b) => stars(a) - stars(b) || C0[b].pop * C0[b].rich - C0[a].pop * C0[a].rich); $('list').innerHTML = ks.map(c => `<button data-c="${c}" aria-pressed="${c === me}"><i class="fl" style="${flc(c)}"></i><span>${C0[c].n}<small>${SN[stars(c)]}</small></span></button>`).join('') || '<p>見つかりませんでした。</p>' }
@@ -175,17 +178,19 @@ $('diff').onclick = e => { const b = e.target.closest('button'); if (b) { diff =
 $('play').onclick = () => begin(M.newGame(me, diff)); $('cont').onclick = () => { const s = load(); if (s) begin(s); else { $('cont').classList.add('hide') } };
 const layout = () => { const w = innerWidth > 760; V.cam.off = started ? 0 : w ? .27 : 0; V.cam.offy = started || w ? 0 : -.36 }; addEventListener('resize', layout);
 const pack = () => JSON.stringify(S, (k, v) => k === '_en' || k === '_al' || k === 'x' || k === 'z' || k === 'sp' ? undefined : typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v);
-function save() { if (S && started && S.C[S.me].alive) store.set(KEY, pack()) }
+function save() { if (S && started && !S.H && S.C[S.me].alive) store.set(KEY, pack()) }
 const unpack = t => { try { const s = typeof t === 'string' ? JSON.parse(t) : t; if (s && s.v === 3 && s.P.length === M.N) { M.reindex(s); return s } } catch { } return null }, load = () => unpack(store.get(KEY));
 function begin(s) { S = V.S = s; started = true; modalQ = []; win = null; last = ''; deselect(); V.run = true; speed = 1; layout(); $('start').classList.add('hide'); $('hud').classList.remove('hide'); $('toast').innerHTML = ''; V.dirty(); const cap = S.C[S.me].cap; V.focus(cap, 46); sfx.win(); if (S.day < 1) { V.sel = cap; toast('まずは首都を育てて、部隊を編成しましょう') } draw(true); save() }
 function title() { started = false; V.run = false; modalQ = []; win = null; $('veil').classList.add('hide'); $('hud').classList.add('hide'); $('start').classList.remove('hide'); S = V.S = M.newGame(me, diff); V.arm.clear(); mode = null; V.targets = null; $('cont').classList.toggle('hide', !load()); layout(); listDraw(); setDiff(); choose(me); V.dirty() }
 // ループ ------------------------------------------------------------------
 let t0 = 0, acc = 0, ui = 0, sv = 0; const DPS = [0, 1, 2, 4];
-function tick(dt) { if (!started || !speed || (win && win.k === 'ask') || !S.C[S.me].alive) return; acc += dt * DPS[speed]; while (acc >= .1) { acc -= .1; M.step(S, .1); if (win && win.k === 'ask' || !started) { acc = 0; break } } if (S.day - sv > 10 || S.day < sv) { sv = S.day; save() } }
+function tick(dt) { if (started && S.H && window.EUON && EUON.on && !EUON.host) { if (speed) EUON.predict(dt * DPS[speed]); return } if (!started || !speed || (!S.H && ((win && win.k === 'ask') || !S.C[S.me].alive))) return; acc += dt * DPS[speed]; while (acc >= .1) { acc -= .1; M.step(S, .1); if (!S.H && win && win.k === 'ask' || !started) { acc = 0; break } } if (S.day - sv > 10 || S.day < sv) { sv = S.day; save() } }
 function loop(now) { const dt = Math.max(0, Math.min(.1, (now - t0) / 1000 || 0)); t0 = now; const c = V.cam, k = c.d * dt * .75, cs = Math.cos(c.yaw), sn = Math.sin(c.yaw); let x = 0, z = 0; if (keys.has('KeyW') || keys.has('ArrowUp')) z--; if (keys.has('KeyS') || keys.has('ArrowDown')) z++; if (keys.has('KeyA') || keys.has('ArrowLeft')) x--; if (keys.has('KeyD') || keys.has('ArrowRight')) x++; if (x || z) { c.tx += (x * cs + z * sn) * k; c.tz += (z * cs - x * sn) * k } if (keys.has('KeyQ')) c.tyaw -= dt; if (keys.has('KeyE')) c.tyaw += dt;
   tick(dt); V.frame(now); if (now - ui > 250) { ui = now; draw() } if (!window.__stop) requestAnimationFrame(loop) }
 document.addEventListener('visibilitychange', () => { if (document.hidden) save() });
-window.__g = { get S() { return S }, tick, loop, act, begin, tap, open, setSpeed: v => { speed = v }, draw };
+window.__g = { get S() { return S }, get speed() { return speed }, tick, loop, act, begin, tap, open, setSpeed: v => { speed = v }, draw, toast, note, ask, sfx, title,
+  /* オンライン：ホストから届いた状態に入れかえる（部隊の見た目の位置は引きつぐ） */
+  swap(s) { if (!S) return; const old = new Map(S.A.map(u => [u.id, u])); for (const u of s.A) { const o = old.get(u.id); if (o) { if (o.x != null) u.x = o.x; if (o.z != null) u.z = o.z; if (o.sp != null) u.sp = o.sp } } const own = S.P.map(p => p.o).join(); s.me = S.me; M.reindex(s); S = V.S = s; if (s.P.map(p => p.o).join() !== own) V.dirty(); for (const id of [...V.arm]) if (!s.A.some(u => u.id === id && u.o === s.me)) V.arm.delete(id) } };
 title(); const hot = window.claude?.hot; hot?.snapshot?.(() => started && S ? { s: pack() } : {}); const boot = d => { const s = d && d.s && unpack(d.s); if (s) begin(s) }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
 document.fonts?.load("800 40px 'M PLUS Rounded 1c'", 'ヨーロッパ').then(() => V.refont()).catch(() => { });
 requestAnimationFrame(loop);

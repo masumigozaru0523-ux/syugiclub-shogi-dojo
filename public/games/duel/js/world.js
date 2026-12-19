@@ -9,6 +9,18 @@ export class World {
     for (const b of this.b) if (x + r > b[0] && x - r < b[3] && y1 > b[1] && y0 < b[4] && z + r > b[2] && z - r < b[5]) return b;
     return null;
   }
+  /* 下に落ちるとき：重なっている箱のうち、いちばん高い床（ただし maxTop より上のものは段ではないので外す） */
+  floorAt(x, y0, y1, z, r, maxTop = 1e9) {
+    let best = null;
+    for (const b of this.b) if (x + r > b[0] && x - r < b[3] && y1 > b[1] && y0 < b[4] && z + r > b[2] && z - r < b[5] && b[4] <= maxTop && (!best || b[4] > best[4])) best = b;
+    return best || this.hit(x, y0, y1, z, r);
+  }
+  /* 上にぶつかるとき：いちばん低い天井 */
+  ceilAt(x, y0, y1, z, r) {
+    let best = null;
+    for (const b of this.b) if (x + r > b[0] && x - r < b[3] && y1 > b[1] && y0 < b[4] && z + r > b[2] && z - r < b[5] && (!best || b[1] < best[1])) best = b;
+    return best;
+  }
   ray(o, d, max = 200) {           // -> {t, n} of the nearest solid, skipping the invisible outer bounds
     let best = max, n = null;
     for (const b of this.b) {

@@ -68,16 +68,29 @@ export class Sim {
       if (ok && !c) { a.stepOff -= y - a.pos.y; a.pos.y = y + .001; a.pos[ax] = n[ax]; if (v.y < 0) v.y = 0; a.grounded = true; if (a.sliding && !w.hit(a.pos.x, a.pos.y + 1, a.pos.y + 1.78, a.pos.z, R - .02)) { a.sliding = false; a.slideCd = .35; } }   /* 段を上ったら、すべりは終わり（足が次の段にめり込むので） */
       else v[ax] = 0;
     }
-    const was = a.grounded, vy = v.y, ny = a.pos.y + v.y * dt, b = w.hit(a.pos.x, ny, ny + top, a.pos.z, R - .01);
+    const was = a.grounded, vy = v.y, ny = a.pos.y + v.y * dt, b = v.y <= 0 ? w.floorAt(a.pos.x, ny, ny + top, a.pos.z, R - .01, a.pos.y + .6) : w.ceilAt(a.pos.x, ny, ny + top, a.pos.z, R - .01);
     if (b) {
       if (v.y <= 0) { a.pos.y = b[4] + .0005; a.grounded = true; if (!was && vy < -5) { play('land', a.isPlayer ? null : a.pos, .7); this.ev.land?.(a, vy); } if (a.slam) { this.slam(a); this.ev.slam?.(a); } } else a.pos.y = b[1] - top - .001;
       v.y = 0;
     } else {
       a.pos.y = ny; a.grounded = false;
-      if (was && v.y <= 0) { const g = w.hit(a.pos.x, a.pos.y - .42, a.pos.y, a.pos.z, R - .01); if (g) { a.stepOff += a.pos.y - g[4]; a.pos.y = g[4] + .0005; a.grounded = true; v.y = 0; if (a.sliding && was && !w.hit(a.pos.x, a.pos.y + 1, a.pos.y + 1.78, a.pos.z, R - .02)) { a.sliding = false; a.slideCd = .35; } } } // stick to stairs going down（下りの段でも すべりは終わり）
+      if (was && v.y <= 0) { const g = w.floorAt(a.pos.x, a.pos.y - .42, a.pos.y, a.pos.z, R - .01, a.pos.y + .01); if (g) { a.stepOff += a.pos.y - g[4]; a.pos.y = g[4] + .0005; a.grounded = true; v.y = 0; if (a.sliding && was && !w.hit(a.pos.x, a.pos.y + 1, a.pos.y + 1.78, a.pos.z, R - .02)) { a.sliding = false; a.slideCd = .35; } } } // stick to stairs going down（下りの段でも すべりは終わり）
     }
+    this.unstick(a, top);
     a.stepOff *= Math.exp(-15 * dt); if (a.pos.y < -20) a.pos.set(0, 5, 0);
     if (a.grounded && !a.sliding && hs > 2) { a.stepT += hs * dt; if (a.stepT > 2.5) { a.stepT = 0; play('step', a.isPlayer ? null : a.pos, a.isPlayer ? .6 : 1.6); } }
+  }
+  /* めり込み直し：体が壁や段の中に入っていたら、①少し持ち上げる（段の上へ）②いちばん浅い向きへ押し出す ③だめなら最後に安全だった位置へもどす */
+  unstick(a, top) {
+    const w = this.world, p = a.pos, r = R - .03, h = Math.max(1, top - .06);
+    const inside = (x, y, z) => w.hit(x, y + .05, y + h, z, r);
+    const b = inside(p.x, p.y, p.z);
+    if (!b) { (a.safe || (a.safe = p.clone())).copy(p); return; }
+    let lift = -1; for (let k = 0; k < 4; k++) { const c = inside(p.x, p.y + (lift < 0 ? 0 : lift), p.z); if (!c) break; const L = c[4] - p.y; if (!c[6] || L > .6 || L <= lift) { lift = -1; break; } lift = L + .001; }
+    if (lift > 0 && !inside(p.x, p.y + lift, p.z)) { p.y += lift; a.vel.y = Math.max(0, a.vel.y); a.grounded = true; return; }
+    const opts = [[b[0] - r - .02 - p.x, 0], [b[3] + r + .02 - p.x, 0], [0, b[2] - r - .02 - p.z], [0, b[5] + r + .02 - p.z]].sort((m, n) => Math.abs(m[0] + m[1]) - Math.abs(n[0] + n[1]));
+    for (const [dx, dz] of opts) if (Math.abs(dx + dz) < .5 && !inside(p.x + dx, p.y, p.z + dz)) { p.x += dx; p.z += dz; return; }
+    if (a.safe && !inside(a.safe.x, a.safe.y, a.safe.z)) { p.copy(a.safe); a.vel.set(0, Math.min(0, a.vel.y), 0); }
   }
   spread(a) { // degrees
     const w = a.w, sp = Math.min(1, Math.hypot(a.vel.x, a.vel.z) / 7), air = a.grounded ? 0 : 1;
