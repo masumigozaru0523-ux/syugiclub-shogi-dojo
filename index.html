@@ -4806,7 +4806,7 @@ const TSU = (function () {
     /* B1F 地下アリーナ（ガチデュエル。中身は arcade スクリプトの YGRooms が作る） */
     arena: {
       name: 'B1F 地下アリーナ', bg: 0x12141c, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: -11.8, z: 7, ry: Math.PI / 2 }],
-      stations: [[-8.4, -4.6], [-8.4, -.6], [-8.4, 3.4], [8.4, -4.6], [8.4, -.6], [8.4, 3.4]].map(([x, z]) => ({ x: x < 0 ? x + 1.25 : x - 1.25, z, key: 'g:duel', label: '🔫 ガチデュエルで遊ぶ', hy: 1.5 })),
+      stations: [{ x: 0, z: 5.6, key: 'g:duel', label: '🎮 ロビー受付：ボット・ランダム・部屋', hy: 1.7 }].concat([[-8.4, -4.6], [-8.4, -.6], [-8.4, 3.4], [8.4, -4.6], [8.4, -.6], [8.4, 3.4]].map(([x, z]) => ({ x: x < 0 ? x + 1.25 : x - 1.25, z, key: 'g:duel', label: '🔫 ガチデュエル（対戦を選ぶ）', hy: 1.5 }))),
       spawn: { x: -9.5, z: 7, ry: Math.PI / 2 }, floorY: () => 0
     },
     /* 9F 場外馬券場・屋上の競馬場（中身は arcade スクリプトの YGRooms が作る） */
@@ -14350,15 +14350,15 @@ const TSU = (function () {
      B1F 地下アリーナ「ガチデュエル」：おもちゃみたいな銃で AI と撃ち合う 3D ゲーム（games/duel/）
      部屋：コンクリートの地下に、光るゲーム席がならぶ。大きな画面にマップと武器の紹介、通算の勝ち数
      ====================================================================== */
-  const DUEL = { lastPay: 0 };
+  const DUEL = { lastPay: 0 }, ARENA = { info: null };
   const duelReward = (win, mode, diff, a) => mode === 3 ? (win ? 120 : 20 + 5 * a) : mode === 2 ? 0 : win ? Math.round([40, 80, 150, 300][diff] * (mode === 1 ? .8 : 1)) : 10 + 5 * a;
-  function openDuel() {
-    AX();
+  function openDuel(opt) {
+    AX(); closeLobby(true);
     const old = document.getElementById('ygDuel'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'ygDuel';
     let nm = ''; try { nm = (window.YGDojoState && YGDojoState().name) || JSON.parse(localStorage.getItem('shogi-avatar-v1') || '{}').n || ''; } catch (e) {}
     ov.innerHTML = `<div class="bbh"><b>🔫 ガチデュエル</b><small>B1F 地下アリーナ</small><span style="flex:1"></span><span class="yg-coin" data-yg-coin="1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">席を立つ</button></div>
-      <iframe title="ガチデュエル" allow="autoplay; fullscreen; pointer-lock" src="games/duel/index.html?n=${encodeURIComponent(nm)}"></iframe>`;
+      <iframe title="ガチデュエル" allow="autoplay; fullscreen; pointer-lock" src="games/duel/index.html?n=${encodeURIComponent(nm)}${opt ? '&' + new URLSearchParams(opt).toString() : ''}"></iframe>`;
     document.body.appendChild(ov);
     const fr = ov.querySelector('iframe');
     try { window.YGEv && YGEv('duel'); } catch (e) {}
@@ -14373,7 +14373,7 @@ const TSU = (function () {
       /* オンライン対戦：ゲームからの頼みをタワーの通信で送る */
       if (e.data.type === 'duel_net') {
         const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return;
-        const m = d.op === 'queue' ? { type: 'du_queue', map: String(d.map || '') } : d.op === 'cancel' ? { type: 'du_cancel' } : d.op === 'peek' ? { type: 'du_peek' } : d.op === 'leave' ? { type: 'du_leave' } : d.op === 'rel' ? { type: 'du_rel', id: String(d.id || ''), d: d.d } : null;
+        const m = d.op === 'queue' ? { type: 'du_queue', map: String(d.map || '') } : d.op === 'cancel' ? { type: 'du_cancel' } : d.op === 'peek' ? { type: 'du_peek' } : d.op === 'leave' ? { type: 'du_leave' } : d.op === 'rel' ? { type: 'du_rel', id: String(d.id || ''), d: d.d } : d.op === 'room_make' ? { type: 'du_room_make', map: String(d.map || ''), pub: d.pub ? 1 : 0 } : d.op === 'room_join' ? { type: 'du_room_join', code: String(d.code || '').slice(0, 4) } : null;
         if (m) try { GS.send(m); } catch (err) {}
         return;
       }
@@ -14389,15 +14389,85 @@ const TSU = (function () {
     ov.querySelector('.bbx').onclick = () => {
       let playing = false; try { const g = fr.contentWindow.__g; playing = !!(g && (g.state === 'play' || g.state === 'pause')); } catch (e) {}
       if (playing && !confirm('試合の途中です。席を立ちますか？')) return;
-      removeEventListener('message', onMsg); DUEL.fr = null; try { window.GameServer && GameServer.send({ type: 'du_cancel' }); window.GameServer && GameServer.send({ type: 'du_leave' }); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} fr.src = 'about:blank'; ov.remove(); backToDojoOrHome();
+      removeEventListener('message', onMsg); DUEL.fr = null; try { window.GameServer && GameServer.send({ type: 'du_cancel' }); window.GameServer && GameServer.send({ type: 'du_leave' }); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} fr.src = 'about:blank'; ov.remove();
+      /* 席を立つと ロビー（B1F）にもどる */
+      openLobby();
     };
   }
-  YGGames.duel = openDuel;
+  /* ======================================================================
+     B1F ロビー：ボット対戦・射撃練習・ランダムマッチ・部屋（作る／番号で入る／公開の部屋の一覧）
+     サーバーから du_lobby（待っている人・公開の部屋・対戦中の数）を受け取って、そのつど表示を直す
+     ====================================================================== */
+  const MAPL = [['random', '🎲 ランダム'], ['rooftop', 'サンセット屋上'], ['harbor', 'コンテナ港'], ['shrine', '桜の神社'], ['alley', 'ネオン横丁'], ['yard', '雪の貨物ヤード'], ['temple', '砂漠の遺跡']];
+  const LOB = { el: null, info: { queue: [], rooms: [], nRooms: 0, playing: 0 }, mode: 'bot', lv: 1, map: 'random', team: false, pub: true };
+  try { const c = JSON.parse(localStorage.getItem('yugi-duel-lobby') || '{}'); Object.assign(LOB, { lv: c.lv ?? 1, map: c.map || 'random', team: !!c.team, pub: c.pub !== false }); } catch (e) {}
+  const lobSave = () => { try { localStorage.setItem('yugi-duel-lobby', JSON.stringify({ lv: LOB.lv, map: LOB.map, team: LOB.team, pub: LOB.pub })); } catch (e) {} };
+  function closeLobby(keep) { if (!LOB.el) return; LOB.el.remove(); LOB.el = null; if (!keep) backToDojoOrHome(); }
+  function openLobby() {
+    AX(); if (LOB.el) LOB.el.remove();
+    const el = document.createElement('div'); el.id = 'ygDuLob'; LOB.el = el; document.body.appendChild(el);
+    try { window.GameServer && GameServer.send({ type: 'du_lobby', on: 1 }); } catch (e) {}
+    drawLobby();
+  }
+  function drawLobby() {
+    const el = LOB.el; if (!el) return;
+    const I = LOB.info, mapName = id => (MAPL.find(m => m[0] === id) || [, id])[1], esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const tab = (k, t) => `<button class="lt${LOB.mode === k ? ' on' : ''}" data-m="${k}">${t}</button>`;
+    const maps = MAPL.map(([k, t]) => `<button class="lo${LOB.map === k ? ' on' : ''}" data-map="${k}">${k === 'random' ? '' : `<img alt="" src="games/duel/assets/thumb_${k}.webp">`}<span>${t}</span></button>`).join('');
+    let body = '';
+    if (LOB.mode === 'bot') body = `<h4>人数</h4><div class="lr"><button class="lo${!LOB.team ? ' on' : ''}" data-team="0">1 vs 1<small>5 ラウンド先取</small></button><button class="lo${LOB.team ? ' on' : ''}" data-team="1">2 vs 2<small>味方 AI と組む</small></button></div>
+      <h4>相手のつよさ</h4><div class="lr">${['かんたん', 'ふつう', 'むずかしい', '鬼'].map((t, i) => `<button class="lo${LOB.lv === i ? ' on' : ''}" data-lv="${i}">${t}<small>勝つと ${[40, 80, 150, 300][i]} 枚</small></button>`).join('')}</div>
+      <h4>マップ</h4><div class="lm">${maps}</div><button class="lgo" data-go="bot">🤖 ボットとたたかう</button><button class="lgo sub" data-go="range">🎯 射撃練習（的がすぐ復活）</button>`;
+    else if (LOB.mode === 'random') body = `<div class="lbig">${I.queue.length ? `<b>${I.queue.length}</b> 人が相手を待っています<div class="lq">${I.queue.slice(0, 8).map(q => `<span>🔫 ${esc(q.n)}<small>${esc(mapName(q.map))}</small></span>`).join('')}</div>` : 'いま待っている人はいません。<br>さがし始めると、ビル中にお知らせが流れます'}</div>
+      <h4>自分が待つ時のマップ</h4><div class="lm">${maps}</div><button class="lgo" data-go="random">🌐 ランダムで相手をさがす</button><p class="ln">待っている人がいれば、すぐに始まります（マップは先に待っていた人のもの）。勝つと 120 枚、負けても 20 枚＋取ったラウンド × 5 枚。</p>`;
+    else body = `<div class="lr2"><div><h4>部屋を作る</h4><div class="lm sm">${maps}</div>
+        <div class="lr"><button class="lo${LOB.pub ? ' on' : ''}" data-pub="1">公開<small>ロビーの一覧に出る</small></button><button class="lo${!LOB.pub ? ' on' : ''}" data-pub="0">ないしょ<small>番号を知っている人だけ</small></button></div>
+        <button class="lgo" data-go="make">🚪 部屋を作る</button></div>
+      <div><h4>番号で入る</h4><div class="lcode"><input id="luCode" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button class="lgo" data-go="join">入る</button></div>
+        <h4>公開の部屋（${I.rooms.length}）</h4><div class="lrooms">${I.rooms.length ? I.rooms.map(r => `<div><span>🚪 <b>${esc(r.code)}</b>　${esc(r.n)}<small>${esc(mapName(r.map))}</small></span><button class="lo on" data-jc="${esc(r.code)}">入る</button></div>`).join('') : '<p class="ln">いまは公開の部屋がありません</p>'}</div></div></div>`;
+    el.innerHTML = `<div class="lw"><div class="lh"><b>🔫 ガチデュエル　ロビー</b><small>B1F 地下アリーナ</small><span style="flex:1"></span><span class="yg-coin" data-yg-coin="1"></span><button class="lx">✕ 閉じる</button></div>
+      <div class="lst"><span>🌐 待っている人 <b>${I.queue.length}</b></span><span>🚪 部屋 <b>${I.nRooms}</b></span><span>⚔️ 対戦中 <b>${I.playing}</b></span></div>
+      <div class="ltabs">${tab('bot', '🤖 ボット対戦')}${tab('random', '🌐 ランダムマッチ')}${tab('room', '🚪 部屋で対戦')}</div><div class="lb">${body}</div></div>`;
+    try { Coins.add(0); } catch (e) {}
+    el.querySelector('.lx').onclick = () => closeLobby();
+    el.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
+      if (D.m) { LOB.mode = D.m; drawLobby(); return; }
+      if (D.map) { LOB.map = D.map; lobSave(); drawLobby(); return; }
+      if (D.team) { LOB.team = D.team === '1'; lobSave(); drawLobby(); return; }
+      if (D.lv) { LOB.lv = +D.lv; lobSave(); drawLobby(); return; }
+      if (D.pub) { LOB.pub = D.pub === '1'; lobSave(); drawLobby(); return; }
+      if (D.jc) { openDuel({ auto: 'join', code: D.jc }); return; }
+      if (D.go === 'bot') openDuel({ auto: LOB.team ? 'team' : 'bot', lv: LOB.lv, map: LOB.map });
+      else if (D.go === 'range') openDuel({ auto: 'range', map: LOB.map });
+      else if (D.go === 'random') openDuel({ auto: 'random', map: LOB.map === 'random' ? 'rooftop' : LOB.map });
+      else if (D.go === 'make') openDuel({ auto: 'make', map: LOB.map === 'random' ? MAPL[1 + Math.floor(Math.random() * (MAPL.length - 1))][0] : LOB.map, pub: LOB.pub ? 1 : 0 });
+      else if (D.go === 'join') { const c = (el.querySelector('#luCode').value || '').replace(/\D/g, ''); if (c.length !== 4) { try { ctoast('部屋番号は 4 けたの数字です'); } catch (er) { alert('部屋番号は 4 けたの数字です'); } return; } openDuel({ auto: 'join', code: c }); }
+    };
+  }
+  YGGames.duel = openLobby;
+  YGGames.duelplay = openDuel;
   /* サーバーからのオンライン対戦のメッセージを、開いているゲームへ渡す */
   (function duWire() {
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(duWire, 1500);
-    ['du_q', 'du_match', 'du_rel', 'du_left'].forEach(k => GS.on(k, m => { if (DUEL.fr && DUEL.fr.contentWindow) try { DUEL.fr.contentWindow.postMessage({ type: 'duel_net', m }, location.origin); } catch (e) {} }));
+    GS.on('du_lobby', m => { LOB.info = m; if (LOB.el) { const inp = LOB.el.querySelector('#luCode'), v = inp ? inp.value : '', foc = inp && document.activeElement === inp; drawLobby(); const n = LOB.el.querySelector('#luCode'); if (n) { n.value = v; if (foc) n.focus(); } } ARENA.info = m; });
+    ['du_q', 'du_match', 'du_rel', 'du_left', 'du_room', 'du_room_err'].forEach(k => GS.on(k, m => { if (DUEL.fr && DUEL.fr.contentWindow) try { DUEL.fr.contentWindow.postMessage({ type: 'duel_net', m }, location.origin); } catch (e) {} }));
   })();
+  { const st = document.createElement('style'); st.textContent = `#ygDuLob{position:fixed;inset:0;z-index:9840;background:rgba(8,9,14,.72);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;font-family:var(--jp-ui);color:#fff}
+#ygDuLob .lw{width:min(920px,100%);max-height:100%;overflow:auto;background:#14161f;border:2px solid #ffd42a;border-radius:18px;box-shadow:0 20px 60px #000c}
+#ygDuLob .lh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #2a2e3a;position:sticky;top:0;background:#14161f;z-index:2}#ygDuLob .lh b{color:#ffd42a;font-size:18px}#ygDuLob .lh small{opacity:.6}
+#ygDuLob .lx{background:#2a2e3a;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:700 14px var(--jp-ui);cursor:pointer}
+#ygDuLob .lst{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 0}#ygDuLob .lst span{background:#1e2230;border-radius:999px;padding:5px 12px;font-size:13px}#ygDuLob .lst b{color:#38e1ff;font-size:16px}
+#ygDuLob .ltabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}#ygDuLob .lt{background:#1e2230;color:#fff;border:2px solid transparent;border-radius:12px;padding:12px 6px;font:900 15px var(--jp-ui);cursor:pointer}#ygDuLob .lt.on{border-color:#ffd42a;background:#2a2a1a;color:#ffd42a}
+#ygDuLob .lb{padding:0 16px 16px}#ygDuLob h4{margin:12px 0 6px;font-size:13px;color:#9aa3b8;letter-spacing:.06em}
+#ygDuLob .lr{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}#ygDuLob .lr2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){#ygDuLob .lr2{grid-template-columns:1fr}}
+#ygDuLob .lo{background:#1e2230;color:#fff;border:2px solid transparent;border-radius:10px;padding:9px 8px;font:800 14px var(--jp-ui);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}#ygDuLob .lo small{font-weight:500;font-size:11px;opacity:.7}#ygDuLob .lo.on{border-color:#ffd42a;background:#2f2c16}
+#ygDuLob .lm{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}#ygDuLob .lm.sm{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}#ygDuLob .lm .lo{padding:0;overflow:hidden;min-height:58px;position:relative;justify-content:flex-end}#ygDuLob .lm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}#ygDuLob .lm span{position:relative;background:#000a;width:100%;padding:3px 0;font-size:12px}
+#ygDuLob .lgo{display:block;width:100%;margin-top:14px;background:#ff5a3c;color:#fff;border:0;border-radius:14px;padding:14px;font:900 18px var(--jp-ui);cursor:pointer;box-shadow:0 4px 0 #a8321e}#ygDuLob .lgo.sub{background:#2f86ff;box-shadow:0 4px 0 #1a4ea0;font-size:15px;padding:11px}
+#ygDuLob .lbig{background:#1e2230;border-radius:14px;padding:16px;text-align:center;font-size:15px;line-height:1.6}#ygDuLob .lbig b{color:#ffd42a;font-size:30px}#ygDuLob .lq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}#ygDuLob .lq span{background:#14161f;border-radius:8px;padding:4px 10px;font-size:13px}#ygDuLob .lq small{opacity:.6;margin-left:6px}
+#ygDuLob .ln{font-size:12px;opacity:.7;margin:8px 0 0;line-height:1.6}
+#ygDuLob .lcode{display:flex;gap:8px;align-items:stretch}#ygDuLob .lcode input{flex:1;min-width:0;background:#0c0e14;border:2px solid #2f3546;border-radius:12px;color:#ffd42a;font:900 28px/1 ui-monospace,monospace;letter-spacing:.3em;text-align:center;padding:8px}#ygDuLob .lcode .lgo{width:auto;margin:0;padding:0 22px}
+#ygDuLob .lrooms{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}#ygDuLob .lrooms>div{display:flex;align-items:center;justify-content:space-between;background:#1e2230;border-radius:10px;padding:6px 6px 6px 12px}#ygDuLob .lrooms small{opacity:.6;margin-left:8px}#ygDuLob .lrooms .lo{flex-direction:row;padding:7px 14px}`; document.head.appendChild(st); }
   { const st = document.createElement('style'); st.textContent = '#ygDuel{position:fixed;inset:0;z-index:9850;background:#12141c;display:flex;flex-direction:column}#ygDuel iframe{flex:1;border:0;width:100%}#ygDuel .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#12141c;color:#ffd42a;font:700 15px var(--jp-ui);border-bottom:2px solid #ffd42a}#ygDuel .bbh small{color:#fff;opacity:.7}body:has(#ygDuel) #xmfx,body:has(#ygBase) #xmfx{display:none!important}#ygDuel .bbx,#ygDuel .bbf{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid #ffd42a;background:#1e2230;color:#ffd42a;cursor:pointer}@media (max-height:500px){#ygDuel .bbh{position:absolute;top:0;right:0;z-index:2;background:none;border:0;padding:calc(4px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) 4px 4px;gap:6px}#ygDuel .bbh b,#ygDuel .bbh small,#ygDuel .bbh .yg-coin,#ygDuel .bbh>span[style]{display:none}#ygDuel .bbx,#ygDuel .bbf{padding:5px 10px;font-size:12px;background:#12141ccc}}'; document.head.appendChild(st); }
 
   ROOMB.arena = function (ctx) {
@@ -14428,8 +14498,8 @@ const TSU = (function () {
     const scr = new T.Mesh(new T.PlaneGeometry(8.4, 3.68), new T.MeshBasicMaterial({ map: scT, toneMapped: false })); scr.position.set(0, 2.45, -8.92); g.add(scr);
     const sfr = new T.Mesh(new T.BoxGeometry(8.8, 4.0, .14), new T.MeshStandardMaterial({ color: 0x0c0d10, roughness: .3, metalness: .4 })); sfr.position.set(0, 2.45, -9.0); g.add(sfr);
     glow(0, 2.4, -8.6, 10, 0x38e1ff, .16);
-    const thumbs = ['rooftop', 'harbor', 'shrine', 'alley'].map(id => { const im = new Image(); im.src = 'games/duel/assets/thumb_' + id + '.webp'; return [id, im]; });
-    const MAPN = { rooftop: 'サンセット屋上', harbor: 'コンテナ港', shrine: '桜の神社', alley: 'ネオン横丁' };
+    const thumbs = ['rooftop', 'harbor', 'shrine', 'alley', 'yard', 'temple'].map(id => { const im = new Image(); im.src = 'games/duel/assets/thumb_' + id + '.webp'; return [id, im]; });
+    const MAPN = { rooftop: 'サンセット屋上', harbor: 'コンテナ港', shrine: '桜の神社', alley: 'ネオン横丁', yard: '雪の貨物ヤード', temple: '砂漠の遺跡' };
     const icons = ['ar', 'smg', 'shotgun', 'sniper', 'rocket', 'pistol', 'revolver', 'katana', 'hammer', 'grenade', 'medkit', 'smoke'].map(n => { const im = new Image(); im.src = 'games/duel/assets/icon_' + n + '.webp'; return im; });
     function drawScreen(t) {
       const x = scCv.getContext('2d'), w = scCv.width, h = scCv.height, k = Math.floor(t / 6) % thumbs.length, [id, im] = thumbs[k];
@@ -14438,7 +14508,17 @@ const TSU = (function () {
       x.fillStyle = 'rgba(18,20,28,.55)'; x.fillRect(0, h - 56, w * .62, 56); x.fillStyle = '#fff'; x.font = '900 30px "M PLUS 1p","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('MAP ' + (k + 1) + '  ' + MAPN[id], 18, h - 28);
       x.save(); x.translate(w * .64, 0); const W = w * .36;
       x.fillStyle = '#ffd42a'; x.font = '400 58px "Dela Gothic One","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.fillText('ガチデュエル', W / 2, 60);
-      x.fillStyle = '#fff'; x.font = '700 22px "M PLUS 1p",sans-serif'; x.fillText('1 vs 1・2 vs 2・射撃練習', W / 2, 106);
+      x.fillStyle = '#fff'; x.font = '700 22px "M PLUS 1p",sans-serif'; x.fillText('ボット・ランダム・部屋で対戦', W / 2, 106);
+      /* ロビーのようす（サーバーから） */
+      const I = ARENA.info;
+      if (I && Math.floor(t / 5) % 2 === 0) {
+        x.fillStyle = '#1e2230'; x.fillRect(10, 128, W - 20, 300);
+        [['🌐 待っている人', I.queue.length], ['🚪 部屋', I.nRooms], ['⚔️ 対戦中', I.playing]].forEach(([k, v], i) => { x.fillStyle = '#9aa3b8'; x.font = '700 22px "M PLUS 1p",sans-serif'; x.textAlign = 'left'; x.fillText(k, 30, 168 + i * 44); x.fillStyle = '#38e1ff'; x.font = '900 34px "M PLUS 1p",sans-serif'; x.textAlign = 'right'; x.fillText(String(v), W - 30, 168 + i * 44); });
+        x.textAlign = 'center'; x.fillStyle = '#ffd42a'; x.font = '700 18px "M PLUS 1p",sans-serif';
+        const names = I.queue.map(q => '🔫 ' + q.n).concat(I.rooms.map(r => '🚪 ' + r.code + ' ' + r.n)).slice(0, 4);
+        names.forEach((n, i) => x.fillText(n.slice(0, 16), W / 2, 318 + i * 26)); if (!names.length) x.fillText('受付で対戦を選んでね', W / 2, 330);
+        x.restore(); return;
+      }
       let wins = 0; try { const c = JSON.parse(localStorage.getItem('yugi-duel-v1') || localStorage.getItem('gachi-duel-v1') || '{}'); wins = c.wins | 0; } catch (e) {}
       x.fillStyle = '#38e1ff'; x.font = '900 26px "M PLUS 1p",sans-serif'; x.fillText('あなたの通算 ' + wins + ' 勝', W / 2, 150);
       x.fillStyle = '#ffd42a'; x.font = '700 19px "M PLUS 1p",sans-serif'; ['勝つとコイン', 'かんたん 40・ふつう 80', 'むずかしい 150・鬼 300 枚'].forEach((s, i) => x.fillText(s, W / 2, 196 + i * 28));
@@ -14458,7 +14538,7 @@ const TSU = (function () {
       });
       /* 武器のポスター（後ろの壁） */
       ['sniper', 'katana', 'rocket', 'shotgun'].forEach((n, i) => {
-        const p = P.get('du_poster'); if (!p) return; p.position.set(-6 + i * 4, 0, 8.85); p.rotation.y = Math.PI; g.add(p);
+        const p = P.get('du_poster'); if (!p) return; p.position.set([-8.4, -5, 5, 8.4][i], 0, 8.85); p.rotation.y = Math.PI; g.add(p);
         const cv = artCanvas(360, 520, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2f86ff'); gr.addColorStop(1, '#12141c'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd42a'; x.font = '400 44px "Dela Gothic One",sans-serif'; x.textAlign = 'center'; x.fillText(['スナイパー', 'カタナ', 'ロケット', 'ショットガン'][i], w / 2, 70); x.fillStyle = '#fff'; x.font = '700 20px sans-serif'; x.fillText(['頭なら一撃', 'ダッシュ斬り', '爆風で飛べ', '近づけば 2 発'][i], w / 2, 110); });
         const tx = T2(cv); tx.flipY = false;
         const im = new Image(); im.onload = () => { const x = cv.getContext('2d'); x.save(); x.translate(180, 330); x.rotate(-.35); x.drawImage(im, -170, -90, 340, 180); x.restore(); tx.needsUpdate = true; }; im.src = 'games/duel/assets/icon_' + n + '.webp';
@@ -14467,11 +14547,24 @@ const TSU = (function () {
       /* 観戦用の長いす（正面の画面を向く） */
       for (const x of [-3, 3]) { const s = P.get('kb_seats'); if (s) { s.position.set(x, 0, 1.6); g.add(s); box(x, 1.6, 1.35, .35); } }
     });
+    /* 受付（ロビー）：後ろの壁の前。ここで対戦を選ぶ */
+    { const dk = new T.MeshStandardMaterial({ color: 0x1a1c24, roughness: .4, metalness: .3 }), top = new T.MeshStandardMaterial({ color: 0xe8e4dc, roughness: .3 });
+      const c = new T.Mesh(new T.BoxGeometry(4.6, 1.05, .9), dk); c.position.set(0, .525, 6.7); c.castShadow = true; g.add(c);
+      const tp = new T.Mesh(new T.BoxGeometry(4.8, .07, 1.05), top); tp.position.set(0, 1.08, 6.7); g.add(tp);
+      const ln = new T.Mesh(new T.BoxGeometry(4.62, .05, .02), new T.MeshBasicMaterial({ color: 0xffd42a })); ln.position.set(0, .8, 6.24); g.add(ln);
+      const ln2 = ln.clone(); ln2.material = new T.MeshBasicMaterial({ color: 0x38e1ff }); ln2.position.y = .3; g.add(ln2);
+      const lb = new T.Mesh(new T.PlaneGeometry(4.4, .9), new T.MeshBasicMaterial({ map: T2(artCanvas(640, 130, (x, w, h) => { x.fillStyle = '#12141c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffd42a'; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = '#ffd42a'; x.font = '400 62px "Dela Gothic One","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LOBBY 受付', w / 2, h / 2 + 2); })), toneMapped: false }));
+      lb.position.set(0, 3.2, 8.92); lb.rotation.y = Math.PI; g.add(lb);
+      const sub = new T.Mesh(new T.PlaneGeometry(4.4, .5), new T.MeshBasicMaterial({ map: T2(artCanvas(640, 72, (x, w, h) => { x.fillStyle = '#12141c'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '700 34px "M PLUS 1p","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ボット対戦・ランダム・部屋', w / 2, h / 2 + 2); })), toneMapped: false }));
+      sub.position.set(0, 2.55, 8.92); sub.rotation.y = Math.PI; g.add(sub);
+      glow(0, 2.8, 8.6, 6, 0xffd42a, .14); box(0, 6.7, 2.4, .5);
+      try { window.GameServer && GameServer.send({ type: 'du_lobby', on: 1 }); } catch (e) {}
+    }
     const sign = new T.Mesh(new T.PlaneGeometry(6.4, .8), new T.MeshBasicMaterial({ map: T2(artCanvas(800, 100, (x, w, h) => { x.fillStyle = '#12141c'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd42a'; x.font = '400 56px "Dela Gothic One","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('B1F 地下アリーナ', w / 2, h / 2 + 3); })), toneMapped: false }));
     sign.position.set(0, 4.15, -8.9); g.add(sign);
     let vt = 0; r.anim.push(t => { if (t - vt > .25) { vt = t; drawScreen(t); scT.needsUpdate = true; } });
   };
-  FLOORS.push({ f: 'B1F', id: 'arena', name: '地下アリーナ', sub: 'ガチデュエル：AI と撃ち合う 3D ゲーム' });
+  FLOORS.push({ f: 'B1F', id: 'arena', name: '地下アリーナ', sub: 'ガチデュエルのロビー：ボット・ランダム・部屋で対戦' });
 
 })();
 

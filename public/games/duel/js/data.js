@@ -24,6 +24,8 @@ export const MAPS = {
   harbor: { name: 'コンテナ港', top: '#2d8be6', mid: '#bfe6ff', low: '#5fb4dd', glow: '#fff4cf', fog: ['#b9dff5', 90, 560] },
   shrine: { name: '桜の神社', top: '#5b93ea', mid: '#ffe1ea', low: '#a8c98a', glow: '#fff0d8', fog: ['#e6dfee', 70, 460] },
   alley: { name: 'ネオン横丁', top: '#070a26', mid: '#3a1f5e', low: '#120a22', glow: '#ff6ac8', fog: ['#24183c', 45, 260] },
+  yard: { name: '雪の貨物ヤード', top: '#8a9cb8', mid: '#dfe6ef', low: '#eef2f6', glow: '#ffffff', fog: ['#dfe6ef', 40, 260] },
+  temple: { name: '砂漠の遺跡', top: '#3f8ae0', mid: '#f4dcae', low: '#d8b98a', glow: '#fff0c8', fog: ['#f0dcb4', 60, 420] },
 };
 export const DIFF = [
   { name: 'かんたん', react: .75, err: 5.2, settle: 1.1, turn: 4.5, head: .05, strafe: .35, dmg: .6, burst: [.25, .7] },

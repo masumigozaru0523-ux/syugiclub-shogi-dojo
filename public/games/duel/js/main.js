@@ -61,7 +61,7 @@ async function loadMap(id) {
     g.traverse(o => {
       if (!o.isMesh) return; const bg = /^bg/.test(o.name) || /^bg/.test(o.material.name) || o.parent?.name === 'bg', n = o.material.name; let m = ms.get(n);
       if (!m) {
-        const glow = /^neon/.test(n), map = TX[n] && !(bg && id !== 'rooftop' && id !== 'alley' && TX[n] === 'window') ? tiles[TX[n]] : null;
+        const glow = /^neon/.test(n), map = TX[n] && !(bg && id !== 'rooftop' && id !== 'alley' && TX[n] === 'window') && !(bg && (id === 'yard' || id === 'temple')) ? tiles[TX[n]] : null;
         m = glow ? new THREE.MeshBasicMaterial({ color: o.material.color.clone().multiplyScalar(1.25) }) : new THREE.MeshLambertMaterial({ color: o.material.color, map });
         if (bg) { m.emissive = o.material.color.clone(); m.emissiveIntensity = n === 'bg_cloud' ? .62 : id === 'rooftop' ? .4 : .42; if (map) m.emissiveMap = map; } else if (!glow) { m.lightMap = lm; m.lightMapIntensity = d.light * Math.PI; }
         m.name = n; ms.set(n, m);
@@ -89,11 +89,11 @@ function menu() {
   const fill = (id, list) => { const e = $(id); e.innerHTML = ''; e.append(...list); };
   fill('#modes', MODES.map((m, i) => [m, i]).filter(([m]) => m.id !== 'online' || NET.can).map(([m, i]) => opt('opt', `${m.name}<small>${m.note}</small>`, cfg.mode === i, () => { cfg.mode = i; save(); menu(); })));
   fill('#maps', Object.entries(MAPS).map(([k, m]) => { const b = opt('opt map', `<span>${m.name}</span>`, cfg.map === k, async () => { if (cfg.map === k) return; cfg.map = k; save(); menu(); await loadMap(k); if (state === 'menu') stage(); }); b.style.backgroundImage = `url(assets/thumb_${k}.webp)`; return b; }));
-  fill('#diffs', DIFF.map((d, i) => opt('opt', d.name, cfg.diff === i, () => { cfg.diff = i; save(); menu(); }))); $('#dbox').classList.toggle('hide', MODES[cfg.mode].id === 'range' || MODES[cfg.mode].id === 'online'); $('#go').textContent = MODES[cfg.mode].id === 'range' ? '練習する' : MODES[cfg.mode].id === 'online' ? '相手をさがす' : 'たたかう';
+  fill('#diffs', DIFF.map((d, i) => opt('opt', d.name, cfg.diff === i, () => { cfg.diff = i; save(); menu(); }))); $('#dbox').classList.toggle('hide', MODES[cfg.mode].id === 'range' || MODES[cfg.mode].id === 'online'); $('#rbox').classList.toggle('hide', MODES[cfg.mode].id !== 'online'); $('#go').textContent = MODES[cfg.mode].id === 'range' ? '練習する' : MODES[cfg.mode].id === 'online' ? 'ランダムで相手をさがす' : 'たたかう';
   fill('#skins', SKINS.map((s, i) => { const lock = cfg.wins < s.need, b = opt('skin' + (lock ? ' lock' : ''), '', cfg.skin === i, () => { if (lock) return; cfg.skin = i; save(); menu(); stage(); }); b.style.cssText = `--a:${s.Body};--b:${s.Accent};--c:${s.Glow}`; b.dataset.n = s.need + '勝'; b.title = b.ariaLabel = s.name + (lock ? `（${s.need}勝で解放）` : ''); return b; }));
   $('#wins').textContent = `通算 ${cfg.wins}勝`; loadouts();
 }
-const STAGE = { rooftop: [-14.5, 0, 8.6, -2.35], harbor: [-10.7, 0, 7.7, 1.94], shrine: [-9.4, 0, 1.4, -1.75], alley: [-8.6, 0, 1.2, -1.6] };
+const STAGE = { rooftop: [-14.5, 0, 8.6, -2.35], harbor: [-10.7, 0, 7.7, 1.94], shrine: [-9.4, 0, 1.4, -1.75], alley: [-8.6, 0, 1.2, -1.6], yard: [-12, 0, -2.6, 1.36], temple: [-13.6, 0, -5.1, 1.22] };
 function stage() { // live hero shot behind the menu
   clearActors(); fx.clear(); const [x, y, z, yaw] = STAGE[env.id]; const r = new Rig(fighter, guns, env.env, TEAMC[0], 0, SKINS[cfg.skin]); scene.add(r.root);
   menuRig = { r, show: cfg.load[tab], a: { pos: V(x, y, z), vel: V(), yaw: yaw + Math.PI, pitch: 0, grounded: true, reloadT: 0, flash: 0, w: W[cfg.load[tab]] }, yaw, t: 0 }; rigs = [r];
@@ -202,11 +202,25 @@ NET.listen('left', why => {
 /* 相手さがし */
 function findMatch() {
   if (!NET.can) { msg('オンライン対戦は実戦タワーの中で遊べます'); return; }
-  initAudio(); $('#mm').classList.remove('hide'); $('#mmp').textContent = 'ビルにいる人に知らせています…'; NET.queue(cfg.map);
+  initAudio(); $('#mm').classList.remove('hide'); $('#mm h3').textContent = '相手をさがしています'; $('#mmp').textContent = 'ビルにいる人に知らせています…'; NET.queue(cfg.map);
   clearTimeout(findMatch.t); findMatch.t = setTimeout(() => { if (!$('#mm').classList.contains('hide') && !NET.waitList.length) $('#mmp').textContent = '通信がつながっていないかもしれません。タワーの画面にもどって、もう一度ためしてください。'; }, 9000);
 }
 NET.listen('queue', list => { const n = list.length; $('#mmp').innerHTML = n <= 1 ? 'あなたが待っています。だれかが「オンライン」を選ぶと始まります。<br>（ビル中にお知らせしました）' : `待っている人：${list.map(w => w.n).join('、')}`; });
-NET.listen('match', m => { $('#mm').classList.add('hide'); play('big'); start(); });
+NET.listen('match', m => { $('#mm').classList.add('hide'); play('big'); cfg.mode = MODES.findIndex(x => x.id === 'online'); start(); });
+/* 部屋：作ると 4 けたの番号が来る。相手がその番号で入ると始まる */
+function makeRoom(pub) {
+  if (!NET.can) { msg('オンライン対戦は実戦タワーの中で遊べます'); return; }
+  initAudio(); $('#mm').classList.remove('hide'); $('#mm h3').textContent = '部屋を作っています…'; $('#mmp').textContent = ''; NET.makeRoom(cfg.map, pub);
+}
+function joinRoom(code) {
+  if (!NET.can) { msg('オンライン対戦は実戦タワーの中で遊べます'); return; }
+  code = String(code || '').replace(/\D/g, '').slice(0, 4); if (code.length !== 4) { msg('部屋番号は 4 けたの数字です'); return; }
+  initAudio(); $('#mm').classList.remove('hide'); $('#mm h3').textContent = '部屋 ' + code + ' に入っています…'; $('#mmp').textContent = ''; NET.joinRoom(code);
+}
+NET.listen('room', m => { $('#mm h3').innerHTML = `部屋番号 <b style="font-size:1.6em;letter-spacing:.12em;color:#ffd42a">${m.code}</b>`; $('#mmp').innerHTML = `この番号を相手に教えてね。相手が「番号で入る」に入れると始まります。<br>マップ：${MAPS[m.map]?.name || ''}　${m.pub ? '（ロビーの一覧にも出ています）' : '（番号を知っている人だけ）'}`; });
+NET.listen('roomerr', m => { $('#mm').classList.remove('hide'); $('#mm h3').textContent = '部屋に入れませんでした'; $('#mmp').textContent = (m.why === 'self' ? '自分の部屋には入れません' : m.why === 'full' ? '部屋がいっぱいです。少し待ってね' : `部屋 ${m.code || ''} が見つかりません（もう始まったか、閉じられました）`); });
+$('#rmake').onclick = () => makeRoom(true);
+$('#rjoin').onclick = () => { const c = prompt('部屋番号（4 けた）を入れてください'); if (c) joinRoom(c); };
 
 // ---------- HUD
 function msg(t, s = '', c = '#fff', ms = 1500) { const m = $('#msg'); m.textContent = t; if (s) { const e = document.createElement('small'); e.textContent = s; m.append(e); } m.style.color = c; m.className = ''; void m.offsetWidth; m.className = 'on pop'; clearTimeout(msg.t); msg.t = setTimeout(() => m.classList.remove('on'), ms); }
@@ -247,16 +261,19 @@ function pause() { if (state !== 'play') return; $('#lo2t').textContent = match.
 function resume() { show('play'); if (match.range && cfg.load.some((l, i) => l !== me.load[i])) { const p = me.pos.clone(), y = me.yaw; me.load = cfg.load.slice(); me.spawn(p, y); me._a = null; buildSlots(); hudHp(); } lock(); }
 addEventListener('mousemove', e => { if (state !== 'play' || touch) return; if (locked || free) { mx += clamp(e.movementX, -250, 250); my += clamp(e.movementY, -250, 250); } if (free) { const x = e.clientX / innerWidth * 2 - 1, y = e.clientY / innerHeight * 2 - 1; edge = [Math.abs(x) > .85 ? x : 0, Math.abs(y) > .85 ? y : 0]; } });
 canvas.addEventListener('mousedown', e => { if (state !== 'play' || touch) return; if (!locked && !free) { lock(); return; } mb |= e.button === 0 ? 1 : e.button === 2 ? 2 : 0; }); addEventListener('mouseup', e => { mb &= ~(e.button === 0 ? 1 : e.button === 2 ? 2 : 0); }); addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('wheel', e => { if (state === 'play' && me) { const n = (me.slot + (e.deltaY > 0 ? 1 : 3)) % 4; me.in.slot = n === 3 && me.inv[3].ammo <= 0 ? (e.deltaY > 0 ? 0 : 2) : n; } }, { passive: true });
+addEventListener('wheel', e => { if (state === 'play' && me) nextSlot(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 addEventListener('keydown', e => {
   if (state === 'play') { if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyF', 'KeyS', 'KeyD', 'KeyR'].includes(e.code) && !e.metaKey) e.preventDefault(); if (e.repeat) return; key[e.code] = 1; if (/^Digit[1-4]$/.test(e.code)) me.in.slot = +e.code[5] - 1; if (e.code === 'KeyQ') me.in.slot = me.slot === 2 ? 0 : 2; if (e.code === 'KeyG' && me.inv[3].ammo > 0 && me.slot !== 3) { me.in.slot = 3; quickBack = .34; } if (e.code === 'KeyF') view.insp = 1.6; if (e.code === 'Escape' || e.code === 'KeyP') pause(); }
   else if (e.code === 'Escape') { const o = [...document.querySelectorAll('#sett,#keys')].find(p => !p.classList.contains('hide')); if (o) o.classList.add('hide'); else if (state === 'pause') resume(); }
 });
 addEventListener('keyup', e => { key[e.code] = 0; }); addEventListener('blur', () => { for (const k in key) key[k] = 0; mb = 0; }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 // touch controls
-const TB = { fire: ['うつ', 'right:28px;bottom:120px;width:88px;height:88px'], ads: ['のぞく', 'right:128px;bottom:150px'], jump: ['ジャンプ', 'right:30px;bottom:40px;width:72px;height:72px'], slide: ['すべる', 'right:116px;bottom:54px'], reload: ['装填', 'right:196px;bottom:84px;width:54px;height:54px'], pause: ['停止', 'left:14px;top:12px;width:50px;height:50px'] }, tst = { f: 0, s: 0 };
-for (const k in TB) { const b = document.createElement('div'); b.className = 'tb' + (k === 'reload' ? ' rl' : ''); b.textContent = TB[k][0]; b.style.cssText = TB[k][1]; $('#touch').append(b); let lx, ly; b.addEventListener('pointerdown', e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); if (k === 'pause') return pause(); if (k === 'ads' && me.w.type !== 'melee') tst.ads = !tst.ads; else tst[k] = 1; b.classList.toggle('down', !!tst[k]); lx = e.clientX; ly = e.clientY; }); b.addEventListener('pointermove', e => { if (k === 'fire' && tst.fire) { mx += (e.clientX - lx) * 2.2; my += (e.clientY - ly) * 2.2; lx = e.clientX; ly = e.clientY; } }); const up = () => { if (k !== 'ads' || me?.w.type === 'melee') { tst[k] = 0; b.classList.remove('down'); } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
-{ const T = $('#touch'), S = $('#stick'), pts = new Map(); T.addEventListener('pointerdown', e => { T.setPointerCapture(e.pointerId); const l = e.clientX < innerWidth * .42; if (l) { S.style.left = clamp(e.clientX - 62, 0, 999) + 'px'; S.style.bottom = clamp(innerHeight - e.clientY - 62, 0, 999) + 'px'; } pts.set(e.pointerId, { l, x: e.clientX, y: e.clientY }); });
+const TB = { fire: ['うつ', 'right:28px;bottom:120px;width:88px;height:88px'], ads: ['のぞく', 'right:128px;bottom:150px'], jump: ['ジャンプ', 'right:30px;bottom:40px;width:72px;height:72px'], slide: ['すべる', 'right:116px;bottom:54px'], reload: ['装填', 'right:196px;bottom:84px;width:54px;height:54px'], swap: ['武器⇄', 'right:196px;bottom:150px;width:54px;height:54px;font-size:12px'], pause: ['停止', 'left:14px;top:12px;width:50px;height:50px'] }, tst = { f: 0, s: 0 };
+for (const k in TB) { const b = document.createElement('div'); b.className = 'tb' + (k === 'reload' ? ' rl' : ''); b.textContent = TB[k][0]; b.style.cssText = TB[k][1]; $('#touch').append(b); let lx, ly; b.addEventListener('pointerdown', e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); if (k === 'pause') return pause(); if (k === 'swap') { nextSlot(1); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120); return; } if (k === 'ads' && me.w.type !== 'melee') tst.ads = !tst.ads; else tst[k] = 1; b.classList.toggle('down', !!tst[k]); lx = e.clientX; ly = e.clientY; }); b.addEventListener('pointermove', e => { if (k === 'fire' && tst.fire) { mx += (e.clientX - lx) * 2.2; my += (e.clientY - ly) * 2.2; lx = e.clientX; ly = e.clientY; } }); const up = () => { if (k !== 'ads' || me?.w.type === 'melee') { tst[k] = 0; b.classList.remove('down'); } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
+/* 武器を順番に切り替える（弾のない投げ物はとばす） */
+function nextSlot(d) { if (state !== 'play' || !me) return; let n = me.slot; for (let k = 0; k < 4; k++) { n = (n + d + 4) % 4; if (!(n === 3 && me.inv[3].ammo <= 0)) break; } me.in.slot = n; }
+/* スマホ：画面全体を覆う操作用の層が、武器の枠（#slots）へのタップを横取りしていた → 指の下に武器の枠があれば、そちらを押したことにする */
+{ const T = $('#touch'), S = $('#stick'), pts = new Map(); T.addEventListener('pointerdown', e => { const sl = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('sl')); if (sl && state === 'play' && me) { const i = [...sl.parentNode.children].indexOf(sl); if (i >= 0 && !(i === 3 && me.inv[3].ammo <= 0)) me.in.slot = i; return; } T.setPointerCapture(e.pointerId); const l = e.clientX < innerWidth * .42; if (l) { S.style.left = clamp(e.clientX - 62, 0, 999) + 'px'; S.style.bottom = clamp(innerHeight - e.clientY - 62, 0, 999) + 'px'; } pts.set(e.pointerId, { l, x: e.clientX, y: e.clientY }); });
   T.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; if (p.l) { const dx = clamp((e.clientX - p.x) / 48, -1, 1), dy = clamp((e.clientY - p.y) / 48, -1, 1); tst.s = dx; tst.f = -dy; S.firstChild.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; } else { mx += (e.clientX - p.x) * 2.2; my += (e.clientY - p.y) * 2.2; p.x = e.clientX; p.y = e.clientY; } });
   const up = e => { const p = pts.get(e.pointerId); if (p?.l) { tst.f = tst.s = 0; S.firstChild.style.transform = ''; } pts.delete(e.pointerId); }; T.addEventListener('pointerup', up); T.addEventListener('pointercancel', up); }
 addEventListener('touchstart', () => { if (!touch) { touch = true; document.body.classList.add('touch'); } }, { passive: true });
@@ -312,7 +329,17 @@ try {
   renderer.setPixelRatio(1); const [wp, fg, fa, ...tx] = await Promise.all([glb('weapons'), glb('fighter'), glb('fparm'), ...['panel', 'plaster', 'plank', 'stone', 'grass', 'window'].map(n => tex(`tile_${n}.webp`))]);
   ['panel', 'plaster', 'plank', 'stone', 'grass', 'window'].forEach((n, i) => { const t = tx[i]; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; tiles[n] = t; });
   for (const o of [...wp.children]) guns[o.name] = o; fighter = fg.getObjectByName('fighter') || fg; arm = fa.getObjectByName('fparm') || fa; fx = new FX(scene); setVol(cfg.sfx, cfg.mus);
+  /* ロビー（B1F）から来た時：?auto= で、すぐに始める（bot / team / range / random / make / join） */
+  const AUTO = QS.get('auto'), qm = QS.get('map');
+  if (qm && MAPS[qm]) cfg.map = qm; else if (qm === 'random') cfg.map = Object.keys(MAPS)[Math.random() * Object.keys(MAPS).length | 0];
+  if (QS.get('lv') != null) cfg.diff = Math.max(0, Math.min(3, +QS.get('lv') | 0));
+  const mi = id => MODES.findIndex(x => x.id === id);
+  if (AUTO === 'bot') cfg.mode = mi('duel'); else if (AUTO === 'team') cfg.mode = mi('team'); else if (AUTO === 'range') cfg.mode = mi('range'); else if (AUTO === 'random' || AUTO === 'make' || AUTO === 'join') cfg.mode = mi('online');
   await loadMap(cfg.map); settings(); quality(); show('menu'); menu(); stage(); $('#load').remove();
+  if (AUTO === 'bot' || AUTO === 'team' || AUTO === 'range') setTimeout(start, 300);
+  else if (AUTO === 'random') setTimeout(findMatch, 300);
+  else if (AUTO === 'make') setTimeout(() => makeRoom(QS.get('pub') !== '0'), 300);
+  else if (AUTO === 'join') setTimeout(() => joinRoom(QS.get('code')), 300);
   window.__g = { get me() { return me; }, get sim() { return sim; }, get match() { return match; }, get state() { return state; }, get env() { return env; }, get view() { return view; }, frame, cfg, start, renderer, key, camera, pause, set mb(v) { mb = v; }, loadMap, toMenu, scene };
   renderer.setAnimationLoop(loop);
 } catch (e) { console.error(e); $('#load span').textContent = '読み込みに失敗しました。ページを開き直してください。（' + e.message + '）'; }

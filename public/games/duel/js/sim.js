@@ -55,14 +55,17 @@ export class Sim {
     if (!frozen && a.buf > 0 && a.coy > 0) { v.y = JUMP; a.buf = 0; a.coy = 0; a.grounded = false; if (a.sliding) { a.sliding = false; a.slideCd = .35; } play('jump', a.isPlayer ? null : a.pos); }
     a.h += ((a.sliding ? 1.12 : 1.78) - a.h) * (1 - Math.exp(-16 * dt));
     v.y -= GRAV * dt; const top = a.sliding ? 1.05 : 1.78;
+    /* 横の当たり判定は、すべっている時も立った高さ（1.78）で見る。
+       低い高さで見ると、階段の裏や低い屋根の下にすべり込んで体がめり込み、立ち上がれなくなる */
+    const topW = 1.78;
     for (const ax of ['x', 'z']) {
       const d = v[ax] * dt; if (!d) continue; const n = { x: a.pos.x, z: a.pos.z }; n[ax] += d;
-      const b = w.hit(n.x, a.pos.y + .02, a.pos.y + top, n.z, R);
+      const b = w.hit(n.x, a.pos.y + .02, a.pos.y + topW, n.z, R);
       if (!b) { a.pos[ax] = n[ax]; continue; }
       // climb: a wide body can overlap two steps at once, so keep raising until it is clear
       let y = b[4], c = b, ok = b[6] && (a.grounded || v.y < 2);
-      for (let k = 0; ok && k < 4; k++) { if (y - a.pos.y > .56) { ok = false; break; } c = w.hit(n.x, y + .015, y + top, n.z, R); if (!c) break; if (c[4] <= y || !c[6]) ok = false; y = c[4]; }
-      if (ok && !c) { a.stepOff -= y - a.pos.y; a.pos.y = y + .001; a.pos[ax] = n[ax]; if (v.y < 0) v.y = 0; a.grounded = true; }
+      for (let k = 0; ok && k < 4; k++) { if (y - a.pos.y > .56) { ok = false; break; } c = w.hit(n.x, y + .015, y + topW, n.z, R); if (!c) break; if (c[4] <= y || !c[6]) ok = false; y = c[4]; }
+      if (ok && !c) { a.stepOff -= y - a.pos.y; a.pos.y = y + .001; a.pos[ax] = n[ax]; if (v.y < 0) v.y = 0; a.grounded = true; if (a.sliding && !w.hit(a.pos.x, a.pos.y + 1, a.pos.y + 1.78, a.pos.z, R - .02)) { a.sliding = false; a.slideCd = .35; } }   /* 段を上ったら、すべりは終わり（足が次の段にめり込むので） */
       else v[ax] = 0;
     }
     const was = a.grounded, vy = v.y, ny = a.pos.y + v.y * dt, b = w.hit(a.pos.x, ny, ny + top, a.pos.z, R - .01);
@@ -71,7 +74,7 @@ export class Sim {
       v.y = 0;
     } else {
       a.pos.y = ny; a.grounded = false;
-      if (was && v.y <= 0) { const g = w.hit(a.pos.x, a.pos.y - .42, a.pos.y, a.pos.z, R - .01); if (g) { a.stepOff += a.pos.y - g[4]; a.pos.y = g[4] + .0005; a.grounded = true; v.y = 0; } } // stick to stairs going down
+      if (was && v.y <= 0) { const g = w.hit(a.pos.x, a.pos.y - .42, a.pos.y, a.pos.z, R - .01); if (g) { a.stepOff += a.pos.y - g[4]; a.pos.y = g[4] + .0005; a.grounded = true; v.y = 0; if (a.sliding && was && !w.hit(a.pos.x, a.pos.y + 1, a.pos.y + 1.78, a.pos.z, R - .02)) { a.sliding = false; a.slideCd = .35; } } } // stick to stairs going down（下りの段でも すべりは終わり）
     }
     a.stepOff *= Math.exp(-15 * dt); if (a.pos.y < -20) a.pos.set(0, 5, 0);
     if (a.grounded && !a.sliding && hs > 2) { a.stepT += hs * dt; if (a.stepT > 2.5) { a.stepT = 0; play('step', a.isPlayer ? null : a.pos, a.isPlayer ? .6 : 1.6); } }
