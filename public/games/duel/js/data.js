@@ -39,6 +39,7 @@ export const MAPS = {
   mall: { name: 'ショッピングモール', top: '#cfe0f4', mid: '#eef2f6', low: '#d8d4cc', glow: '#ffffff', fog: ['#e8ecf0', 60, 300] },
   factory: { name: '廃工場', wide: true, top: '#4a6a9a', mid: '#f2b07a', low: '#7a6a60', glow: '#ffe2b8', fog: ['#d8b496', 70, 320] },
   town: { name: '住宅街', wide: true, top: '#5a9ae8', mid: '#d8ecfa', low: '#9ab88a', glow: '#fff8e8', fog: ['#d8e8f2', 70, 340] },
+  yunagi: { name: 'ゆうなぎモール', wide: true, top: '#3a7ac8', mid: '#bcdcec', low: '#8a8478', glow: '#fff4e2', fog: ['#c8dce6', 90, 420] },
 };
 /* ボットの強さ（ゆるい順）。react：見つけてから撃つまで（秒）、err：ねらいのずれ（度）、settle：ねらいが落ち着くまで、turn：振り向く速さ、
    head：頭をねらう割合、strafe：左右に動く・跳ぶ・すべる多さ、dmg：与えるダメージの倍率、burst：連射する長さと休み、smart：先読み（隠れた所をねらって待つ・弾を残して持ち替え） */

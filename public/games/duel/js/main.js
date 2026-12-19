@@ -1,5 +1,6 @@
 import * as THREE from '../lib/three.module.js';
 import { GLTFLoader } from '../lib/GLTFLoader.js';
+import { MeshoptDecoder } from '../lib/meshopt_decoder.module.js';
 import { W, HP, SLOTS, bySlot, DEFAULT_LOADOUT, MAPS, DIFF, MODES, SKINS, BOT_NAMES } from './data.js';
 import { World } from './world.js';
 import { FX } from './fx.js';
@@ -35,7 +36,7 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize);
 
 // ---------- assets
-const gl = new GLTFLoader(), tl = new THREE.TextureLoader(); let done = 0; const total = 11;
+const gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tl = new THREE.TextureLoader(); let done = 0; const total = 11;
 const tick = () => $('#load')?.style.setProperty('--p', Math.min(100, ++done / total * 100) + '%');
 const tex = async (u, srgb = true) => { const t = await tl.loadAsync('assets/' + u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; tick(); return t; };
 // Models ship as standard embedded glTF (JSON). Packing them into GLB in memory avoids fetching a data: URI, which the page's security policy may block.
@@ -55,12 +56,18 @@ const SKY = { uniforms: { t: { value: new THREE.Color() }, m: { value: new THREE
   fragmentShader: 'uniform vec3 t,m,l,g,s;varying vec3 d;void main(){vec3 n=normalize(d);float h=n.y;vec3 c=h>0.?mix(m,t,pow(smoothstep(0.,.75,h),.6)):mix(m,l,smoothstep(0.,-.35,h));float k=max(dot(n,normalize(s)),0.);c+=g*(pow(k,8.)*.28+pow(k,60.)*.5+smoothstep(.9985,.9992,k)*2.);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' };
 async function loadMap(id) {
   if (!cache[id]) {
-    const d = await (await fetch(`assets/${id}.json`)).json(), [g, lm] = await Promise.all([glb(`map_${id}`), tex(`${id}_light.webp`)]); lm.flipY = false; lm.channel = 1; lm.anisotropy = 4;
+    const d = await (await fetch(`assets/${id}.json`)).json(), [g, lm] = d.custom ? [await glb(d.custom), null] : await Promise.all([glb(`map_${id}`), tex(`${id}_light.webp`)]); if (lm) { lm.flipY = false; lm.channel = 1; lm.anisotropy = 4; }
     const th = MAPS[id], root = new THREE.Group(), sky = new THREE.ShaderMaterial({ ...SKY, uniforms: THREE.UniformsUtils.clone(SKY.uniforms) }); const u = sky.uniforms; u.t.value.set(th.top); u.m.value.set(th.mid); u.l.value.set(th.low); u.g.value.set(th.glow); u.s.value.set(...d.sun.dir);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), sky); dome.renderOrder = -1; root.add(dome, g);
     const ms = new Map(), TX = { floor: 'panel', stone: 'stone', wall: 'plaster', wood: 'plank', metal: 'plaster', grass: 'grass', roof: 'plank', teamA: 'plaster', teamB: 'plaster', trim: 'plaster', bg_tower: 'window', bg_tower2: 'window', brick: 'brick', conc: 'conc', metalp: 'metalp', tiles: 'tiles', asph: 'asph', rock: 'rock', dirt: 'dirt', hex: 'hex' };
     const txOf = n => TX[n] || TX[n.replace(/\d+$/, '')];   /* brick2 なども brick の模様（色だけちがう） */
-    g.traverse(o => {
+    /* 持ちこみのモデル（ゆうなぎモール など）：モデルの材質をそのまま使う。ガラスは半透明、葉は切り抜き、光る物は影を落とさない */
+    if (d.custom) g.traverse(o => {
+      if (!o.isMesh) return; const m = o.material, n = m.name || '', far = /^far_/.test(o.name);
+      if (!ms.has(m)) { ms.set(m, 1); if (o.geometry.attributes.color) m.vertexColors = true; if (n === 'glass') { m.transparent = true; m.opacity = .28; m.depthWrite = false; } if (n === 'decal') { m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; } if (/leaf|blade/.test(n)) { m.alphaTest = .5; m.transparent = false; } for (const t of [m.map, m.normalMap]) if (t) t.anisotropy = 4; }
+      o.castShadow = !far && !/glass|neon|glow|lamp|decal|sign|leaf|blade|wire|^ad$/.test(n); o.receiveShadow = !far && n !== 'glass'; o.matrixAutoUpdate = false; o.updateMatrix();
+    });
+    else g.traverse(o => {
       if (!o.isMesh) return; const bg = /^bg/.test(o.name) || /^bg/.test(o.material.name) || o.parent?.name === 'bg', n = o.material.name; let m = ms.get(n);
       if (!m) {
         const glow = /^neon/.test(n), map = txOf(n) && !(bg && id !== 'rooftop' && id !== 'alley' && txOf(n) === 'window') && !(bg && (id === 'yard' || id === 'temple')) ? tiles[txOf(n)] : null;
@@ -73,6 +80,7 @@ async function loadMap(id) {
     const sun = new THREE.DirectionalLight(d.sun.color, d.sun.power); const sd = V(...d.sun.dir).normalize(); sun.position.copy(sd).multiplyScalar(60); sun.castShadow = true; sun.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048); const c = sun.shadow.camera, hx = d.half[0] + 6, hz = d.half[1] + 9; c.left = -hx; c.right = hx; c.top = hz; c.bottom = -hz; c.near = 10; c.far = 140; sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; root.add(sun);
     const es = sky.clone(); es.uniforms.m.value.lerp(new THREE.Color('#e8ecff'), .45); es.uniforms.t.value.lerp(new THREE.Color('#e8ecff'), .25); const ps = new THREE.Scene(), pd = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), es); ps.add(pd); const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: g.getObjectByName('arena') ? '#8f8a90' : '#999' })); floor.position.y = -6; ps.add(floor);
     const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; const pm = new THREE.PMREMGenerator(renderer), et = pm.fromScene(ps, .03).texture; renderer.toneMapping = tm;
+    if (d.custom) { root.add(new THREE.HemisphereLight('#f4f6ff', '#7a7064', d.hemi || 1.4)); g.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial) { o.material.envMap = et; o.material.envMapIntensity = .7; } }); }
     cache[id] = { id, root, sun, env: et, world: new World(d), d, fog: new THREE.Fog(...th.fog) };
   }
   if (env) scene.remove(env.root); env = cache[id]; scene.add(env.root); scene.fog = env.fog; env.sun.castShadow = cfg.q > 0; return env;
@@ -109,7 +117,7 @@ function menu() {
   fill('#skins', SKINS.map((s, i) => { const lock = cfg.wins < s.need, b = opt('skin' + (lock ? ' lock' : ''), '', cfg.skin === i, () => { if (lock) return; cfg.skin = i; save(); menu(); stage(); }); b.style.cssText = `--a:${s.Body};--b:${s.Accent};--c:${s.Glow}`; b.dataset.n = s.need + '勝'; b.title = b.ariaLabel = s.name + (lock ? `（${s.need}勝で解放）` : ''); return b; }));
   $('#wins').textContent = `通算 ${cfg.wins}勝`; loadouts();
 }
-const STAGE = { rooftop: [-14.5, 0, 8.6, -2.35], harbor: [-10.7, 0, 7.7, 1.94], shrine: [-9.4, 0, 1.4, -1.75], alley: [-8.6, 0, 1.2, -1.6], yard: [-12, 0, -2.6, 1.36], temple: [-13.6, 0, -5.1, 1.22], subway: [-13.5, 0, -8.2, 1.75], forest: [-12.5, 0, -6.2, 1.15], moon: [-11.5, 0, 3.2, 1.75], mall: [-11, 0, -3.4, 1.5], factory: [-22.5, 0, -1.2, 1.45], town: [-23, 0, -.6, 1.5] };
+const STAGE = { rooftop: [-14.5, 0, 8.6, -2.35], harbor: [-10.7, 0, 7.7, 1.94], shrine: [-9.4, 0, 1.4, -1.75], alley: [-8.6, 0, 1.2, -1.6], yard: [-12, 0, -2.6, 1.36], temple: [-13.6, 0, -5.1, 1.22], subway: [-13.5, 0, -8.2, 1.75], forest: [-12.5, 0, -6.2, 1.15], moon: [-11.5, 0, 3.2, 1.75], mall: [-11, 0, -3.4, 1.5], factory: [-22.5, 0, -1.2, 1.45], town: [-23, 0, -.6, 1.5], yunagi: [-36, 0, -1.5, 1.5] };
 function stage() { // live hero shot behind the menu
   clearActors(); fx.clear(); const [x, y, z, yaw] = STAGE[env.id]; const r = new Rig(fighter, guns, env.env, TEAMC[0], 0, SKINS[cfg.skin]); scene.add(r.root);
   menuRig = { r, show: cfg.load[tab], a: { pos: V(x, y, z), vel: V(), yaw: yaw + Math.PI, pitch: 0, grounded: true, reloadT: 0, flash: 0, w: W[cfg.load[tab]] }, yaw, t: 0 }; rigs = [r];
