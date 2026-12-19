@@ -11,7 +11,7 @@ export function paint(root, colors, env, k = 1) {    // give a clone its own mat
   });
   return root;
 }
-const HOLD = { ar: [.1, -.04, -.3], smg: [.1, -.04, -.3], shotgun: [.1, -.04, -.27], sniper: [.1, -.04, -.3], rocket: [.2, .08, -.26], pistol: [.08, .05, -.4], revolver: [.08, .05, -.4], katana: [.2, -.1, -.34], hammer: [.2, -.16, -.32], grenade: [.22, .02, -.3], medkit: [.1, -.1, -.36], smoke: [.22, .02, -.3] };
+const HOLD = { lmg: [.1, -.04, -.3], dmr: [.1, -.04, -.3], deagle: [.08, .05, -.4], mpistol: [.08, .05, -.4], axe: [.2, -.14, -.33], stim: [.1, -.06, -.36], ar: [.1, -.04, -.3], smg: [.1, -.04, -.3], shotgun: [.1, -.04, -.27], sniper: [.1, -.04, -.3], rocket: [.2, .08, -.26], pistol: [.08, .05, -.4], revolver: [.08, .05, -.4], katana: [.2, -.1, -.34], hammer: [.2, -.16, -.32], grenade: [.22, .02, -.3], medkit: [.1, -.1, -.36], smoke: [.22, .02, -.3] };
 
 export class Rig {
   constructor(src, guns, env, color, hat, skin) {
@@ -23,7 +23,7 @@ export class Rig {
   }
   setGun(id) {
     if (this.cur === id) return; if (this.cur) this.guns[this.cur].visible = false; this.cur = id;
-    if (!this.guns[id]) { const g = this.guns[id] = paint(this.src[id].clone(true), this.skin, this.env); this.gun.add(g); g.position.set(...HOLD[id]); if (id === 'katana' || id === 'hammer') g.rotation.set(-.6, 0, -.15); }
+    if (!this.guns[id]) { const g = this.guns[id] = paint(this.src[id].clone(true), this.skin, this.env); this.gun.add(g); g.position.set(...HOLD[id]); if (id === 'katana' || id === 'hammer' || id === 'axe') g.rotation.set(-.6, 0, -.15); }
     this.guns[id].visible = true;
   }
   socket(name, out) { const s = this.guns[this.cur]?.getObjectByName(this.cur + '_' + name); return s ? s.getWorldPosition(out) : this.gun.getWorldPosition(out); }

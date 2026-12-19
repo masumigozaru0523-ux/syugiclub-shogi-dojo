@@ -81,10 +81,24 @@ const opt = (cls, html, on, f) => { const b = document.createElement('button'); 
 let tab = 0;
 function loadout(box) {
   const el = $(box); el.innerHTML = ''; const t = document.createElement('div'); t.className = 'tabs'; SLOTS.forEach((n, i) => t.append(opt('tab', `<img alt="" src="assets/icon_${cfg.load[i]}.webp">${n === 'ユーティリティ' ? '道具' : n}`, i === tab, () => { tab = i; loadouts(); })));
-  const g = document.createElement('div'); g.className = 'guns'; for (const w of bySlot(tab)) g.append(opt('gun', `<img alt="" src="assets/icon_${w.id}.webp"><span><b>${w.name}</b><small>${w.note}</small></span>`, cfg.load[tab] === w.id, () => { cfg.load[tab] = w.id; save(); loadouts(); }));
+  const g = document.createElement('div'); g.className = 'guns'; for (const w of bySlot(tab)) { const lock = !owns(w.id); g.append(opt('gun' + (lock ? ' lock' : ''), `<img alt="" src="assets/icon_${w.id}.webp"><span><b>${w.name}</b><small>${w.note}</small></span>${lock ? `<em class="price">🪙 ${w.price.toLocaleString()}</em>` : w.price ? '<em class="price own">購入ずみ</em>' : ''}`, cfg.load[tab] === w.id, () => { if (lock) return buy(w); cfg.load[tab] = w.id; save(); loadouts(); })); }
   const s = document.createElement('div'); s.className = 'stats'; s.innerHTML = ['威力', '連射', '射程'].map((n, i) => `<div>${n}<i style="--v:${W[cfg.load[tab]].stat[i]}%"></i></div>`).join(''); el.append(t, g, s);
 }
 function loadouts() { loadout('#lo1'); loadout('#lo2'); if (menuRig) menuRig.show = cfg.load[tab]; }
+/* ===== ショップ：price のある武器はタワーのコインで買う（買った物はタワーが覚えておく）。タワーの外で開いた時は全部使える ===== */
+const SHOP = { owned: new Set(), coins: null };
+const owns = id => !W[id].price || !TOWER || SHOP.owned.has(id);
+function buy(w) {
+  if (SHOP.coins != null && SHOP.coins < w.price) { msgBox(`コインが足りません（${w.name}：🪙 ${w.price.toLocaleString()}、持っているのは ${SHOP.coins.toLocaleString()}）`); return; }
+  if (!confirm(`${w.name} を 🪙 ${w.price.toLocaleString()} コインで買いますか？`)) return;
+  try { window.parent.postMessage({ type: 'duel_buy', id: w.id }, location.origin); } catch { }
+}
+function msgBox(t) { $('#mm').classList.remove('hide'); $('#mm h3').textContent = 'ショップ'; $('#mmp').textContent = t; }
+addEventListener('message', e => {
+  if (e.source !== window.parent || !e.data) return; const d = e.data;
+  if (d.type === 'duel_owned') { SHOP.owned = new Set((d.list || []).filter(id => W[id])); SHOP.coins = typeof d.coins === 'number' ? d.coins : SHOP.coins; cfg.load = cfg.load.map((id, i) => owns(id) ? id : DEFAULT_LOADOUT[i]); if (d.bought && W[d.bought]) { const w = W[d.bought]; cfg.load[w.slot] = w.id; play('big'); msgBox(`${w.name} を買いました！ 装備しました（のこり 🪙 ${SHOP.coins.toLocaleString()}）`); } if (d.err) msgBox(d.err); save(); if (state === 'menu') loadouts(); }
+});
+if (TOWER) try { window.parent.postMessage({ type: 'duel_owned_req' }, location.origin); } catch { }
 function menu() {
   const fill = (id, list) => { const e = $(id); e.innerHTML = ''; e.append(...list); };
   fill('#modes', MODES.map((m, i) => [m, i]).filter(([m]) => m.id !== 'online' || NET.can).map(([m, i]) => opt('opt', `${m.name}<small>${m.note}</small>`, cfg.mode === i, () => { cfg.mode = i; save(); menu(); })));
@@ -137,7 +151,7 @@ async function start() {
   $('#nb').textContent = online ? NET.opp : match.range ? '射撃練習' : M.team > 1 ? '相手チーム' : sim.actors.find(a => a.team).name; $('#na').textContent = M.team > 1 ? '味方チーム' : MYNAME; $('#feed').innerHTML = ''; $('#kb').style.opacity = 0; buildSlots();
   $('#hint').innerHTML = '<b>WASD</b>移動<b>Space</b>ジャンプ<b>Shift</b>スライディング<b>右クリック</b>のぞく・必殺技<b>R</b>リロード<b>1-4</b>武器'; $('#hint').classList.toggle('hide', cfg.wins > 2 && !match.range); if (online) { match.phase = 'wait'; match.hiT = 0; spawnAll(); hudScore(); msg('まもなく開始', NET.opp + ' と対戦', '#fff', 2500); } else nextRound();
 }
-function botLoad() { const pr = cfg.diff ? ['ar', 'ar', 'smg', 'shotgun', 'sniper', 'rocket'] : ['ar', 'smg', 'shotgun']; return [pick(pr), pick(['pistol', 'revolver']), pick(['katana', 'hammer']), pick(['grenade', 'medkit', 'smoke'])]; }
+function botLoad() { const hi = cfg.diff >= 2, pr = cfg.diff ? ['ar', 'ar', 'smg', 'shotgun', 'sniper', 'rocket'].concat(hi ? ['lmg', 'dmr', 'ar'] : []) : ['ar', 'smg', 'shotgun']; return [pick(pr), pick(hi ? ['pistol', 'revolver', 'deagle', 'mpistol'] : ['pistol', 'revolver']), pick(hi ? ['katana', 'hammer', 'axe'] : ['katana', 'hammer']), pick(hi ? ['grenade', 'medkit', 'smoke', 'stim'] : ['grenade', 'medkit', 'smoke'])]; }
 function spawnAll() {
   const c = { 0: 0, 1: 0 }, flip = !match.range && match.round % 2 === 0;
   for (const a of sim.actors) { a.load = a.isPlayer ? cfg.load.slice() : match.round > 1 && Math.random() < .5 ? botLoad() : a.load; if (a.dummy) { respawnDummy(a); continue; } if (a === R) rbuf.length = 0; const side = (a.team ^ flip ^ (match.online && NET.guest ? 1 : 0)) ? 'spawnB' : 'spawnA', p = env.d[side][c[a.team]++]; a.spawn(V(...p), p[0] < 0 ? -Math.PI / 2 : Math.PI / 2); a.bot?.reset(); a.rig.root.visible = !a.isPlayer; }
@@ -326,9 +340,9 @@ $('#go').onclick = $('#again').onclick = start; $('#mmx').onclick = () => { NET.
 
 // ---------- boot
 try {
-  renderer.setPixelRatio(1); const [wp, fg, fa, ...tx] = await Promise.all([glb('weapons'), glb('fighter'), glb('fparm'), ...['panel', 'plaster', 'plank', 'stone', 'grass', 'window'].map(n => tex(`tile_${n}.webp`))]);
+  renderer.setPixelRatio(1); const [wp, wp2, fg, fa, ...tx] = await Promise.all([glb('weapons'), glb('weapons2').catch(() => null), glb('fighter'), glb('fparm'), ...['panel', 'plaster', 'plank', 'stone', 'grass', 'window'].map(n => tex(`tile_${n}.webp`))]);
   ['panel', 'plaster', 'plank', 'stone', 'grass', 'window'].forEach((n, i) => { const t = tx[i]; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; tiles[n] = t; });
-  for (const o of [...wp.children]) guns[o.name] = o; fighter = fg.getObjectByName('fighter') || fg; arm = fa.getObjectByName('fparm') || fa; fx = new FX(scene); setVol(cfg.sfx, cfg.mus);
+  for (const o of [...wp.children]) guns[o.name] = o; if (wp2) for (const o of [...wp2.children]) guns[o.name] = o; fighter = fg.getObjectByName('fighter') || fg; arm = fa.getObjectByName('fparm') || fa; fx = new FX(scene); setVol(cfg.sfx, cfg.mus);
   /* ロビー（B1F）から来た時：?auto= で、すぐに始める（bot / team / range / random / make / join） */
   const AUTO = QS.get('auto'), qm = QS.get('map');
   if (qm && MAPS[qm]) cfg.map = qm; else if (qm === 'random') cfg.map = Object.keys(MAPS)[Math.random() * Object.keys(MAPS).length | 0];

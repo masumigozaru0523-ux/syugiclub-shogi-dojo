@@ -21,16 +21,16 @@ export class View {
   muzzle(cam, a) { this.set(a.w.id); this.cam.updateMatrixWorld(true); const p = this.mu.getWorldPosition(V()); return cam.localToWorld(p); }
   update(a, dt, mx, my) {
     this.set(a.w.id); const w = a.w, id = w.id, k = ease(a.ads), mel = w.type === 'melee', sp = Math.hypot(a.vel.x, a.vel.z);
-    this.eq = Math.max(0, this.eq - dt * 4.2); this.kick *= Math.exp(-13 * dt); this.sw = Math.max(0, this.sw - dt * (id === 'hammer' ? 2 : 3.4)); this.land *= Math.exp(-9 * dt); this.insp = Math.max(0, this.insp - dt);
+    this.eq = Math.max(0, this.eq - dt * 4.2); this.kick *= Math.exp(-13 * dt); this.sw = Math.max(0, this.sw - dt * (id === 'hammer' || id === 'axe' ? 2.4 : 3.4)); this.land *= Math.exp(-9 * dt); this.insp = Math.max(0, this.insp - dt);
     this.sway.lerp(V(clamp(-mx * .0016, -.05, .05), clamp(my * .0016, -.05, .05), 0), 1 - Math.exp(-10 * dt)); const move = a.grounded && !a.sliding ? clamp(sp / 7, 0, 1) : 0; this.bob += dt * (3 + sp * 1.35);
     const hip = HIP[id] || [.17, -.185, -.5], q = 1 - k * .88, r = this.root; this.sl = (this.sl || 0) + ((a.sliding ? 1 : 0) - (this.sl || 0)) * (1 - Math.exp(-12 * dt));
     r.position.set(hip[0] + (-this.si.x - hip[0]) * k, hip[1] + (-this.si.y - hip[1]) * k, hip[2] + ((ADSZ[id] ?? -.44) - hip[2]) * k);
     r.position.x += (Math.sin(this.bob) * .012 * move + this.sway.x) * q; r.position.y += (-Math.abs(Math.cos(this.bob)) * .012 * move + Math.sin(this.bob * .3) * .002 + this.sway.y - this.land * .06 + clamp(a.vel.y * -.003, -.03, .03)) * q - this.eq * .34;
     const ks = w.kick ? clamp(w.kick[0] / 2.4, .4, 1.7) : 1; r.position.z += this.kick * .075 * ks * (1 - k * .35);
     r.rotation.set(this.kick * .13 * ks * (1 - k * .75) + this.sway.y * 1.4 * q - this.eq * .9, this.sway.x * 2.2 * q, (this.sl * .38 + Math.sin(this.bob) * .018 * move - this.sway.x * 2) * q);
-    if (id === 'katana') r.rotation.x -= .62, r.rotation.z += .3; if (id === 'hammer') r.rotation.x -= .5, r.rotation.z += .22;
+    if (id === 'katana') r.rotation.x -= .62, r.rotation.z += .3; if (id === 'hammer' || id === 'axe') r.rotation.x -= .5, r.rotation.z += .22;
     if (this.sw > 0 && !w.kick) { const t = 1 - this.sw, u = t < .16 ? -ease(t / .16) * .35 : -.35 + 1.5 * ease(Math.min(1, (t - .16) / .3)), bk = t > .5 ? 1 - ease((t - .5) / .5) : 1, s = this.swS;
-      if (mel) { const u2 = u * bk; if (id === 'hammer') { r.rotation.x -= u2 * 1.5; r.position.y += u2 * .05; r.position.x -= u2 * .16; r.position.z -= u2 * .12; } else { r.rotation.z += s * u2 * 1.75; r.rotation.x -= Math.abs(u2) * .75; r.rotation.y += s * u2 * .7; r.position.x -= s * u2 * .3 - (s > 0 ? 0 : -.1); r.position.z -= Math.abs(u2) * .13; } }
+      if (mel) { const u2 = u * bk; if (id === 'hammer' || id === 'axe') { r.rotation.x -= u2 * 1.5; r.position.y += u2 * .05; r.position.x -= u2 * .16; r.position.z -= u2 * .12; } else { r.rotation.z += s * u2 * 1.75; r.rotation.x -= Math.abs(u2) * .75; r.rotation.y += s * u2 * .7; r.position.x -= s * u2 * .3 - (s > 0 ? 0 : -.1); r.position.z -= Math.abs(u2) * .13; } }
       else { r.position.z -= Math.sin(t * Math.PI) * .22; r.position.y += Math.sin(t * Math.PI) * .09; } }
     if (this.insp > 0) { const t = Math.sin((1 - this.insp / 1.6) * Math.PI); r.rotation.y += t * 1.1; r.rotation.z -= t * .6; r.position.x -= t * .06; r.position.z -= t * .05; }
     let off = V(); const m = this.mag;

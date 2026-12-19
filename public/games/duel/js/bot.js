@@ -2,7 +2,7 @@
 import * as THREE from '../lib/three.module.js';
 import { SLOTS } from './data.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a);
-const IDEAL = { ar: 13, smg: 7, shotgun: 4.5, sniper: 22, rocket: 11, pistol: 10, revolver: 13, katana: 1.8, hammer: 1.9 };
+const IDEAL = { lmg: 14, dmr: 20, deagle: 12, mpistol: 7, axe: 1.8, ar: 13, smg: 7, shotgun: 4.5, sniper: 22, rocket: 11, pistol: 10, revolver: 13, katana: 1.8, hammer: 1.9 };
 
 export class Bot {
   constructor(a, sim, df) { this.a = a; this.sim = sim; this.df = df; a.bot = this; this.reset(); }
@@ -43,7 +43,7 @@ export class Bot {
     // ---- weapon choice
     if ((this.tSlot -= dt) <= 0 && a.slot !== 3) {
       this.tSlot = .35; let s = 0;
-      if (prim.ammo <= 0 && this.see && L < 18 && sec.ammo > 0) s = 1; if (prim.d.id === 'sniper' && L < 7 && this.see && sec.ammo > 0) s = 1; if (prim.d.id === 'shotgun' && L > 17 && this.see && sec.ammo > 0) s = 1; if (a.slot === 1 && a.reloadT > 0 && L < 14) s = 1;
+      if (prim.ammo <= 0 && this.see && L < 18 && sec.ammo > 0) s = 1; if (prim.d.id === 'sniper' && L < 7 && this.see && sec.ammo > 0) s = 1; if (prim.d.id === 'shotgun' && L > 17 && this.see && sec.ammo > 0) s = 1; if (a.slot === 1 && a.reloadT > 0 && L < 14) s = 1; if ((df.smart || 0) > .5 && this.see && a.slot === 0 && prim.ammo <= 0 && sec.ammo > 0 && L < 20) s = 1;   /* 弾が切れたら、リロードより持ち替えが速い */
       if (L < 3.2 && this.see && (prim.ammo <= 3 || prim.d.id === 'sniper' || prim.d.id === 'rocket') && df.strafe > .4) s = 2; if (!this.see && this.lost > 1.5 && L > 14 && prim.ammo === prim.d.mag && df.strafe > .8) s = 2; // run with the blade out
       if (s !== a.slot && !(a.slot < 2 && a.reloadT > 0 && s === 0)) i.slot = s;
     }
@@ -77,13 +77,13 @@ export class Bot {
     let ty = a.yaw, tp = 0; const e = a.eye();
     if (this.see && t) {
       const k = clamp(1 - this.seeT / df.settle, 0, 1), sp = Math.hypot(t.vel.x, t.vel.z), er = df.err * (.55 + k * 1.1 + sp * .035 + (a.grounded ? 0 : .5)) * Math.PI / 180;
-      const p = this.headAim && a.w.type === 'gun' ? t.head() : t.chest(); if (a.w.type === 'rocket') { const ft = L / a.w.vel; p.copy(t.pos).addScaledVector(t.vel, t.grounded ? ft : 0).setY(t.pos.y + .25); }
+      const p = this.headAim && a.w.type === 'gun' ? t.head() : t.chest(); if (df.smart > .7 && a.w.type === 'gun') p.addScaledVector(t.vel, .04); if (a.w.type === 'rocket') { const ft = L / a.w.vel; p.copy(t.pos).addScaledVector(t.vel, t.grounded ? ft : 0).setY(t.pos.y + .25); }
       this.err.lerp(this.eg, 1 - Math.exp(-5 * dt)); if ((this.tErr -= dt) <= 0) { this.tErr = rnd(.25, .6); this.newErr(); }
       const d = p.sub(e), h = Math.hypot(d.x, d.z); ty = Math.atan2(-d.x, -d.z) + this.err.x * er; tp = Math.atan2(d.y, h) + this.err.y * er; this.er = er;
       if (a.slot === 3) tp += a.w.id === 'grenade' ? clamp(h * .012, 0, .3) : -.5;
     } else if (this.lookT > 0 && this.lookAt) { ty = Math.atan2(-(this.lookAt.x - e.x), -(this.lookAt.z - e.z)); }
     else if (a.slot === 3 && this.known) { const dx = this.known.x - e.x, dz = this.known.z - e.z; ty = Math.atan2(-dx, -dz); tp = clamp(Math.hypot(dx, dz) * .02, .1, .5); }
-    else if (want) { const q = this.known && this.lost < 1.6 ? this.known.clone().sub(a.pos) : want; ty = Math.atan2(-q.x, -q.z); tp = 0; }
+    else if (want) { const q = this.known && this.lost < 1.6 + 3 * (df.smart || 0) ? this.known.clone().sub(a.pos) : want; ty = Math.atan2(-q.x, -q.z); tp = df.smart ? clamp(Math.atan2((this.known ? this.known.y : a.pos.y) - a.pos.y, Math.hypot(q.x, q.z) || 1), -.4, .4) : 0; }   /* 強いボットは、相手がいた所を見ながら近づく（出会い頭に強い） */
     const g = 1 - Math.exp(-df.turn * dt), mx = df.turn * 1.1 * dt; a.yaw += clamp(wrap(ty - a.yaw) * g, -mx, mx); a.pitch += clamp((tp - a.pitch) * g, -mx, mx); a.pitch = clamp(a.pitch, -1.4, 1.4);
     // ---- fire
     if (a.slot === 3) { this.use -= dt; if (this.use < .1 && this.use > -.6) i.fire = 1; if (this.use < -1) i.slot = 0; return; }

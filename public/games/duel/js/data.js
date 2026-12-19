@@ -13,6 +13,13 @@ export const W = {
   grenade: { slot: 3, name: 'グレネード', note: '投げて1.6秒後に爆発（2個）', type: 'throw', splash: 92, radius: 5.4, fuse: 1.6, count: 2, rate: 1.4, stat: [95, 20, 45] },
   medkit: { slot: 3, name: '回復キット', note: 'HPを60回復（1回）', type: 'heal', heal: 60, count: 1, rate: .7, stat: [0, 30, 0] },
   smoke: { slot: 3, name: 'スモーク', note: '煙で相手の視界をふさぐ（2個）', type: 'throw', fuse: .9, count: 2, rate: 1.4, stat: [0, 30, 45] },
+  /* ---- ショップで買う武器（price：タワーのコイン） ---- */
+  lmg: { slot: 0, price: 3000, name: 'ライトマシンガン', note: '60発で撃ち続ける。重くて足がおそい', type: 'gun', auto: 1, dmg: 13, head: 1.5, rate: 11, mag: 60, reload: 3.0, spread: .7, move: 1.5, bloom: .18, max: 3.4, ads: .18, fov: 52, near: 20, far: 42, min: .6, kick: [.9, .34], snd: 'ar', speed: .9, stat: [55, 85, 75] },
+  dmr: { slot: 0, price: 4000, name: 'マークスマン', note: '1発ずつ重い。2発で頭、3発でたおせる', type: 'gun', auto: 0, dmg: 38, head: 2.1, rate: 3.2, mag: 10, reload: 2.0, spread: 1.6, move: 2.2, bloom: .55, max: 4, ads: .02, fov: 32, near: 40, far: 80, min: .85, kick: [2.6, .45], snd: 'revolver', speed: .97, stat: [80, 40, 90] },
+  deagle: { slot: 1, price: 2500, name: 'ハンドキャノン', note: '拳銃なのに1発が大きい（7発）', type: 'gun', auto: 0, dmg: 52, head: 2.1, rate: 1.7, mag: 7, reload: 1.7, spread: .35, move: 1.6, bloom: 1.1, max: 3.4, ads: .05, fov: 54, near: 18, far: 40, min: .6, kick: [4.2, .6], snd: 'revolver', speed: 1.02, stat: [85, 30, 65] },
+  mpistol: { slot: 1, price: 2000, name: 'マシンピストル', note: '押しっぱなしで連射できる拳銃', type: 'gun', auto: 1, dmg: 9, head: 1.5, rate: 16, mag: 24, reload: 1.25, spread: 1.0, move: .5, bloom: .2, max: 3.6, ads: .5, fov: 60, near: 9, far: 22, min: .45, kick: [.55, .32], snd: 'smg', speed: 1.06, stat: [35, 100, 35] },
+  axe: { slot: 2, price: 1800, name: 'オノ', note: '重い一撃。右クリックで飛びこみ斬り', type: 'melee', auto: 1, dmg: 58, rate: 1.4, range: 2.7, arc: 55, alt: 'dash', altcd: 4.2, knock: 6, snd: 'swing', speed: 1.12, stat: [85, 40, 10] },
+  stim: { slot: 3, price: 1500, name: 'スティム', note: 'HPを40回復（2本）', type: 'heal', heal: 40, count: 2, rate: .9, stat: [0, 45, 0] },
 };
 for (const k in W) W[k].id = k;
 export const SLOTS = ['メイン', 'サブ', '近接', 'ユーティリティ'];
@@ -27,11 +34,13 @@ export const MAPS = {
   yard: { name: '雪の貨物ヤード', top: '#8a9cb8', mid: '#dfe6ef', low: '#eef2f6', glow: '#ffffff', fog: ['#dfe6ef', 40, 260] },
   temple: { name: '砂漠の遺跡', top: '#3f8ae0', mid: '#f4dcae', low: '#d8b98a', glow: '#fff0c8', fog: ['#f0dcb4', 60, 420] },
 };
+/* ボットの強さ（ゆるい順）。react：見つけてから撃つまで（秒）、err：ねらいのずれ（度）、settle：ねらいが落ち着くまで、turn：振り向く速さ、
+   head：頭をねらう割合、strafe：左右に動く・跳ぶ・すべる多さ、dmg：与えるダメージの倍率、burst：連射する長さと休み、smart：先読み（隠れた所をねらって待つ・弾を残して持ち替え） */
 export const DIFF = [
-  { name: 'かんたん', react: .75, err: 5.2, settle: 1.1, turn: 4.5, head: .05, strafe: .35, dmg: .6, burst: [.25, .7] },
-  { name: 'ふつう', react: .46, err: 3.1, settle: .8, turn: 7, head: .15, strafe: .65, dmg: .85, burst: [.4, .4] },
-  { name: 'むずかしい', react: .3, err: 1.9, settle: .55, turn: 10, head: .3, strafe: .9, dmg: 1, burst: [.7, .22] },
-  { name: '鬼', react: .2, err: 1.05, settle: .35, turn: 15, head: .5, strafe: 1, dmg: 1, burst: [1.2, .1] },
+  { name: 'かんたん', react: .6, err: 4.2, settle: .95, turn: 5.5, head: .08, strafe: .45, dmg: .7, burst: [.3, .6], smart: 0 },
+  { name: 'ふつう', react: .34, err: 2.4, settle: .6, turn: 9, head: .22, strafe: .8, dmg: .95, burst: [.55, .3], smart: .4 },
+  { name: 'むずかしい', react: .2, err: 1.35, settle: .38, turn: 14, head: .42, strafe: 1, dmg: 1, burst: [.95, .15], smart: .8 },
+  { name: '鬼', react: .12, err: .72, settle: .22, turn: 22, head: .62, strafe: 1.15, dmg: 1.1, burst: [1.5, .06], smart: 1 },
 ];
 export const MODES = [
   { id: 'duel', name: '1 vs 1', note: '5ラウンド先取', team: 1 },

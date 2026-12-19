@@ -5,7 +5,7 @@ import { play } from './audio.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), D = Math.PI / 180;
 export const R = .34, GRAV = 21, JUMP = 7.6, SPEED = 6.9;
 /* 弾倉の銃：弾を残してリロードすると、薬室に 1 発残る（＋1） */
-const CHAMBER = new Set(['ar', 'smg', 'sniper', 'pistol']);
+const CHAMBER = new Set(['ar', 'smg', 'sniper', 'pistol', 'lmg', 'dmr', 'deagle', 'mpistol']);
 export const newInput = () => ({ f: 0, s: 0, jump: 0, slide: 0, fire: 0, alt: 0, reload: 0, slot: -1 });
 
 export class Actor {
@@ -107,7 +107,7 @@ export class Sim {
         while (a.next <= this.time && it.ammo > 0) { this.shoot(a, w); it.ammo--; a.next += 1 / w.rate; if (!w.auto) { a.fireHeld = true; a.next = this.time + 1 / w.rate; break; } }
       }
     } else if (w.type === 'melee') {
-      if (ready && i.fire && a.next <= this.time) { a.next = this.time + 1 / w.rate; a.swingT = w.id === 'hammer' ? .2 : .09; a.swingSide = -a.swingSide; a.rig && (a.rig.swing = 1); play(w.snd, a.isPlayer ? null : a.pos); this.ev.swing?.(a); a.since = 0; }
+      if (ready && i.fire && a.next <= this.time) { a.next = this.time + 1 / w.rate; a.swingT = w.id === 'hammer' ? .2 : w.id === 'axe' ? .15 : .09; a.swingSide = -a.swingSide; a.rig && (a.rig.swing = 1); play(w.snd, a.isPlayer ? null : a.pos); this.ev.swing?.(a); a.since = 0; }
       if (ready && i.alt && !p.alt && a.altCd <= 0) {
         a.altCd = w.altcd; a.rig && (a.rig.swing = 1); this.ev.swing?.(a, 1);
         if (w.alt === 'dash') { const d = a.dir(V(), clamp(a.pitch, -.2, .45)); a.vel.set(d.x * 21, Math.max(d.y * 13, 1.5), d.z * 21); a.dashT = .2; a.dashHit = new Set(); a.grounded = false; play('slash', a.isPlayer ? null : a.pos, 1.4); }
