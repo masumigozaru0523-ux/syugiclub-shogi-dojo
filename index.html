@@ -4793,7 +4793,7 @@ const TSU = (function () {
     },
     amuse: {
       name: '7F アミューズメント', bg: 0x0c0a18, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: 11.8, z: 2, ry: -Math.PI / 2 }],
-      stations: [{ x: -2.8, z: -6.2, key: 'g:crane', label: '🧸 クレーンゲーム（奥の列）', hy: 1.6 }, { x: -1.2, z: 2.6, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -9.0, z: 1.0, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: -3.9, z: 7.0, key: 'g:crane', label: '🧸 クレーンゲーム', hy: 1.6 }, { x: 2.2, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.4, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.7, z: -6.5, key: 'g:baseball', label: '⚾ 伝統の一戦 3D（野球）', hy: 1.6 }, { x: 7.2, z: -1.0, key: 'g:europe', label: '🗺 ヨーロッパをコントロール（国盗り戦略）', hy: 1.5 }],
+      stations: [{ x: -2.8, z: -6.2, key: 'g:crane', label: '🧸 クレーンゲーム（奥の列）', hy: 1.6 }, { x: -1.2, z: 2.6, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -9.0, z: 1.0, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: -3.9, z: 7.0, key: 'g:crane', label: '🧸 クレーンゲーム', hy: 1.6 }, { x: 2.2, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.4, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.7, z: -6.5, key: 'g:baseball', label: '⚾ 伝統の一戦 3D（野球）', hy: 1.6 }, { x: 7.2, z: -1.0, key: 'g:europe', label: '🗺 ヨーロッパをコントロール（国盗り戦略）', hy: 1.5 }, { x: -8.2, z: -4.2, key: 'g:kiiro', label: '👻 きいろ館の鬼ごっこ（オンライン対戦）', hy: 1.5 }],
       spawn: { x: 9.5, z: 2, ry: -Math.PI / 2 }, floorY: () => 0
     },
     /* 8F ボウリング場（ほかの階より広い：36m × 30m） */
@@ -6142,7 +6142,7 @@ const TSU = (function () {
   function tick(now) {
     if (!D.active || D.mode !== 'dojo') return; D.raf = requestAnimationFrame(tick);
     /* 軽量化：ガンゲー・スロット・野球・カートなど、画面いっぱいの別ゲームを開いている間は、後ろのビルを描かない（スマホで2つ同時に3D を動かすと重くて落ちる） */
-    if (now - (tick.cT || 0) > 400) { tick.cT = now; tick.cov = ['ygDuel', 'ygEuro', 'ygSlot', 'ygVegas', 'ygBase', 'ygKart'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; }); }
+    if (now - (tick.cT || 0) > 400) { tick.cT = now; tick.cov = ['ygDuel', 'ygEuro', 'ygKiiro', 'ygSlot', 'ygVegas', 'ygBase', 'ygKart'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; }); }
     if (tick.cov) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000, rm = cur();
     let spd = 0;
@@ -14763,6 +14763,80 @@ const TSU = (function () {
   }
   { const base = ROOMB.amuse; if (base) ROOMB.amuse = function (ctx) { base(ctx); try { europeCorner(ctx); } catch (e) { console.warn('europe', e); } }; }
   window.YGFloors = () => FLOORS.slice();
+
+  /* ======================================================================
+     7F アミューズメント「きいろ館の鬼ごっこ」：1人称の3Dホラー鬼ごっこ（games/kiiro/）
+     ひとりでも（足りない人数はコンピューター）、合言葉でオンライン対戦（最大 10 人：タワーの通信で「見せ合い」部屋）
+     ====================================================================== */
+  const KIIRO = { fr: null, off: null };
+  function openKiiro() {
+    AX();
+    const old = document.getElementById('ygKiiro'); if (old) old.remove();
+    let nm = ''; try { nm = (JSON.parse(localStorage.getItem('shogi-avatar-v1') || '{}').n || '').slice(0, 10); } catch (e) {}
+    const ov = document.createElement('div'); ov.id = 'ygKiiro';
+    ov.innerHTML = `<div class="bbh"><b>👻 きいろ館の鬼ごっこ</b><small>7F アミューズメント・合言葉で友だちとオンライン対戦</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">やめる</button></div>
+      <iframe title="きいろ館の鬼ごっこ" allow="autoplay; fullscreen; pointer-lock" src="games/kiiro/index.html${nm ? '?n=' + encodeURIComponent(nm) : ''}"></iframe>`;
+    document.body.appendChild(ov);
+    const fr = ov.querySelector('iframe'); KIIRO.fr = fr;
+    try { window.YGEv && YGEv('kiiro'); } catch (e) {}
+    const fsb = ov.querySelector('.bbf');
+    if (matchMedia('(pointer:coarse)').matches && document.fullscreenEnabled) { fsb.hidden = false; fsb.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await ov.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } } catch (e) {} }; }
+    fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
+    /* ゲームからの頼み（部屋に入る・様子を置く・抜ける）をタワーの通信で送る */
+    const onMsg = e => {
+      if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'pr_net') return;
+      const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return;
+      if (d.op === 'join') GS.send({ type: 'pr_join', g: String(d.g || '').slice(0, 40), create: d.create ? 1 : 0 });
+      else if (d.op === 'set') GS.send({ type: 'pr_set', p: typeof d.p === 'string' ? d.p.slice(0, 30000) : '' });
+      else if (d.op === 'leave') GS.send({ type: 'pr_leave' });
+    };
+    addEventListener('message', onMsg); KIIRO.off = () => removeEventListener('message', onMsg);
+    ov.querySelector('.bbx').onclick = () => {
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+      try { window.GameServer && GameServer.send({ type: 'pr_leave' }); } catch (e) {}
+      if (KIIRO.off) KIIRO.off(); KIIRO.fr = null; fr.src = 'about:blank'; ov.remove();
+      try { backToDojoOrHome(); } catch (e) {}
+    };
+  }
+  YGGames.kiiro = openKiiro;
+  (function prWire() {
+    const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(prWire, 1500);
+    ['pr_you', 'pr_err', 'pr_up', 'pr_gone'].forEach(k => GS.on(k, m => { if (KIIRO.fr && KIIRO.fr.contentWindow) try { KIIRO.fr.contentWindow.postMessage({ type: 'pr_net', m }, location.origin); } catch (e) {} }));
+  })();
+  { const st = document.createElement('style'); st.textContent = '#ygKiiro{position:fixed;inset:0;z-index:9850;background:#1a1408;display:flex;flex-direction:column}#ygKiiro iframe{flex:1;border:0;width:100%}#ygKiiro .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#1a1408;color:#ffd84a;font:700 15px var(--jp-ui);border-bottom:2px solid #ffd84a}#ygKiiro .bbh small{color:#fff;opacity:.7}body:has(#ygKiiro) #xmfx{display:none!important}#ygKiiro .bbx,#ygKiiro .bbf{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid #ffd84a;background:#2a2210;color:#ffd84a;cursor:pointer}@media (max-height:500px){#ygKiiro .bbh{padding-top:3px;padding-bottom:3px}#ygKiiro .bbh small{display:none}}'; document.head.appendChild(st); }
+
+  /* 7F のすみ：黄色いゲーム筐体（画面に題名と、館の廊下の絵） */
+  function kiiroCabinet(ctx) {
+    const { T, g, box, glow, r } = ctx;
+    const X = -8.2, Z = -5.4;
+    const body = new T.MeshStandardMaterial({ color: 0xe8c22a, roughness: .45, metalness: .15 }), dark = new T.MeshStandardMaterial({ color: 0x1a1408, roughness: .6 });
+    const add = (geo, m, x, y, z, rx) => { const o = new T.Mesh(geo, m); o.position.set(X + x, y, Z + z); if (rx) o.rotation.x = rx; o.castShadow = true; g.add(o); return o; };
+    add(new T.BoxGeometry(1.3, 1.0, .9), body, 0, .5, 0);                        // 下の台
+    add(new T.BoxGeometry(1.3, 1.1, .55), body, 0, 1.55, -.18);                  // 画面の箱
+    add(new T.BoxGeometry(1.36, .32, .7), dark, 0, 2.26, -.1);                   // 上の看板の箱
+    add(new T.BoxGeometry(1.2, .1, .5), dark, 0, 1.03, .2);                      // 操作盤
+    const sc = artCanvas(512, 400, (x, w, h) => {
+      x.fillStyle = '#3a2a08'; x.fillRect(0, 0, w, h);
+      const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#d8b23a'); gr.addColorStop(1, '#5a4210'); x.fillStyle = gr;
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w * .62, h * .55); x.lineTo(w * .38, h * .55); x.fill();          // 廊下（奥へ続く黄色い壁）
+      x.fillStyle = '#8a6a1a'; x.beginPath(); x.moveTo(0, h); x.lineTo(w, h); x.lineTo(w * .62, h * .55); x.lineTo(w * .38, h * .55); x.fill();
+      x.fillStyle = '#1a0c04'; x.fillRect(w * .44, h * .36, w * .12, h * .19);
+      x.fillStyle = '#ff3a2a'; x.beginPath(); x.arc(w * .475, h * .42, 5, 0, 7); x.arc(w * .525, h * .42, 5, 0, 7); x.fill();      // 奥で光る目
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '900 46px "Zen Kaku Gothic New",sans-serif'; x.shadowColor = '#000'; x.shadowBlur = 10;
+      x.fillText('きいろ館の', w / 2, h * .74); x.fillText('鬼ごっこ', w / 2, h * .88);
+      x.font = '700 22px "Zen Kaku Gothic New",sans-serif'; x.fillStyle = '#ffd84a'; x.fillText('合言葉でオンライン対戦', w / 2, h * .97);
+    });
+    const sM = new T.MeshBasicMaterial({ map: T2(sc), toneMapped: false }); sM.userData.cm = 1;
+    const scr = new T.Mesh(new T.PlaneGeometry(1.08, .84), sM); scr.position.set(X, 1.58, Z + .1); g.add(scr);
+    const mq = artCanvas(512, 120, (x, w, h) => { x.fillStyle = '#ffd84a'; x.fillRect(0, 0, w, h); x.fillStyle = '#1a1408'; x.textAlign = 'center'; x.font = '900 64px "Zen Kaku Gothic New",sans-serif'; x.fillText('👻 鬼ごっこ', w / 2, 82); });
+    const mM = new T.MeshBasicMaterial({ map: T2(mq), toneMapped: false }); mM.userData.cm = 1;
+    const mqm = new T.Mesh(new T.PlaneGeometry(1.3, .3), mM); mqm.position.set(X, 2.26, Z + .26); g.add(mqm);
+    for (const dx of [-.3, .3]) { const b = new T.Mesh(new T.CylinderGeometry(.05, .05, .04, 14), new T.MeshStandardMaterial({ color: dx < 0 ? 0xff3a2a : 0x2a8aff, emissive: dx < 0 ? 0xff3a2a : 0x2a8aff, emissiveIntensity: .5 })); b.position.set(X + dx, 1.1, Z + .25); g.add(b); }
+    box(X, Z, .7, .5);
+    const gl = glow(X, 1.6, Z + .4, 2.4, 0xffd84a, .25);
+    r.anim.push(t => { if (gl) gl.material.opacity = .18 + Math.abs(Math.sin(t * 2.2)) * .12; });
+  }
+  { const base = ROOMB.amuse; if (base) ROOMB.amuse = function (ctx) { base(ctx); try { kiiroCabinet(ctx); } catch (e) { console.warn('kiiro', e); } }; }
 
 })();
 

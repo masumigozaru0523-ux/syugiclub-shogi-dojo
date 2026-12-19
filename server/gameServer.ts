@@ -11,6 +11,7 @@ import { createProfiles, isReservedName } from './profiles';
 import { createKeiba } from './keiba';
 import { createDuel } from './duel';
 import { createEurope } from './europe';
+import { createPresence } from './presence';
 
 /* 3D道場の部屋（チェスクラブ・遊技場を追加） */
 const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'bowl', 'tote', 'turf', 'arena'] as const;
@@ -84,6 +85,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
     announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); }
   });
+  /* iframe のゲームの「見せ合い」部屋（きいろ館の鬼ごっこ など・7F アミューズメント） */
+  const PR = createPresence({ send: (ws, d) => sendJson(ws, d), who: ws => { const p = dojoPlayers.get(ws); return p ? { n: p.n, muted: PF.isMutedWs(p.ws) } : null; } });
   const xmasBoards = ['', ''];         // 2 boards
   const boardGameMap = new Map<string, { room: 'online' | 'xmas'; boardIndex: number }>();
 
@@ -570,6 +573,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
         if (typeof d.type === 'string' && d.type.startsWith('du_')) { DU.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('eu_')) { EU.handle(ws, d); return; }
+        if (typeof d.type === 'string' && d.type.startsWith('pr_')) { PR.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('kb_')) {
           const p = dojoPlayers.get(ws);
           KB.handle(ws, d, p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n } : null);
@@ -935,7 +939,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', () => {
-      DU.onClose(ws); EU.onClose(ws);
+      DU.onClose(ws); EU.onClose(ws); PR.onClose(ws);
       OG.onClose(ws);
       PF.onClose(ws);
       // 1. Remove from quickQueue
