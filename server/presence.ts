@@ -1,7 +1,7 @@
 /* ======================================================================
    「見せ合い」型のオンライン部屋（きいろ館の鬼ごっこ など、iframe のゲーム用）
    ・pr_join { g: 部屋の名前（ゲーム名-合言葉）, create } → pr_you { id }（create で同じ名前の部屋があれば pr_err）
-   ・pr_set { p: 文字列 } で自分の「今の様子」を置く → 変わった人の分だけ、50ms ごとに部屋のみんなへ pr_up
+   ・pr_set { p: 文字列（6.4万字まで） } で自分の「今の様子」を置く → 変わった人の分だけ、50ms ごとに部屋のみんなへ pr_up
    ・抜けた人は pr_gone。中身はサーバーでは読まない（大きさと回数だけ制限）
    ====================================================================== */
 import type { WebSocket } from 'ws';
@@ -9,7 +9,7 @@ import type { WebSocket } from 'ws';
 type Who = { n: string; muted: boolean };
 type Mem = { ws: WebSocket; id: string; p: string; dirty: boolean };
 type Room = { g: string; mem: Map<WebSocket, Mem>; at: number };
-const MAXM = 10, MAXP = 30000;
+const MAXM = 10, MAXP = 64000;
 
 export function createPresence(o: { send: (ws: WebSocket, d: any) => void; who: (ws: WebSocket) => Who | null }) {
   const rooms = new Map<string, Room>();
@@ -33,7 +33,7 @@ export function createPresence(o: { send: (ws: WebSocket, d: any) => void; who: 
   (timer as any).unref?.();
   return {
     handle(ws: WebSocket, d: any) {
-      const me = o.who(ws); if (!me) return;
+      const me = o.who(ws); if (!me) { if (d.type === 'pr_join') o.send(ws, { type: 'pr_err', why: 'who' }); return; }
       if (d.type === 'pr_join') {
         const g = String(d.g || '').toLowerCase(); if (!/^[a-z0-9-]{3,40}$/.test(g)) { o.send(ws, { type: 'pr_err', why: 'name' }); return; }
         leave(ws);
@@ -52,7 +52,7 @@ export function createPresence(o: { send: (ws: WebSocket, d: any) => void; who: 
         const p = typeof d.p === 'string' ? d.p : ''; if (p.length > MAXP) return;
         const now = Date.now(), q = rate.get(ws) || { t: now, n: 0, b: 0 };
         if (now - q.t > 1000) { q.t = now; q.n = 0; q.b = 0; } q.n++; q.b += p.length; rate.set(ws, q);
-        if (q.n > 30 || q.b > 400000) return;
+        if (q.n > 30 || q.b > 1200000) return;
         m.p = p; m.dirty = true; return;
       }
       if (d.type === 'pr_leave') leave(ws);

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>オクトパスラン</title>
+<meta name="claude:search" content="オクトパスラン。味方CPU3人と4人組で、海から来るタコの群れを塗って倒し、金つぼをかごに納品する3Dアクションゲーム。3WAVE制、11種の大物ダコ、4つのステージ、潮の満ち引き。キーボードとマウス、ゲームパッド、タッチで遊べる。Co-op wave defense third-person paint shooter against octopuses, horde mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2a24;--sky:#e2661c;--sun:#ffc65c;--brick:#d9573a;--wall:#f3ead6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--sky);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;font-weight:700;color:inherit;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#start{position:fixed;inset:0;display:grid;align-items:end;overflow:hidden;background:var(--sky)}
+#start>svg{position:absolute;inset:0;width:100%;height:100%}
+#start.drag{box-shadow:inset 0 0 0 10px var(--sun)}
+.card{max-height:100vh;overflow:auto;touch-action:pan-y;position:relative;background:var(--sun);padding:24px max(20px,calc((100vw - 1000px)/2)) 28px;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center;justify-content:space-between}
+.card div{flex:1 1 320px}
+h1{font:400 clamp(32px,6vw,52px)/1.1 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;margin:0 0 8px}
+.card p{margin:0;max-width:36em}
+#pick{font-weight:700;flex:1 1 100%}#pick:empty{display:none}#list{flex:1 1 100%!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}#list button{background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;text-align:left;line-height:1.4;font-size:17px}#list button span{display:block;font-weight:500;font-size:14px;color:#e9d9c0}#list button:hover{background:#34483f}#list button:disabled{opacity:.55}
+#err{color:#8f1d08;font-weight:700}
+#bar{flex:1 1 100%;height:10px;border-radius:9px;background:#0002;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--brick)}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto;background:#fffffff0;border-radius:12px;padding:6px 14px;font-size:15px}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px}
+#tides{display:flex;gap:2px;padding:0 6px 0 0}#tides button{border-radius:0}#tides button:first-child{border-radius:12px 0 0 12px}#tides button:last-child{border-radius:0 12px 12px 0}#splash{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#1d2a24e0;color:#fff;border-radius:14px;padding:10px 22px;font-weight:700}
+#hud button[aria-pressed=true]{background:var(--sun)}
+#dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0007}
+#help{position:absolute;left:12px;bottom:12px;background:#1d2a24e0;color:#fff;border-radius:14px;padding:12px 18px;font-size:15px;display:grid;grid-template-columns:auto auto;gap:2px 16px}
+#help b{color:var(--sun)}
+#stick{position:absolute;left:24px;bottom:28px;width:128px;height:128px;border-radius:50%;background:#1d2a2466;border:2px solid #fffa;pointer-events:auto}
+#stick i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#fffe}
+#jump{position:absolute;right:24px;bottom:44px;width:92px;height:92px;border-radius:50%!important}
+#opt{flex:1 1 100%!important;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end}fieldset{border:0;padding:0;margin:0;display:flex}legend{font-weight:700;font-size:14px;padding:0 0 3px}fieldset label{cursor:pointer}fieldset input{position:absolute;opacity:0}fieldset span{display:block;padding:9px 15px;background:#fff8;min-height:44px;font-weight:700}fieldset label:first-of-type span{border-radius:12px 0 0 12px}fieldset label:last-of-type span{border-radius:0 12px 12px 0}fieldset input:checked+span{background:var(--ink);color:#fff}fieldset input:focus-visible+span{outline:3px solid var(--brick)}#how{background:none;text-decoration:underline;padding:8px 4px}
+.sheet{position:fixed;inset:0;z-index:5;background:#ffc65c;color:var(--ink);overflow:auto;touch-action:pan-y;padding:24px max(18px,calc((100vw - 980px)/2)) 40px}.sheet h2{font:400 clamp(26px,5vw,40px)/1.1 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;margin:0 0 12px}.sheet h3{margin:20px 0 6px;font-size:19px}.sheet table{border-collapse:collapse;width:100%;font-size:15px}.sheet td,.sheet th{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #0003;vertical-align:top}.sheet button{background:var(--ink);color:#fff;border-radius:999px;padding:11px 26px;margin:14px 8px 0 0}.sheet p{margin:6px 0;max-width:44em}
+#game{position:fixed;inset:0;pointer-events:none;color:#fff;font-weight:700;text-shadow:0 1px 3px #000a}#gBox{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:#1d1410d9;border-radius:16px;padding:6px 18px;white-space:nowrap}#gBox small{display:block;font-size:13px;font-weight:500;opacity:.85}#gTime{font:400 38px/1 "Dela Gothic One",sans-serif;min-width:2.1em;text-align:center}#gTime.hot{color:#ff8a6a}#gQ{font:400 25px/1.1 "Dela Gothic One",sans-serif;color:#ffd25e}#gBox.ok #gQ{color:#9dff8a}
+#gTeam{position:absolute;top:12px;left:12px;display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:14px}#gTeam li{background:#1d1410c9;border-radius:10px;padding:3px 11px;border-left:6px solid #1fb8f0}#gTeam li.down{border-color:#e2503c;background:#6b1f17e0}#gTeam li.carry{border-color:#ffd25e}#gTeam b{margin-right:8px}#gTeam i{font-style:normal;font-weight:500;opacity:.85}
+#gLow{position:absolute;right:18px;bottom:18px;display:flex;gap:12px;align-items:end;text-align:right}#gInk{width:30px;height:124px;border-radius:15px;background:#1d1410d9;border:3px solid #fff;overflow:hidden;position:relative}#gInk::after{content:"";position:absolute;inset:auto 0 0;height:var(--v,100%);background:#1fb8f0}#gInk.need{border-color:#ff5a3a;background:#7a1f10}#gW{font-size:21px;line-height:1.2}#gWn,#gSpN{font-size:14px;font-weight:500}
+#gCross{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border:2.5px solid #fffc;border-radius:50%;box-shadow:0 0 0 1px #0006,inset 0 0 0 1px #0006}#gCross::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff}#gCh{position:absolute;left:50%;top:calc(50% + 28px);width:74px;height:8px;margin-left:-37px;border-radius:9px;background:#000a;overflow:hidden}#gCh::after{content:"";display:block;height:100%;width:var(--v);background:#ffd25e}
+#gHurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,#e2503c00 45%,#c22a18 110%)}#gBig{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);text-align:center;width:min(92vw,760px)}#gBig b{display:block;font:400 clamp(34px,7vw,66px)/1.1 "Dela Gothic One",sans-serif;color:#ffd25e;text-shadow:0 3px 0 #4a1c0a,0 0 18px #000a}#gBig.bad b{color:#ff7a62}#gBig.good b{color:#a5ff90}#gBig span{font-size:17px}
+#gLog{position:absolute;left:12px;bottom:14px;font-size:15px;max-width:min(60vw,440px)}#gLog p{margin:3px 0;background:#1d1410b5;border-radius:8px;padding:3px 10px;width:fit-content}#gTags span{position:absolute;left:0;top:0;font-size:14px;background:#1d1410d0;padding:1px 9px;border-radius:8px;white-space:nowrap}#gTags .weak{background:#ffd25e;color:#3a1a06;text-shadow:none}#gTags .help{background:#fff;color:#b5281c;text-shadow:none}#gTags .off{opacity:.8}
+#gBtns{position:absolute;top:12px;right:12px;display:flex;gap:6px}#game button{pointer-events:auto;background:#1d1410d9;color:#fff;border-radius:12px;padding:6px 13px;font-size:14px;touch-action:none}#gPad{display:none}body.touch #gPad{display:block}#gPad button{position:absolute;border-radius:50%;padding:0;background:#1d1410b8;border:2px solid #fff9;font-size:14px;line-height:1.15}#tFire{right:22px;bottom:150px;width:96px;height:96px;background:#1496d4dd!important;font-size:18px!important}#tDive{left:30px;bottom:178px;width:78px;height:78px}#tJump{right:126px;bottom:118px;width:72px;height:72px}#tBomb{right:128px;bottom:208px;width:62px;height:62px}#gToss{right:74px;bottom:258px;width:62px;height:62px}#gToss.on{background:#ffd25e!important;color:#3a1a06;text-shadow:none}#tSp{right:8px;bottom:262px;width:60px;height:60px}#game #stick{left:22px;bottom:34px;background:#1d141066}body.touch #gLow{right:8px;bottom:8px}body.touch #gInk{height:84px;width:24px}body.touch #gWn,body.touch #gLog{display:none}
+@media(max-height:480px){#tDive{left:160px;bottom:36px}}
+#gTeam li{border-left-color:var(--my,#1fb8f0)}#gInk::after,#gCh::after{background:var(--my,#1fb8f0)!important}#tFire{background:color-mix(in srgb,var(--my,#1496d4) 80%,#0000)!important}
+#gHurt{background:radial-gradient(circle at 3% 92%,var(--foed,#822) 0 9vmin,#0000 9.3vmin),radial-gradient(circle at 10% 101%,var(--foed,#822) 0 12vmin,#0000 12.3vmin),radial-gradient(circle at 17% 91%,var(--foed,#822) 0 3vmin,#0000 3.2vmin),radial-gradient(circle at 98% 95%,var(--foed,#822) 0 13vmin,#0000 13.3vmin),radial-gradient(circle at 88% 102%,var(--foed,#822) 0 9vmin,#0000 9.3vmin),radial-gradient(circle at 99% 74%,var(--foed,#822) 0 4vmin,#0000 4.2vmin),radial-gradient(circle at 1% 5%,var(--foed,#822) 0 10vmin,#0000 10.3vmin),radial-gradient(circle at 96% 2%,var(--foed,#822) 0 9vmin,#0000 9.3vmin),radial-gradient(ellipse at center,#0000 52%,var(--foed,#822) 125%)}
+#gCount{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center}#gCount span{display:block;font-size:19px}#gCount b{display:block;font:400 clamp(90px,21vmin,190px)/1 "Dela Gothic One",sans-serif;color:#0000;-webkit-text-stroke:5px #7dffa0;text-shadow:none;opacity:.85}#gCount.pop b{animation:pop .32s ease-out}@keyframes pop{from{transform:scale(1.45);opacity:0}}@media(prefers-reduced-motion:reduce){#gCount.pop b{animation:none}}
+#gRadio{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:13px;background:#1d1410e8;border-radius:16px;padding:10px 20px 10px 12px;width:max-content;max-width:min(90vw,520px);font-size:16px;line-height:1.5}#gRadio[hidden],#gCount[hidden],#gInk[hidden]{display:none}#gRadio svg{width:50px;height:50px;flex:none}#gRadio b{display:block;font-size:13px;color:#ffb45e}body.touch #gRadio{bottom:auto;top:118px;font-size:14px}body.touch #gCount{top:46%}body.touch #gCount b{font-size:84px}
+body:not(.touch) #gInk{position:fixed;left:0;top:0;width:20px;height:68px;border-width:2px;transition:opacity .2s}
+#gTags .say{background:var(--my,#1fb8f0);color:#1b120c;text-shadow:none;font-size:17px;border-radius:14px 14px 14px 3px;padding:3px 13px}#gTags .gold{background:#ffd25e;color:#3a1a06;text-shadow:none;font-size:15px}#gTags .bk{background:#1d1410d0}#gSpN{letter-spacing:.06em}#files{flex:1 1 100%!important;font-size:15px}#files[hidden]{display:none}#files p{margin:0 0 6px;max-width:44em}#files label{display:inline-flex;flex-direction:column;font-weight:700;margin:0 18px 6px 0}#files input{font:inherit;font-weight:400;padding:8px 0}#fMsg{display:block;font-weight:700}#gVol,#gVol2{width:min(70vw,260px);height:44px;vertical-align:middle;accent-color:#1d2a24}#gTeam li{display:flex;align-items:center;gap:2px;padding:2px 9px 2px 10px}#gTeam img{order:-1;width:50px;height:25px;object-fit:contain;margin-right:5px}#gIcon{width:150px;height:75px;display:block;margin:0 0 2px auto;filter:drop-shadow(0 2px 3px #0009)}body.touch #gIcon{display:none}#arms{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}#arms div{background:#1d2a24;color:#fff;border-radius:14px;padding:8px 12px 11px;font-size:14px;line-height:1.45}#arms img{display:block;width:100%;aspect-ratio:2}#arms b{display:block;font-size:17px}@media(max-width:700px){#gTeam li{padding:1px 6px}#gTeam img{width:36px;height:18px}}#rank{margin:0;font-weight:700;font-size:15px}#tNice,#tCome{width:54px;height:54px;font-size:13px!important}#tNice{left:24px;bottom:266px}#tCome{left:86px;bottom:266px}@media(max-height:480px){#tNice{left:250px;bottom:26px}#tCome{left:312px;bottom:26px}}
+@media(max-width:700px){#gBox{top:62px;padding:5px 12px;gap:10px}#gTime{font-size:29px}#gQ{font-size:20px}#gTeam{font-size:12px;top:12px;grid-template-columns:auto auto}#gTeam i{display:none}#gTeam li{padding:1px 7px}#gBig{top:31%}#gTeam .down i,#gTeam .carry i{display:inline}}
+body:not(.touch) :is(#stick,#jump),body.touch #help{display:none}
+#online{flex:1 1 100%!important;background:#1d2a24;color:#fff;border-radius:16px;padding:12px 16px}#online h2{margin:0 0 8px;font-size:18px}#online h2 small{font-weight:500;font-size:13px;opacity:.8;margin-left:6px}#onA{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#online button{background:var(--sun);color:var(--ink);border-radius:12px;padding:6px 16px}#onIn{font:700 18px/1 inherit;width:9em;min-height:44px;border-radius:12px;border:0;padding:0 12px;letter-spacing:.2em}#onB p{margin:0 0 6px}#onCode{font:400 26px/1 "Dela Gothic One",sans-serif;color:var(--sun);letter-spacing:.12em;margin-left:6px}#onMem{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 8px;padding:0}#onMem li{background:#fff2;border-radius:10px;padding:3px 12px;font-weight:700}#onMem li.cpu{opacity:.55;font-weight:500}#onMsg{margin:6px 0 0;color:#ffd58a}#onMsg:empty{display:none}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="3Dステージ"></canvas>
+<main id="start">
+<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d10"/><stop offset=".6" stop-color="#e2661c"/><stop offset="1" stop-color="#ffd58a"/></linearGradient></defs><path fill="url(#g)" d="M0 0h1200v470H0z"/><circle cx="860" cy="400" r="62" fill="#fff0c4"/><path fill="#5a2f18" d="M0 430l150-50 130 40 120-30 160 60H0zM900 440l120-40 180 50v20H900z"/><path fill="#16402a" d="M0 450h1200v350H0z"/><path fill="#ffd58a" d="M790 462h140v8H790zM750 486h220v8H750zM800 512h120v9H800zM720 540h280v10H720zM790 572h150v10H790z"/><path fill="#33443f" d="M120 560q60-130 210-150 120 0 170 90l60 60z"/><path fill="#efe9da" d="M262 130h66l22 290H240z"/><path fill="#c9492e" d="M257 190h76l5 62h-86zM247 314h96l5 60h-106z"/><path fill="#33403d" d="M248 112h94v20h-94z"/><path fill="#fff0c4" d="M268 70h54v42h-54z"/><path fill="#c9492e" d="M258 70l37-34 37 34z"/><path fill="#fff0c4" opacity=".28" d="M322 78l880-96v262L322 104zM268 78L0 30v140l268-66z"/><path fill="#a59f92" d="M90 560h760v70H90z"/><path fill="#6f6a62" d="M90 600h760v60H90z"/><path fill="#b5664a" d="M560 440h250l20 30H540z"/><path fill="#a9bcb2" d="M556 470h260v90H556z"/><path fill="#2c3836" d="M600 492h70v68h-70zM700 492h84v40h-84z"/><path fill="#e0a92e" d="M430 500h60v60h-60z"/><path stroke="#33403d" stroke-width="8" d="M424 560v-96h72v96" fill="none"/><path fill="#ffb43d" d="M434 470h52v18h-52z"/></svg>
+<section class="card"><div><h1>オクトパスラン</h1><p id="msg">CPUの仲間3人と、海から来るタコを塗って倒そう。大物ダコが落とす金つぼを集めて、中央のかごに納品すればクリアです。</p><p id="err" role="alert"></p></div>
+<div id="opt"><fieldset><legend>あそび方</legend><label><input type="radio" name="mode" value="game" checked><span>ゲーム</span></label><label><input type="radio" name="mode" value="walk"><span>散歩だけ</span></label></fieldset><fieldset id="lv"><legend>むずかしさ</legend><label><input type="radio" name="lv" value="0" checked><span>かんたん</span></label><label><input type="radio" name="lv" value="1"><span>ふつう</span></label><label><input type="radio" name="lv" value="2"><span>むずかしい</span></label><label><input type="radio" name="lv" value="3"><span>げきむず</span></label></fieldset><fieldset id="bgm"><legend>BGM</legend><label><input type="radio" name="bgm" value="own" checked><span>オリジナル</span></label><label><input type="radio" name="bgm" value="file"><span>自分の曲</span></label><label><input type="radio" name="bgm" value="off"><span>なし</span></label></fieldset><button id="how">操作と敵の倒し方</button></div><div id="files" hidden><p>この端末の音楽ファイルを選んでください。曲はこのブラウザの中だけで鳴り、どこにも送られません。ページを開き直したら選び直しです。</p><label>ふつうのWAVE<input type="file" id="fDay" accept="audio/*"></label><label>夜のWAVE<input type="file" id="fNight" accept="audio/*"></label><span id="fMsg" role="status"></span></div><div id="online" hidden><h2>オンライン協力 <small>最大4人・足りない分はCPU</small></h2><div id="onA"><button id="onMake">部屋を作る</button><span>または</span><input id="onIn" inputmode="numeric" maxlength="4" placeholder="合言葉4けた" aria-label="合言葉"><button id="onJoin">合言葉で入る</button></div><div id="onB" hidden><p>合言葉 <b id="onCode"></b></p><ul id="onMem"></ul><p id="onSay"></p><button id="onOut">部屋を出る</button></div><p id="onMsg" role="status"></p></div><p id="rank"></p><div id="list"></div><span id="bar" hidden><i></i></span><p id="pick" role="status"></p></section>
+</main>
+<div id="hud" hidden><div id="dot"></div><div id="splash" role="status" hidden>海に落ちた! スタートに戻ります</div>
+<nav id="top"><button id="bPick">ステージ選択</button><button id="bView" aria-pressed="false">三人称</button><button id="bFly" aria-pressed="false">飛行</button><span id="tides" role="group" aria-label="潮位"><button data-t="0" aria-pressed="false">干潮</button><button data-t="1" aria-pressed="true">通常</button><button data-t="2" aria-pressed="false">満潮</button></span><span id="warps" style="display:contents"></span></nav>
+<div id="help"><b>WASD</b><span>歩く</span><b>マウス</b><span>見回す(クリックで開始、Escで解除)</span><b>Shift</b><span>走る</span><b>Space</b><span>ジャンプ</span><b>V / F</b><span>視点切替 / 飛行(Spaceで上昇、Cで下降)</span><b>1 / 2 / 3</b><span>干潮 / 通常 / 満潮</span><b>R</b><span>スタートに戻る</span><b>H</b><span>この表示を消す</span></div>
+<div id="stick"><i></i></div><button id="jump">ジャンプ</button></div>
+<div id="game" hidden><div id="gHurt"></div><div id="gTags" aria-hidden="true"></div><div id="gCross"></div><div id="gCh" hidden></div><ul id="gTeam"><li><b></b><i></i><img alt=""></li><li><b></b><i></i><img alt=""></li><li><b></b><i></i><img alt=""></li><li><b></b><i></i><img alt=""></li></ul>
+<div id="gBox"><div><span id="gWave"></span><small id="gTide"></small></div><div id="gTime"></div><div><small id="gQl"></small><span id="gQ"></span></div></div><div id="gBig" role="status" hidden><b></b><span></span></div><div id="gLog"></div><div id="gCount" hidden><span></span><b></b></div>
+<div id="gRadio" role="status" hidden><svg viewBox="0 0 50 50" aria-hidden="true"><rect width="50" height="50" rx="11" fill="#c45a20"/><path d="M18 43l3-25h8l3 25z" fill="#f7ecd2"/><path d="M20.200 25h9.600l.8 6.500H19.400z" fill="#a8321c"/><rect x="19" y="11" width="12" height="7" rx="1.500" fill="#2c2018"/><circle cx="25" cy="14.500" r="2.500" fill="#ffe27a"/><path d="M19 11l6-5 6 5z" fill="#a8321c"/><path d="M31 13l13-4v11zM19 13L6 9v11z" fill="#ffe27a" opacity=".55"/></svg><p style="margin:0"></p></div>
+<div id="gLow"><div><img id="gIcon" alt=""><div id="gW"></div><div id="gWn"></div><div id="gSpN"></div></div><div id="gInk" role="img" aria-label="インク残量"></div></div><div id="gBtns"><button id="gMute" aria-pressed="false">音を消す</button><button id="gPause">中断</button></div>
+<div id="gPad"><button id="tFire">塗る</button><button id="tDive">潜る</button><button id="tJump">ジャンプ</button><button id="tBomb">ボム</button><button id="gToss">投げる</button><button id="tSp">SP</button><button id="tNice">ナイス</button><button id="tCome">こっち</button></div></div>
+<div id="gEnd" class="sheet" hidden role="dialog" aria-labelledby="gEndT"><h2 id="gEndT"></h2><p id="gEndS"></p><table><thead><tr><th>なまえ</th><th>納品</th><th>倒した数</th><th>救助</th><th>やられ</th></tr></thead><tbody id="gEndL"></tbody></table><p>倒した大物: <span id="gEndB"></span></p><button id="gAgain">もう一度</button><button id="gBack">ステージ選択</button></div>
+<div id="gStop" class="sheet" hidden role="dialog" aria-label="中断中"><h2>中断中</h2><p>続けるには「再開」を押してください。</p><p><label>BGMの音量 <input type="range" id="gVol" min="0" max="1" step="0.05" value="0.75"></label></p><p><label>効果音と声の音量 <input type="range" id="gVol2" min="0" max="1" step="0.05" value="0.8"></label></p><button id="gGo">再開</button><button id="gQuit">やめてステージ選択へ</button></div>
+<div id="gHow" class="sheet" hidden role="dialog" aria-labelledby="howT"><h2 id="howT">操作と敵の倒し方</h2><div id="howB"></div><button id="howX">閉じる</button></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/","three-mesh-bvh":"./lib/three-mesh-bvh.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { createGame, FOES, WEAPONS } from './game.js';
+import { MeshBVH } from 'three-mesh-bvh';
+import { setupOnline } from './online.js';
+// 埋め込み画像は <img> 経由で読む(blob の fetch が止められる環境でも表示できる)
+window.createImageBitmap = undefined;
+const $ = id => document.getElementById(id), V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
+const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---- 調整用の数値(単位はステージの座標) ----
+const CFG = { radius:.35, height:1.6, eye:1.42, step:.45, walk:4.5, run:8.5, fly:16, jump:8.2, gravity:21, slope:.6 };
+// すり抜ける素材(葉・草・布・電線・汚れ)
+const PASS = /leaf|blade|cloth|wire|decal/;
+// ワープ地点 [x, 高さの目安, z, 向き(rad), 名前]
+const STAGES = [
+  { id:'isle', name:'しおかぜ灯台島', note:'灯台の丘と漁港。坂が何本も海へ沈む', url:'stages/isle.glb', size:5925516,
+    sky:{sun:[0.80,0.34,0.50],hz:[0.72,0.20,0.035],zn:[0.13,0.075,0.03],gl:[1.25,0.55,0.07],cd:[0.085,0.055,0.03],cl:[1.15,0.36,0.06],deep:[0.010,0.070,0.030],shal:[0.07,0.17,0.07],fog:"#a04a16",light:"#ffa050",li:8.2},
+    spawns:[[0,3.1,5.4,0,'納品広場'],[-17.6,6.1,-12.9,-2.2,'灯台の丘'],[18,7.5,-4,1.2,'小屋の屋上'],[-2,1.1,18.6,Math.PI,'南埠頭'],[-24,1.1,6,1.57,'西スロープ'],[5,1.1,-18.6,0,'北岸壁']] },
+  { id:'fort', name:'うずしお砲台', note:'丸い広場を、低い環状路と城壁が囲む砦跡', url:'stages/fort.glb', size:4195344,
+    sky:{sun:[0.70,0.26,-0.66],hz:[0.62,0.11,0.05],zn:[0.10,0.04,0.035],gl:[1.35,0.36,0.06],cd:[0.07,0.035,0.035],cl:[1.0,0.20,0.07],deep:[0.012,0.055,0.035],shal:[0.06,0.12,0.07],fog:"#7a2a1c",light:"#ff8046",li:8.5},
+    spawns:[[0,3.1,6,0,'納品広場'],[-1,4.7,-19,3.1,'北の城壁'],[-16.6,4.7,8.6,-1.1,'西の城壁'],[2,1.1,13.6,Math.PI,'環状路 南'],[11.6,1.1,-7.2,-1,'環状路 東']] },
+  { id:'canal', name:'こもれび放水路', note:'5つのコンクリート塊を鉄の橋でつなぐ', url:'stages/canal.glb', size:4190880,
+    sky:{sun:[-0.62,0.42,0.66],hz:[0.40,0.20,0.11],zn:[0.11,0.075,0.055],gl:[0.95,0.52,0.20],cd:[0.075,0.055,0.04],cl:[0.62,0.34,0.18],deep:[0.008,0.075,0.055],shal:[0.06,0.16,0.10],fog:"#5c3a24",light:"#ffc07a",li:6.2},
+    spawns:[[0,3.3,4,0,'納品ブロック'],[-12.6,4.7,-8,-2.3,'北西ブロック'],[12,4.7,-8.4,2.3,'北東ブロック'],[-12,3.3,8,-.9,'南西ブロック'],[-7,.8,11.5,Math.PI,'水路の底'],[6.8,.8,-8.6,2.4,'水路の奥']] },
+  { id:'row', name:'よせあつめ水上長屋', note:'板といかだでつないだ、木の長屋と中庭', url:'stages/row.glb', size:4106136,
+    sky:{sun:[0.52,0.44,0.73],hz:[0.60,0.25,0.20],zn:[0.24,0.10,0.10],gl:[1.0,0.46,0.26],cd:[0.19,0.085,0.085],cl:[0.80,0.34,0.24],deep:[0.015,0.085,0.045],shal:[0.07,0.16,0.08],fog:"#8a4436",light:"#ffb080",li:6.4},
+    spawns:[[0,3.1,6,0,'中庭'],[-12.6,3.1,2,-1.57,'西の長屋'],[13.6,6.2,-2,1.57,'東の屋上'],[0,1.1,17.6,Math.PI,'南のいかだ'],[-21.6,1.1,3.6,1.57,'西のいかだ'],[5,1.1,-18.4,0,'北のいかだ']] }
+];
+
+// ---- 描画 ----
+const renderer = new THREE.WebGLRenderer({ canvas:$('view'), antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(72, 1, .06, 2500);
+const SKY = { uS:{value:V(0,1,0)}, hz:{value:V()}, zn:{value:V()}, gl:{value:V()}, cd:{value:V()}, cl:{value:V()}, deep:{value:V()}, shal:{value:V()} };
+const skyMat = new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, depthTest:false, uniforms:SKY,
+  vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
+  fragmentShader:`uniform vec3 uS,hz,zn,gl,cd,cl;varying vec3 d;
+   float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+   float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=p*2.03+3.1;a*=.5;}return s;}
+   vec3 shal0(vec3 q){return q*.25+vec3(.02,.05,.02);}
+   void main(){vec3 v=normalize(d),S=normalize(uS);float h=v.y,m=max(dot(v,normalize(vec3(S.x,.12,S.z))),0.);
+   vec3 c=mix(hz,zn,smoothstep(-.02,.55,h)); c=mix(c,gl,pow(m,4.)*smoothstep(.75,.0,h)*.9); c+=gl*.8*pow(max(dot(v,S),0.),24.)*.5+vec3(7.,4.6,2.)*smoothstep(.9988,.9994,dot(v,S));
+   c=mix(c,zn*1.2,smoothstep(.3,-.9,dot(normalize(v.xz+.0001),S.xz))*.75*smoothstep(-.02,.2,h));
+   if(h>.0){vec2 q=v.xz/(h+.13);q=mat2(.85,.53,-.53,.85)*q;q.x*=.55;float w=fb(q*.7+4.);float k=fb(q*1.0+w*1.1),k2=fb(q*1.0+w*1.1-mat2(.85,.53,-.53,.85)*S.xz*.10);float a=smoothstep(.36,.58,k)*smoothstep(.0,.08,h);float lit=clamp((k-k2)*6.+.42+.35*m,0.,1.);vec3 cc=mix(cd,cl,lit*lit*(.35+.65*m));c=mix(c,cc,a*.93);}
+   c=mix(c,shal0(hz),smoothstep(0.,-.10,h));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
+scene.fog = new THREE.Fog(0xa04a16, 70, 560);
+const sun = new THREE.DirectionalLight(0xffa050, 8.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06;
+scene.add(sun, sun.target);
+
+// ステージごとの空・光・海の色
+const pm = new THREE.PMREMGenerator(renderer), sunDir = V(); let envRT = null;
+function applySky(k) { for (const n of ['hz','zn','gl','cd','cl','deep','shal']) SKY[n].value.fromArray(k[n]); SKY.uS.value.fromArray(k.sun); sunDir.fromArray(k.sun).normalize();
+  scene.fog.color.set(k.fog); waterMat.uniforms.fogC.value.set(k.fog); sun.color.set(k.light); sun.intensity = k.li;
+  const t = new THREE.Scene(), b = sky.clone(); b.material = skyMat.clone(); b.material.toneMapped = false; t.add(b); envRT?.dispose(); envRT = pm.fromScene(t, 0, .1, 100); scene.environment = envRT.texture; scene.environmentIntensity = .9; }
+
+// 三人称用の人形
+const doll = new THREE.Group(), limbs = [];
+{ const mat = c => new THREE.MeshStandardMaterial({ color:c, roughness:.8 }), add = (g,c,x,y,z,p=doll) => { const m = new THREE.Mesh(g, mat(c)); m.position.set(x,y,z); p.add(m); return m; };
+  add(new THREE.CapsuleGeometry(.2,.28,6,14), 0xffd83d, 0,.82,0); add(new THREE.SphereGeometry(.24,20,16), 0xf0c8a0, 0,1.34,0);
+  add(new THREE.SphereGeometry(.255,20,10,0,6.3,0,1.45), 0xd9573a, 0,1.38,0); add(new THREE.BoxGeometry(.3,.03,.2), 0xd9573a, 0,1.42,-.3);
+  for (const [x,y,l,c,s] of [[-.1,.55,.36,0x1d2a24,1],[.1,.55,.36,0x1d2a24,-1],[-.27,1.02,.28,0xf0c8a0,-1],[.27,1.02,.28,0xf0c8a0,1]]) {
+    const p = new THREE.Group(); p.position.set(x,y,0); doll.add(p); add(new THREE.CapsuleGeometry(.07,l,4,10), c, 0,-l/2-.03,0,p); limbs.push([p,s]); }
+  doll.visible = false; scene.add(doll); }
+const blob = new THREE.Mesh(new THREE.CircleGeometry(.36,24).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({ color:0, transparent:true, opacity:.35, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4 }));
+blob.visible = false; scene.add(blob);
+
+// ---- 当たり判定 ----
+const contact = { hit:false, t:0, fresh:false, ink:0, n:new THREE.Vector3(), p:new THREE.Vector3() };
+let grates = null, bvh = null, world = null, spawns = [];
+const ray = new THREE.Ray(), DOWN = V(0,-1,0), tri = V(), cap = V(), seg = new THREE.Line3(), bx = new THREE.Box3(), n = V();
+function buildGrates(root) { const out = []; const v = V(); root.traverse(o => { if (!o.isMesh || o.material.name !== 'grate' || o.userData.far) return; const p = o.geometry.attributes.position, i = o.geometry.index; for (let j=0;j<i.count;j++) { v.fromBufferAttribute(p, i.getX(j)).applyMatrix4(o.matrixWorld); out.push(v.x, v.y, v.z); } }); if (!out.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(out), 3)); return new MeshBVH(g); }
+function grateAt(p) { if (!grates) return false; ray.origin.set(p.x, p.y+.2, p.z); ray.direction.copy(DOWN); const h = grates.raycastFirst(ray, THREE.DoubleSide, 0, .45); return !!h && Math.abs(h.face.normal.y) > .7 && floorAt(p.x, p.z, p.y-.5, p.y-6) > -99; }
+function buildCollider(root) {
+  const geos = []; let count = 0; root.updateMatrixWorld(true);
+  root.traverse(o => { if (!o.isMesh || !/col(_|$)|_col/.test(o.name)) return; geos.push(o); count += o.geometry.index.count; });
+  const a = new Float32Array(count*3); let k = 0; const v = V();
+  for (const o of geos) { const p = o.geometry.attributes.position, i = o.geometry.index; for (let j=0;j<i.count;j++) { v.fromBufferAttribute(p, i.getX(j)).applyMatrix4(o.matrixWorld); a[k++]=v.x; a[k++]=v.y; a[k++]=v.z; } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a,3)); return new MeshBVH(g);
+}
+// (x,z)で top から bottom までの間にある、立てる面の高さ
+function floorAt(x, z, top, bottom) {
+  ray.origin.set(x, top, z); ray.direction.copy(DOWN); let best = -Infinity;
+  for (const h of bvh.raycast(ray, THREE.DoubleSide, 0, top-bottom)) if (Math.abs(h.face.normal.y) > CFG.slope && h.point.y > best) best = h.point.y;
+  return best;
+}
+function ground(p, top, bottom) { const r = CFG.radius*.55; let b = floorAt(p.x,p.z,top,bottom);
+  for (const [dx,dz] of [[r,0],[-r,0],[0,r],[0,-r]]) b = Math.max(b, floorAt(p.x+dx,p.z+dz,top,bottom)); return b; }
+// カプセルを壁から押し出し、残っためり込み量を返す
+function pushOut(p, flat) {
+  const r = CFG.radius; let worst = 0;
+  for (let it=0; it<4; it++) { worst = 0;
+    seg.start.set(p.x, p.y+CFG.step+r, p.z); seg.end.set(p.x, p.y+CFG.height-r, p.z);
+    bx.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end).expandByScalar(r);
+    bvh.shapecast({ intersectsBounds:b => b.intersectsBox(bx), intersectsTriangle:t => {
+      const d = t.closestPointToSegment(seg, tri, cap); if (d >= r) return;
+      n.subVectors(cap, tri); if (d < 1e-6) t.getNormal(n); else n.divideScalar(d);
+      if (Math.abs(n.y) < .5) { contact.n.copy(n).setY(0).normalize(); contact.p.copy(tri); contact.fresh = true; }
+      if (flat) { n.y = 0; const l = n.length(); if (l < .15) return; n.divideScalar(l); }
+      const depth = r-d; worst = Math.max(worst, depth); seg.start.addScaledVector(n, depth); seg.end.addScaledVector(n, depth);
+      bx.min.addScaledVector(n, depth); bx.max.addScaledVector(n, depth); } });
+    p.set(seg.start.x, seg.start.y-CFG.step-r, seg.start.z); if (worst < 1e-3) break; }
+  return worst;
+}
+
+// ---- プレイヤー ----
+const me = { p:V(), v:V(), on:false, yaw:0, pitch:0, fly:false, third:false, face:0, phase:0, coyote:0, buf:0, eyeY:0 };
+const keys = new Set(), stick = { x:0, y:0 }; let spawnNo = 0, running = false;
+const old = V();
+function step(dt, wish, jumpHeld, down) {
+  if (me.fly) { const s = CFG.fly*(keys.has('ShiftLeft')?2.2:1); me.v.copy(wish).multiplyScalar(s); me.v.y += ((jumpHeld?1:0)-(down?1:0))*s; me.p.addScaledVector(me.v, dt); me.on = false; return; }
+  const a = 1-Math.exp(-dt*(me.on?14:4)); me.v.x += (wish.x-me.v.x)*a; me.v.z += (wish.z-me.v.z)*a;
+  me.coyote = me.on ? .1 : me.coyote-dt; me.buf -= dt;
+  if (me.buf > 0 && me.coyote > 0) { me.v.y = CFG.jump; me.on = false; me.coyote = me.buf = 0; }
+  if (!me.on) me.v.y = Math.max(me.v.y-CFG.gravity*dt, -35);
+  old.copy(me.p); const was = me.on; me.p.addScaledVector(me.v, dt);
+  const left = pushOut(me.p, was); if (left > .08) { me.p.x = old.x; me.p.z = old.z; }
+  if (me.v.y > 0 && me.p.y < old.y+me.v.y*dt-.004) me.v.y = 0; // 天井
+  me.on = false;
+  if (me.v.y <= 0) { const y = ground(me.p, Math.max(old.y,me.p.y)+CFG.step, me.p.y-(was?.35:0)-.01);
+    if (y > -Infinity) { me.p.y = y; me.v.y = 0; me.on = true; } }
+  me.p.x = Math.max(-44, Math.min(44, me.p.x)); me.p.z = Math.max(-40, Math.min(57, me.p.z));
+  if (me.p.y < -12) warp(spawnNo);
+}
+function warp(i) { spawnNo = i; const s = spawns[i]; me.p.set(s[0], s[1], s[2]); me.v.set(0,0,0); me.yaw = me.face = s[3]; me.pitch = 0; me.on = false; me.eyeY = s[1];
+  const y = ground(me.p, s[1]+1.5, s[1]-60); if (y > -Infinity) me.p.y = me.eyeY = y; }
+
+const wish = V(), head = V(), dir = V(), e = new THREE.Euler(0,0,0,'YXZ'); let camD = 3.6;
+function frame(dt) {
+  let x = (keys.has('KeyD')||keys.has('ArrowRight'))-(keys.has('KeyA')||keys.has('ArrowLeft'))+stick.x, z = (keys.has('KeyS')||keys.has('ArrowDown'))-(keys.has('KeyW')||keys.has('ArrowUp'))+stick.y;
+  const l = Math.hypot(x,z); if (l > 1) { x/=l; z/=l; }
+  const fast = keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(stick.x,stick.y)>.92;
+  wish.set(x,0,z); e.set(me.fly?me.pitch:0, me.yaw, 0); wish.applyEuler(e); if (!me.fly) wish.multiplyScalar(fast?CFG.run:CFG.walk);
+  for (let t=dt; t>1e-5; t-=1/120) step(Math.min(t,1/120), wish, keys.has('Space'), keys.has('KeyC'));
+  me.eyeY = Math.abs(me.p.y-me.eyeY) > 1 || !me.on ? me.p.y : me.eyeY+(me.p.y-me.eyeY)*(1-Math.exp(-dt*18)); // 段差をなめらかに
+  const sp = Math.hypot(me.v.x,me.v.z); me.phase += sp*dt*2.1;
+  head.set(me.p.x, me.eyeY+CFG.eye, me.p.z); e.set(me.pitch, me.yaw, 0); camera.quaternion.setFromEuler(e);
+  doll.visible = blob.visible = me.third;
+  if (me.third) {
+    if (l > .1) { let d = Math.atan2(-wish.x,-wish.z)-me.face; d = Math.atan2(Math.sin(d),Math.cos(d)); me.face += d*(1-Math.exp(-dt*14)); }
+    doll.position.set(me.p.x, me.eyeY, me.p.z); doll.rotation.y = me.face;
+    for (const [p,s] of limbs) p.rotation.x = me.on ? Math.sin(me.phase)*s*Math.min(sp/7,.9) : s*.5;
+    const fy = ground(me.p, me.p.y+.4, me.p.y-12); blob.visible = fy > -Infinity; blob.position.set(me.p.x, fy+.02, me.p.z);
+    head.y += .25; dir.set(0,0,1).applyQuaternion(camera.quaternion); ray.origin.copy(head); ray.direction.copy(dir);
+    const h = bvh.raycastFirst(ray, THREE.DoubleSide, 0, 4); const want = Math.max(.5, Math.min(3.6, h ? h.distance-.25 : 3.6));
+    camD = want < camD ? want : camD+(want-camD)*(1-Math.exp(-dt*6)); camera.position.copy(head).addScaledVector(dir, camD); doll.visible = camD > .8;
+  } else { camera.position.copy(head); if (me.on && !reduced) camera.position.y += Math.sin(me.phase*2)*.018*Math.min(sp/5,1); }
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let last = 0, paused = false;
+let slow = 0, fast = 0, dprNow = 0; const tuneRes = d => { if (!dprNow) dprNow = renderer.getPixelRatio(); if (d <= 0 || d > .25) return; if (d > 1/38) { slow += d; fast = 0; } else { slow = Math.max(0, slow-d*.5); fast += d < 1/52 ? d : 0; } if (slow > 1.2 && dprNow > .62) { dprNow = Math.max(.6, dprNow*.84); renderer.setPixelRatio(dprNow); slow = 0; } };
+const loop = t => { const dt = Math.max(0, Math.min((t-last)/1000, .1)); last = t; tuneRes(dt); if (playing) { if (!paused) { sea(dt); game.update(dt); } if (playing) { game.cam(dt); game.draw(paused ? 0 : dt); } } else { frame(dt); sea(dt); } renderer.render(scene, camera); };
+
+// ---- 素材 ----
+// 頂点に焼き込んだ間接光(_gi)を使い、広い面には世界座標のむらと雨だれを足す
+const NZ = (() => { const n = 32, d = new Uint16Array(n*n*n); let a = 7; for (let i=0;i<d.length;i++) { a = (a*16807)%2147483647; d[i] = THREE.DataUtils.toHalfFloat(a/2147483647); } const t = new THREE.Data3DTexture(d,n,n,n); t.format = THREE.RedFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.needsUpdate = true; return { value:t }; })();
+const DAY = { value:new THREE.Vector3(1,1,1) };
+const INK = { uInk:{ value:null }, uInkOn:{ value:0 }, inkT:{ value:new THREE.Vector3() }, uA:{ value:new THREE.Color('#0aa0e8') }, uB:{ value:new THREE.Color('#4a0a30') } };
+const PAINTABLE = /conc|deckA|checker|wood|barn|block|rock|sand|corr|rust|hazard|paint|soil|grass|asphalt|roof/;
+const NOISE = `uniform vec3 uDay; varying vec3 vW; varying vec3 vWN; varying vec3 vGI;
+ uniform highp sampler3D uNz; float n3(vec3 x){ vec3 i=floor(x),f=x-i; f=f*f*(3.-2.*f); return texture(uNz,(i+f+.5)*.03125).r; }
+`;
+function shade(m) {
+  const big = /conc|barn|rock|sand|corr|block|checker|deckA/.test(m.name), leafy = /leaf|blade/.test(m.name);
+  const inky = PAINTABLE.test(m.name);
+  m.onBeforeCompile = s => { s.uniforms.uDay = DAY; s.uniforms.uNz = NZ; if (inky) Object.assign(s.uniforms, INK);
+    s.vertexShader = s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 _gi; varying vec3 vW; varying vec3 vWN; varying vec3 vGI;')
+      .replace('#include <fog_vertex>','#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal); vGI=max(_gi.rgb*_gi.rgb*4.5,vec3(.03));');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\n'+NOISE)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n` + (big ? `{ float a=n3(vW*.35)*.6+n3(vW*1.3)*.4; float w=1.-abs(vWN.y); float wet=smoothstep(2.25,1.7,vW.y+n3(vW*1.7)*.5); diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.54,.50),wet); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.10,.03),wet*smoothstep(1.9,.4,vW.y)*smoothstep(.5,.75,n3(vW*2.3))*w*.8); float st=n3(vec3(vW.x*5.,vW.y*.35,vW.z*5.))*n3(vW*.5+7.);
+        diffuseColor.rgb*=mix(1.,.90+.2*a,.9); diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.67,.60),w*smoothstep(.3,.7,st)*.38); }` : ''))
+      .replace('#include <common>', inky ? '#include <common>\nfloat n3(vec3 x); uniform vec3 inkT; vec3 inkN=vec3(0.); uniform highp sampler3D uInk; uniform float uInkOn; uniform vec3 uA,uB; vec3 inkWarp(vec3 p){ vec3 k=p*1.15; return (vec3(n3(k),n3(k+31.7),n3(k+77.1))-.5)*.95+(vec3(n3(p*4.3),n3(p*4.3+9.),n3(p*4.3+53.))-.5)*.34; } float inkA=0.,inkE=0.,inkS=0.;' : '#include <common>')
+      .replace('#include <roughnessmap_fragment>', inky ? `{ vec3 wn=normalize(vWN), SZ=vec3(128.,13.2,132.), q=(vW+wn*.14-vec3(-64.,-3.,-60.)+inkWarp(vW))/SZ; if(uInkOn>.5&&all(greaterThan(q,vec3(0.)))&&all(lessThan(q,vec3(1.)))){
+  float v=texture(uInk,q).r*2.-1.; inkS=v; float wall=smoothstep(.75,.35,abs(wn.y)), s=abs(v)+(n3(vW*3.1)-.5)*.30+(n3(vW*10.)-.5)*.16+wall*(n3(vec3(vW.x*6.5,vW.y*.55,vW.z*6.5))-.5)*.75; s*=smoothstep(.03,.2,abs(v));
+  inkA=smoothstep(.335,.365,s); float th=smoothstep(.35,.95,s); diffuseColor.rgb*=1.-.55*smoothstep(.20,.335,s)*(1.-inkA);
+  if(inkA>.003){ float e=.34; vec3 g=vec3(texture(uInk,q+vec3(e/SZ.x,0.,0.)).r-texture(uInk,q-vec3(e/SZ.x,0.,0.)).r,texture(uInk,q+vec3(0.,e/SZ.y,0.)).r-texture(uInk,q-vec3(0.,e/SZ.y,0.)).r,texture(uInk,q+vec3(0.,0.,e/SZ.z)).r-texture(uInk,q-vec3(0.,0.,e/SZ.z)).r)*sign(v)/e;
+   float a0=n3(vW*1.7+inkT),b0=n3(vW*5.5); vec3 rp=vec3(n3(vW*1.7+inkT+vec3(.22,0.,0.))-a0,n3(vW*1.7+inkT+vec3(0.,.22,0.))-a0,n3(vW*1.7+inkT+vec3(0.,0.,.22))-a0)*.62+vec3(n3(vW*5.5+vec3(.3,0.,0.))-b0,n3(vW*5.5+vec3(0.,.3,0.))-b0,n3(vW*5.5+vec3(0.,0.,.3))-b0)*.16*(1.-th*.6);
+   float rim=1.-smoothstep(.36,.78,s); g+=(vec3(n3(vW*7.+3.),n3(vW*7.+13.),n3(vW*7.+23.))-.5)*1.5*rim; vec3 d=g*rim*1.25+rp; inkN=normalize(wn-(d-dot(d,wn)*wn));
+   float sw=n3(vW*.75+vec3(n3(vW*1.3)*2.2)); vec3 c=(v>0.?uA:uB); c=mix(c*1.28+dot(c,vec3(.35))*.10,c*.80,th); c*=.84+.34*sw; inkE=mix(1.,.55,th)*(.8+.4*sw); diffuseColor.rgb=mix(diffuseColor.rgb,c,inkA); } } }
+#include <roughnessmap_fragment>
+roughnessFactor=mix(roughnessFactor,.085,inkA);` : '#include <roughnessmap_fragment>')
+      .replace('#include <metalnessmap_fragment>', inky ? '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-inkA;' : '#include <metalnessmap_fragment>')
+      .replace('#include <normal_fragment_maps>', inky ? `#include <normal_fragment_maps>
+      if(inkA>.003) normal=normalize(mix(normal,normalize((viewMatrix*vec4(inkN,0.)).xyz)*(dot((viewMatrix*vec4(inkN,0.)).xyz,normalize(vViewPosition))<-.2?-1.:1.),inkA));` : '#include <normal_fragment_maps>')
+      .replace('#include <emissivemap_fragment>', inky ? '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix(uB*.16,uA*.24,step(0.,inkS))*inkA*inkE; { float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.); totalEmissiveRadiance+=mix(uB,uA,step(0.,inkS))*fr*.35*inkA; if(inkA>.003){ vec3 R=reflect(normalize(vW-cameraPosition),inverseTransformDirection(normal,viewMatrix)); float sh=0.; for(int i=0;i<5;i++){ float a=float(i)*1.2566+.4; sh+=pow(max(dot(R,normalize(vec3(cos(a),.62,sin(a)))),0.),150.); } totalEmissiveRadiance+=(vec3(1.,.95,.88)*.6+mix(uB,uA,step(0.,inkS))*.5)*sh*inkA*dot(uDay,vec3(.333)); } }' : '#include <emissivemap_fragment>')
+      .replace('#include <aomap_fragment>', `{ vec3 alb=material.diffuseColor; vec3 gi=vGI*uDay; reflectedLight.indirectDiffuse=alb*gi; float l=dot(gi,vec3(.3,.6,.1)); reflectedLight.indirectSpecular*=clamp(l*1.5,.04,1.); ${leafy ? 'reflectedLight.directDiffuse=reflectedLight.directDiffuse*.8+alb*vec3(.5,.48,.2)*.35*step(.001,l);' : ''} }`);
+  }; m.customProgramCacheKey = () => 'gi2'+big+leafy+inky;
+}
+function prepare(root) {
+  const seen = new Set(), an = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  root.traverse(o => { if (!o.isMesh) return; const m = o.material; o.userData.far = /^far_/.test(o.name) || /^far_/.test(o.parent?.name || '');
+    if (/_col/.test(o.name)) { o.visible = false; return; }
+    o.castShadow = !o.userData.far && !/glass|decal|blade|wire|room|sign|glow|ad|lamp|ink|beam/.test(m.name); o.receiveShadow = !o.userData.far && m.name !== 'glass'; if (o.userData.far) { o.frustumCulled = false; const g = o.geometry.attributes._gi; for (let i=0;i<g.count;i++) g.setXYZ(i, .47,.50,.53); }
+    if (seen.has(m)) return; seen.add(m); if (m.name === 'ink') { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -3; m.alphaToCoverage = true; } if (m.name === 'beam') { m.depthWrite = false; m.fog = false; return; } for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = an; if (m.normalMap) m.normalScale.multiplyScalar(.9);
+    if (m.name === 'decal') { m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -.5; m.polygonOffsetUnits = -1; } if (m.name === 'glass') { m.depthWrite = false; } if (/leaf|blade|chain|grate/.test(m.name)) m.alphaToCoverage = true; m.shadowSide = /paint|conc|corr|barn/.test(m.name) ? THREE.DoubleSide : null; shade(m); });
+}
+// ---- 海 ----
+const TIDES = [-2.2, 0, 1.9]; let waterY = 0, tideTo = 0, floats = [], splashT = 0;
+const hRT = new THREE.WebGLRenderTarget(768, 768, { type:THREE.HalfFloatType });
+const waterMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ ...SKY, t:{value:0}, H:{value:null}, wy:{value:0}, fogC:{value:new THREE.Color(0xa04a16)} },
+  vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`uniform float t,wy;uniform sampler2D H;uniform vec3 uS,hz,zn,gl,deep,shal;uniform vec3 fogC;varying vec3 w;
+  float h2(vec2 p){return fract(sin(dot(mod(p,289.),vec2(127.1,311.7)))*43758.5);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+  float wv(vec2 p){return n2(p*.22+vec2(t*.22,t*.13))*1.2+n2(p*.61-vec2(t*.31,-t*.2))*.55+n2(p*1.7+vec2(-t*.5,t*.6))*.2+n2(p*4.3+t*.9)*.06;}
+  void main(){ vec3 V=cameraPosition-w; float D=length(V); V/=D; float e=.12+D*.004,k=1./(1.+D*.02); vec2 p=w.xz; float a=wv(p); vec3 N=normalize(vec3((a-wv(p+vec2(e,0.)))*k,e*1.5,(a-wv(p+vec2(0.,e)))*k));
+   vec3 S=normalize(uS); vec2 u=vec2(p.x+72.,72.-(p.y-8.))/144.; float bed=-7.; if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) bed=mix(-7.,texture2D(H,u).r,smoothstep(66.,57.,abs(p.x))*smoothstep(-62.,-53.,p.y)*smoothstep(70.,61.,p.y)); float dep=max(wy-bed,0.);
+   float F=.03+.97*pow(1.-max(dot(N,V),0.),5.); vec3 Rf=reflect(-V,N); Rf.y=abs(Rf.y); float m=max(dot(Rf,normalize(vec3(S.x,.12,S.z))),0.);
+   vec3 sky=mix(hz*.72,zn*.85,smoothstep(0.,.45,Rf.y))+gl*1.1*pow(m,4.)*.8;
+   vec3 dp=mix(shal,deep,smoothstep(0.,2.6,dep)); vec3 c=mix(dp,sky,F*.9)+gl*vec3(5.6,6.5,9.)*pow(max(dot(Rf,S),0.),140.);
+   float f1=n2(p*1.9+vec2(t*.25,-t*.2))*.6+n2(p*5.+t*.4)*.4; float line=smoothstep(.9,.0,dep+f1*.5)+ .16*smoothstep(.08,.0,abs(dep-.75-.35*sin(t*.7+n2(p*.3)*6.))-.06)*step(.45,f1); float cap=smoothstep(1.46,1.72,a)*.25; float fo=clamp(line*smoothstep(.25,.62,f1)*1.2+cap,0.,1.); c=mix(c,vec3(.50,.60,.42),fo);
+   c=mix(c,fogC*.95,smoothstep(120.,900.,D)); gl_FragColor=vec4(c,max(mix(.62,.985,smoothstep(0.,1.6,dep)),fo)); if(dep<=0.)discard;
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+  }` });
+const water = new THREE.Mesh(new THREE.CircleGeometry(1400, 64).rotateX(-Math.PI/2), waterMat); water.renderOrder = 5; water.visible = false; scene.add(water);
+function bakeHeight() { // 真上から島の高さを撮り、水深と波打ち際に使う
+  const c = new THREE.OrthographicCamera(-72, 72, 72, -72, .1, 60); c.position.set(0, 4.2, 8); c.up.set(0,0,-1); c.lookAt(0, -10, 8); c.updateMatrixWorld();
+  const m = new THREE.ShaderMaterial({ side:THREE.DoubleSide, vertexShader:'varying float y;void main(){vec4 p=modelMatrix*vec4(position,1.);y=p.y;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader:'varying float y;void main(){gl_FragColor=vec4(y,0.,0.,1.);}' });
+  const hid = []; scene.traverse(o => { if (o !== scene && o.visible && (o === sky || o === water || o === doll || o === blob || floats.includes(o) || (o.isMesh && /leaf|blade|wire|decal|glass|net|lamp|ink|beam/.test(o.material.name)))) { o.visible = false; hid.push(o); } });
+  const bg = renderer.getClearColor(new THREE.Color()).clone(), al = renderer.getClearAlpha(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(new THREE.Color(-7,0,0), 1); scene.overrideMaterial = m; renderer.setRenderTarget(hRT); renderer.clear(); renderer.render(scene, c); renderer.setRenderTarget(null); scene.overrideMaterial = null; renderer.setClearColor(bg, al); renderer.toneMapping = tm; hid.forEach(o => o.visible = true); waterMat.uniforms.H.value = hRT.texture; water.visible = true; }
+function setTide(i) { tideTo = TIDES[i]; document.querySelectorAll('#tides button').forEach((b,k) => b.setAttribute('aria-pressed', k === i)); }
+document.querySelectorAll('#tides button').forEach((b,k) => b.onclick = () => { setTide(k); $('view').focus(); });
+let clock = 0;
+function sea(dt) { clock += dt; const d = tideTo-waterY; waterY = reduced ? tideTo : Math.abs(d) < .004 ? tideTo : waterY+Math.sign(d)*Math.min(Math.abs(d), dt*.75); water.position.y = waterY; waterMat.uniforms.wy.value = waterY; waterMat.uniforms.t.value = reduced ? 0 : clock; if (!reduced) INK.inkT.value.set(clock*.05,clock*.02,-clock*.04); const fy = Math.max(waterY, -1.9)+(reduced ? 0 : Math.sin(clock*.9)*.07); for (const f of floats) f.position.y = f.userData.y0+fy; 
+  if (!playing && !me.fly && me.p.y < waterY-.7) { const s = spawns[spawnNo][1] > waterY ? spawnNo : 0; warp(s); splashT = 1.8; } splashT -= dt; $('splash').hidden = splashT <= 0; }
+
+// ---- 読み込み ----
+const tick = () => new Promise(r => setTimeout(r, 30));
+const progress = (text, f) => { $('pick').textContent = text; $('bar').firstElementChild.style.width = f*100+'%'; };
+let fog0 = [70, 560], current = -1, loading = false;
+async function load(k) {
+  if (loading) return false; loading = true; const S = STAGES[k]; $('err').textContent = ''; $('bar').hidden = false; document.querySelectorAll('#list button').forEach(b => b.disabled = true);
+  try {
+    if (current !== k) {
+      const res = await fetch(S.url); if (!res.ok) throw new Error(res.status); const rd = res.body.getReader(), parts = []; let got = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; progress(`${S.name}を読み込み中 ${(got/1048576).toFixed(1)}MB`, Math.min(.8, got/S.size*.8)); }
+      progress(`${S.name}を組み立て中…`, .85); await tick(); const buf = await new Blob(parts).arrayBuffer();
+      const next = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf, '')).scene;
+      if (world) { scene.remove(world); world.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const n of ['map','normalMap','roughnessMap','emissiveMap']) o.material[n]?.dispose(); o.material.dispose(); }); floats = []; }
+      world = next; world.updateMatrixWorld(true); prepare(world); dark = false; DAY.value.set(1,1,1); applySky(S.sky); fog0 = [scene.fog.near, scene.fog.far]; world.traverse(o => { if (o.isMesh && o.material.name === 'ink') o.visible = false; }); grates = buildGrates(world);
+      progress('足場を確認中…', .92); await tick(); bvh = buildCollider(world); spawns = S.spawns; current = k;
+      const c = V(0,2,0); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(sunDir, 140); sun.target.updateMatrixWorld();
+      Object.assign(sun.shadow.camera, { left:-62, right:62, top:56, bottom:-62, near:10, far:320 }); sun.shadow.camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; scene.add(world);
+      world.traverse(o => { if (/^float/.test(o.name) && !/_col/.test(o.name) && (o.isMesh || o.children.length) && !floats.some(f => f === o.parent)) { o.userData.y0 = o.position.y; o.matrixAutoUpdate = true; floats.push(o); } }); bakeHeight();
+      $('warps').replaceChildren(...spawns.map((p,i) => { const b = document.createElement('button'); b.textContent = p[4]; b.onclick = () => { warp(i); $('view').focus(); }; return b; }));
+    }
+    setTide(1); waterY = 0; warp(0); frame(0); progress('もうすぐ始まります…', .97); await renderer.compileAsync(scene, camera); renderer.render(scene, camera); return true;
+  } catch (err) { console.error(err); $('err').textContent = '読み込めませんでした。もう一度選んでください。'; return false; }
+  finally { loading = false; progress('', 0); $('bar').hidden = true; document.querySelectorAll('#list button').forEach(b => b.disabled = false); }
+}
+let ONLINE = null;
+function begin() { const lv0 = +document.querySelector('[name=lv]:checked').value; if (ONLINE?.guest()) return; ONLINE?.beforeBegin(lv0); $('gAgain').hidden = false; $('start').hidden = true; running = true; paused = false; const walk = document.querySelector('[name=mode]:checked').value === 'walk'; $('hud').hidden = !walk; $('game').hidden = walk; world.traverse(o => { if (o.isMesh && o.material.name === 'ink') o.visible = walk; });
+  if (walk) { playing = false; $('hud').append($('stick')); } else { $('game').append($('stick')); doll.visible = blob.visible = false; playing = true; game.start(current, +document.querySelector('[name=lv]:checked').value); }
+  last = performance.now(); renderer.setAnimationLoop(loop); $('view').focus(); }
+function beginGuest(level, cfg) { $('start').hidden = true; running = true; paused = false; $('hud').hidden = true; $('game').hidden = false; world.traverse(o => { if (o.isMesh && o.material.name === 'ink') o.visible = false; }); $('game').append($('stick')); doll.visible = blob.visible = false; playing = true; game.net.gstart(current, level, cfg); $('gAgain').hidden = true; last = performance.now(); renderer.setAnimationLoop(loop); $('view').focus(); }
+function leave(silent) { const ended = !$('gEnd').hidden; game?.hold($('gMute').getAttribute('aria-pressed') === 'true'); document.exitPointerLock?.(); if (playing) { playing = false; game.stop(); } running = false; renderer.setAnimationLoop(null); keys.clear(); for (const i of ['hud','game','gEnd','gStop']) $(i).hidden = true; $('start').hidden = false; $('list').children[Math.max(0, current)]?.focus(); if (silent !== true) ONLINE?.afterLeave(ended); }
+$('list').replaceChildren(...STAGES.map((S,k) => { const b = document.createElement('button'), n = document.createElement('span'); b.textContent = S.name; n.textContent = S.note; b.append(n); b.onclick = async () => { if (await load(k)) begin(); }; return b; }));
+$('bPick').onclick = $('gBack').onclick = $('gQuit').onclick = () => leave();
+for (const i of document.querySelectorAll('[name=mode]')) i.onchange = () => { $('lv').hidden = i.value === 'walk' && i.checked; };
+const pause = on => { if (!playing || !$('gEnd').hidden) return; if (ONLINE?.active()) { $('gStop').hidden = !on; if (on) { document.exitPointerLock?.(); $('gGo').focus(); } else $('view').focus(); return; } paused = on; game.hold(on || $('gMute').getAttribute('aria-pressed') === 'true'); $('gStop').hidden = !on; if (on) { document.exitPointerLock?.(); $('gGo').focus(); } else { last = performance.now(); $('view').focus(); } };
+$('gPause').onclick = () => pause(true); $('gGo').onclick = () => pause(false); $('gAgain').onclick = () => { game.stop(); begin(); };
+$('gMute').onclick = () => { const on = $('gMute').getAttribute('aria-pressed') !== 'true'; $('gMute').setAttribute('aria-pressed', on); game.mute(on); $('view').focus(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+let locked = false; document.addEventListener('pointerlockchange', () => { const on = !!document.pointerLockElement; if (locked && !on && playing && !paused && $('gEnd').hidden && game.G?.phase !== 'end') pause(true); locked = on; });
+const KEY = { ShiftLeft:'dive', ShiftRight:'dive', Space:'jump', KeyE:'bomb', KeyF:'toss', KeyQ:'sp', KeyX:'nice', KeyC:'come' };
+function gameKey(ev, down) { if (ev.ctrlKey || ev.metaKey || ev.altKey) return; if (down && ev.target.tagName === 'BUTTON' && /Space|Enter/.test(ev.code)) return; if (/^(Space|Arrow)/.test(ev.code)) ev.preventDefault(); if (down) keys.add(ev.code); if (KEY[ev.code]) game.In[KEY[ev.code]] = down; if (down && !ev.repeat && ev.code === 'KeyP') pause(!paused); }
+$('view').addEventListener('pointerdown', ev => { if (playing && ev.pointerType === 'mouse') { if (ev.button === 0) game.In.fire = true; if (ev.button === 2) game.In.bomb = true; } }); addEventListener('pointerup', ev => { if (game && ev.pointerType === 'mouse') { if (ev.button === 0) game.In.fire = false; if (ev.button === 2) game.In.bomb = false; } }); $('view').addEventListener('contextmenu', ev => ev.preventDefault());
+for (const [id,k] of [['tFire','fire'],['tDive','dive'],['tJump','jump'],['tBomb','bomb'],['gToss','toss'],['tSp','sp'],['tNice','nice'],['tCome','come']]) { const b = $(id); let px = 0, py = 0; b.addEventListener('pointerdown', ev => { ev.preventDefault(); b.setPointerCapture(ev.pointerId); game.In[k] = true; px = ev.clientX; py = ev.clientY; }); b.addEventListener('pointermove', ev => { if (k === 'fire' && b.hasPointerCapture(ev.pointerId)) { look(ev.clientX-px, ev.clientY-py, .005); px = ev.clientX; py = ev.clientY; } }); for (const t of ['pointerup','pointercancel']) b.addEventListener(t, () => game.In[k] = false); }
+
+// ---- 操作 ----
+let game = null, playing = false;
+const view = () => { me.third = !me.third; $('bView').setAttribute('aria-pressed', me.third); }, fly = () => { me.fly = !me.fly; me.v.set(0,0,0); $('bFly').setAttribute('aria-pressed', me.fly); };
+$('bView').onclick = () => { view(); $('view').focus(); }; $('bFly').onclick = () => { fly(); $('view').focus(); };
+addEventListener('keydown', ev => { if (playing) return gameKey(ev, true); if (!running || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.target.tagName === 'BUTTON' && /Space|Enter/.test(ev.code)) return;
+  if (/^(Space|Arrow)/.test(ev.code)) ev.preventDefault(); keys.add(ev.code); if (ev.repeat) return;
+  if (ev.code === 'Space') me.buf = .12; if (ev.code === 'KeyV') view(); if (ev.code === 'KeyF') fly(); if (ev.code === 'KeyR') warp(spawnNo); if (ev.code === 'KeyH') $('help').hidden = !$('help').hidden;
+  const d = /^Digit([123])$/.exec(ev.code); if (d) setTide(d[1]-1); });
+addEventListener('keyup', ev => { keys.delete(ev.code); if (playing) gameKey(ev, false); });
+addEventListener('blur', () => { keys.clear(); if (game) for (const k in game.In) game.In[k] = false; });
+const look = (dx,dy,s) => { me.yaw -= dx*s; me.pitch = Math.max(-1.5, Math.min(1.5, me.pitch-dy*s)); };
+let drag = null; const cv = $('view');
+cv.addEventListener('pointerdown', ev => { cv.focus(); if (ev.pointerType !== 'mouse') document.body.classList.add('touch');
+  if (document.pointerLockElement) return; drag = { id:ev.pointerId, x:ev.clientX, y:ev.clientY }; try { cv.setPointerCapture(ev.pointerId); } catch {} });
+cv.addEventListener('click', ev => { if (ev.pointerType !== 'touch' && !document.pointerLockElement) try { cv.requestPointerLock()?.catch?.(() => {}); } catch {} });
+cv.addEventListener('pointermove', ev => { if (document.pointerLockElement === cv) { if (Math.abs(ev.movementX)+Math.abs(ev.movementY) < 400) look(ev.movementX, ev.movementY, .0022); }
+  else if (drag?.id === ev.pointerId) { look(ev.clientX-drag.x, ev.clientY-drag.y, .005); drag.x = ev.clientX; drag.y = ev.clientY; } });
+for (const t of ['pointerup','pointercancel']) cv.addEventListener(t, ev => { if (drag?.id === ev.pointerId) drag = null; });
+if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
+{ const s = $('stick'), k = s.firstElementChild; const mv = ev => { const r = s.getBoundingClientRect(); let x = (ev.clientX-r.left-r.width/2)/50, y = (ev.clientY-r.top-r.height/2)/50; const l = Math.max(1,Math.hypot(x,y)); stick.x = x/l; stick.y = y/l; k.style.transform = `translate(${stick.x*38}px,${stick.y*38}px)`; };
+  s.addEventListener('pointerdown', ev => { s.setPointerCapture(ev.pointerId); mv(ev); }); s.addEventListener('pointermove', ev => s.hasPointerCapture(ev.pointerId) && mv(ev));
+  for (const t of ['pointerup','pointercancel']) s.addEventListener(t, () => { stick.x = stick.y = 0; k.style.transform = ''; });
+  const j = $('jump'); j.addEventListener('pointerdown', () => { me.buf = .12; keys.add('Space'); }); for (const t of ['pointerup','pointercancel','pointerleave']) j.addEventListener(t, () => keys.delete('Space')); }
+
+const ctx = { NZ, scene, camera, renderer, me, keys, stick, $, INK, contact, reduced, floorAt, ground, pushOut, grateAt, setTide, get bvh() { return bvh; }, get waterY() { return waterY; }, get stage() { return STAGES[current]; }, touch:() => document.body.classList.contains('touch'), fog:k => { scene.fog.near = fog0[0]*k*(k<1?.2:1); scene.fog.far = fog0[1]*(k<1?.085:1); } };
+const NIGHT_SKY = { sun:[.45,.62,-.64], hz:[.045,.075,.10], zn:[.012,.02,.045], gl:[.10,.16,.22], cd:[.012,.018,.03], cl:[.07,.12,.16], deep:[.004,.02,.03], shal:[.015,.06,.07], fog:'#10202a', light:'#9cc8ff', li:1.7 };
+let dark = false; ctx.night = on => { if (on === dark || current < 0) return; dark = on; applySky(on ? NIGHT_SKY : STAGES[current].sky); if (on) DAY.value.set(.20,.27,.40); else DAY.value.set(1,1,1); sun.position.copy(sun.target.position).addScaledVector(sunDir, 140); renderer.shadowMap.needsUpdate = true; };
+ctx.snapTide = i => { setTide(i); waterY = tideTo; };
+game = createGame(ctx);
+{ const tr = a => `<tr>${a.map((c,i) => `<${i?'td':'th'}>${c}</${i?'td':'th'}>`).join('')}</tr>`, C = [['歩く','WASD','左の丸','左スティック'],['塗る・撃つ','左クリック','塗る','ZR'],['しずくになって潜る','Shift を押しっぱなし','潜る','ZL'],['ジャンプ','Space','ジャンプ','Bの位置(下)'],['ボム','右クリック / E','ボム','R'],['金つぼを投げる','F','投げる','Aの位置(右)'],['スペシャル','Q','SP','右スティック押し込み'],['「ナイス!」と言う','X','ナイス','十字キー下'],['「こっち!」と仲間を呼ぶ','C','こっち','十字キー上'],['中断','P / Esc','中断','-']];
+  $('howB').innerHTML = `<p>WAVEは3回。1回100秒のうちに、ノルマの数だけ金つぼをかごへ納品します。やられても、仲間の弾が当たれば復活。4人ともやられると失敗です。</p><h3>操作</h3><div class="scroll"><table>${tr(['','キーボード','タッチ','ゲームパッド'])}${C.map(tr).join('')}</table></div>
+  <h3>武器10種</h3><p>1回の仕事で使うのは、この中からくじで決まる4つ。WAVEごとに持ち替えます。</p><div id="arms">${Object.entries(WEAPONS).map(([k,w]) => `<div><img data-w="${k}" alt=""><b>${w.name}</b>${w.note}</div>`).join('')}</div><h3>潜るとできること</h3><p>自分の色の上で潜ると、速く泳げて、インクがすぐ回復します。塗った壁に向かって進むと登れます。登りながらジャンプを長押しして離すと一気に飛び上がり、泳いでいる向きと逆に入力してジャンプすると、一瞬だけ攻撃を防げます。金網の上で潜ると下へ落ちます。干潮のWAVEでは、かごが砂地へ移ります。海に落ちると即やられます。</p>
+  <h3>大物ダコの倒し方</h3><p>「しのびダコ」「ふたごダコ」「からくり戦車」は「ふつう」以上で出ます。</p><table>${Object.values(FOES).map(tr).join('')}</table><h3>夜の特殊WAVE</h3><table>${[['ねらわれ','1人が光り、小ダコの大群がその人だけを追う。金色のタコが金つぼを持っている'],['タコ飛行船','空から箱が落ちてくる。撃って割ると金つぼが2個。かごを狙う盗人にも注意'],['大タコつぼ','タコがわき出る大きなつぼ。口の中へボムを入れると割れて、金つぼが5個']].map(tr).join('')}</table><h3>ザコ</h3><table>${[['小ダコ','すばやい。「ふつう」からは左右にゆれて近づき、とびかかる'],['なべダコ','撃たれるとフライパンで正面の弾を防ぐ。横かボムで崩す'],['大ダコ','タフ。地面をたたいて輪の衝撃波を出す。ジャンプでかわす'],['怒りダコ','目が赤く光り、湯気が出ている。速く、固く、痛い'],['はこびダコ','風船で飛んできて、床の金つぼを持ち去る']].map(tr).join('')}</table>`; }
+for (const i of document.querySelectorAll('[name=bgm]')) i.onchange = () => { game.music.kind(i.value); $('files').hidden = i.value !== 'file'; };
+for (const [id,slot,nm] of [['fDay','day','ふつうのWAVE'],['fNight','night','夜のWAVE']]) $(id).onchange = async ev => { const f = ev.target.files[0]; if (!f) return; $('fMsg').textContent = '読み込み中…'; try { await game.music.file(slot, f); $('fMsg').textContent = `${nm}の曲を読み込みました: ${f.name}`; } catch { $('fMsg').textContent = 'この音楽ファイルは読み込めませんでした。mp3 か m4a を選んでください。'; } };
+$('gVol2').oninput = ev => { game.sfx.volume(+ev.target.value); }; $('gVol').oninput = ev => game.music.volume(+ev.target.value);
+for (const t of ['pointerdown','keydown']) addEventListener(t, () => { if ($('gMute').getAttribute('aria-pressed') !== 'true' && !paused) game.unlock(); }, true);
+ctx.icons = m => { for (const i of document.querySelectorAll('#arms img')) i.src = m[i.dataset.w]; };
+const RANKS = ['はちまき見習い','つぼ運び','浜の用心棒','凪のベテラン','潮よみ名人','でんせつの漁師']; let score = 0; try { score = +localStorage.getItem('octorun-score') || 0; } catch {}
+const showRank = () => { $('rank').textContent = `ランク: ${RANKS[Math.min(5, score/100|0)]}  ${score >= 500 ? score-500 : score%100}`; }; showRank();
+ctx.result = (win, level, wave, ex) => { const d = win ? [15,25,40,60][level]+(ex?10:0) : wave >= 1 ? 0 : -10, a = score; score = Math.max(0, score+d); try { localStorage.setItem('octorun-score', score); } catch {} showRank(); return `${$('rank').textContent}(${score-a >= 0 ? '+' : ''}${score-a})`; };
+$('how').onclick = () => { game.icons(); $('gHow').hidden = false; $('howX').focus({ preventScroll:true }); $('gHow').scrollTop = 0; }; $('howX').onclick = () => { $('gHow').hidden = true; $('how').focus(); };
+window.stage = { game, get playing() { return playing; }, leave, THREE, load, STAGES, begin, los:(r,l) => bvh.raycastFirst(r, THREE.DoubleSide, 0, l), me, CFG, keys, scene, camera, renderer, floorAt, ground, pushOut, frame, step, warp, sea, setTide, get waterY() { return waterY; }, set waterY(v) { waterY = tideTo = v; } };
+// 更新で読み直されても、同じ場所から続ける
+ONLINE = setupOnline({ game, $, load, beginGuest, leave, current: () => current });
+const hot = window.claude?.hot; hot?.snapshot?.(() => running && !playing ? { k:current, p:me.p.toArray(), yaw:me.yaw, pitch:me.pitch, third:me.third } : {});
+const boot = async d => { if (d?.p && await load(d.k ?? 0)) { document.querySelector('[value=walk]').checked = true; begin(); me.p.fromArray(d.p); me.yaw = d.yaw; me.pitch = d.pitch; if (d.third) view(); } };
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+</script></body></html>
