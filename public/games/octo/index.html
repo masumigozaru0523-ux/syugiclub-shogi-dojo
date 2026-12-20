@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8">
+<html lang="ja"><head><meta charset="utf-8"><script src="../lowpower.js"></script>
 <title>オクトパスラン</title>
 <meta name="claude:search" content="オクトパスラン。味方CPU3人と4人組で、海から来るタコの群れを塗って倒し、金つぼをかごに納品する3Dアクションゲーム。3WAVE制、11種の大物ダコ、4つのステージ、潮の満ち引き。キーボードとマウス、ゲームパッド、タッチで遊べる。Co-op wave defense third-person paint shooter against octopuses, horde mode.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -129,7 +129,7 @@ const skyMat = new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false,
    c=mix(c,shal0(hz),smoothstep(0.,-.10,h));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
 scene.fog = new THREE.Fog(0xa04a16, 70, 560);
-const sun = new THREE.DirectionalLight(0xffa050, 8.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06;
+const sun = new THREE.DirectionalLight(0xffa050, 8.2); sun.castShadow = true; sun.shadow.mapSize.set(window.YG_LOW ? 2048 : 4096, window.YG_LOW ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06;
 scene.add(sun, sun.target);
 
 // ステージごとの空・光・海の色
@@ -271,12 +271,15 @@ roughnessFactor=mix(roughnessFactor,.085,inkA);` : '#include <roughnessmap_fragm
       .replace('#include <aomap_fragment>', `{ vec3 alb=material.diffuseColor; vec3 gi=vGI*uDay; reflectedLight.indirectDiffuse=alb*gi; float l=dot(gi,vec3(.3,.6,.1)); reflectedLight.indirectSpecular*=clamp(l*1.5,.04,1.); ${leafy ? 'reflectedLight.directDiffuse=reflectedLight.directDiffuse*.8+alb*vec3(.5,.48,.2)*.35*step(.001,l);' : ''} }`);
   }; m.customProgramCacheKey = () => 'gi2'+big+leafy+inky;
 }
+// 記憶の少ない端末(iPadなど)では、256pxより大きい模様を半分の大きさにする(見た目はほぼ同じで、記憶は4分の1)
+const halved = new WeakSet();
+function halve(t) { const im = t.image; if (!im || halved.has(t) || !(im.width > 256)) return; halved.add(t); try { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } catch (e) {} }
 function prepare(root) {
   const seen = new Set(), an = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   root.traverse(o => { if (!o.isMesh) return; const m = o.material; o.userData.far = /^far_/.test(o.name) || /^far_/.test(o.parent?.name || '');
     if (/_col/.test(o.name)) { o.visible = false; return; }
     o.castShadow = !o.userData.far && !/glass|decal|blade|wire|room|sign|glow|ad|lamp|ink|beam/.test(m.name); o.receiveShadow = !o.userData.far && m.name !== 'glass'; if (o.userData.far) { o.frustumCulled = false; const g = o.geometry.attributes._gi; for (let i=0;i<g.count;i++) g.setXYZ(i, .47,.50,.53); }
-    if (seen.has(m)) return; seen.add(m); if (m.name === 'ink') { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -3; m.alphaToCoverage = true; } if (m.name === 'beam') { m.depthWrite = false; m.fog = false; return; } for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = an; if (m.normalMap) m.normalScale.multiplyScalar(.9);
+    if (seen.has(m)) return; seen.add(m); if (m.name === 'ink') { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -3; m.alphaToCoverage = true; } if (m.name === 'beam') { m.depthWrite = false; m.fog = false; return; } for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.anisotropy = window.YG_LOW ? Math.min(2, an) : an; if (window.YG_LOW) halve(t); } if (m.normalMap) m.normalScale.multiplyScalar(.9);
     if (m.name === 'decal') { m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -.5; m.polygonOffsetUnits = -1; } if (m.name === 'glass') { m.depthWrite = false; } if (/leaf|blade|chain|grate/.test(m.name)) m.alphaToCoverage = true; m.shadowSide = /paint|conc|corr|barn/.test(m.name) ? THREE.DoubleSide : null; shade(m); });
 }
 // ---- 海 ----
