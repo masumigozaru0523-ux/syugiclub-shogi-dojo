@@ -1,6 +1,6 @@
 {
   "name": "実戦タワー / JISSEN TOWER",
-  "description": "将棋・チェス・スロット・カジノ・ゲーム・アミューズメント・ボウリングが階ごとに入った3Dのビル。オンライン対戦、ミッション、称号、季節イベントつき。",
+  "description": "将棋・チェス・スロット・カジノ・ゲーム・アミューズメント・屋上の競馬場が階ごとに入った3Dのビル。オンライン対戦、ミッション、称号、季節イベントつき。",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
