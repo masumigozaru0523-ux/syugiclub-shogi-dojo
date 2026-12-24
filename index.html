@@ -4923,7 +4923,7 @@ const TSU = (function () {
     games: { sky: 0xfff6ea, gnd: 0x6a5a48, hi: .8, sun: 0xfff0dc, si: .7, fog: 0x2a241e },
     amuse: { sky: 0xd8d0ff, gnd: 0x2a1040, hi: .65, sun: 0xffffff, si: .5, fog: 0x0c0a18 },
     bowl: { sky: 0xffffff, gnd: 0x9aa8c0, hi: .95, sun: 0xffffff, si: .6, fog: 0xdfe6ef },
-    turf: { sky: 0xdfefff, gnd: 0x6a7a5a, hi: 1.0, sun: 0xfff2dc, si: 1.15, fog: 0xc8dcef },
+    turf: { sky: 0xcfe2ff, gnd: 0x5a6a3a, hi: .8, sun: 0xfff0d4, si: 1.6, fog: 0xc8dcef },
     arena: { sky: 0xd8ccff, gnd: 0x0c0c14, hi: .6, sun: 0xe8e0ff, si: .45, fog: 0x0c0c14 },
     tote: { sky: 0xfff6ea, gnd: 0x2a4a3a, hi: .8, sun: 0xfff0dc, si: .6, fog: 0x101814 },
     lobby: { sky: 0xfff6ea, gnd: 0x6a5a48, hi: .75, sun: 0xfff0dc, si: .7, fog: 0x14110d },
@@ -13784,22 +13784,102 @@ const TSU = (function () {
   const KBP = { turf: kbPath(KBC.turf), dirt: kbPath(KBC.dirt) };
   const kbCourseOf = card => (card && card.surf ? KBP.dirt : KBP.turf);
 
+  /* ======================================================================
+     競馬場を細かく見せる道具：材質（色をリニアに直す）・地面のむら・草の株・木・花・水・街・空・銅像
+     すべて計算で作る（画像の読み込みなし）。YG_LOW（軽い設定）のときは数を減らす
+     ====================================================================== */
+  const KBTC = { value: 0 };  /* 中継のとき、カメラのすぐ前の木を消す距離（m）。0 なら消さない */
+  const KBT = { value: 0 };   /* 風・水面・雲の時刻（秒） */
+  const kbLin = c => new THREE.Color(c).convertSRGBToLinear();
+  function kbMt(T, o, K) { const q = Object.assign({}, o); if (q.color != null) q.color = kbLin(q.color); if (q.emissive != null) q.emissive = kbLin(q.emissive); const m = new (K || T.MeshStandardMaterial)(q); m.userData.cm = m.userData.lin = m.userData.envSet = 1; m.envMapIntensity = q.envMapIntensity || .45; return m; }
+  const KB_NZ = `float kh(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float kn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(kh(i), kh(i + vec3(1,0,0)), f.x), mix(kh(i + vec3(0,1,0)), kh(i + vec3(1,1,0)), f.x), f.y), mix(mix(kh(i + vec3(0,0,1)), kh(i + vec3(1,0,1)), f.x), mix(kh(i + vec3(0,1,1)), kh(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    float kf(vec3 p){ return kn(p) * .5 + kn(p * 2.03 + 7.) * .25 + kn(p * 4.1 + 3.) * .15 + kn(p * 8.2) * .1; }\n`;
+  /* 材質に計算の模様を足す。kind：ground 地面のむら／coat 馬の毛／hair たてがみ／silk 布のしわ */
+  function kbFx(m, kind) {
+    m.userData.cm = m.userData.lin = m.userData.envSet = 1;
+    m.onBeforeCompile = s => {
+      s.vertexShader = 'varying vec3 vKo; varying vec3 vKw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKo = position; vKw = (modelMatrix * vec4(position, 1.)).xyz;');
+      let col = '', bmp = '';
+      if (kind === 'ground') col = 'float g1 = kf(vec3(vKw.xz * .07, 1.)), g2 = kf(vec3(vKw.xz * .55, 4.)), g3 = kn(vec3(vKw.xz * 7., 2.)); diffuseColor.rgb *= .58 + .50 * g1 + .26 * g2 + .16 * g3; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 1.05, .62), smoothstep(.52, .78, g1) * .5);';
+      if (kind === 'coat') { col = 'float c1 = kf(vKo * vec3(5., 5., 5.)), c2 = kn(vKo * vec3(260., 60., 90.)), c3 = kn(vKo * vec3(130., 34., 50.) + 5.); diffuseColor.rgb *= .70 + .34 * c1 + .16 * c2 + .16 * c3; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.12, .92), smoothstep(.5, .8, c1) * .35);'; bmp = '(kn(vKo * vec3(240., 50., 80.)) * .0016 + kn(vKo * vec3(110., 30., 42.)) * .0022 + kn(vKo * vec3(16., 9., 12.)) * .012 + kn(vKo * vec3(34., 7., 30.)) * .0035)'; }
+      if (kind === 'hair') { col = 'float c1 = kn(vKo * vec3(90., 14., 90.)); diffuseColor.rgb *= .45 + .95 * c1;'; bmp = '(kn(vKo * vec3(110., 12., 110.)) * .010)'; }
+      if (kind === 'silk') { col = 'float w1 = sin(vKo.x * 1500.) * sin(vKo.y * 1500.); diffuseColor.rgb *= .90 + .05 * w1 + .14 * kn(vKo * 14.);'; bmp = '(kn(vKo * vec3(20., 34., 16.)) * .014 + kn(vKo * vec3(46., 60., 30.)) * .005)'; }
+      s.fragmentShader = 'varying vec3 vKo; varying vec3 vKw;\n' + KB_NZ + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n{' + col + '}').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (bmp ? '{ float hb = ' + bmp + '; vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(hb), hy = dFdy(hb); vec3 kr1 = cross(dpy, normal), kr2 = cross(normal, dpx); float dt = dot(dpx, kr1); vec3 gr = sign(dt) * (hx * kr1 + hy * kr2); float fw = length(dpx) + length(dpy); float kk = clamp(1.6 - fw * 90., 0., 1.); normal = normalize(mix(normal, normalize(abs(dt) * normal - gr), kk)); }' : ''));
+    };
+    m.customProgramCacheKey = () => 'kbfx-' + kind; m.needsUpdate = true; return m;
+  }
+  /* 葉や草：裏から見ても、表と同じ向きの法線で明るくする */
+  const kbFlat = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); };
+  /* 風でゆれる材質（頂点の色つき・しならせる量は高さで） */
+  function kbSway(m, amt, key) { m.onBeforeCompile = s => { s.uniforms.uKt = KBT; s.uniforms.uKn = KBTC; s.vertexShader = 'uniform float uKt, uKn;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n{ vec3 wp = position;\n#ifdef USE_INSTANCING\nwp = (instanceMatrix * vec4(position, 1.)).xyz;\n#endif\n float a = ${amt.toFixed(4)} * position.y; transformed.x += a * (sin(uKt * 1.7 + wp.x * .7 + wp.z * .5) + .5 * sin(uKt * 4.3 + wp.x * 3.1)); transformed.z += a * .6 * cos(uKt * 1.3 + wp.z * .9);${key === 'tree' ? '\n#ifdef USE_INSTANCING\nif (distance(cameraPosition.xz, instanceMatrix[3].xz) < uKn) transformed = vec3(0.);\n#endif\n' : ''} }`); kbFlat(s); }; m.customProgramCacheKey = () => 'kbsway-' + key; return m; }
+  /* 三角形をためて 1 つの形にする（位置・法線・色） */
+  function kbGeo(T) {
+    const P = [], N = [], C = [], c = new T.Color();
+    const o = { tri(a, b, d, n, ca, cb, cd) { [a, b, d].forEach(v => P.push(v[0], v[1], v[2])); (Array.isArray(n[0]) ? n : [n, n, n]).forEach(v => N.push(v[0], v[1], v[2])); [ca, cb || ca, cd || cb || ca].forEach(h => { const q = typeof h === 'number' ? kbLin(h) : h; C.push(q.r, q.g, q.b); }); },
+      quad(a, b, d, e, n, ca, cd) { cd = cd || ca; o.tri(a, b, d, n, ca, ca, cd); o.tri(a, d, e, n, ca, cd, cd); },
+      /* 先が細くなる曲がった管 */
+      limb(pts, rs, n, col, col2) { for (let i = 0; i < pts.length - 1; i++) { const A = new T.Vector3(...pts[i]), B = new T.Vector3(...pts[i + 1]), d = B.clone().sub(A).normalize(), u = new T.Vector3(.31, .2, .93).cross(d).normalize(), v = d.clone().cross(u); for (let k = 0; k < n; k++) { const a = k / n * 6.2832, b = (k + 1) / n * 6.2832, q = (O, r, t) => { const w = u.clone().multiplyScalar(Math.cos(t)).addScaledVector(v, Math.sin(t)); return [[O.x + w.x * r, O.y + w.y * r, O.z + w.z * r], [w.x, w.y, w.z]]; }; const p1 = q(A, rs[i], a), p2 = q(A, rs[i], b), p3 = q(B, rs[i + 1], b), p4 = q(B, rs[i + 1], a), cc = k % 2 ? col : col2 || col; o.tri(p1[0], p2[0], p3[0], [p1[1], p2[1], p3[1]], cc); o.tri(p1[0], p3[0], p4[0], [p1[1], p3[1], p4[1]], cc); } } },
+      blob(cx, cy, cz, rx, ry, rz, col, col2) { const g = new T.IcosahedronGeometry(1, 1), p = (g.index ? g.toNonIndexed() : g).attributes.position; for (let i = 0; i < p.count; i += 3) { const V = [0, 1, 2].map(k => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)]); o.tri(...V.map(v => [cx + v[0] * rx, cy + v[1] * ry, cz + v[2] * rz]), V, col, col, col2 || col); } },
+      make() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return g; } };
+    return o;
+  }
+  const kbRnd = sd => () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  /* 葉の 1 枚：根元から先へ、まん中で折れたひし形（2 枚の三角） */
+  function kbLeaf(G, T, p, nn, up, L, W, col, col2) { const s = new T.Vector3().crossVectors(up, nn).normalize(); if (!isFinite(s.x) || s.lengthSq() < .1) s.set(1, 0, 0); const n = [nn.x, nn.y + .35, nn.z], a = [p.x - up.x * L * .5, p.y - up.y * L * .5, p.z - up.z * L * .5], b = [p.x + s.x * W - nn.x * W * .3, p.y + s.y * W - nn.y * W * .3, p.z + s.z * W - nn.z * W * .3], c = [p.x + up.x * L * .5, p.y + up.y * L * .5, p.z + up.z * L * .5], d = [p.x - s.x * W - nn.x * W * .3, p.y - s.y * W - nn.y * W * .3, p.z - s.z * W - nn.z * W * .3]; G.tri(a, b, c, n, col, col, col2); G.tri(a, c, d, n, col, col2, col); }
+  /* 木：根張り → 幹 → 枝 → 葉のかたまり（1 枚ずつの葉） */
+  function kbTreeGeo(T, seed, tall) {
+    const G = kbGeo(T), R = kbRnd(seed * 977 + 31), H = tall ? 3.0 : 2.1, bark = 0x5a4230, bark2 = 0x46331f, X = (R() - .5) * .3, Z = (R() - .5) * .3;
+    for (let i = 0; i < 5; i++) { const a = i * 1.257 + R(); G.limb([[Math.cos(a) * .42, -.02, Math.sin(a) * .42], [Math.cos(a) * .17, .12, Math.sin(a) * .17], [0, .5, 0]], [.02, .07, .10], 5, bark, bark2); }
+    G.limb([[0, 0, 0], [X * .3, H * .35, Z * .3], [X, H * .75, Z], [X * 1.2, H * 1.25, Z * 1.2]], [.21, .165, .135, .07], 9, bark, bark2);
+    const cl = [], n = tall ? 9 : 8; for (let i = 0; i < n; i++) { const a = i * 2.4 + R() * .5, k = i / (n - 1), r = (tall ? .95 : 1.25) * (1 - k * .62) + R() * .2, y = H * .92 + k * (tall ? 2.5 : 1.75) + R() * .2, q = (tall ? .74 : .84) * (1.08 - k * .28) + R() * .12, c = [X + Math.cos(a) * r, y, Z + Math.sin(a) * r, q]; cl.push(c); G.limb([[X * .9, H * (.6 + k * .35), Z * .9], [X + Math.cos(a) * r * .5, H * (.75 + k * .4) + .15, Z + Math.sin(a) * r * .5], [c[0], c[1] - .05, c[2]]], [.075, .05, .02], 5, bark, bark2); }
+    cl.push([X, H + (tall ? 2.5 : 1.75), Z, .66]); const p = new T.Vector3(), nn = new T.Vector3(), up = new T.Vector3(), c1 = new T.Color(), c2 = new T.Color();
+    cl.forEach(([x, y, z, r]) => { G.blob(x, y, z, r * .78, r * .62, r * .78, 0x10260e, 0x18340f); const m = 150; for (let i = 0; i < m; i++) { const v = 1 - 2 * (i + .5) / m, a = i * 2.39996 + R() * .6, q = Math.sqrt(1 - v * v); if (v < -.75) continue; nn.set(Math.cos(a) * q, v, Math.sin(a) * q); const k = .80 + R() * .30; p.set(x + nn.x * r * k, y + nn.y * r * .78 * k, z + nn.z * r * k); up.set(nn.x + (R() - .5) * 1.4, nn.y * .4 - .15 + (R() - .5) * .9, nn.z + (R() - .5) * 1.4).normalize(); const l = .10 + .20 * (v * .5 + .5) + R() * .07; c1.setHSL(.245 + R() * .06, .52 + R() * .2, l * .62).convertSRGBToLinear(); c2.setHSL(.235 + R() * .05, .55 + R() * .2, l * 1.12).convertSRGBToLinear(); kbLeaf(G, T, p, nn, up, .26 + R() * .12, .070 + R() * .03, c1, c2); } });
+    return G.make();
+  }
+  /* 生け垣：刈り込んだ角の丸い箱（長さ 2.9m）に葉をびっしり */
+  function kbHedgeGeo(T) {
+    const G = kbGeo(T), R = kbRnd(4711), p = new T.Vector3(), nn = new T.Vector3(), up = new T.Vector3(), c1 = new T.Color(), c2 = new T.Color(); const g = new T.BoxGeometry(2.98, .82, .70), q = g.toNonIndexed().attributes.position; for (let i = 0; i < q.count; i += 3) { const V = [0, 1, 2].map(k => [q.getX(i + k), q.getY(i + k) + .46, q.getZ(i + k)]); G.tri(...V, [0, 1, 0], 0x0e220c); }
+    for (let i = 0; i < 760; i++) { const f = R(); if (f < .36) { nn.set(0, 1, 0); p.set((R() - .5) * 3.1, .90 + R() * .05, (R() - .5) * .80); } else if (f < .95) { const s = R() < .5 ? 1 : -1; nn.set(0, .1, s); p.set((R() - .5) * 3.1, .06 + R() * .86, s * (.36 + R() * .06)); } else { const s = R() < .5 ? 1 : -1; nn.set(s, .1, 0); p.set(s * (1.50 + R() * .05), .06 + R() * .86, (R() - .5) * .8); } up.set(nn.x * .3 + (R() - .5), .5 + R() * .4, nn.z * .3 + (R() - .5)).normalize(); const l = .09 + .13 * p.y + R() * .08; c1.setHSL(.27 + R() * .05, .5, l * .7).convertSRGBToLinear(); c2.setHSL(.25 + R() * .05, .55, l * 1.25).convertSRGBToLinear(); kbLeaf(G, T, p, nn, up, .13 + R() * .05, .036, c1, c2); }
+    return G.make();
+  }
+  function kbTuftGeo(T, n, h, cols) { const G = kbGeo(T), R = kbRnd(77 + n); for (let i = 0; i < n; i++) { const a = R() * 6.28, r = R() * .05, x = Math.cos(a) * r, z = Math.sin(a) * r, H = h * (.6 + R() * .6), b = R() * 6.28, w = .008 + R() * .005, lx = Math.cos(b) * H * .45, lz = Math.sin(b) * H * .45, sx = -Math.sin(b) * w, sz = Math.cos(b) * w; G.quad([x - sx, 0, z - sz], [x + sx, 0, z + sz], [x + sx * .7 + lx * .35, H * .6, z + sz * .7 + lz * .35], [x - sx * .7 + lx * .35, H * .6, z - sz * .7 + lz * .35], [0, 1, 0], cols[0], cols[1]); G.tri([x - sx * .7 + lx * .35, H * .6, z - sz * .7 + lz * .35], [x + sx * .7 + lx * .35, H * .6, z + sz * .7 + lz * .35], [x + lx, H, z + lz], [0, 1, 0], cols[1], cols[1], cols[2]); } return G.make(); }
+  function kbFlowerGeo(T) { const G = kbGeo(T), W = { r: 1, g: 1, b: 1 }, W2 = { r: .72, g: .72, b: .72 }; G.limb([[0, 0, 0], [.01, .14, 0], [0, .25, .01]], [.006, .005, .004], 4, 0x3a7a2a); [0, 2.1, 4.2].forEach(a => G.quad([0, .02, 0], [Math.cos(a) * .07 - .02 * Math.sin(a), .10, Math.sin(a) * .07 + .02 * Math.cos(a)], [Math.cos(a) * .13, .15, Math.sin(a) * .13], [Math.cos(a) * .07 + .02 * Math.sin(a), .10, Math.sin(a) * .07 - .02 * Math.cos(a)], [0, 1, 0], 0x2f6a24, 0x5aa040)); for (let i = 0; i < 6; i++) { const a = i * 1.047, c = Math.cos(a), s = Math.sin(a); G.quad([0, .25, 0], [c * .045 - s * .026, .272, s * .045 + c * .026], [c * .085, .262, s * .085], [c * .045 + s * .026, .272, s * .045 - c * .026], [c * .3, .95, s * .3], W2, W); } G.blob(0, .262, 0, .018, .014, .018, 0xffc21a); return G.make(); }
+  function kbScatter(T, geo, mat, list, grp, sh) { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0), C = new T.Color(); list.forEach(([x, y, z, r, s, c], i) => { Q.setFromAxisAngle(Y, r); V.set(x, y, z); S.setScalar(s); M4.compose(V, Q, S); im.setMatrixAt(i, M4); if (c != null) im.setColorAt(i, typeof c === 'number' ? kbLin(c) : C.setRGB(c[0], c[1], c[2])); }); im.castShadow = !!sh; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); return im; }
+  /* 水面：さざ波・空の映り込み・きらめき */
+  function kbWater(T) { return new T.ShaderMaterial({ uniforms: { uT: KBT, fogColor: { value: null } }, vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'uniform float uT; varying vec3 vW;\n' + KB_NZ + 'void main(){ vec2 p = vW.xz; float e = .06; vec3 q = vec3(p * 1.4 + vec2(uT * .25, uT * .1), uT * .35); float a = kf(q), b = kf(q + vec3(e, 0, 0)), c = kf(q + vec3(0, e, 0)); vec3 n = normalize(vec3((a - b) * 1.1, 1., (a - c) * 1.1)), v = normalize(cameraPosition - vW), r = reflect(-v, n); float f = .06 + .94 * pow(1. - max(0., dot(n, v)), 4.); vec3 sky = mix(vec3(.55, .70, .84), vec3(.10, .26, .56), pow(max(0., r.y), .6)); vec3 deep = mix(vec3(.010, .075, .075), vec3(.03, .15, .12), a); float s = pow(max(0., dot(r, normalize(vec3(30., 60., 40.)))), 220.); vec3 col = mix(deep, sky, clamp(f * 1.15, 0., 1.)) + vec3(1., .94, .8) * s * 2.2; gl_FragColor = vec4(pow(col, vec3(1. / 2.2)), 1.); }' }); }
+  /* 金の馬の像（競走馬のモデルを走る姿で止めて、台に載せる） */
+  function kbStatue(T, P, grp, x, z, ry) {
+    const o = P.get('kb_horse_lo'); if (!o) return; const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; grp.add(g);
+    const gold = kbMt(T, { color: 0xc8923a, metalness: 1, roughness: .3, envMapIntensity: 1.3 }), dk = kbMt(T, { color: 0x1a1c20, roughness: .16, metalness: .1, envMapIntensity: 1 }), trim = kbMt(T, { color: 0xd8a848, metalness: 1, roughness: .25, envMapIntensity: 1.2 });
+    const b = (w, h, d, y, m) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.y = y; q.castShadow = q.receiveShadow = true; g.add(q); }; b(1.9, .14, 3.3, .07, dk); b(1.94, .03, 3.34, .155, trim); b(1.55, .95, 2.9, .64, dk); b(1.62, .05, 2.97, 1.135, trim); b(1.48, .10, 2.8, 1.21, dk);
+    o.traverse(m => { if (m.isMesh) { m.material = gold; m.castShadow = true; } }); kbPose(kbRig(o), 2, .80, 1); o.traverse(m => { if (m.name === 'kb_jockey' || /kb_tackg/.test(m.name)) m.visible = false; }); o.position.y = 1.26; o.rotation.x = -.10; g.add(o);
+    const t = T2(artCanvas(1024, 256, (c, w, h) => { c.fillStyle = lg(c, 0, 0, w, h, ['#f0cc78', '#b07c28', '#f8e0a0', '#9a6818']); c.fillRect(0, 0, w, h); c.strokeStyle = '#4a2c06'; c.lineWidth = 6; c.strokeRect(16, 16, w - 32, h - 32); c.fillStyle = '#2c1804'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 100px Georgia,serif'; c.fillText('JISSEN TURF', w / 2, 104); c.font = '700 42px "Zen Kaku Gothic New",sans-serif'; c.fillText('屋上競馬場　疾風の像', w / 2, 198); })), pm = new T.MeshBasicMaterial({ map: t }); pm.userData.cm = pm.userData.lin = 1; [1, -1].forEach(s => { const p = new T.Mesh(new T.PlaneGeometry(2.1, .52), pm); p.position.set(s * .782, .66, 0); p.rotation.y = s * Math.PI / 2; g.add(p); });
+  }
+  /* ゴール板：黒みかげの台・金の輪・赤い的・金の玉 */
+  function kbGoalPost(T, grp, x, z) {
+    const g = new T.Group(); g.position.set(x, 0, z); grp.add(g); const W = kbMt(T, { color: 0xf4f4f0, roughness: .25, envMapIntensity: .8 }), Go = kbMt(T, { color: 0xe0ac48, metalness: 1, roughness: .22, envMapIntensity: 1.3 }), Dk = kbMt(T, { color: 0x18191c, roughness: .2, envMapIntensity: .9 }), Re = kbMt(T, { color: 0xc8141c, roughness: .22, envMapIntensity: .8 });
+    const add = (ge, m, y, rx, z2) => { const o = new T.Mesh(ge, m); o.position.set(0, y, z2 || 0); if (rx) o.rotation.x = rx; o.castShadow = true; g.add(o); return o; }; add(new T.BoxGeometry(.8, .16, .8), Dk, .08); add(new T.BoxGeometry(.62, .16, .62), Dk, .24); add(new T.BoxGeometry(.66, .02, .66), Go, .325); add(new T.CylinderGeometry(.075, .095, 3.7, 20), W, 2.15); [.45, 1.6, 2.8, 3.85].forEach(y => add(new T.TorusGeometry(.10, .022, 8, 24), Go, y, Math.PI / 2));
+    const d = (r, m, w) => { const o = add(new T.CylinderGeometry(r, r, w, 48), m, 4.55); o.rotation.z = Math.PI / 2; }; d(.72, W, .07); d(.60, Re, .076); d(.44, W, .082); d(.28, Re, .088); d(.12, Go, .10); const t = add(new T.TorusGeometry(.72, .045, 12, 56), Go, 4.55); t.rotation.y = Math.PI / 2; add(new T.SphereGeometry(.10, 20, 14), Go, 5.40); add(new T.ConeGeometry(.035, .24, 12), Go, 5.58);
+    for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832, o = new T.Mesh(kbGoalPost.b || (kbGoalPost.b = new T.SphereGeometry(.022, 8, 6)), kbGoalPost.m || (kbGoalPost.m = new T.MeshBasicMaterial({ color: 0xfff0b0 }))); [-.05, .05].forEach(q => { const u = o.clone(); u.position.set(q, 4.55 + Math.sin(a) * .66, Math.cos(a) * .66); g.add(u); }); }
+  }
+
   /* ---------- 地面の絵 ---------- */
   function kbTex(w, h, draw, rep) { const c = artCanvas(w, h, draw), t = T2(c); if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } return t; }
-  const kbTurfT = () => kbTex(256, 256, (x, w, h) => { x.fillStyle = '#3f8a34'; x.fillRect(0, 0, w, h); x.fillStyle = '#4c9a3c'; x.fillRect(0, 0, w / 2, h); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${20 + Math.random() * 60 | 0},${90 + Math.random() * 70 | 0},${20 + Math.random() * 40 | 0},.35)`; x.fillRect(Math.random() * w, Math.random() * h, 1, 2 + Math.random() * 3); } }, true);
-  const kbDirtT = () => kbTex(256, 256, (x, w, h) => { x.fillStyle = '#8a6a48'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { const v = 90 + Math.random() * 80 | 0; x.fillStyle = `rgba(${v + 40},${v + 10},${v - 20},.35)`; x.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } for (let y = 0; y < h; y += 9) { x.fillStyle = 'rgba(60,40,20,.12)'; x.fillRect(0, y, w, 2); } }, true);
-  const kbGrassT = () => kbTex(256, 256, (x, w, h) => { x.fillStyle = '#5a9a44'; x.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(${40 + Math.random() * 50 | 0},${110 + Math.random() * 60 | 0},${30 + Math.random() * 30 | 0},.4)`; x.fillRect(Math.random() * w, Math.random() * h, 1, 3); } }, true);
-  const kbDeckT = () => kbTex(256, 256, (x, w, h) => { x.fillStyle = '#9a9894'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(60,60,60,.35)'; x.lineWidth = 2; for (let i = 0; i <= w; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } for (let i = 0; i < 2000; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},.05)`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, true);
-
+  /* 芝の葉を 1 本ずつ描く。base 地の色、lo/hi 葉の色の幅 */
+  const kbBlades = (x, x0, w, h, n, H, S, L, LV, R) => { for (let i = 0; i < n; i++) { const a = x0 + R() * w, b = R() * h, l = 5 + R() * 12, g = (R() - .5) * 7; x.strokeStyle = `hsla(${H + (R() - .5) * 22},${S + R() * 18}%,${L + (R() - .5) * LV}%,${.35 + R() * .5})`; x.lineWidth = .8 + R() * 1.1; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + g * .3, b - l * .6, a + g, b - l); x.stroke(); if (b < 18) { x.beginPath(); x.moveTo(a, b + h); x.quadraticCurveTo(a + g * .3, b + h - l * .6, a + g, b + h - l); x.stroke(); } } };
+  const KQ = () => window.YG_LOW ? 512 : 1024;
+  const kbTurfT = () => kbTex(KQ(), KQ(), (x, w, h) => { const R = kbRnd(9), k = w / 1024; [['#2f5a1c', 0], ['#3a6a22', 1]].forEach(([c, i]) => { x.save(); x.beginPath(); x.rect(i * w / 2, 0, w / 2, h); x.clip(); x.fillStyle = c; x.fillRect(i * w / 2, 0, w / 2, h); kbBlades(x, i * w / 2, w / 2, h, 13000 * k * k, 92, 46, i ? 34 : 27, 20, R); x.restore(); }); }, true);
+  const kbDirtT = () => kbTex(KQ(), KQ(), (x, w, h) => { const R = kbRnd(21), k = w / 1024; x.fillStyle = '#80603f'; x.fillRect(0, 0, w, h); for (let i = 0; i < 60000 * k * k; i++) { const v = R(); x.fillStyle = v < .5 ? `rgba(60,40,22,${.1 + R() * .35})` : `rgba(196,164,120,${.08 + R() * .3})`; const s = .8 + R() * R() * 3.4; x.fillRect(R() * w, R() * h, s, s * .8); }
+    for (let y = 0; y < h; y += 20 * k) { x.strokeStyle = 'rgba(48,30,14,.42)'; x.lineWidth = 3 * k; x.beginPath(); for (let a = 0; a <= w; a += 16) x.lineTo(a, y + Math.sin(a / w * 12.566 + y) * 1.6 + (R() - .5) * 1.6); x.stroke(); x.strokeStyle = 'rgba(214,180,134,.30)'; x.lineWidth = 2 * k; x.beginPath(); for (let a = 0; a <= w; a += 16) x.lineTo(a, y + 5 * k + (R() - .5) * 1.6); x.stroke(); }
+    for (let i = 0; i < 46; i++) { const a = R() * w, b = R() * h, s = (13 + R() * 5) * k; x.save(); x.translate(a, b); x.rotate(Math.PI / 2 + (R() - .5) * .5); x.strokeStyle = 'rgba(40,24,10,.5)'; x.lineWidth = 4.5 * k; x.beginPath(); x.arc(0, 0, s, Math.PI * .85, Math.PI * 2.15); x.stroke(); x.strokeStyle = 'rgba(220,186,140,.35)'; x.lineWidth = 2 * k; x.beginPath(); x.arc(0, 1.5, s + 4 * k, Math.PI * .85, Math.PI * 2.15); x.stroke(); x.restore(); } }, true);
+  const kbGrassT = () => kbTex(KQ(), KQ(), (x, w, h) => { const R = kbRnd(5), k = w / 1024; x.fillStyle = '#35601e'; x.fillRect(0, 0, w, h); kbBlades(x, 0, w, h, 26000 * k * k, 90, 42, 31, 24, R); for (let i = 0; i < 90; i++) { const a = R() * w, b = R() * h; x.fillStyle = R() < .6 ? 'rgba(240,240,225,.85)' : 'rgba(250,214,70,.85)'; x.beginPath(); x.arc(a, b, (1.6 + R() * 1.6) * k, 0, 7); x.fill(); } }, true);
   /* 敷石（スタンドの前の広場）：大きさのそろった石を ずらして並べ、色を少しずつ変える */
-  const kbPaveT = () => kbTex(512, 512, (x, w, h) => {
-    x.fillStyle = '#7a7670'; x.fillRect(0, 0, w, h);
-    const bw = 64, bh = 32;
-    for (let r = 0; r < h / bh; r++) for (let c = -1; c < w / bw + 1; c++) {
-      const ox = c * bw + (r % 2 ? bw / 2 : 0), v = 150 + Math.random() * 40 | 0, t = Math.random() * 12 | 0;
-      x.fillStyle = `rgb(${v + t},${v + t - 4},${v - 10})`; x.fillRect(ox + 2, r * bh + 2, bw - 4, bh - 4);
-      for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '40,40,40'},.06)`; x.fillRect(ox + 2 + Math.random() * (bw - 6), r * bh + 2 + Math.random() * (bh - 6), 2, 2); }
-    }
+  const kbPaveT = () => kbTex(1024, 1024, (x, w, h) => {
+    const R = kbRnd(61); x.fillStyle = '#6e6a62'; x.fillRect(0, 0, w, h); const st = (a, b, ww, hh, base) => { const v = base + (R() - .5) * 16, t = R() * 10; x.fillStyle = `rgb(${v + t | 0},${v + t * .6 - 4 | 0},${v - 14 | 0})`; x.fillRect(a + 2, b + 2, ww - 4, hh - 4); for (let i = 0; i < ww * hh / 26; i++) { x.fillStyle = R() < .5 ? `rgba(255,250,240,${R() * .22})` : `rgba(30,26,20,${R() * .25})`; x.fillRect(a + 3 + R() * (ww - 7), b + 3 + R() * (hh - 7), 1.6, 1.6); } x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(a + 2, b + 2, ww - 4, 2); x.fillStyle = 'rgba(0,0,0,.14)'; x.fillRect(a + 2, b + hh - 4, ww - 4, 2); };
+    /* やはず張り（ヘリンボーン）と、黒みかげの帯 */
+    const u = 64; x.save(); for (let j = -2; j < h / u + 2; j++) for (let i = -4; i < w / u + 4; i++) { const k = ((i - j) % 4 + 4) % 4; if (k === 0) st(i * u, j * u, u * 2, u, 150); if (k === 2) st(i * u + u, j * u - u, u, u * 2, 145); } x.restore();
+    for (let i = 0; i < w; i += 128) { st(i, 0, 128, 64, 66); st(i, h - 64, 128, 64, 66); }
   }, true);
   /* 同じモデルを たくさん並べる（1 回の描画にまとめる＝スマホでも重くならない）。list：[x, z, 向き, 大きさ] */
   function kbInst(T, P, name, list, grp, shadow) {
@@ -13819,11 +13899,11 @@ const TSU = (function () {
     const ob = []; let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
     const PI = Math.PI, t = KBP.turf, farZ = t.c.zN - 2 * t.c.R - t.c.W, endX = KBC.S + t.c.R + t.c.W;
     /* 広場：手前（コース側）に街灯、ベンチはコースを向く */
-    kbInst(T, P, 'kb_lamp', [-40, -28, -16, -5, 5, 16, 28, 40, 54].map(x => [x, 1.2, 0]), grp);
+    kbInst(T, P, 'kb_lamp', [-40, -28, -16, -5, 5, 16, 28, 39, 62].map(x => [x, 1.2, 0]), grp);
     kbInst(T, P, 'kb_bench', [-34, -22, -10.5, 10.5, 22, 34].flatMap(x => [[x - 1.1, 2.4, PI], [x + 1.1, 2.4, PI]]), grp);
     [-34, -22, -10.5, 10.5, 22, 34].forEach(x => ob.push([x, 2.4, 2.1, .4]));
     kbInst(T, P, 'kb_planter', [-40, -20, 20].map(x => [x, 6.4, 0]), grp); [-40, -20, 20].forEach(x => ob.push([x, 6.4, .85, .38]));
-    [-40, -28, -16, -5, 5, 16, 28, 40, 54].forEach(x => ob.push([x, 1.2, .25, .25]));
+    [-40, -28, -16, -5, 5, 16, 28, 39, 62].forEach(x => ob.push([x, 1.2, .25, .25]));
     kbInst(T, P, 'kb_bin', [-20, 0, 20].map(x => [x + 1.6, 10.1, PI]), grp); [-20, 0, 20].forEach(x => ob.push([x + 1.6, 10.1, .5, .3]));
     /* 屋台とパラソル席（左の端、エレベーターの近く） */
     const stalls = [['やきそば', '#c8282c', -38.5], ['からあげ', '#e08a1c', -34.5], ['ドリンク', '#1c6ad8', 58.5]];
@@ -13835,21 +13915,22 @@ const TSU = (function () {
     /* パドックのまわり：生け垣と木 */
     const pd = KBC.pad, hed = [];
     for (let i = 0; i < 22; i++) { const a = i / 22 * PI * 2; if (Math.abs(a - PI) < .5) continue; hed.push([pd.x + Math.cos(a) * pd.rx * 1.62, pd.z + Math.sin(a) * pd.rz * 1.75, -a + PI / 2]); }
-    const hin = hed.filter(h => h[1] > .9 && h[1] < 10.6); kbInst(T, P, 'kb_hedge', hin, grp); hin.forEach(h => ob.push([h[0], h[1], 1.1, 1.1]));
+    const hin = hed.filter(h => h[1] > .9 && h[1] < 10.6); const hedM = kbMt(T, { vertexColors: true, roughness: .85, side: T.DoubleSide, envMapIntensity: .2 }); hedM.onBeforeCompile = kbFlat; hedM.customProgramCacheKey = () => 'kbflat'; if (window.YG_LOW) kbInst(T, P, 'kb_hedge', hin, grp); else kbScatter(T, kbHedgeGeo(T), hedM, hin.map(([x, z, r]) => [x, 0, z, r, .8, [1, 1, .9]]), grp, true); hin.forEach(h => ob.push([h[0], h[1], 1.1, 1.1]));
     /* コースの外：奥の直線の向こうに旗と木の列、左右の端にも木 */
     const flags = []; for (let x = -30; x <= 50; x += 10) flags.push([x, farZ - 4, 0]);
     const fl = P.get('kb_flag'); flags.forEach(([x, z], i) => { const o = fl ? P.get('kb_flag') : null; if (!o) return; o.position.set(x, 0, z); o.rotation.y = 0; grp.add(o);
-      o.traverse(m => { if (m.isMesh && /kb_flag_cloth/.test(m.name)) { const cols = [['#163a24', '#ffe08a'], ['#c8282c', '#fff'], ['#1c4ad8', '#fff'], ['#f2c020', '#222']][i % 4]; const tx = T2(artCanvas(256, 170, (c, w, h) => { c.fillStyle = cols[0]; c.fillRect(0, 0, w, h); c.fillStyle = cols[1]; c.font = '900 40px "Arial Black",Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('JISSEN', w / 2, h / 2 - 22); c.font = '900 34px "Arial Black",Arial'; c.fillText('TURF', w / 2, h / 2 + 24); })); tx.flipY = false; m.material = new T.MeshStandardMaterial({ map: tx, side: T.DoubleSide, roughness: .8 }); } }); });
+      o.traverse(m => { if (m.isMesh && /kb_flag_cloth/.test(m.name)) { const cols = [['#163a24', '#ffe08a'], ['#c8282c', '#fff'], ['#1c4ad8', '#fff'], ['#f2c020', '#222']][i % 4]; const tx = T2(artCanvas(256, 170, (c, w, h) => { c.fillStyle = cols[0]; c.fillRect(0, 0, w, h); c.fillStyle = cols[1]; c.font = '900 40px "Arial Black",Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('JISSEN', w / 2, h / 2 - 22); c.font = '900 34px "Arial Black",Arial'; c.fillText('TURF', w / 2, h / 2 + 24); })); tx.flipY = false; m.material = kbMt(T, { map: tx, side: T.DoubleSide, roughness: .8 }); } }); });
     const trees = [];
     for (let x = -70; x <= 90; x += 9) trees.push([x + (rnd() - .5) * 3, farZ - 10 - rnd() * 6, rnd() * 6, .9 + rnd() * .35]);
     for (let z = -70; z <= -4; z += 9) { trees.push([-endX + KBC.xf - 8 - rnd() * 4, z + (rnd() - .5) * 3, rnd() * 6, .9 + rnd() * .3]); trees.push([endX + KBC.xf + 8 + rnd() * 4, z + (rnd() - .5) * 3, rnd() * 6, .9 + rnd() * .3]); }
     /* 内馬場（池と花壇をよけて） */
     [[-30, -30], [-28, -42], [30, -28], [31, -43], [-36, -36], [36, -36], [-22, -46], [24, -46], [0, -26], [6, -45], [-4, -44]].forEach(([x, z]) => trees.push([x, z, rnd() * 6, .8 + rnd() * .3]));
-    kbInst(T, P, 'kb_tree', trees, grp);
+    if (window.YG_LOW) kbInst(T, P, 'kb_tree', trees, grp); else { const tm = kbSway(kbMt(T, { vertexColors: true, roughness: .8, side: T.DoubleSide, envMapIntensity: .25 }), .010, 'tree'); [0, 1, 2].forEach(k => kbScatter(T, kbTreeGeo(T, k + 1, k === 1), tm, trees.filter((q, i) => i % 3 === k).map(([x, z, r, s]) => { const v = .82 + rnd() * .36; return [x, 0, z, r, s * 1.12, [v * (.92 + rnd() * .2), v, v * .92]]; }), grp, true)); }
     /* 生け垣：コースの外の芝生と広場のさかい（左右の端） */
     const hg = []; for (let z = -2; z >= -60; z -= 3.1) { hg.push([-endX + KBC.xf - 3.2, z, PI / 2]); hg.push([endX + KBC.xf + 3.2, z, PI / 2]); }
     for (let x = -endX + KBC.xf; x <= endX + KBC.xf; x += 3.1) hg.push([x, farZ - 2.6, 0]);
-    kbInst(T, P, 'kb_hedge', hg, grp, false);
+    if (window.YG_LOW) kbInst(T, P, 'kb_hedge', hg, grp, false); else kbScatter(T, kbHedgeGeo(T), hedM, hg.map(([x, z, r]) => [x, 0, z, r, 1.05, [.9 + rnd() * .2, .9 + rnd() * .2, .9]]), grp);
+    if (P) kbStatue(T, P, grp, 0, 6.3, Math.PI / 2); ob.push([0, 6.3, 1.7, 1.0]);
     return ob;
   }
 
@@ -13870,68 +13951,88 @@ const TSU = (function () {
   function kbRail(T, path, lane, grp, railMat, h) {
     const pts = []; for (let s = 0; s < path.lap; s += 3) { const p = path.at(s, lane); pts.push(new T.Vector3(p[0], h, p[1])); }
     const cv = new T.CatmullRomCurve3(pts, true); grp.add(new T.Mesh(new T.TubeGeometry(cv, Math.ceil(path.lap / 1.5), .055, 6, true), railMat));
-    const n = Math.ceil(path.lap / 2.5), post = new T.InstancedMesh(new T.CylinderGeometry(.035, .04, h, 6), railMat, n), M4 = new T.Matrix4();
-    for (let i = 0; i < n; i++) { const p = path.at(i * 2.5, lane); M4.makeTranslation(p[0], h / 2, p[1]); post.setMatrixAt(i, M4); }
-    grp.add(post);
+    const n = Math.ceil(path.lap / 2.0), side = lane < 0 ? -1 : 1, bent = new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.30, 0, 0), new T.Vector3(.29, h * .45, 0), new T.Vector3(.20, h * .82, 0), new T.Vector3(0, h, 0)]), 10, .030, 8), post = new T.InstancedMesh(bent, railMat, n), foot = new T.InstancedMesh(new T.CylinderGeometry(.06, .075, .05, 12), kbMt(T, { color: 0x8a8e94, metalness: .6, roughness: .4 }), n), M4 = new T.Matrix4(), Q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), S = new T.Vector3(1, 1, 1);
+    for (let i = 0; i < n; i++) { const p = path.at(i * 2.0, lane), a = Math.atan2(p[2], p[3]), nx = Math.cos(a) , q0 = path.at(i * 2.0, lane + side), dx = q0[0] - p[0], dz = q0[1] - p[1]; Q.setFromAxisAngle(Y, Math.atan2(-dz, dx)); M4.compose(new T.Vector3(p[0], 0, p[1]), Q, S); post.setMatrixAt(i, M4); M4.makeTranslation(p[0] + dx * .30, .025, p[1] + dz * .30); foot.setMatrixAt(i, M4); }
+    post.castShadow = true; grp.add(post, foot);
   }
   /* ---------- 空と遠くの街（屋上なので街は下に見える） ---------- */
   function kbSky(T, grp) {
-    const sky = new T.Mesh(new T.SphereGeometry(900, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: {},
+    const oct = window.YG_LOW ? 3 : 5;
+    const sky = new T.Mesh(new T.SphereGeometry(900, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: KBT },
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vP; void main(){ float h = vP.y; vec3 top = vec3(.22,.45,.82), hor = vec3(.78,.88,.97), low = vec3(.55,.6,.66); vec3 c = h > 0. ? mix(hor, top, pow(h, .55)) : mix(hor, low, min(1., -h * 6.)); gl_FragColor = vec4(c, 1.); }' }));
+      fragmentShader: `uniform float uT; varying vec3 vP;\n${KB_NZ}
+        float fb(vec3 p){ float a = .5, s = 0.; for (int i = 0; i < ${oct}; i++) { s += a * kn(p); p = p * 2.07 + 11.3; a *= .5; } return s; }
+        void main(){ vec3 d = normalize(vP); float h = d.y; vec3 sun = normalize(vec3(30., 60., 40.)); float sd = max(0., dot(d, sun));
+          vec3 top = vec3(.105,.30,.68), mid = vec3(.36,.60,.90), hor = vec3(.80,.88,.94), low = vec3(.50,.56,.62);
+          vec3 c = h > 0. ? mix(mix(hor, mid, smoothstep(0., .22, h)), top, smoothstep(.15, .85, h)) : mix(hor, low, min(1., -h * 6.));
+          c += vec3(1., .86, .62) * (pow(sd, 8.) * .16 + pow(sd, 400.) * .9);
+          if (h > .012) { vec2 u = d.xz / (h + .13); vec3 q = vec3(u * 1.25 + vec2(uT * .006, 0.), uT * .004); float n = fb(q) , n2 = fb(q + vec3(sun.x, sun.z, 0.) * .16); float cv = smoothstep(.50, .74, n) * smoothstep(.012, .11, h); float lit = clamp(.62 + (n - n2) * 3.4, 0., 1.); vec3 cc = mix(vec3(.62,.68,.78), vec3(1.,.985,.95), lit); cc = mix(cc, hor, (1. - smoothstep(.0, .25, h)) * .45); c = mix(c, cc, cv * .94); float ci = smoothstep(.52, .8, fb(vec3(u.x * .5, u.y * 2.6, 3.))) * .28 * smoothstep(.1, .4, h); c = mix(c, vec3(1.), ci * (1. - cv)); }
+          float az = atan(d.z, d.x); float m1 = .030 + .030 * fb(vec3(az * 7., 1., 0.)) , m2 = .012 + .026 * fb(vec3(az * 13., 9., 0.)); if (h < m1 && h > -.02) c = mix(vec3(.52,.64,.78), hor, .35); if (h < m2 && h > -.02) c = mix(vec3(.36,.50,.60), hor, .22);
+          gl_FragColor = vec4(c, 1.); }` }));
     sky.renderOrder = -10; grp.add(sky);
-    /* 雲 */
-    const ct = kbTex(256, 128, (x, w, h) => { for (let i = 0; i < 18; i++) { const g = x.createRadialGradient(40 + Math.random() * 176, 50 + Math.random() * 30, 0, 128, 64, 30 + Math.random() * 30); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(40 + Math.random() * 176, 50 + Math.random() * 30, 34 + Math.random() * 26, 0, 7); x.fill(); } });
-    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + Math.random() * .3, r = 520 + Math.random() * 200, sp = new T.Sprite(new T.SpriteMaterial({ map: ct, transparent: true, depthWrite: false, fog: false, opacity: .8 })); sp.position.set(Math.cos(a) * r, 120 + Math.random() * 120, Math.sin(a) * r - 30); sp.scale.set(260, 110, 1); grp.add(sp); }
-    /* 街：屋上より低いビル（高さ 45m の屋上から見下ろす）と、ところどころ高いビル */
-    const wt = kbTex(64, 128, (x, w, h) => { x.fillStyle = '#5a6474'; x.fillRect(0, 0, w, h); for (let yy = 4; yy < h; yy += 8) for (let xx = 3; xx < w; xx += 8) { x.fillStyle = Math.random() < .25 ? '#e8e2c8' : Math.random() < .5 ? '#8fa0b8' : '#3a4250'; x.fillRect(xx, yy, 5, 5); } }, true);
-    const bm = new T.MeshStandardMaterial({ map: wt, roughness: .7, metalness: .1 }), N = 220, city = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), bm, N), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), Sx = new T.Vector3();
-    for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, r = 180 + Math.random() * 420, w = 14 + Math.random() * 30, h = Math.random() < .12 ? 60 + Math.random() * 90 : 10 + Math.random() * 40; V.set(Math.cos(a) * r + 10, -46 + h / 2, Math.sin(a) * r - 30); Q.setFromAxisAngle(new T.Vector3(0, 1, 0), Math.random() * 3); Sx.set(w, h, w * (.7 + Math.random() * .6)); M4.compose(V, Q, Sx); city.setMatrixAt(i, M4); }
-    grp.add(city);
-    const gnd = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshStandardMaterial({ color: 0x5a6250, roughness: 1 })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -46; grp.add(gnd);
+    /* 街：階ごとの窓・窓枠・ガラスの映り込みを計算で描く（箱の大きさに合わせて窓の数が変わる） */
+    const bm = kbMt(T, { color: 0xffffff, roughness: .55, metalness: .1, envMapIntensity: .6 });
+    bm.onBeforeCompile = q => { q.vertexShader = 'varying vec3 vB; varying vec3 vBn; varying float vBi;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vB = (position + .5) * sc; vBn = normal; vBi = fract(instanceMatrix[3].x * .137 + instanceMatrix[3].z * .071); }');
+      q.fragmentShader = 'varying vec3 vB; varying vec3 vBn; varying float vBi;\n' + KB_NZ + q.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 an = abs(vBn); vec3 wall = vBi < .25 ? vec3(.50,.47,.42) : vBi < .5 ? vec3(.30,.33,.38) : vBi < .72 ? vec3(.62,.62,.60) : vec3(.24,.17,.13); wall *= .75 + .5 * fract(vBi * 17.);
+          if (an.y > .5) diffuseColor.rgb = wall * (.55 + .3 * kn(vB * .4)); else { vec2 p = vec2(an.x > .5 ? vB.z : vB.x, vB.y); float curt = step(.62, fract(vBi * 7.3)); vec2 cs = mix(vec2(3.2, 3.6), vec2(1.7, 3.6), curt), g = p / cs, id = floor(g), f = fract(g), fw = fwidth(g); vec2 lo = mix(vec2(.16, .24), vec2(.05, .10), curt), hi = 1. - mix(vec2(.16, .16), vec2(.05, .05), curt); vec2 w2 = smoothstep(lo - fw, lo + fw, f) * (1. - smoothstep(hi - fw, hi + fw, f)); float win = w2.x * w2.y; win = mix(win, (hi.x - lo.x) * (hi.y - lo.y), clamp(max(fw.x, fw.y) * 1.3 - .2, 0., 1.)); float rn = kh(vec3(id, vBi * 50.)); vec3 gl = mix(vec3(.05,.085,.13), vec3(.30,.45,.62), smoothstep(0., 60., vB.y) * .7 + .35 * kn(vec3(p * .05, vBi * 9.))); gl = mix(gl, vec3(.70,.60,.42), step(.88, rn) * .55); gl *= .75 + .5 * kh(vec3(id.yx, vBi)); float fl = smoothstep(.93, .97, f.y); wall *= 1. - .25 * fl; diffuseColor.rgb = mix(wall, gl, win); } }`); };
+    bm.customProgramCacheKey = () => 'kbcity';
+    const R = kbRnd(404), N = window.YG_LOW ? 150 : 260, U = [], Rf = [], M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), Sx = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+    for (let i = 0; i < N; i++) { const a = R() * 6.283, r = 175 + R() * 430, w = 15 + R() * 28, d = 15 + R() * 24, h = R() < .14 ? 62 + R() * 85 : 12 + R() * 36, x = Math.cos(a) * r + 10, z = Math.sin(a) * r - 30, ry = R() * 1.57; U.push([x, -46 + h / 2, z, ry, w, h, d]); const top = -46 + h; if (h > 40) { U.push([x, top + 3, z, ry, w * .62, 6, d * .62]); Rf.push([x, top + 12, z, ry, .5, 14, .5]); } for (let k = 0; k < 3; k++) { const o = (R() - .5) * w * .6, e = (R() - .5) * d * .6; Rf.push([x + o * Math.cos(ry) + e * Math.sin(ry), top + 1, z - o * Math.sin(ry) + e * Math.cos(ry), ry, 2.4 + R() * 2.5, 2 + R() * 1.6, 2 + R() * 2]); } }
+    const mk = (L, m) => { const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), m, L.length); L.forEach((q, i) => { Q.setFromAxisAngle(Y, q[3]); V.set(q[0], q[1], q[2]); Sx.set(q[4], q[5], q[6]); M4.compose(V, Q, Sx); im.setMatrixAt(i, M4); }); im.frustumCulled = false; grp.add(im); }; mk(U, bm); mk(Rf, kbMt(T, { color: 0x8c9096, roughness: .7 }));
+    const gnd = new T.Mesh(new T.PlaneGeometry(3000, 3000), kbMt(T, { color: 0x5a6250, roughness: 1 })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -46; grp.add(gnd);
   }
 
   /* ---------- コースいっさい（芝・ダート・内馬場・ラチ・ゴール・ハロン棒・パドック・屋上の床と柵） ---------- */
   function kbCourse(T, P, grp, opt) {
     opt = opt || {};
     /* 屋上の地面：芝生（屋上庭園）。スタンドの前の広場とパドックのまわりは敷石 */
-    const lawnT = kbGrassT(); lawnT.repeat.set(70, 52);
-    const deck = new T.Mesh(new T.PlaneGeometry(240, 180), new T.MeshStandardMaterial({ map: lawnT, color: 0xd8e8c8, roughness: 1 }));
-    { const pv = kbPaveT(); pv.repeat.set(30, 4); const ap = new T.Mesh(new T.PlaneGeometry(120, 14.2), new T.MeshStandardMaterial({ map: pv, roughness: .9 })); ap.rotation.x = -Math.PI / 2; ap.position.set(9, -.008, 8.5); ap.receiveShadow = true; grp.add(ap);
-      const cb = new T.Mesh(new T.BoxGeometry(120, .12, .25), new T.MeshStandardMaterial({ color: 0xbdb8ae, roughness: .8 })); cb.position.set(9, .02, 1.45); grp.add(cb); } deck.rotation.x = -Math.PI / 2; deck.position.set(10, -.02, -30); deck.receiveShadow = true; grp.add(deck);
+    const lawnT = kbGrassT(); lawnT.repeat.set(48, 36);
+    const deck = new T.Mesh(new T.PlaneGeometry(240, 180), kbFx(kbMt(T, { map: lawnT, roughness: 1 }), 'ground'));
+    { const pv = kbPaveT(); pv.repeat.set(42, 5); const ap = new T.Mesh(new T.PlaneGeometry(120, 14.2), kbMt(T, { map: pv, roughness: .9 })); ap.rotation.x = -Math.PI / 2; ap.position.set(9, -.008, 8.5); ap.receiveShadow = true; grp.add(ap);
+      const cb = new T.Mesh(new T.BoxGeometry(120, .12, .25), kbMt(T, { color: 0xbdb8ae, roughness: .8 })); cb.scale.x = .775; cb.position.set(-4.5, .02, 1.45); grp.add(cb); } deck.rotation.x = -Math.PI / 2; deck.position.set(10, -.02, -30); deck.receiveShadow = true; grp.add(deck);
     /* 屋上のふちの柵（ガラス）と縁石 */
-    const edgeM = new T.MeshStandardMaterial({ color: 0xd8d8d4, roughness: .7 }), glsM = new T.MeshPhysicalMaterial({ color: 0xcfe6f2, transparent: true, opacity: .25, roughness: .05, depthWrite: false });
+    const edgeM = kbMt(T, { color: 0xd8d8d4, roughness: .7 }), glsM = kbMt(T, { color: 0xcfe6f2, transparent: true, opacity: .25, roughness: .05, depthWrite: false }, T.MeshPhysicalMaterial);
     [[10, 60, 240, 0], [10, -120, 240, 0], [130, -30, 180, 1], [-110, -30, 180, 1]].forEach(([x, z, L, rot]) => { const e = new T.Mesh(new T.BoxGeometry(L, .9, .4), edgeM); e.position.set(x, .45, z); if (rot) e.rotation.y = Math.PI / 2; grp.add(e); const gl = new T.Mesh(new T.PlaneGeometry(L, 1.6), glsM); gl.position.set(x, 1.7, z); if (rot) gl.rotation.y = Math.PI / 2; grp.add(gl); });
     const turfT = kbTurfT(), dirtT = kbDirtT(), grassT = kbGrassT();
-    const turfM = new T.MeshStandardMaterial({ map: turfT, roughness: .95 }), dirtM = new T.MeshStandardMaterial({ map: dirtT, roughness: 1 }), grassM = new T.MeshStandardMaterial({ map: grassT, roughness: 1 });
+    const turfM = kbFx(kbMt(T, { map: turfT, roughness: .95 }), 'ground'), dirtM = kbFx(kbMt(T, { map: dirtT, roughness: 1 }), 'ground'), grassM = kbFx(kbMt(T, { map: grassT, roughness: 1 }), 'ground');
     const t = KBP.turf, d = KBP.dirt;
     grp.add(kbBand(T, t, -1.2, t.c.W + 1.4, turfM, 2, .01, 8));
     grp.add(kbBand(T, d, -.3, d.c.W + .4, dirtM, 2, .015, 6));
     grp.add(kbBand(T, d, d.c.W + .4, (t.c.zN - d.c.zN) - 1.2 + .02, grassM, 2, .012, 10));
     /* 内馬場（芝生・池・花壇・木） */
     const inner = new T.Shape(); { const n = 80; for (let i = 0; i <= n; i++) { const p = d.at(i / n * d.lap, -.3); if (!i) inner.moveTo(p[0], -p[1]); else inner.lineTo(p[0], -p[1]); } }
-    const im = new T.Mesh(new T.ShapeGeometry(inner, 4), new T.MeshStandardMaterial({ map: grassT, roughness: 1 })); im.rotation.x = -Math.PI / 2; im.position.y = .02; im.receiveShadow = true; grassT.repeat.set(.2, .2); grp.add(im);
-    const pond = new T.Mesh(new T.CircleGeometry(1, 48), new T.MeshStandardMaterial({ color: 0x2a6a9a, roughness: .08, metalness: .3 })); pond.scale.set(14, 5, 1); pond.rotation.x = -Math.PI / 2; pond.position.set(-12, .04, -33); grp.add(pond);
-    const fl = new T.InstancedMesh(new T.SphereGeometry(.35, 6, 4), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8 }), 260), M4 = new T.Matrix4(), C = new T.Color();
-    for (let i = 0; i < 260; i++) { const a = i / 260 * Math.PI * 2; M4.makeTranslation(18 + Math.cos(a) * 6 + (Math.random() - .5), .25, -33 + Math.sin(a) * 3 + (Math.random() - .5)); fl.setMatrixAt(i, M4); fl.setColorAt(i, C.setHex([0xff4a6a, 0xffd23a, 0xffffff, 0xff8ac0][i % 4])); }
-    grp.add(fl);
+    const im = new T.Mesh(new T.ShapeGeometry(inner, 4), kbFx(kbMt(T, { map: grassT, roughness: 1 }), 'ground')); im.rotation.x = -Math.PI / 2; im.position.y = .02; im.receiveShadow = true; grassT.repeat.set(.2, .2); grp.add(im);
+    const pond = new T.Mesh(new T.CircleGeometry(1, 64), kbWater(T)); pond.scale.set(14, 5, 1); pond.rotation.x = -Math.PI / 2; pond.position.set(-12, .04, -33); grp.add(pond);
+    { const R = kbRnd(88), rock = new T.IcosahedronGeometry(.42, 1); { const p = rock.attributes.position, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = .82 + .36 * Math.abs(Math.sin(v.x * 9 + v.y * 5) * Math.cos(v.z * 7)); p.setXYZ(i, v.x * k * 1.25, v.y * k * .62, v.z * k); } rock.computeVertexNormals(); }
+      const st = []; for (let i = 0; i < 92; i++) { const a = i / 92 * 6.283; st.push([-12 + Math.cos(a) * (14 + R() * .3), .06, -33 + Math.sin(a) * (5 + R() * .3), R() * 6.28, .7 + R() * .75, [.5 + R() * .3, .5 + R() * .28, .47 + R() * .26]]); } kbScatter(T, rock, kbMt(T, { color: 0xb8b4aa, roughness: .9 }), st, grp, true);
+      const pad = new T.CircleGeometry(.34, 18, .3, 5.7); pad.rotateX(-Math.PI / 2); const lp = []; for (let i = 0; i < 34; i++) { const a = R() * 6.28, r = .55 + R() * .36; lp.push([-12 + Math.cos(a) * 14 * r, .055, -33 + Math.sin(a) * 5 * r, R() * 6.28, .6 + R() * .7]); } kbScatter(T, pad, kbMt(T, { color: 0x3a7a34, roughness: .5, side: T.DoubleSide }), lp, grp);
+      /* 花壇：土・れんがの縁・色ごとに輪になった花 */
+      const el = (r, y, m) => { const e = new T.Mesh(new T.CircleGeometry(1, 56), m); e.scale.set(6.6 * r, 3.4 * r, 1); e.rotation.x = -Math.PI / 2; e.position.set(18, y, -33); e.receiveShadow = true; grp.add(e); }; el(1, .05, kbMt(T, { color: 0x3a2818, roughness: 1 })); const br = []; for (let i = 0; i < 110; i++) { const a = i / 110 * 6.283; br.push([18 + Math.cos(a) * 6.6, .09, -33 + Math.sin(a) * 3.4, -Math.atan2(Math.cos(a) * 3.4, -Math.sin(a) * 6.6), 1, [.8 + R() * .4, .8 + R() * .3, .8 + R() * .3]]); } kbScatter(T, new T.BoxGeometry(.28, .20, .16), kbMt(T, { color: 0x9a4a34, roughness: .9 }), br, grp, true);
+      const fw = [], cols = [0xd8142c, 0xffffff, 0xffc818, 0xf0508c, 0x7a3ac8, 0xffffff, 0xff7a1c]; for (let k = 0; k < 13; k++) { const q = .96 - k * .073, n = Math.round((window.YG_LOW ? 40 : 105) * q); for (let i = 0; i < n; i++) { const a = (i + R() * .5) / n * 6.283; fw.push([18 + Math.cos(a) * 6.3 * q, .05, -33 + Math.sin(a) * 3.15 * q, R() * 6.28, 1.15 + R() * .5, cols[(k >> 1) % 7]]); } } kbScatter(T, kbFlowerGeo(T), kbSway(kbMt(T, { vertexColors: true, roughness: .7, side: T.DoubleSide }), .06, 'fl'), fw, grp);
+      if (!window.YG_LOW) {
+        /* 草の株：柵の足もと・池のまわり・ホームストレッチの芝 */
+        const tf = [], gt = (x, z, s) => tf.push([x, .012, z, R() * 6.28, s, [.8 + R() * .4, .85 + R() * .3, .8]]); [[t, -.35, 1.0], [t, t.c.W + .4, 1.0], [d, d.c.W + .42, .9]].forEach(([p, l, k]) => { for (let s = 0; s < p.lap; s += .22) { const q = p.at(s, l + (R() - .5) * .35); gt(q[0], q[1], k * (.8 + R() * .8)); } }); for (let i = 0; i < 260; i++) { const a = R() * 6.28; gt(-12 + Math.cos(a) * (14.5 + R()), -33 + Math.sin(a) * (5.5 + R() * .8), 1.6 + R() * 1.6); }
+        for (let i = 0; i < 9000; i++) { const s = -42 + R() * 74, q = t.at(s, .2 + R() * (t.c.W - .4)); gt(q[0], q[1], .42 + R() * .3); }
+        const gm = kbSway(kbMt(T, { vertexColors: true, roughness: .9, side: T.DoubleSide, envMapIntensity: .15 }), .22, 'grass'); kbScatter(T, kbTuftGeo(T, 6, .17, [0x24451a, 0x47782c, 0x86b04a]), gm, tf, grp);
+      } }
     /* 内馬場の木は kbDecor（Blender の木）で置く */
     /* ラチ */
-    const railM = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .4 });
+    const railM = kbMt(T, { color: 0xf6f6f2, roughness: .28, envMapIntensity: .8 });
     kbRail(T, t, -.25, grp, railM, 1.0); kbRail(T, t, t.c.W + .3, grp, railM, 1.0); kbRail(T, d, -.25, grp, railM, .9); kbRail(T, d, d.c.W + .3, grp, railM, .9);
     /* ゴールの線とゴール板 */
     const lineM = new T.MeshBasicMaterial({ color: 0xffffff });
     [[t, -.2, t.c.W + .2], [d, -.2, d.c.W + .2]].forEach(([p, a, b]) => { const A = p.at(0, a), B = p.at(0, b), ln = new T.Mesh(new T.PlaneGeometry(.25, Math.abs(B[1] - A[1])), lineM); ln.rotation.x = -Math.PI / 2; ln.position.set(KBC.xf, .03, (A[1] + B[1]) / 2); grp.add(ln); });
-    if (P) { [[t.c.zN - .7], [d.c.zN - .7]].forEach(([z]) => { const o = P.get('kb_goal'); if (o) { o.position.set(KBC.xf, 0, z); grp.add(o); } }); }
+    [t.c.zN - .85, d.c.zN - .85].forEach(z => kbGoalPost(T, grp, KBC.xf, z));
     /* ハロン棒（残りの距離の目印） */
-    [t, d].forEach(p => { for (let k = 1; k <= 6; k++) { const s = -p.len * k / 8, q = p.at(s, -.7), pole = new T.Mesh(new T.CylinderGeometry(.06, .06, 2.2, 8), new T.MeshStandardMaterial({ color: k % 2 ? 0xd8201c : 0xffffff })); pole.position.set(q[0], 1.1, q[1]); grp.add(pole); const top = new T.Mesh(new T.BoxGeometry(.5, .5, .08), new T.MeshStandardMaterial({ color: 0xffffff })); top.position.set(q[0], 2.3, q[1]); top.rotation.y = Math.atan2(q[2], q[3]) + Math.PI / 2; grp.add(top); } });
+    [t, d].forEach(p => { for (let k = 1; k <= 6; k++) { const s = -p.len * k / 8, q = p.at(s, -.7), pole = new T.Mesh(new T.CylinderGeometry(.06, .06, 2.2, 8), kbMt(T, { color: k % 2 ? 0xd8201c : 0xffffff })); pole.position.set(q[0], 1.1, q[1]); grp.add(pole); const top = new T.Mesh(new T.BoxGeometry(.5, .5, .08), kbMt(T, { color: 0xffffff })); top.position.set(q[0], 2.3, q[1]); top.rotation.y = Math.atan2(q[2], q[3]) + Math.PI / 2; grp.add(top); } });
     /* パドック（スタンドの右の端） */
     const pd = KBC.pad, ringPts = [];
     for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; ringPts.push([pd.x + Math.cos(a) * pd.rx, pd.z + Math.sin(a) * pd.rz]); }
     const ring = (r0, r1, mat, y) => { const sh = new T.Shape(); ringPts.forEach(([x, z], i) => { const X = pd.x + (x - pd.x) * r1, Z = pd.z + (z - pd.z) * r1; i ? sh.lineTo(X, -Z) : sh.moveTo(X, -Z); }); if (r0 > 0) { const ho = new T.Path(); ringPts.forEach(([x, z], i) => { const X = pd.x + (x - pd.x) * r0, Z = pd.z + (z - pd.z) * r0; i ? ho.lineTo(X, -Z) : ho.moveTo(X, -Z); }); sh.holes.push(ho); } const m = new T.Mesh(new T.ShapeGeometry(sh, 2), mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; grp.add(m); };
-    ring(0, 1.35, grassM, .015); ring(.82, 1.18, new T.MeshStandardMaterial({ color: 0x9a7a58, roughness: 1 }), .025);
+    ring(0, 1.35, grassM, .015); ring(.82, 1.18, dirtM, .025);
     [.8, 1.2].forEach(k => { const pts = ringPts.map(([x, z]) => new T.Vector3(pd.x + (x - pd.x) * k, .9, pd.z + (z - pd.z) * k)); grp.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 64, .05, 6, true), railM)); });
-    const roofM = new T.MeshStandardMaterial({ color: 0xf2f2f0, roughness: .5 }), canopy = new T.Mesh(new T.BoxGeometry(8, .25, 3), roofM); canopy.position.set(pd.x, 3.6, pd.z + pd.rz * 1.35 + 1.6); grp.add(canopy);
+    const roofM = kbMt(T, { color: 0xf2f2f0, roughness: .5 }), canopy = new T.Mesh(new T.BoxGeometry(8, .25, 3), roofM); canopy.position.set(pd.x, 3.6, pd.z + pd.rz * 1.35 + 1.6); grp.add(canopy);
     [-3.6, 3.6].forEach(dx => { const c = new T.Mesh(new T.CylinderGeometry(.1, .1, 3.6, 8), roofM); c.position.set(pd.x + dx, 1.8, pd.z + pd.rz * 1.35 + 2.8); grp.add(c); });
     const pdSign = new T.Mesh(new T.PlaneGeometry(6, .9), new T.MeshBasicMaterial({ map: T2(artCanvas(512, 80, (x, w, h) => { x.fillStyle = '#163a24'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffe08a'; x.font = '700 46px "Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('パドック  PADDOCK', w / 2, h / 2 + 2); })), toneMapped: false }));
     pdSign.position.set(pd.x, 3.2, pd.z + pd.rz * 1.35 + .09 + 1.6 - 1.5); pdSign.rotation.y = Math.PI; grp.add(pdSign);
@@ -13948,15 +14049,16 @@ const TSU = (function () {
     const coat = KB_COAT[e.coat] || KB_COAT[0], silk = e.silk || [0, 4, 0], c1 = KB_SILK[silk[0] % 12], c2 = KB_SILK[(silk[1] === silk[0] ? silk[1] + 3 : silk[1]) % 12], pat = silk[2] | 0;
     const cloth = T2(kbCloth(e, card)); cloth.flipY = false;
     const mats = {};
-    const mk = (m, col) => { if (mats[m.name]) return mats[m.name]; const n = m.clone(); if (col != null) n.color.setHex(col).convertSRGBToLinear(); mats[m.name] = n; return n; };
+    const mk = (m, col, fx, key) => { const k = key || m.name; if (mats[k]) return mats[k]; const n = m.clone(); if (col != null) n.color.setHex(col).convertSRGBToLinear(); if (fx) { kbFx(n, fx); if (fx === 'coat') { n.roughness = .46; if (n.clearcoat != null) n.clearcoat = .12; n.envMapIntensity = .55; } if (fx === 'silk') { n.roughness = .42; n.envMapIntensity = .5; } if (fx === 'hair') { n.roughness = .5; } } mats[k] = n; return n; };
+    const sock = [3, 5, 7, 11].map(q => (e.no * q + (e.age || 3)) % 5 < 2 && e.coat < 6);   /* 白い足（ソックス）は馬ごとに決まる */
     o.traverse(m => {
       if (!m.isMesh) return; const nm = m.material.name;
-      if (nm === 'kb_coat') m.material = mk(m.material, coat[1]);
-      else if (nm === 'kb_points') m.material = mk(m.material, coat[2]);
-      else if (nm === 'kb_hair') m.material = mk(m.material, coat[3]);
+      if (nm === 'kb_coat') m.material = mk(m.material, coat[1], 'coat');
+      else if (nm === 'kb_points') { const lg4 = /kb_(fet|knee)_(fl|fr|hl|hr)/.exec(m.name + ' ' + (m.parent && m.parent.name || '')), wh = lg4 && lg4[1] === 'fet' && sock[['fl', 'fr', 'hl', 'hr'].indexOf(lg4[2])]; m.material = wh ? mk(m.material, 0xe8e4da, 'coat', 'sock') : mk(m.material, coat[2], 'coat'); }
+      else if (nm === 'kb_hair') m.material = mk(m.material, coat[3], 'hair');
       else if (nm === 'kb_muzzle') m.material = mk(m.material, e.coat === 7 ? 0xd8b0b0 : e.coat === 6 ? 0x3a3a3e : 0x2a2220);
-      else if (nm === 'kb_silk') m.material = mk(m.material, c1);
-      else if (nm === 'kb_silk2') m.material = mk(m.material, pat === 0 ? c1 : c2);
+      else if (nm === 'kb_silk') m.material = mk(m.material, c1, 'silk');
+      else if (nm === 'kb_silk2') m.material = mk(m.material, pat === 0 ? c1 : c2, 'silk');
       else if (nm === 'kb_cap') m.material = mk(m.material, KB_WAKU[(e.waku || 1) - 1]);
       else if (nm === 'kb_numcloth') { if (!mats.cloth) { mats.cloth = m.material.clone(); mats.cloth.map = cloth; mats.cloth.color.setHex(0xffffff); } m.material = mats.cloth; }
       if (/kb_pat_sash/.test(m.name)) m.visible = pat === 1 || pat === 5;
@@ -14317,42 +14419,54 @@ const TSU = (function () {
   /* ---------- 見た目（CSS） ---------- */
   const kbCss = document.createElement('style');
   kbCss.textContent = `
-  .kb-ov{position:fixed;inset:0;z-index:9850;background:radial-gradient(circle at 50% -10%,#1d5a36,#082014 60%,#04100a);color:#f3f0e4;font-family:var(--jp-ui);display:flex;flex-direction:column;overflow:hidden}
-  .kb-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15));border-bottom:1px solid rgba(255,224,138,.25)}
-  .kb-race{font:700 16px var(--jp-ui);flex:1 1 280px;min-width:0}.kb-race small{font-weight:500;opacity:.8;margin-left:6px}
-  .kb-g{display:inline-block;padding:1px 7px;border-radius:5px;margin-right:6px;font:900 12px Arial;color:#fff;vertical-align:2px}.kb-g1{background:#1c4ad8}.kb-g2{background:#d8201c}.kb-g3{background:#1c9a3a}
-  .kb-clock{font:900 18px Arial;color:#ffe08a;padding:4px 12px;border-radius:8px;background:rgba(0,0,0,.4);border:1px solid rgba(255,224,138,.4)}.kb-clock.closed{color:#ff8a8a}
-  .kb-tabs{display:flex;gap:4px;padding:6px 10px;overflow-x:auto;flex:none}.kb-tabs button{flex:none;font:700 14px var(--jp-ui);padding:8px 14px;border-radius:10px 10px 0 0;border:1px solid rgba(255,255,255,.18);border-bottom:none;background:rgba(0,0,0,.25);color:#e8e2cc;cursor:pointer}.kb-tabs button.on{background:#f4efe0;color:#163a24}
-  .kb-body{flex:1;overflow:auto;background:#f4efe0;color:#1c1c1c;padding:12px;-webkit-overflow-scrolling:touch}
-  .kb-tbl{border-collapse:collapse;width:100%;min-width:760px;font-size:13px;background:#fff}.kb-tbl th{background:#163a24;color:#ffe08a;padding:6px 4px;font-weight:700;position:sticky;top:-12px}.kb-tbl td{border-bottom:1px solid #e2dccb;padding:6px 4px;text-align:center}.kb-tbl td.l{text-align:left}.kb-tbl tr:hover td{background:#fff8e2}
-  .kb-wk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:4px;font:900 13px Arial;border:1px solid rgba(0,0,0,.25)}
-  .kb-nm{font-weight:700;font-size:14px}.kb-sub{font-size:11px;color:#666}.kb-pop1{color:#d8201c;font-weight:900}.kb-pop3{color:#b07a00;font-weight:900}
-  .kb-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;align-items:center}.kb-row>span{font-weight:700;font-size:13px;min-width:64px}
-  .kb-pick{min-width:44px;height:44px;border-radius:10px;border:2px solid rgba(0,0,0,.2);font:900 17px Arial;cursor:pointer;position:relative}.kb-pick.on{outline:3px solid #ff3a2a;outline-offset:1px;transform:translateY(-1px)}.kb-pick small{position:absolute;left:0;right:0;bottom:-15px;font:600 9px var(--jp-ui);color:#555;white-space:nowrap;overflow:hidden}
-  .kb-seg button{font:700 13px var(--jp-ui);padding:8px 12px;border-radius:8px;border:1px solid #b9b19a;background:#fff;color:#333;cursor:pointer}.kb-seg button.on{background:#163a24;color:#ffe08a;border-color:#163a24}.kb-seg button:disabled{opacity:.35}
-  .kb-buy{position:sticky;bottom:-12px;background:#fffdf5;border-top:2px solid #163a24;margin:12px -12px -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .kb-go{font:900 16px var(--jp-ui);padding:12px 22px;border-radius:12px;border:none;background:linear-gradient(180deg,#ff5a3a,#c81e10);color:#fff;cursor:pointer;box-shadow:0 3px 0 #7a1008}.kb-go:disabled{opacity:.4}
-  .kb-amt{display:flex;align-items:center;gap:4px}.kb-amt input{width:84px;font:900 16px Arial;padding:7px;border-radius:8px;border:1px solid #b9b19a;text-align:right}.kb-amt button{font:700 12px var(--jp-ui);padding:7px 9px;border-radius:8px;border:1px solid #b9b19a;background:#fff;cursor:pointer}
-  .kb-list{font-size:12px;max-height:180px;overflow:auto;background:#fff;border:1px solid #e2dccb;border-radius:8px;padding:6px 8px;margin-top:6px;column-width:180px}
-  .kb-card{background:#fff;border:1px solid #e2dccb;border-radius:12px;padding:10px 12px;margin-bottom:10px}.kb-card h4{margin:0 0 6px;font-size:15px;color:#163a24}
-  .kb-tk{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #e2dccb;padding:5px 0;font-size:13px}.kb-tk .hit{color:#d8201c;font-weight:900}.kb-tk .miss{color:#999}
-  .kb-pays td,.kb-pays th{padding:4px 6px;font-size:13px;border-bottom:1px solid #eee;text-align:left}.kb-pays{border-collapse:collapse;width:100%}
-  .kb-help p{margin:6px 0;line-height:1.7;font-size:14px}.kb-help b{color:#163a24}
+  .kb-ov{position:fixed;inset:0;z-index:9850;background:radial-gradient(120% 60% at 50% -10%,#2c7a4c 0,#0f4229 38%,#06200f 75%,#031208);color:#f3f0e4;font-family:var(--jp-ui);display:flex;flex-direction:column;overflow:hidden}
+  .kb-ov:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;background:repeating-linear-gradient(45deg,#ffe08a 0 1px,transparent 1px 14px),repeating-linear-gradient(-45deg,#ffe08a 0 1px,transparent 1px 14px)}
+  .kb-top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.05))}
+  .kb-top:after,.kb-buy:before{content:"";position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,#7a5416,#ffe9a0 20%,#b98a2c 45%,#fff4c4 60%,#a87820 80%,#ffe08a)}.kb-top:after{bottom:0}
+  .kb-crest{width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+  .kb-race{font:800 20px var(--jp-ui);flex:1 1 280px;min-width:0;text-shadow:0 2px 6px rgba(0,0,0,.6)}.kb-race:before{content:"JISSEN TURF";display:block;font:700 11px Georgia,serif;letter-spacing:.34em;color:#e8c874;text-shadow:none}.kb-race small{font-weight:600;font-size:13px;opacity:.88;margin-left:8px;color:#ffeab8}
+  .kb-g{display:inline-block;padding:2px 9px;border-radius:5px;margin-right:8px;font:900 13px Georgia,serif;color:#fff;vertical-align:3px;border:1px solid rgba(255,255,255,.6);box-shadow:0 1px 4px rgba(0,0,0,.4)}.kb-g1{background:linear-gradient(180deg,#4a7aff,#0c2a9a)}.kb-g2{background:linear-gradient(180deg,#ff5a4a,#9a0c0c)}.kb-g3{background:linear-gradient(180deg,#3ac864,#0a5a24)}
+  .kb-clock{font:900 19px "Arial Black",Arial;color:#ffcf5a;padding:7px 16px;border-radius:9px;background:linear-gradient(180deg,#0a0806,#1c140a);border:2px solid #b98a2c;box-shadow:inset 0 0 12px rgba(255,170,40,.28),0 2px 8px rgba(0,0,0,.4);text-shadow:0 0 10px rgba(255,170,40,.7)}.kb-clock.closed{color:#ff7a6a;text-shadow:0 0 10px rgba(255,60,40,.7)}
+  .kb-tabs{position:relative;display:flex;gap:5px;padding:10px 14px 0;overflow-x:auto;flex:none;scrollbar-width:none}.kb-tabs button{flex:none;font:800 14px var(--jp-ui);padding:10px 18px;border-radius:12px 12px 0 0;border:1px solid rgba(255,224,138,.35);border-bottom:none;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.28));color:#efe6c8;cursor:pointer}.kb-tabs button.on{background:linear-gradient(180deg,#fffdf4,#f6efdc);color:#0d3a22;border-color:#e8c874;box-shadow:inset 0 3px 0 #c89a3a}
+  .kb-body{position:relative;flex:1;overflow:auto;background:#f6efdc radial-gradient(circle at 20% 0,rgba(255,255,255,.9),rgba(255,255,255,0) 50%);color:#1c1c1c;padding:16px;-webkit-overflow-scrolling:touch}
+  .kb-tbl{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;font-size:13px;background:#fffefa;border-radius:12px;box-shadow:0 0 0 1px #d8c48c,0 6px 20px rgba(60,40,0,.12)}.kb-tbl th{background:linear-gradient(180deg,#1c5a38,#0c3520);color:#ffe49a;padding:10px 4px;font-weight:800;position:sticky;top:-16px;z-index:1;border-bottom:2px solid #c89a3a}.kb-tbl th:first-child{border-radius:12px 0 0 0}.kb-tbl th:last-child{border-radius:0 12px 0 0}.kb-tbl td{border-bottom:1px solid #ece2c6;padding:7px 5px;text-align:center}.kb-tbl td.l{text-align:left}.kb-tbl tr:nth-child(odd) td{background:rgba(200,170,90,.06)}.kb-tbl tr:hover td{background:#fff3cc}
+  .kb-wk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:5px;font:900 14px Arial;border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(0,0,0,.3)}
+  .kb-nm{font-weight:800;font-size:15px}.kb-sub{font-size:11.5px;color:#6a6250}.kb-pop1{color:#d8201c;font-weight:900;font-size:16px}.kb-pop3{color:#a86a00;font-weight:900}
+  .kb-ob{display:block;height:4px;border-radius:2px;margin:3px auto 0;background:linear-gradient(90deg,#d8201c,#ffb020)}
+  .kb-row{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 12px;align-items:center}.kb-row>span{font-weight:800;font-size:14px;min-width:64px;color:#0d3a22}
+  .kb-hd{font:800 13px var(--jp-ui);color:#0d3a22;display:flex;align-items:center;gap:8px;margin:14px 0 8px}.kb-hd:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#c89a3a,rgba(200,154,58,0))}.kb-hd i{width:7px;height:7px;background:#c89a3a;transform:rotate(45deg)}
+  .kb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
+  .kb-pk{display:flex;align-items:stretch;gap:0;padding:0;border-radius:11px;border:1px solid #d3c08a;background:linear-gradient(180deg,#fffefa,#f7f0dc);cursor:pointer;overflow:hidden;text-align:left;box-shadow:0 2px 5px rgba(60,40,0,.12);font-family:var(--jp-ui);color:#222;transition:transform .12s,box-shadow .12s}.kb-pk:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(60,40,0,.2)}
+  .kb-pk>b{display:grid;place-items:center;width:36px;font:900 20px Arial;flex:none;box-shadow:inset -1px 0 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.4)}.kb-pk svg{width:38px;height:44px;flex:none;margin:6px 2px 4px 7px}.kb-pk div{flex:1;min-width:0;padding:7px 8px 6px 4px}.kb-pk strong{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kb-pk small{display:flex;justify-content:space-between;font-size:11px;color:#6a6250;margin-top:3px}.kb-pk small span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kb-pk em{font:900 14px Arial;font-style:normal;color:#0d3a22}.kb-pk em.h{color:#d8201c}
+  .kb-pk.on{border-color:#d8201c;background:linear-gradient(180deg,#fff6d8,#ffe49a);box-shadow:0 0 0 2px #d8201c,0 6px 16px rgba(200,40,20,.28)}
+  .kb-pick{min-width:48px;height:46px;border-radius:10px;border:2px solid rgba(0,0,0,.25);font:900 18px Arial;cursor:pointer;position:relative;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.2)}.kb-pick.on{outline:3px solid #ff3a2a;outline-offset:1px;transform:translateY(-1px)}
+  .kb-seg button{font:800 13px var(--jp-ui);padding:10px 15px;border-radius:9px;border:1px solid #c8b680;background:linear-gradient(180deg,#fffefa,#f0e6cc);color:#3a3424;cursor:pointer}.kb-seg button.on{background:linear-gradient(180deg,#1f6a42,#0b3620);color:#ffe49a;border-color:#c89a3a;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,40,20,.3)}.kb-seg button:disabled{opacity:.35}
+  .kb-buy{position:sticky;bottom:-16px;z-index:2;background:linear-gradient(180deg,#123f28,#072012);color:#f6eed4;margin:16px -16px -16px;padding:14px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:12px;align-items:center;box-shadow:0 -8px 24px rgba(0,0,0,.25)}.kb-buy:before{top:0}
+  .kb-go{font:900 18px var(--jp-ui);padding:14px 32px;border-radius:12px;border:1px solid #ffd0a0;background:linear-gradient(180deg,#ff7a52,#e03018 48%,#a81408);color:#fff;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 #5a0a04,0 8px 18px rgba(0,0,0,.4);text-shadow:0 1px 3px rgba(80,0,0,.8)}.kb-go:active{transform:translateY(3px);box-shadow:0 1px 0 #5a0a04}.kb-go:disabled{opacity:.4}
+  .kb-amt{display:flex;align-items:center;gap:5px;font-weight:700}.kb-amt input{width:92px;font:900 18px Arial;padding:8px;border-radius:8px;border:2px solid #c89a3a;text-align:right;background:#0a0806;color:#ffcf5a}.kb-amt button{font:800 12px var(--jp-ui);padding:9px 11px;border-radius:8px;border:1px solid #c89a3a;background:rgba(255,224,138,.12);color:#ffe9b0;cursor:pointer}
+  .kb-sel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}@media (max-width:760px){.kb-sel{grid-template-columns:minmax(0,1fr)}.kb-slip{display:none}}
+  .kb-list{font-size:13px;max-height:190px;overflow:auto;background:#fffefa;border:1px solid #d8c48c;border-radius:11px;padding:10px 13px;column-width:180px;line-height:1.75}.kb-list b{color:#c81e10}
+  .kb-slip{position:relative;width:330px;height:150px;border-radius:6px;background:linear-gradient(135deg,#f4f8ea,#dcebd0 50%,#eef4e0);box-shadow:0 8px 20px rgba(40,30,0,.28),0 0 0 1px #a8b890;color:#16301e;overflow:hidden;font-family:var(--jp-ui);transform:rotate(-1.2deg)}.kb-slip:before{content:"";position:absolute;inset:0;opacity:.35;background:repeating-radial-gradient(circle at 78% 60%,transparent 0 5px,#9ac08a 5px 6px)}
+  .kb-slip *{position:relative}.kb-slip .a{position:absolute;left:0;top:0;bottom:0;width:62px;background:linear-gradient(180deg,#1f6a42,#0b3620);color:#ffe49a;display:grid;place-items:center;font:900 22px var(--jp-ui);writing-mode:vertical-rl;letter-spacing:.12em}.kb-slip .r{position:absolute;left:74px;top:9px;right:10px;font:800 13px var(--jp-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kb-slip .n{position:absolute;left:74px;top:34px;right:78px;font:900 27px Arial;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kb-slip .m{position:absolute;left:74px;bottom:10px;font:700 12px var(--jp-ui)}.kb-slip .m b{font:900 19px Arial;color:#a81408}.kb-slip svg{position:absolute;right:10px;bottom:10px;width:62px;height:62px}
+  .kb-card{background:#fffefa;border:1px solid #d8c48c;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(60,40,0,.10)}.kb-card h4{margin:0 0 9px;font-size:16px;color:#0d3a22;padding-bottom:7px;border-bottom:2px solid;border-image:linear-gradient(90deg,#c89a3a,rgba(200,154,58,0)) 1}
+  .kb-tk{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #d8c9a0;padding:7px 0;font-size:13.5px}.kb-tk .hit{color:#d8201c;font-weight:900}.kb-tk .miss{color:#999}
+  .kb-pays td,.kb-pays th{padding:5px 7px;font-size:13.5px;border-bottom:1px solid #eee2c4;text-align:left}.kb-pays{border-collapse:collapse;width:100%}
+  .kb-help p{margin:7px 0;line-height:1.8;font-size:14px}.kb-help b{color:#0d3a22}
   .kb-hit{position:fixed;inset:0;z-index:10500;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(255,210,60,.35),rgba(0,0,0,0) 60%);animation:kbIn .4s ease-out}
   .kb-hit-in{text-align:center;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.7)}.kb-hit-in i{display:block;font:900 clamp(40px,9vw,96px) var(--jp-ui);font-style:normal;color:#ffe08a;-webkit-text-stroke:2px #8a4a00}.kb-hit-in b{display:block;font:900 clamp(30px,6vw,64px) Arial}.kb-hit-in small{font:700 16px var(--jp-ui)}
   .kb-hit.out{opacity:0;transition:opacity .8s}@keyframes kbIn{from{transform:scale(1.4);opacity:0}to{transform:none;opacity:1}}
   .kb-tv{position:fixed;inset:0;z-index:9860;background:#000;font-family:var(--jp-ui);color:#fff;overflow:hidden}.kb-tv canvas{position:absolute;inset:0;width:100%;height:100%}
-  .kb-tv .tt{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));background:rgba(0,40,20,.78);border-left:5px solid #ffe08a;padding:6px 12px;border-radius:0 8px 8px 0;font:700 15px var(--jp-ui);max-width:62vw}
+  .kb-tv .tt{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));background:linear-gradient(90deg,rgba(6,48,26,.95),rgba(6,48,26,.72));border-left:6px solid #e8c050;border-bottom:2px solid #c89a3a;padding:8px 18px 8px 14px;border-radius:0 10px 10px 0;box-shadow:0 6px 18px rgba(0,0,0,.35);font:800 17px var(--jp-ui);max-width:62vw}
   .kb-tv .tt i{display:block;font:900 13px Arial;color:#ffe08a;font-style:normal}
   .kb-tv .bt{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46vw}
-  .kb-tv .od{position:absolute;left:12px;top:calc(78px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:2px;font:700 13px var(--jp-ui)}.kb-tv .od div{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);padding:2px 8px 2px 2px;border-radius:6px;min-width:150px}.kb-tv .od em{font:900 12px Arial;color:#ffe08a;width:16px;text-align:center;font-style:normal}
-  .kb-tv .cap{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(92vw,900px);background:rgba(0,0,0,.72);padding:10px 18px;border-radius:10px;font:700 clamp(15px,2.4vw,22px) var(--jp-ui);text-align:center;border:1px solid rgba(255,224,138,.35)}
+  .kb-tv .od{position:absolute;left:12px;top:calc(78px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:2px;font:700 13px var(--jp-ui)}.kb-tv .od div{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,rgba(6,34,20,.92),rgba(6,34,20,.55));padding:3px 12px 3px 4px;border-radius:5px;min-width:168px;border-left:3px solid #c89a3a}.kb-tv .od div:first-child{background:linear-gradient(90deg,rgba(150,104,20,.96),rgba(110,70,10,.7));border-left-color:#fff0b0}.kb-tv .od em{font:900 12px Arial;color:#ffe08a;width:16px;text-align:center;font-style:normal}
+  .kb-tv .cap{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(92vw,900px);background:linear-gradient(180deg,rgba(10,40,24,.92),rgba(3,18,10,.92));box-shadow:0 8px 26px rgba(0,0,0,.45);padding:11px 24px;border-radius:12px;font:700 clamp(15px,2.4vw,22px) var(--jp-ui);text-align:center;border:1px solid rgba(255,224,138,.35)}
   .kb-tv .cap:empty{display:none}
   .kb-tv .big{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:900 clamp(34px,7vw,80px) var(--jp-ui);color:#ffe08a;text-shadow:0 4px 18px #000;-webkit-text-stroke:2px #5a3000;white-space:nowrap}
   .kb-tv .line{position:absolute;left:50%;top:0;bottom:0;width:3px;background:rgba(255,40,40,.9);display:none}
   .kb-tv .res{position:absolute;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));background:rgba(10,30,18,.9);border:1px solid #ffe08a;border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(92vw,420px);display:none}
   .kb-tv .res table{border-collapse:collapse}.kb-tv .res td{padding:2px 6px}
-  .kb-tv .pd{position:absolute;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.66);border-radius:12px;padding:10px 14px;border-left:6px solid #fff;min-width:240px;display:none}
+  .kb-tv .pd{position:absolute;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(8,44,26,.95),rgba(3,18,10,.93));border-radius:12px;padding:12px 18px;border:1px solid #c89a3a;border-left:8px solid #fff;min-width:260px;box-shadow:0 8px 26px rgba(0,0,0,.45);display:none}
   .kb-tv .pd b{font-size:20px}.kb-tv .pd div{font-size:13px;opacity:.95;margin-top:3px}
   #kbBadge{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9000;background:rgba(8,40,22,.85);border:1px solid #ffe08a;color:#fff;border-radius:999px;padding:5px 14px;font:700 13px var(--jp-ui);pointer-events:none;display:none;white-space:nowrap}
   #kbBadge b{color:#ffe08a;font-family:Arial}
@@ -14363,9 +14477,20 @@ const TSU = (function () {
      馬券を買う画面
      ====================================================================== */
   let KBUI = null;
+  const KB_CREST = `<svg class="kb-crest" viewBox="0 0 64 64"><defs><linearGradient id="kbgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".35" stop-color="#e0aa3c"/><stop offset=".55" stop-color="#8a5a12"/><stop offset=".8" stop-color="#ffe49a"/><stop offset="1" stop-color="#a87820"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="#0a3a22" stroke="url(#kbgo)" stroke-width="3.5"/><path d="M20 13c-7 7-9 20-5 30l4 8 7-3-3-7c-3-8-2-16 2-21 2-3 12-3 14 0 4 5 5 13 2 21l-3 7 7 3 4-8c4-10 2-23-5-30-6-5-18-5-24 0Z" fill="url(#kbgo)" stroke="#4a2c06" stroke-width=".8"/><g fill="#3a2206"><circle cx="18.500" cy="25" r="1.500"/><circle cx="17.500" cy="33" r="1.500"/><circle cx="20" cy="41" r="1.500"/><circle cx="45.500" cy="25" r="1.500"/><circle cx="46.500" cy="33" r="1.500"/><circle cx="44" cy="41" r="1.500"/></g><path d="M32 25l2.400 5 5.500.7-4 3.800 1 5.500-4.900-2.700-4.900 2.700 1-5.500-4-3.800 5.500-.7z" fill="#ffe9a0" stroke="#8a5a12" stroke-width=".6"/></svg>`;
+  /* 勝負服と帽子（帽子の色は枠の色） */
+  function kbSilkSvg(e) {
+    const hx = v => '#' + v.toString(16).padStart(6, '0'), s = e.silk || [0, 4, 0], c1 = hx(KB_SILK[s[0] % 12]), c2 = hx(KB_SILK[(s[1] === s[0] ? s[1] + 3 : s[1]) % 12]), p = s[2] | 0, cap = hx(KB_WAKU[(e.waku || 1) - 1]), id = 'ks' + e.no;
+    return `<svg viewBox="0 0 76 88"><defs><clipPath id="${id}"><path d="M26 34h24l16 9-6 17-7-3v27H23V57l-7 3-6-17z"/></clipPath><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="76" height="88" fill="${c1}"/>${p ? `<path d="M10 43l16-9v0l-3 23-7 3zM66 43l-16-9 3 23 7 3z" fill="${c2}"/>` : ''}${p === 1 || p === 5 ? `<path d="M22 34l10-1 24 44v9z" fill="${c2}"/>` : p === 2 ? `<path d="M22 56h32v10H22z" fill="${c2}"/>` : p === 3 ? `<path d="M22 30h32v16H22z" fill="${c2}"/>` : p === 4 ? `<path d="M38 40l7 12-7 12-7-12z" fill="${c2}"/>` : ''}<rect width="76" height="88" fill="url(#${id}g)"/></g><path d="M26 34h24l16 9-6 17-7-3v27H23V57l-7 3-6-17z" fill="none" stroke="#2a2418" stroke-width="2"/><path d="M31 34l7 6 7-6" fill="none" stroke="#fff" stroke-width="3"/><path d="M24 22c0-22 28-22 28 0z" fill="${cap}" stroke="#2a2418" stroke-width="2"/><path d="M50 21h10c1 3-4 5-10 4z" fill="${cap}" stroke="#2a2418" stroke-width="1.600"/><path d="M30 14c2-5 7-7 11-6" stroke="#fff" stroke-opacity=".6" stroke-width="2.500" fill="none"/></svg>`;
+  }
+  /* 馬券の見本（飾りの四角い模様は毎回ちがう） */
+  function kbSlip(c, S, combos, total) {
+    if (!combos.length) return ''; let h = c.id * 7919 + total + combos.length * 31 + combos[0][0]; const R = () => (h = (h * 16807 + 13) % 2147483647) / 2147483647; let q = ''; for (let j = 0; j < 17; j++) for (let i = 0; i < 17; i++) { const f = (a, b) => i >= a && i < a + 5 && j >= b && j < b + 5, r = (a, b) => { const x = Math.max(Math.abs(i - a - 2), Math.abs(j - b - 2)); return x !== 1; }; const on = f(0, 0) ? r(0, 0) : f(12, 0) ? r(12, 0) : f(0, 12) ? r(0, 12) : R() < .48; if (on) q += `M${i} ${j}h1v1h-1z`; }
+    return `<div class="kb-slip"><div class="a">${KBM.NAME[S.bt]}</div><div class="r">屋上　${c.no}R　${kbEsc(c.name)}</div><div class="n">${combos.length === 1 ? combos[0].join(KBM.ORDERED[S.bt] ? '→' : '-') : combos.length + ' 点'}</div><div class="m">1点 ${kbFmt(S.amt)}枚<br>合計 <b>${kbFmt(total)}</b> 枚</div><svg viewBox="-1 -1 19 19"><rect x="-1" y="-1" width="19" height="19" fill="#fff"/><path d="${q}" fill="#123"/></svg></div>`;
+  }
   function kbBuild() {
     const ov = document.createElement('div'); ov.className = 'kb-ov'; ov.id = 'ygKeiba'; ov.hidden = true;
-    ov.innerHTML = `<div class="kb-top"><div class="kb-race"></div><div class="kb-clock"></div><span class="yg-coin" data-yg-coin="1"></span><button class="yg-btn" data-k="tv">📺 中継</button><button class="yg-btn" data-k="x">閉じる</button></div>
+    ov.innerHTML = `<div class="kb-top">${KB_CREST}<div class="kb-race"></div><div class="kb-clock"></div><span class="yg-coin" data-yg-coin="1"></span><button class="yg-btn" data-k="tv">📺 中継</button><button class="yg-btn" data-k="x">閉じる</button></div>
       <div class="kb-tabs"><button data-t="card">出馬表</button><button data-t="buy">馬券を買う</button><button data-t="mine">買った馬券</button><button data-t="res">結果・払戻</button><button data-t="help">遊び方</button></div><div class="kb-body"></div>`;
     document.body.appendChild(ov);
     const S = { tab: 'buy', bt: 'tan', mode: 'norm', A: new Set(), B: new Set(), C: new Set(), amt: 100, busy: false };
@@ -14402,7 +14527,7 @@ const TSU = (function () {
       if (S.tab === 'card') {
         body.innerHTML = `<div style="overflow:auto"><table class="kb-tbl"><tr><th>枠</th><th>馬番</th><th>馬名</th><th>脚質</th><th>騎手</th><th>馬体重</th><th>近走</th><th>パドック</th><th>単勝</th><th>人気</th><th></th></tr>${c.entries.map((e, i) => {
           const pop = rank.indexOf(i) + 1, cd = KB_COND[e.cond] || KB_COND[0], r = e.rec || { runs: 0, w: 0, p2: 0, p3: 0, last: [] };
-          return `<tr><td><span class="kb-wk" style="${wkStyle(e.no)}">${e.waku}</span></td><td><b>${e.no}</b></td><td class="l"><div class="kb-nm">${kbEsc(e.name)}</div><div class="kb-sub">${KB_SEX[e.sex]}${e.age}・${KB_COAT[e.coat][0]}・${r.runs}戦${r.w}勝（${r.w}-${r.p2}-${r.p3}-${r.runs - r.w - r.p2 - r.p3}）</div></td><td>${KB_STYLE[e.style]}</td><td>${kbEsc(e.jockey)}</td><td>${e.w}<span class="kb-sub">（${e.wd > 0 ? '+' : ''}${e.wd}）</span></td><td>${(r.last || []).length ? r.last.slice().reverse().map(v => `<b style="color:${v === 1 ? '#d8201c' : v <= 3 ? '#b07a00' : '#555'}">${v}</b>`).join(' ') : '<span class="kb-sub">初出走</span>'}</td><td title="${cd[1]}"><b>${cd[0]}</b> <span class="kb-sub">${cd[1]}</span></td><td><b class="${pop === 1 ? 'kb-pop1' : pop <= 3 ? 'kb-pop3' : ''}">${kbOdd(O.win[i])}</b></td><td>${pop}</td><td><button class="yg-btn" style="color:#163a24;border-color:#163a24;background:#fff;font-size:12px;padding:5px 9px" data-bt="${e.no}">単勝を買う</button></td></tr>`; }).join('')}</table></div>
+          return `<tr><td><span class="kb-wk" style="${wkStyle(e.no)}">${e.waku}</span></td><td><b>${e.no}</b></td><td class="l" style="display:flex;gap:9px;align-items:center"><span style="width:32px;height:37px;flex:none">${kbSilkSvg(e)}</span><div><div class="kb-nm">${kbEsc(e.name)}</div><div class="kb-sub">${KB_SEX[e.sex]}${e.age}・${KB_COAT[e.coat][0]}・${r.runs}戦${r.w}勝（${r.w}-${r.p2}-${r.p3}-${r.runs - r.w - r.p2 - r.p3}）</div></div></td><td>${KB_STYLE[e.style]}</td><td>${kbEsc(e.jockey)}</td><td>${e.w}<span class="kb-sub">（${e.wd > 0 ? '+' : ''}${e.wd}）</span></td><td>${(r.last || []).length ? r.last.slice().reverse().map(v => `<b style="color:${v === 1 ? '#d8201c' : v <= 3 ? '#b07a00' : '#555'}">${v}</b>`).join(' ') : '<span class="kb-sub">初出走</span>'}</td><td title="${cd[1]}"><b>${cd[0]}</b> <span class="kb-sub">${cd[1]}</span></td><td><b class="${pop === 1 ? 'kb-pop1' : pop <= 3 ? 'kb-pop3' : ''}">${kbOdd(O.win[i])}</b><i class="kb-ob" style="width:${Math.max(6, Math.min(56, 90 / O.win[i])).toFixed(0)}px"></i></td><td>${pop}</td><td><button class="yg-btn" style="color:#163a24;border-color:#163a24;background:#fff;font-size:12px;padding:5px 9px" data-bt="${e.no}">単勝を買う</button></td></tr>`; }).join('')}</table></div>
           <p class="kb-sub" style="margin-top:8px">パドックの気配（◎○―△×）は当日の調子の目安です。人気は単勝オッズの低い順。近走は左が新しい順。</p>`;
         body.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { S.tab = 'buy'; S.bt = 'tan'; S.mode = 'norm'; S.A = new Set([+b.dataset.bt]); S.B.clear(); S.C.clear(); draw(); });
         return;
@@ -14414,14 +14539,16 @@ const TSU = (function () {
       const single = (row) => (S.mode === 'norm' && n > 1) || (S.mode === 'nagashi' && row === 'A');
       const combos = (() => { const L = k => [...S[k]].sort((a, b) => a - b); let out = n === 1 ? L('A').map(v => [v]) : S.mode === 'box' ? KBM.expand(S.bt, 'box', L('A')) : S.mode === 'nagashi' ? KBM.expand(S.bt, 'nagashi', L('A'), L('B')) : KBM.expand(S.bt, 'form', L('A'), L('B'), L('C')); return out.filter(s => KBM.validSel(S.bt, s, c.entries.length)); })();
       const total = combos.length * S.amt;
+      const keepY = body.scrollTop;
       body.innerHTML = `<div class="kb-row kb-seg">${KBM.TYPES.map(t => `<button data-ty="${t}" class="${S.bt === t ? 'on' : ''}">${KBM.NAME[t]}</button>`).join('')}</div>
         <div class="kb-row kb-seg"><span>買い方</span>${[['norm', '通常'], ['box', 'ボックス'], ['nagashi', 'ながし'], ['form', 'フォーメーション']].map(([m, l]) => `<button data-md="${m}" class="${S.mode === m ? 'on' : ''}" ${n === 1 && m !== 'norm' ? 'disabled' : ''}>${l}</button>`).join('')}</div>
         <div class="kb-sub" style="margin:-4px 0 8px">${typeHelp(S.bt)}</div>
-        ${rowsDef.map(([k, lab]) => `<div class="kb-row"><span>${lab}</span>${Array.from({ length: maxN }, (_, i) => i + 1).map(v => { const e = isW ? null : c.entries[v - 1]; return `<button class="kb-pick ${S[k].has(v) ? 'on' : ''}" data-row="${k}" data-v="${v}" style="${isW ? wkStyleW(v) : wkStyle(v)}">${v}${e ? `<small>${kbEsc(e.name.slice(0, 5))}</small>` : ''}</button>`; }).join('')}</div>`).join('<div style="height:8px"></div>')}
-        <div class="kb-list">${combos.length ? combos.slice(0, 120).map(s => `${s.join(KBM.ORDERED[S.bt] ? '→' : '-')}　<b>${estOdds(O, S.bt, s)}</b>倍`).join('<br>') + (combos.length > 120 ? '<br>…ほか ' + (combos.length - 120) + ' 点' : '') : '<span class="kb-sub">番号を押して選んでください（オッズは今の目安）</span>'}</div>
+        ${rowsDef.map(([k, lab]) => `<div class="kb-hd"><i></i>${lab}</div>` + (isW ? `<div class="kb-row">${Array.from({ length: maxN }, (_, i) => i + 1).map(v => `<button class="kb-pick ${S[k].has(v) ? 'on' : ''}" data-row="${k}" data-v="${v}" style="${wkStyleW(v)}">${v}</button>`).join('')}</div>` : `<div class="kb-grid">${c.entries.map((e, i) => `<button class="kb-pk ${S[k].has(e.no) ? 'on' : ''}" data-row="${k}" data-v="${e.no}"><b style="${wkStyle(e.no)}">${e.no}</b>${kbSilkSvg(e)}<div><strong>${kbEsc(e.name)}</strong><small><span>${rank.indexOf(i) + 1}人気　${kbEsc(e.jockey)}</span><em class="${O.win[i] < 10 ? 'h' : ''}">${kbOdd(O.win[i])}</em></small></div></button>`).join('')}</div>`)).join('')}
+        <div class="kb-hd"><i></i>選んだ組み合わせ</div><div class="kb-sel"><div class="kb-list">${combos.length ? combos.slice(0, 120).map(s => `${s.join(KBM.ORDERED[S.bt] ? '→' : '-')}　<b>${estOdds(O, S.bt, s)}</b>倍`).join('<br>') + (combos.length > 120 ? '<br>…ほか ' + (combos.length - 120) + ' 点' : '') : '<span class="kb-sub">馬を押して選んでください（オッズは今の目安）</span>'}</div>${kbSlip(c, S, combos, total)}</div>
         <div class="kb-buy"><div class="kb-amt">1点 <input type="number" min="10" step="10" max="10000" value="${S.amt}"> 枚 ${[10, 100, 500, 1000].map(v => `<button data-am="${v}">${v}</button>`).join('')}</div>
-        <div style="flex:1;min-width:140px;font-weight:700">${combos.length}点　合計 <b style="font-size:18px;color:#c81e10">${kbFmt(total)}</b> 枚</div>
+        <div style="flex:1;min-width:140px;font-weight:700">${combos.length}点　合計 <b style="font-size:24px;color:#ffcf5a">${kbFmt(total)}</b> 枚</div>
         <button class="kb-go" ${open_ && combos.length && total > 0 ? '' : 'disabled'}>${kbPhase(kbNow()).ph === 'bet' ? (S.busy ? '送信中…' : '購入する') : '締め切りました'}</button></div>`;
+      body.scrollTop = keepY;
       body.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { S.bt = b.dataset.ty; if (KBM.NSEL[S.bt] === 1) S.mode = 'norm'; S.A.clear(); S.B.clear(); S.C.clear(); draw(); });
       body.querySelectorAll('[data-md]').forEach(b => b.onclick = () => { S.mode = b.dataset.md; S.A.clear(); S.B.clear(); S.C.clear(); draw(); });
       body.querySelectorAll('[data-row]').forEach(b => b.onclick = () => { const k = b.dataset.row, v = +b.dataset.v, set = S[k]; if (set.has(v)) set.delete(v); else { if (single(k)) set.clear(); set.add(v); } if (KB.snd) tone(880, 0, .05, .05); draw(); });
@@ -14488,8 +14615,8 @@ const TSU = (function () {
     document.body.appendChild(ov);
     const cv = ov.querySelector('canvas'), R = makeRenderer(cv), sc = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .3, 1800);
     sc.fog = new T.Fog(0xc8dcef, 160, 700);
-    sc.add(new T.HemisphereLight(0xdfefff, 0x6a7a5a, .85));
-    const sun = new T.DirectionalLight(0xfff2dc, 1.25); sun.position.set(30, 60, 40); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const shc = sun.shadow.camera; shc.left = -30; shc.right = 30; shc.top = 30; shc.bottom = -30; shc.near = 1; shc.far = 160; sun.shadow.bias = -.0005; sc.add(sun); sc.add(sun.target);
+    sc.add(new T.HemisphereLight(kbLin(0xcfe2ff), kbLin(0x5a6a3a), .95)); sc.environment = envOf(R); R.toneMappingExposure = .80;
+    const sun = new T.DirectionalLight(kbLin(0xfff0d4), 1.9); sun.position.set(30, 60, 40); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const shc = sun.shadow.camera; shc.left = -30; shc.right = 30; shc.top = 30; shc.bottom = -30; shc.near = 1; shc.far = 160; sun.shadow.bias = -.0005; sc.add(sun); sc.add(sun.target);
     const world = new T.Group(); sc.add(world); kbSky(T, world); kbCourse(T, P, world); kbDecor(T, P, world);
     [-24, 0, 24].forEach((x, i) => { const s = P.get('kb_stand'); if (!s) return; s.position.set(x, 0, KBC.stand); s.rotation.y = Math.PI; world.add(s); kbStandSign(T, s, i); });
     const visCv = artCanvas(1024, 448, () => {}), visT = T2(visCv); visT.flipY = false; { const v = P.get('kb_vision'); if (v) { v.position.set(0, 0, -44); world.add(v); kbVisionSkin(T, v, visT); } }
@@ -14509,7 +14636,7 @@ const TSU = (function () {
     function loop(t) {
       if (!alive) return; raf = requestAnimationFrame(loop);
       const dt = Math.min(.05, (t - last) / 1000); last = t;
-      const now = kbNow(), c = KB.card, Ph = kbPhase(now);
+      KBT.value = t / 1000 % 10000; KBTC.value = 13; const now = kbNow(), c = KB.card, Ph = kbPhase(now);
       if (c && setupId !== c.id) { setupId = c.id; herd.setup(c); lines = []; lineFor = -1; replay = null; $q('.res').style.display = 'none'; }
       kbSoundTick(now);
       const run = KB.run && c && KB.run.id === c.id ? KB.run : null;
@@ -14532,7 +14659,7 @@ const TSU = (function () {
       else if (Ph.ph === 'bet' || Ph.ph === 'closed') {
         const pd = KBC.pad; if (t - padAt > 5000) { padAt = t; padFocus = (padFocus + 1) % c.entries.length; }
         const h = herd.list[padFocus];
-        if (h) { look.set(h.o.position.x, 1.3, h.o.position.z); const away = new T.Vector3(h.o.position.x - pd.x, 0, h.o.position.z - pd.z).normalize(); want.set(h.o.position.x + away.x * 6 + 2, 2.6, h.o.position.z + away.z * 6 + 1.5);
+        if (h) { look.set(h.o.position.x, 1.3, h.o.position.z); const away = new T.Vector3(h.o.position.x - pd.x, 0, h.o.position.z - pd.z).normalize(); want.set(h.o.position.x - away.x * 4.6 + 1.2, 1.9, h.o.position.z - away.z * 4.6 + .4);
           const e = h.e, cd = KB_COND[e.cond] || KB_COND[0], od = KB.odds && KB.odds.id === c.id ? KB.odds.win[e.no - 1] : null, pdv = $q('.pd');
           pdv.style.display = 'block'; pdv.style.borderLeftColor = '#' + KB_WAKU[e.waku - 1].toString(16).padStart(6, '0');
           pdv.innerHTML = `<b>${e.no} ${kbEsc(e.name)}</b><div>${KB_SEX[e.sex]}${e.age}・${KB_COAT[e.coat][0]}・${KB_STYLE[e.style]}・${kbEsc(e.jockey)}</div><div>馬体重 ${e.w}（${e.wd > 0 ? '+' : ''}${e.wd}）　単勝 <b style="font-size:15px;color:#ffe08a">${od ? kbOdd(od) : '-'}</b></div><div>パドック ${cd[0]} ${cd[1]}</div>`; }
@@ -14601,7 +14728,7 @@ const TSU = (function () {
       [-30, -10, 10, 30].forEach(x => { const k = P.get('kb_kiosk'); if (k) { k.position.set(x, 0, KBC.stand - .45); k.rotation.y = Math.PI; g.add(k); k.traverse(m => { if (m.isMesh && /kb_kiosk_(screen|sign)/.test(m.name)) m.material = new T.MeshBasicMaterial({ map: m.name === 'kb_kiosk_screen' ? visT : T2f(artCanvas(256, 64, (x2, w, h) => { x2.fillStyle = '#1c6a3a'; x2.fillRect(0, 0, w, h); x2.fillStyle = '#fff'; x2.font = '900 30px "Zen Kaku Gothic New",sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText('勝馬投票券', w / 2, h / 2 + 2); })), toneMapped: false }); }); } });
       const herd = kbHerd(T, P, g); let sid = -1, vt = 0, hello = 0;
       r.anim.push((t, dt) => {
-        const now = kbNow(); if (performance.now() - hello > 20000) { hello = performance.now(); kbHello(true); }
+        KBT.value = t % 10000; KBTC.value = 0; const now = kbNow(); if (performance.now() - hello > 20000) { hello = performance.now(); kbHello(true); }
         const c = KB.card; if (c && sid !== c.id) { sid = c.id; herd.setup(c); }
         herd.update(now, KB.run && c && KB.run.id === c.id ? KB.run : null, null, window.__dojoD ? { x: __dojoD.x, z: __dojoD.z } : null);
         if (t * 1000 - vt > 250) { vt = t * 1000; let cap = ''; if (KB.run && c && KB.run.id === c.id) { const L = KB.run._calls || (KB.run._calls = kbCall(c, KB.run)), tr = (now - KB.run.start) / 1000; L.forEach(l => { if (l.t <= tr) cap = l.s; }); } kbDrawScreen(visCv, now, cap); visT.needsUpdate = true; }
@@ -14609,7 +14736,7 @@ const TSU = (function () {
       });
     });
     /* エレベーターの小屋（屋上に出る階段室） */
-    const hut = new T.Mesh(new T.BoxGeometry(5, 4.2, 6), new T.MeshStandardMaterial({ color: 0xd8d4cc, roughness: .8 })); hut.position.set(-47.6, 2.1, 5); g.add(hut);
+    const hut = new T.Mesh(new T.BoxGeometry(5, 4.2, 6), kbMt(T, { color: 0xd8d4cc, roughness: .8 })); hut.position.set(-47.6, 2.1, 5); g.add(hut);
     const hr = new T.Mesh(new T.BoxGeometry(5.6, .3, 6.6), new T.MeshStandardMaterial({ color: 0x3a3d44, roughness: .6 })); hr.position.set(-47.6, 4.35, 5); g.add(hr);
     /* 歩ける場所：スタンドの前の通路と、右のパドックのまわり。スタンドとパドックの中には入れない */
     box(0, KBC.stand + 6, 37, 6.2); box(KBC.pad.x, KBC.pad.z, KBC.pad.rx * 1.2, KBC.pad.rz * 1.2);
