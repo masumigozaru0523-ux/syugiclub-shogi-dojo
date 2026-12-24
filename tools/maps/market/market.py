@@ -573,6 +573,12 @@ for b in SOL:
     for f in FA: k=len(cp); cp+=[[b['b'][q] if v[q] else b['a'][q] for q in range(3)] for v in f]; ci+=[k,k+1,k+2,k,k+2,k+3]
 for w in wedges:
     (x0,y0,z0),(x1,y1,z1)=w['a'],w['b']; hi,lo=(x1,x0) if w['up']=='+x' else (x0,x1); k=len(cp); cp+=[(lo,y0,z0),(hi,y0,z0),(hi,y1,z0),(lo,y0,z1),(hi,y0,z1),(hi,y1,z1)]; ci+=[k+q for q in (0,1,2,3,5,4,0,2,5,0,5,3,1,4,5,1,5,2,0,3,4,0,4,1)]
+_C=np.array(cp,float); _I=np.array(ci).reshape(-1,3); _nb=(6*4)*len([b for b in (boxes if 'SOL' not in globals() else SOL) if not str(b.get('mat','')).startswith('far')])   # 面を外向きにそろえる
+_o=np.where(_I[:,0]<_nb,_I[:,0]//24,10**6+(_I[:,0]-_nb)//6); _ce={int(k):_C[np.unique(_I[_o==k])].mean(0) for k in np.unique(_o)}
+for _k in range(len(_I)):
+    a_,b_,c_=_C[_I[_k]]; 
+    if np.dot(np.cross(b_-a_,c_-a_),a_-_ce[int(_o[_k])])<0: _I[_k]=_I[_k][[0,2,1]]
+ci=_I.reshape(-1).tolist()
 mt.append(dict(name='col')); ms.append(dict(name='turf_col',primitives=[dict(attributes=dict(POSITION=aa(np.array(cp,np.float32),5126,'VEC3',mm=True)),indices=aa(np.array(ci,np.uint32),5125,'SCALAR',t=34963),material=len(mt)-1)])); nd.append(dict(name='turf_col',mesh=len(ms)-1))
 nd.append(dict(name='turf_shiomachi',children=list(range(len(nd)))))
 gl=dict(asset=dict(version='2.0',generator='market.py'),extensionsUsed=['EXT_texture_webp'],extensionsRequired=['EXT_texture_webp'],scene=0,scenes=[dict(nodes=[len(nd)-1])],nodes=nd,meshes=ms,materials=mt,textures=tx,images=im,samplers=[dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=10497)],accessors=ac,bufferViews=bv,buffers=[dict(byteLength=len(buf))])

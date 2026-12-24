@@ -52,6 +52,11 @@ for i in range(4):
 x,y=cell('shut',256,256); d.rectangle([x,y,x+256,y+256],fill=(150,156,158))
 for i in range(0,256,16): d.rectangle([x,y+i,x+256,y+i+4],fill=(104,110,114))
 x,y=cell('lan',256,128); d.rectangle([x,y,x+256,y+128],fill=(214,52,38)); [d.line([x,y+i,x+256,y+i],fill=(168,34,26),width=2) for i in range(0,128,12)]; text(x,y,128,128,'市',(255,250,230),.18); text(x+128,y,128,128,'市',(255,250,230),.18)
+cur[0]=0; cur[1]=896-0; cur[2]=0
+board('st_main','うみかぜ駅',(20,64,110),(255,255,255),512,128,'UMIKAZE  STATION')
+for k,t,c in (('t1','1番のりば',(214,66,48)),('t2','2番のりば',(30,120,90)),('t3','3番のりば',(40,90,170))): board(k,t,(252,252,248),c,256,128)
+board('exit','出口 →',(250,206,40),(24,24,24),256,128); board('kiosk','売店',(214,66,48),(255,250,220),256,128)
+board('gd','水上ガーデン',(46,94,58),(255,246,214),256,128)
 # 使い込んだ感じの汚れ
 a=np.asarray(im,np.float32); r=np.random.default_rng(1); n=np.zeros((S,S),np.float32)
 for k in (8,32,128): n+=np.asarray(Image.fromarray((r.random((k,k))*255).astype(np.uint8)).resize((S,S),Image.BICUBIC),np.float32)/255/3

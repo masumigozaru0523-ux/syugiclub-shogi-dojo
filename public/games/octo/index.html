@@ -108,10 +108,18 @@ const STAGES = [
     sky:{sun:[0.52,0.44,0.73],hz:[0.60,0.25,0.20],zn:[0.24,0.10,0.10],gl:[1.0,0.46,0.26],cd:[0.19,0.085,0.085],cl:[0.80,0.34,0.24],deep:[0.015,0.085,0.045],shal:[0.07,0.16,0.08],fog:"#8a4436",light:"#ffb080",li:6.4},
     spawns:[[0,3.1,6,0,'中庭'],[-12.6,3.1,2,-1.57,'西の長屋'],[13.6,6.2,-2,1.57,'東の屋上'],[0,1.1,17.6,Math.PI,'南のいかだ'],[-21.6,1.1,3.6,1.57,'西のいかだ'],[5,1.1,-18.4,0,'北のいかだ']] },
   // ナワバリバトル専用（4対4）。ピンク陣地は西(x<0)、みどり陣地は東。bases = [x, 高さ, z, 向き]
-  { id:'turf', turf:true, name:'しおまち市場', note:'ナワバリバトル 4対4・3分。屋台と木箱がならぶ桟橋の市場', url:window.YG_LOW ? 'stages/turf_lite.glb' : 'stages/turf.glb', size:6000000,
+  { id:'turf', turf:true, name:'しおまち市場', note:'ナワバリバトル 4対4・3分。屋台と木箱がならぶ桟橋の市場', url:window.YG_LOW ? 'stages/turf_lite.glb' : 'stages/turf.glb', size:window.YG_LOW ? 4423548 : 5541632,
     sky:{sun:[0.45,0.72,0.52],hz:[0.62,0.74,0.86],zn:[0.20,0.38,0.78],gl:[1.15,1.0,0.78],cd:[0.62,0.66,0.74],cl:[1.15,1.15,1.15],deep:[0.01,0.12,0.20],shal:[0.05,0.30,0.32],fog:"#a9c8e0",light:"#fff1dc",li:6.8},
     bases:[[-49,4.0,0,-Math.PI/2],[49,4.0,0,Math.PI/2]],
-    spawns:[[-49,4.0,0,-Math.PI/2,'ピンク陣地'],[49,4.0,0,Math.PI/2,'みどり陣地'],[0,3.0,0,-Math.PI/2,'時計台'],[-27,3.6,8,-Math.PI/2,'西の高台']] }
+    spawns:[[-49,4.0,0,-Math.PI/2,'ピンク陣地'],[49,4.0,0,Math.PI/2,'みどり陣地'],[0,3.0,0,-Math.PI/2,'時計台'],[-27,3.6,8,-Math.PI/2,'西の高台']] },
+  { id:'station', turf:true, name:'うみかぜ駅', note:'ナワバリバトル 4対4・3分。海の上の駅。ホーム3本と線路の裏道、まん中の跨線橋', url:window.YG_LOW ? 'stages/station_lite.glb' : 'stages/station.glb', size:window.YG_LOW ? 3642260 : 4379420,
+    sky:{sun:[0.42,0.70,0.58],hz:[0.70,0.80,0.88],zn:[0.16,0.40,0.80],gl:[1.15,1.02,0.82],cd:[0.66,0.70,0.78],cl:[1.18,1.18,1.18],deep:[0.01,0.14,0.22],shal:[0.06,0.34,0.36],fog:"#b4d0e6",light:"#fff3e0",li:6.8},
+    bases:[[-49,4.4,0,-Math.PI/2],[49,4.4,0,Math.PI/2]],
+    spawns:[[-49,4.4,0,-Math.PI/2,'ピンク陣地'],[49,4.4,0,Math.PI/2,'みどり陣地'],[0,4.4,0,-Math.PI/2,'跨線橋'],[-24,3.9,16,-Math.PI/2,'海側の高台']] },
+  { id:'garden', turf:true, name:'水上ガーデン', note:'ナワバリバトル 4対4・3分。大樹の広場を囲む庭園。輪の遊歩道と生け垣の迷い道', url:window.YG_LOW ? 'stages/garden_lite.glb' : 'stages/garden.glb', size:window.YG_LOW ? 2675948 : 3471920,
+    sky:{sun:[0.60,0.52,0.48],hz:[0.90,0.80,0.74],zn:[0.26,0.44,0.80],gl:[1.35,1.02,0.70],cd:[0.80,0.70,0.74],cl:[1.25,1.14,1.08],deep:[0.02,0.16,0.20],shal:[0.10,0.40,0.36],fog:"#e0ccc0",light:"#ffe8c8",li:6.6},
+    bases:[[-46.5,4.0,0,-Math.PI/2],[46.5,4.0,0,Math.PI/2]],
+    spawns:[[-46.5,4.0,0,-Math.PI/2,'ピンク陣地'],[46.5,4.0,0,Math.PI/2,'みどり陣地'],[2.5,3.2,2.5,-Math.PI/2,'大樹の広場'],[-32,3.5,10,-Math.PI/2,'西の見晴らし台']] }
 ];
 
 // ---- 描画 ----
@@ -285,8 +293,8 @@ function prepare(root) {
   root.traverse(o => { if (!o.isMesh) return; const m = o.material; o.userData.far = /^far_/.test(o.name) || /^far_/.test(o.parent?.name || '');
     if (/_col/.test(o.name)) { o.visible = false; return; }
     o.castShadow = !o.userData.far && !/glass|decal|blade|wire|room|sign|glow|ad|lamp|ink|beam/.test(m.name); if (window.YG_LOW && /^(plastic|foam|rope|rubber|steel|signB)$/.test(m.name) && turfy) o.castShadow = false; o.receiveShadow = !o.userData.far && m.name !== 'glass'; if (o.userData.far) { o.frustumCulled = false; const g = o.geometry.attributes._gi; for (let i=0;i<g.count;i++) g.setXYZ(i, .47,.50,.53); }
-    if (seen.has(m)) return; seen.add(m); if (m.name === 'ink') { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -3; m.alphaToCoverage = true; } if (m.name === 'beam') { m.depthWrite = false; m.fog = false; return; } for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.anisotropy = window.YG_LOW ? Math.min(2, an) : an; if (window.YG_LOW) halve(t); } if (m.normalMap) m.normalScale.multiplyScalar(.9);
-    if (m.name === 'decal') { m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -.5; m.polygonOffsetUnits = -1; } if (m.name === 'glass') { m.depthWrite = false; } if (/leaf|blade|chain|grate/.test(m.name)) m.alphaToCoverage = true; m.shadowSide = /paint|conc|corr|barn/.test(m.name) ? THREE.DoubleSide : null; shade(m); });
+    if (seen.has(m)) return; seen.add(m); if (m.name === 'ink') { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -3; m.alphaToCoverage = !window.YG_LOW; } if (m.name === 'beam') { m.depthWrite = false; m.fog = false; return; } for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.anisotropy = window.YG_LOW ? Math.min(2, an) : an; if (window.YG_LOW) halve(t); } if (m.normalMap) m.normalScale.multiplyScalar(.9);
+    if (m.name === 'decal') { m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -.5; m.polygonOffsetUnits = -1; } if (m.name === 'glass') { m.depthWrite = false; } if (/leaf|blade|chain|grate/.test(m.name)) m.alphaToCoverage = !window.YG_LOW; m.shadowSide = /paint|conc|corr|barn/.test(m.name) ? THREE.DoubleSide : null; shade(m); });
 }
 // ---- 海 ----
 const TIDES = [-2.2, 0, 1.9]; let waterY = 0, tideTo = 0, floats = [], splashT = 0;

@@ -2,7 +2,7 @@
 import math, numpy as np, random
 from contextlib import contextmanager
 LITE=False; geo={}; ST=[np.eye(4)]; FAR=[False]
-TILE=dict(paint_pave=4,paint_block=2.4,paint_cont=2.2,wood=1.6,woodD=1.6,rust=2,steel=2,metal=2,checker=1.5,hazard=.9,cloth=.8,plastic=1,foam=1,ice=.5,rubber=1,rope=.4,conc=4,corr=3,hill=9,rock=5,wire=1,roofT=2,paint_deck=3)
+TILE=dict(paint_pave=4,paint_block=2.4,paint_cont=2.2,wood=1.6,woodD=1.6,rust=2,steel=2,metal=2,checker=1.5,hazard=.9,cloth=.8,plastic=1,foam=1,ice=.5,rubber=1,rope=.4,conc=4,corr=3,hill=9,rock=5,wire=1,roofT=2,paint_deck=3,grass=5,grassH=1.6,rail=2,ballast=2.2,paint_train=2.5,deckw=1.6,petal=1,grate=.8,leaf=1,blade=1,glassT=1,neon=1)
 def G(m):
     if FAR[0]: m='far_'+m
     return geo.setdefault(m,dict(p=[],n=[],uv=[],c=[],i=[],k=0))
