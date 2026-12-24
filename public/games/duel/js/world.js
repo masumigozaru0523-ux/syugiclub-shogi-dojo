@@ -84,7 +84,7 @@ export class World {
       this.around(x, z, x, z, b => { if (b[6] && x > b[0] && x < b[3] && z > b[2] && z < b[5] && Math.min(b[3] - b[0], b[5] - b[2]) > (this.d.navMin || .38)) ys.push(b[4]); return false; });
       for (const y of new Set(ys)) {
         if (y > (this.d.navMaxY || 4.5) || this.hit(x, y + .62, y + 1.75, z, .33)) continue;
-        if (this.hit(x, y + .02, y + .6, z, .05)) continue;
+        if (this.hit(x, y + .02, y + .6, z, .004)) continue;   // 段のふちに近いだけのます目は残す（前は階段が道にならない事があった）
         const n = { id: this.nodes.length, x, y, z, i, k, e: [] };
         this.nodes.push(n); this.cells[i * nz + k].push(n);
       }
