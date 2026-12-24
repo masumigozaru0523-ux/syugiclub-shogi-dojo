@@ -13392,7 +13392,7 @@ const TSU = (function () {
     const o = P.get('kb_horse_lo'); if (!o) return; const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; grp.add(g);
     const gold = kbMt(T, { color: 0xc8923a, metalness: 1, roughness: .3, envMapIntensity: 1.3 }), dk = kbMt(T, { color: 0x1a1c20, roughness: .16, metalness: .1, envMapIntensity: 1 }), trim = kbMt(T, { color: 0xd8a848, metalness: 1, roughness: .25, envMapIntensity: 1.2 });
     const b = (w, h, d, y, m) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.y = y; q.castShadow = q.receiveShadow = true; g.add(q); }; b(1.9, .14, 3.3, .07, dk); b(1.94, .03, 3.34, .155, trim); b(1.55, .95, 2.9, .64, dk); b(1.62, .05, 2.97, 1.135, trim); b(1.48, .10, 2.8, 1.21, dk);
-    o.traverse(m => { if (m.isMesh) { m.material = gold; m.castShadow = true; } }); kbPose(kbRig(o), 2, .80, 1); o.traverse(m => { if (m.name === 'kb_jockey' || /kb_tackg/.test(m.name)) m.visible = false; }); o.position.y = 1.26; o.rotation.x = -.10; g.add(o);
+    kbBind(T, o); const goldS = gold.clone(); goldS.skinning = true; goldS.userData = Object.assign({}, gold.userData); o.traverse(m => { if (m.isMesh) { m.userData.mn = m.material.name; m.material = m.isSkinnedMesh ? goldS : gold; m.castShadow = true; } }); kbPose(kbRig(o), 2, .80, 1); o.traverse(m => { if (m.name === 'kb_jockey' || /kb_tackg/.test(m.name) || m.material && /kb_(leather|pad|steel)/.test(m.userData.mn || '')) m.visible = false; }); o.position.y = 1.26; o.rotation.x = -.10; g.add(o);
     const t = T2(artCanvas(1024, 256, (c, w, h) => { c.fillStyle = lg(c, 0, 0, w, h, ['#f0cc78', '#b07c28', '#f8e0a0', '#9a6818']); c.fillRect(0, 0, w, h); c.strokeStyle = '#4a2c06'; c.lineWidth = 6; c.strokeRect(16, 16, w - 32, h - 32); c.fillStyle = '#2c1804'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 100px Georgia,serif'; c.fillText('JISSEN TURF', w / 2, 104); c.font = '700 42px "Zen Kaku Gothic New",sans-serif'; c.fillText('屋上競馬場　疾風の像', w / 2, 198); })), pm = new T.MeshBasicMaterial({ map: t }); pm.userData.cm = pm.userData.lin = 1; [1, -1].forEach(s => { const p = new T.Mesh(new T.PlaneGeometry(2.1, .52), pm); p.position.set(s * .782, .66, 0); p.rotation.y = s * Math.PI / 2; g.add(p); });
   }
   /* ゴール板：黒みかげの台・金の輪・赤い的・金の玉 */
@@ -13579,31 +13579,53 @@ const TSU = (function () {
   }
 
   /* ---------- 馬：見た目を出走表に合わせる ---------- */
-  const kbCloth = (e, card) => artCanvas(256, 160, (x, w, h) => {
-    x.fillStyle = '#fafafa'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#1a1a1a'; x.font = '900 104px "Arial Black",Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(e.no), w / 2, h / 2 - 8);
-    x.font = '700 18px "Zen Kaku Gothic New",sans-serif'; x.fillText(e.name || '', w / 2, h - 18);
+  const kbCloth = (e, card) => artCanvas(512, 384, (x, w, h) => {
+    x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 4) { x.fillStyle = 'rgba(120,110,90,.05)'; x.fillRect(i, 0, 1, h); x.fillRect(0, i * h / w, w, 1); }
+    const wk = '#' + KB_WAKU[(e.waku || 1) - 1].toString(16).padStart(6, '0'); x.fillStyle = '#14305a'; x.fillRect(0, 0, w, 12); x.fillRect(0, h - 12, w, 12); x.fillRect(0, 0, 12, h); x.fillRect(w - 12, 0, 12, h);
+    x.fillStyle = '#121212'; x.font = '900 212px "Arial Black",Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(e.no), w / 2, h * .57); x.fillStyle = wk; x.fillRect(40, h - 74, w - 80, 46); x.fillStyle = KB_WAKU_T[(e.waku || 1) - 1]; x.font = '800 34px "Zen Kaku Gothic New",sans-serif'; x.fillText(e.name || '', w / 2, h - 50, w - 100);
   });
   function kbDressHorse(T, o, e, card) {
     const coat = KB_COAT[e.coat] || KB_COAT[0], silk = e.silk || [0, 4, 0], c1 = KB_SILK[silk[0] % 12], c2 = KB_SILK[(silk[1] === silk[0] ? silk[1] + 3 : silk[1]) % 12], pat = silk[2] | 0;
     const cloth = T2(kbCloth(e, card)); cloth.flipY = false;
-    const mats = {};
+    const mats = {}, lin = h => new T.Color(h).convertSRGBToLinear(); kbBind(T, o); const nn = e.no * 7 + (e.age || 3) * 3, sk = k => e.coat < 6 && (nn * k + 1) % 5 < 2 ? .17 + ((nn * k) % 7) * .035 : 0;
     const mk = (m, col, fx, key) => { const k = key || m.name; if (mats[k]) return mats[k]; const n = m.clone(); if (col != null) n.color.setHex(col).convertSRGBToLinear(); if (fx) { kbFx(n, fx); if (fx === 'coat') { n.roughness = .46; if (n.clearcoat != null) n.clearcoat = .12; n.envMapIntensity = .55; } if (fx === 'silk') { n.roughness = .42; n.envMapIntensity = .5; } if (fx === 'hair') { n.roughness = .5; } } mats[k] = n; return n; };
     const sock = [3, 5, 7, 11].map(q => (e.no * q + (e.age || 3)) % 5 < 2 && e.coat < 6);   /* 白い足（ソックス）は馬ごとに決まる */
     o.traverse(m => {
       if (!m.isMesh) return; const nm = m.material.name;
-      if (nm === 'kb_coat') m.material = mk(m.material, coat[1], 'coat');
+      if (nm === 'kb_coat') m.material = mats.hide || (mats.hide = kbHide(T, m.material, 'hide', { c1: lin(coat[1]), pt: lin(coat[2]), sock: new T.Vector4(sk(3), sk(4), sk(7), sk(9)), blz: e.coat < 6 ? [0, 0, .010, .016, .024][nn % 5] : 0, dap: e.coat === 6 ? 1 : 0, seed: nn % 13 }));
+      else if (nm === 'kb_silk') m.material = mats.silk || (mats.silk = kbHide(T, m.material, 'silk', { c1: lin(c1), c2: lin(pat ? c2 : c1), pat }));
+      else if (nm === 'kb_coat_old') m.material = mk(m.material, coat[1], 'coat');
       else if (nm === 'kb_points') { const lg4 = /kb_(fet|knee)_(fl|fr|hl|hr)/.exec(m.name + ' ' + (m.parent && m.parent.name || '')), wh = lg4 && lg4[1] === 'fet' && sock[['fl', 'fr', 'hl', 'hr'].indexOf(lg4[2])]; m.material = wh ? mk(m.material, 0xe8e4da, 'coat', 'sock') : mk(m.material, coat[2], 'coat'); }
       else if (nm === 'kb_hair') m.material = mk(m.material, coat[3], 'hair');
       else if (nm === 'kb_muzzle') m.material = mk(m.material, e.coat === 7 ? 0xd8b0b0 : e.coat === 6 ? 0x3a3a3e : 0x2a2220);
-      else if (nm === 'kb_silk') m.material = mk(m.material, c1, 'silk');
-      else if (nm === 'kb_silk2') m.material = mk(m.material, pat === 0 ? c1 : c2, 'silk');
+            else if (nm === 'kb_silk2') m.material = mk(m.material, pat === 0 ? c1 : c2, 'silk');
       else if (nm === 'kb_cap') m.material = mk(m.material, KB_WAKU[(e.waku || 1) - 1]);
       else if (nm === 'kb_numcloth') { if (!mats.cloth) { mats.cloth = m.material.clone(); mats.cloth.map = cloth; mats.cloth.color.setHex(0xffffff); } m.material = mats.cloth; }
       if (/kb_pat_sash/.test(m.name)) m.visible = pat === 1 || pat === 5;
       else if (/kb_pat_band/.test(m.name)) m.visible = pat === 2;
       else if (/kb_pat_yoke/.test(m.name)) m.visible = pat === 3;
     });
+  }
+  /* 骨で曲がる皮：複製した馬ごとに、骨のつながりを自分の節へ付け直す */
+  function kbBind(T, o) {
+    const by = {}; o.traverse(x => { if (x.name) by[x.name] = x; }); const L = []; o.traverse(m => { if (m.isSkinnedMesh) L.push(m); });
+    L.forEach(m => { const sk = m.skeleton; if (!sk) return; m.bind(new T.Skeleton(sk.bones.map(b => by[b.name] || b), sk.boneInverses), m.bindMatrix); m.frustumCulled = false; }); return o;
+  }
+  /* 皮：毛色 → 脚先の濃い色・白い足・鼻筋の白・鼻と目のまわり・銭形・毛並み。勝負服：胴と そでの色分けと柄。どちらも型の座標で計算する */
+  const KB_BUMP = b => `{ float hb = ${b}; vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(hb), hy = dFdy(hb); vec3 kr1 = cross(dpy, normal), kr2 = cross(normal, dpx); float dt = dot(dpx, kr1); vec3 gr = sign(dt) * (hx * kr1 + hy * kr2); float fw = length(dpx) + length(dpy); float kk = clamp(1.6 - fw * 90., 0., 1.); normal = normalize(mix(normal, normalize(abs(dt) * normal - gr), kk)); }`;
+  function kbHide(T, src, kind, U) {
+    const m = new T.MeshPhysicalMaterial({ color: U.c1, roughness: kind === 'hide' ? .47 : .40, metalness: 0, clearcoat: kind === 'hide' ? .10 : .18, clearcoatRoughness: .42 }); m.skinning = !!src.skinning; m.name = src.name; m.userData.cm = m.userData.lin = m.userData.envSet = 1; m.envMapIntensity = .55;
+    const u = {}; Object.keys(U).forEach(k => { if (k !== 'c1') u['u_' + k] = { value: U[k] }; });
+    const decl = kind === 'hide' ? 'uniform vec3 u_pt; uniform vec4 u_sock; uniform float u_blz, u_dap, u_seed;' : 'uniform vec3 u_c2; uniform float u_pat;';
+    const col = kind === 'hide' ? `vec3 bc = diffuseColor.rgb; float c1 = kf(vKo * 4.5 + u_seed), c2 = kn(vKo * vec3(300., 70., 110.)), c3 = kn(vKo * vec3(150., 40., 60.) + 5.);
+      float f = -vKo.z, y = vKo.y, belly = smoothstep(1.16, .96, y) * step(f, .75) * step(-.75, f); bc = mix(bc, bc * vec3(1.30, 1.14, .98), smoothstep(.42, .80, c1) * .30 + belly * .30);
+      if (u_dap > 0.) { float d = kn(vKo * 27. + 3.) * .6 + kn(vKo * 52.) * .4; bc *= 1. + u_dap * (smoothstep(.45, .72, d) * .55 - .22) * smoothstep(.95, 1.3, y); }
+      bc = mix(bc, u_pt, vMk.r); float leg = smoothstep(.62, .52, y), sk = vKo.x > 0. ? (f > 0. ? u_sock.x : u_sock.z) : (f > 0. ? u_sock.y : u_sock.w); bc = mix(bc, vec3(.80, .77, .71), smoothstep(.012, -.012, y - sk * (1. + .10 * (kn(vKo * 60.) - .5))) * step(.01, sk));
+      float hs = (f - 1.115) * .629 - (y - 2.165) * .777, ht = (f - 1.115) * .777 + (y - 2.165) * .629, bw = u_blz * (.75 + .55 * kn(vec3(hs * 9., u_seed, 1.)) + .5 * exp(-pow((hs - .13) / .035, 2.))); bc = mix(bc, vec3(.84, .82, .77), smoothstep(.0035, -.0035, abs(vKo.x + .010 * (kn(vec3(hs * 7., 2., u_seed)) - .5)) - bw) * smoothstep(-.012, .012, ht) * smoothstep(.085, .105, hs) * step(.001, bw) * step(1., f));
+      bc = mix(bc, bc * vec3(.16, .15, .16) + vec3(.006, .005, .006), vMk.b * .86); bc = mix(bc, vec3(.030, .018, .016), vMk.a * .7); bc *= .80 + .16 * c2 + .16 * c3; diffuseColor.rgb = bc * mix(.42, 1., vMk.g);`
+      : `float f = -vKo.z, p = 0.; vec3 a = diffuseColor.rgb; if (u_pat > .5) { p = vMk.r; float body = 1. - vMk.r; float q = u_pat < 1.5 || u_pat > 4.5 ? smoothstep(.004, -.004, abs(vKo.x * .80 + f - .10) - .048) : u_pat < 2.5 ? smoothstep(.004, -.004, abs(f - .10) - .050) + smoothstep(.004, -.004, abs(f + .07) - .030) : u_pat < 3.5 ? smoothstep(-.004, .004, f - .215) : smoothstep(.006, -.006, abs(vKo.x) + abs(f - .12) * .9 - .085); p = max(p, q * body); } diffuseColor.rgb = mix(a, u_c2, clamp(p, 0., 1.)) * (.88 + .16 * kn(vKo * 16.) + .04 * sin(vKo.x * 1500.) * sin(vKo.y * 1500.)) * mix(.45, 1., vMk.g);`;
+    const bmp = kind === 'hide' ? '(kn(vKo * vec3(260., 55., 90.)) * .0010 + kn(vKo * vec3(120., 32., 46.)) * .0012 + kn(vKo * vec3(24., 10., 18.)) * .0040)' : '(kn(vKo * vec3(24., 40., 20.)) * .0085 + kn(vKo * vec3(56., 74., 40.)) * .0032)';
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute vec4 _mask; varying vec4 vMk; varying vec3 vKo;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKo = position; vMk = _mask;'); s.fragmentShader = 'varying vec4 vMk; varying vec3 vKo; ' + decl + '\n' + KB_NZ + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n{' + col + '}').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + KB_BUMP(bmp)); }; m.customProgramCacheKey = () => 'kbhide-' + kind; return m;
   }
   /* 節（関節）を名前で集める。脚は「付け根 → ひざ（後ろ脚は飛節）→ 球節」の長さと向きも覚えておく */
   function kbRig(o) {
@@ -14285,7 +14307,7 @@ const TSU = (function () {
   YGGames.keiba = () => kbOpen('buy');
   YGGames.keibapd = () => kbOpen('card');
   YGGames.keibatv = () => kbOpenTV();
-  window.YGKeiba = { KB, open: kbOpen, tv: kbOpenTV, now: kbNow };
+  window.YGKeiba = { KB, open: kbOpen, tv: kbOpenTV, now: kbNow, dev: { kbDressHorse, kbRig, kbPose, envOf, makeRenderer, kbLin } };
 
   /* ======================================================================
      B1F 地下アリーナ「ガチデュエル」：おもちゃみたいな銃で AI と撃ち合う 3D ゲーム（games/duel/）
