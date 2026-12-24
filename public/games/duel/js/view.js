@@ -9,7 +9,7 @@ export class View {
   constructor(src, armSrc, env, skin, color, sun) {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(56, 1, .01, 10); this.scene.add(this.cam); this.root = new THREE.Group(); this.cam.add(this.root);
     const l = new THREE.DirectionalLight(sun, 2.6); l.position.set(-1, 2, 1.2); this.cam.add(l, l.target); l.target.position.set(0, 0, -1);
-    this.guns = {}; this.src = src; this.env = env; this.skin = skin; this.cur = null; this.arms = [0, 1].map(() => { const a = paint(armSrc.clone(true), { Main: color }, env); this.cam.add(a); return a; });
+    this.guns = {}; this.src = src; this.env = env; this.skin = skin; this.cur = null; this.arms = [0, 1].map(i => { const a = paint(armSrc.clone(true), { Main: color }, env); if (i) a.scale.x = -1;   /* 左手は鏡写し（mirror） */ this.cam.add(a); return a; });
     this.kick = 0; this.kr = 0; this.sway = V(); this.bob = 0; this.sw = 0; this.swS = 1; this.alt = 0; this.eq = 0; this.land = 0; this.insp = 0;
     this.flash = null; this.ft = 0;
   }

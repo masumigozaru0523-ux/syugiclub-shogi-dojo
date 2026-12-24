@@ -374,7 +374,7 @@ $('#go').onclick = $('#again').onclick = start; $('#mmx').onclick = () => { NET.
 
 // ---------- boot
 try {
-  renderer.setPixelRatio(1); const [wp, wp2, fg, fa, ...tx] = await Promise.all([glb('weapons'), glb('weapons2').catch(() => null), glb('fighter'), glb('fparm'), ...TILES.map(n => tex(`tile_${n}.webp`))]);
+  renderer.setPixelRatio(1); const [wp, wp2, fg, fa, ...tx] = await Promise.all([glb(LOWQ ? 'weapons_lite' : 'weapons'), null, glb(LOWQ ? 'fighter_lite' : 'fighter'), glb('fparm'), ...TILES.map(n => tex(`tile_${n}.webp`))]);
   TILES.forEach((n, i) => { const t = tx[i]; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; tiles[n] = t; });
   for (const o of [...wp.children]) guns[o.name] = o; if (wp2) for (const o of [...wp2.children]) guns[o.name] = o; fighter = fg.getObjectByName('fighter') || fg; arm = fa.getObjectByName('fparm') || fa; fx = new FX(scene); setVol(cfg.sfx, cfg.mus);
   /* ロビー（B1F）から来た時：?auto= で、すぐに始める（bot / team / range / random / make / join） */
