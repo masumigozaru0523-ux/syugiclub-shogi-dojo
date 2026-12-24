@@ -6,7 +6,7 @@ export function setupOnline(A) {
   if (window.parent === window) return null;
   const qs = new URLSearchParams(location.search);
   const name = (qs.get('n') || '').trim().slice(0, 10) || 'プレイヤー' + (10 + Math.random() * 89 | 0);
-  const S = { id: null, code: '', role: null, mem: new Map(), seats: {}, run: 0, myRun: 0, hostId: null, st: 'lobby', stage: 0, level: 0, lob: null, loading: false, playing: false };
+  const S = { turf: false, id: null, code: '', role: null, mem: new Map(), seats: {}, run: 0, myRun: 0, hostId: null, st: 'lobby', stage: 0, level: 0, lob: null, loading: false, playing: false };
   const box = $('online'); box.hidden = false;
   const send = (op, o = {}) => parent.postMessage({ type: 'pr_net', op, ...o }, location.origin);
   const setP = o => { let p = JSON.stringify(o);
@@ -15,7 +15,7 @@ export function setupOnline(A) {
     if (p.length > 63500) { console.warn('octo: presence too big', p.length); return; } send('set', { p }); };
   const msg = t => { $('onMsg').textContent = t; };
   const guests = () => [...S.mem.entries()].filter(([, m]) => m.k === 'g');
-  const lob = () => ({ st: S.st, run: S.run, stage: S.stage, level: S.level, seats: S.seats, list: [name, ...guests().map(([, m]) => m.n)] });
+  const lob = () => ({ st: S.st, run: S.run, stage: S.stage, level: S.level, turf: S.turf, seats: S.seats, list: [name, ...guests().map(([, m]) => m.n)] });
   const pushLobby = () => { if (S.role === 'host' && S.id) setP({ k: 'h', n: name, lob: lob() }); };
   const guestP = extra => ({ k: 'g', n: name, run: S.myRun, ...extra });
 
@@ -35,8 +35,8 @@ export function setupOnline(A) {
       try {
         if (S.playing) A.leave(true);
         if (!(await A.load(L.stage))) { msg('ステージを読み込めませんでした'); return; }
-        const names = [L.list?.[0] || 'ホスト', '', '', '']; for (const s of Object.values(L.seats)) names[s.slot] = s.name;
-        A.beginGuest(L.level, { slot: seat.slot, names }); S.playing = true;
+        const n = L.turf ? 8 : 4, names = Array(n).fill(''); names[0] = L.list?.[0] || 'ホスト'; for (const s of Object.values(L.seats)) names[s.slot] = s.name;
+        A.beginGuest(L.level, { slot: seat.slot, names, n }); S.playing = true;
         A.game.net.sendIn = inp => setP(guestP({ in: inp }));
       } finally { S.loading = false; }
     } else if (L.st === 'lobby' && S.playing) { A.leave(true); S.playing = false; msg('ホストがステージ選択に戻りました。次の開始を待っています'); }
@@ -89,10 +89,10 @@ export function setupOnline(A) {
     if (!inRoom) return;
     $('onCode').textContent = S.code;
     const list = S.role === 'host' ? [name, ...guests().map(([, m]) => m.n)] : (S.lob?.list || []);
-    $('onMem').replaceChildren(...list.map((n, i) => { const li = document.createElement('li'); li.textContent = (i ? '' : '👑 ') + n + (i > 3 ? '(満員・次の回まで見学)' : ''); return li; }),
+    $('onMem').replaceChildren(...list.map((n, i) => { const li = document.createElement('li'); li.textContent = (i ? '' : '👑 ') + n + (i > 7 ? '(満員・次の回まで見学)' : ''); return li; }),
       ...Array.from({ length: Math.max(0, 4 - list.length) }, () => { const li = document.createElement('li'); li.className = 'cpu'; li.textContent = 'CPU の仲間'; return li; }));
     $('onSay').textContent = S.role === 'host'
-      ? (S.st === 'play' ? 'ゲーム中です' : '友だちに合言葉を伝えてね。下のステージを選ぶと、部屋のみんなで始まります。')
+      ? (S.st === 'play' ? 'ゲーム中です' : '友だちに合言葉を伝えてね。下のステージを選ぶと、部屋のみんなで始まります（協力は4人・ナワバリバトルは8人まで。足りない分はCPU）。')
       : (S.lob?.st === 'play' && !S.lob?.seats?.[S.id] ? 'ゲーム中です。終わったら次の回から参加できます' : 'ホストがステージを選ぶのを待っています');
   }
 
@@ -109,7 +109,8 @@ export function setupOnline(A) {
     guest: () => S.role === 'guest' && !!S.id,
     beforeBegin(level) {
       if (S.role !== 'host' || !S.id) { A.game.net.cfg = null; A.game.net.send = null; return; }
-      S.seats = {}; guests().slice(0, 3).forEach(([id, m], k) => { S.seats[id] = { slot: k + 1, name: (m.n || 'ゲスト').slice(0, 10) }; });
+      S.turf = !!A.isTurf?.(); const order = S.turf ? [4, 1, 5, 2, 6, 3, 7] : [1, 2, 3];   // ナワバリは2チームに交互に分ける
+      S.seats = {}; guests().slice(0, order.length).forEach(([id, m], k) => { S.seats[id] = { slot: order[k], name: (m.n || 'ゲスト').slice(0, 10) }; });
       S.run++; S.st = 'play'; S.stage = A.current(); S.level = level; S.playing = true;
       A.game.net.cfg = { role: 'host', name, seats: Object.entries(S.seats).map(([id, s]) => ({ id, slot: s.slot, name: s.name })) };
       A.game.net.send = snap => setP({ k: 'h', n: name, lob: lob(), g: snap });
