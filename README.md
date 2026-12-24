@@ -9,7 +9,7 @@
 
 | 階 | 部屋（同じ階の中は扉でつながる） |
 |---|---|
-| 展望台 | スカイデッキ（223m）：ガラスの床・望遠鏡 4 か所・時刻で昼／夕方／夜に変わる街 |
+| 展望台 | スカイデッキ（223m）：ガラスの床・望遠鏡 4 か所・時刻で昼／夕方／夜に変わる新宿の街（駅のまわり 5km の実測データ） |
 | 3F | カジノ（エレベーター前）⇔ 遊技場（スロット） |
 | 2F | 将棋の広間（エレベーター前）⇔ 対局・段位・稽古・ボット・チェスクラブ・ゲームラウンジ |
 | 1F | ロビー（エレベーター前）⇔ アミューズメント |
@@ -18,6 +18,8 @@
 
 - 作っている所：`FLOORS`・`FLOOR_SUB`（エレベーターの階と、扉の先の部屋）、`YGDoor`（扉）、`ROOMB.metro / train / sky`（駅・車内・展望台）、`ksGate`（競馬場の入口）
 - 部品：`tools/tower_gear/metro.py` → `assets/metro.glb`・`assets/jtower.glb`（塔・電車・駅舎はオリジナル）
+- 展望台の街は `SJ`・`sjCity`（`public/assets/sj_*`）。展望台に入ったときだけ読み込む（パソコン 約20MB・軽量モード 約9MB）。データは `tools/shinjuku/` でまとめ直せる
+- 街のデータの出典：建物＝[国土交通省 Project PLATEAU](https://www.mlit.go.jp/plateau/)（東京都23区）、地面の写真・標高＝[国土地理院](https://maps.gsi.go.jp/development/ichiran.html)（全国最新写真シームレス・標高タイル）、新しい高層ビル・道路・緑地＝[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（OpenMapTiles / OpenFreeMap）を加工。建物は 2020 年ごろの調査が中心で、窓・色・夜の明かりには推定をふくむ。塔の位置（駅の南東）は架空
 - いす（駅・車内・展望台）は `r.chairs`。座るとほかの人からも座って見える
 
 ## Google AI Studio で動かす

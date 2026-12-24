@@ -66,7 +66,7 @@ if (!isProd) {
     if (req.method === 'HEAD') { res.end(); return; }
     res.end(c.gz);
   });
-  app.use(express.static(DIST, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); } }));
+  app.use(express.static(DIST, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); if (p.endsWith('.sjz')) { res.setHeader('Content-Type', 'application/octet-stream'); res.setHeader('Content-Encoding', 'gzip'); } } }));   /* .sjz は展望台の街のデータ（圧縮ずみ） */
   app.get('*', (_req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.resolve(DIST, 'index.html'));
