@@ -22,7 +22,7 @@ const REACTS = ['👏', '✨', '😮', '🔥', '😂', 'うまい！', 'なる�
 /* ゲームごとの人数（min 人そろえば部屋主がスタートできる。max でランダム対戦は自動スタート） */
 const CFG: Record<string, { min: number; max: number }> = {
   chess: { min: 2, max: 2 }, shogi: { min: 2, max: 2 }, othello: { min: 2, max: 2 }, gomoku: { min: 2, max: 2 },
-  mahjong: { min: 2, max: 4 }, darts: { min: 2, max: 4 }, bowling: { min: 2, max: 4 }, pool: { min: 2, max: 4 },
+  mahjong: { min: 2, max: 4 }, darts: { min: 2, max: 4 }, pool: { min: 2, max: 4 },
   crane: { min: 2, max: 4 }, slot: { min: 2, max: 4 }, blackjack: { min: 2, max: 4 }, poker: { min: 2, max: 4 },
   roulette: { min: 2, max: 6 }, kart: { min: 2, max: 8 }
 };
@@ -35,7 +35,7 @@ const BOT_LOOK = () => { const C = ['#3b5ea8', '#d9467a', '#4a8a5a', '#6b6f80', 
 /* 対戦の結果（サーバーで数える：月間ランキングと対戦記録に使う） */
 export interface MatchResult { game: string; at: number; bots: number; players: { pid: string; name: string; bot: boolean; win: boolean; txt: string }[]; }
 /* ゲームごとの制限時間（秒）。これを過ぎたら今のスコアで確定 */
-const LIMITS: Record<string, number> = { mahjong: 480, darts: 300, bowling: 720, pool: 480, crane: 360, slot: 480, blackjack: 480, poker: 360, roulette: 480, kart: 420, chess: 7200, shogi: 7200, othello: 3600, gomoku: 3600 };
+const LIMITS: Record<string, number> = { mahjong: 480, darts: 300, pool: 480, crane: 360, slot: 480, blackjack: 480, poker: 360, roulette: 480, kart: 420, chess: 7200, shogi: 7200, othello: 3600, gomoku: 3600 };
 export function createOnlineGames(sendJson: Send, metaOf: Meta = () => null, onMatch: (m: MatchResult) => void = () => {}) {
   const rooms = new Map<string, OGRoom>();
   const byWs = new Map<WebSocket, { room: OGRoom; p: OGPlayer }>();
