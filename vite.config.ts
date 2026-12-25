@@ -1,17 +1,16 @@
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import path from 'path';
 import { defineConfig, Plugin } from 'vite';
+import { fileURLToPath } from 'url';
 import { WebSocketServer } from 'ws';
 import { setupGameWebSocket } from './server/gameServer.ts';
 import { packed } from './server/packed.ts';
 
-import { fileURLToPath } from 'url';
-
 function webSocketPlugin(): Plugin {
   return {
     name: 'websocket-game-server',
-    configurePreviewServer(server) { server.middlewares.use(packed('dist')); },
+    configurePreviewServer(server) {
+      server.middlewares.use(packed('dist'));
+      server.middlewares.use(packed('public'));
+    },
     configureServer(server) {
       server.middlewares.use(packed('public'));   // 圧縮して置いてある素材（.gz）
       if (!server.httpServer) return;
@@ -36,13 +35,20 @@ function webSocketPlugin(): Plugin {
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), webSocketPlugin()],
+    plugins: [webSocketPlugin()],
+    build: {
+      copyPublicDir: false,
+      sourcemap: false,
+    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('.', import.meta.url)),
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

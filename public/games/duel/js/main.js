@@ -1,6 +1,6 @@
-import * as THREE from '../lib/three.module.js';
+import * as THREE from '../../octo/lib/three.module.js';
 import { GLTFLoader } from '../lib/GLTFLoader.js';
-import { MeshoptDecoder } from '../lib/meshopt_decoder.module.js';
+import { MeshoptDecoder } from '../../octo/lib/jsm/libs/meshopt_decoder.module.js';
 import { W, HP, SLOTS, bySlot, DEFAULT_LOADOUT, MAPS, DIFF, MODES, SKINS, BOT_NAMES } from './data.js';
 import { World } from './world.js';
 import { FX } from './fx.js';
@@ -80,7 +80,7 @@ async function kitMaterial(name, lvl, et) {
 }
 async function loadMap(id) {
   if (!cache[id]) {
-    const d = await (await fetch(`assets/${id}.json`)).json(), [g, lm] = d.custom ? [await glb(d.custom + (d.kit && LOWQ ? '_lite' : '')), null] : await Promise.all([glb(`map_${id}`), tex(`${id}_light.webp`)]); if (lm) { lm.flipY = false; lm.channel = 1; lm.anisotropy = 4; }
+    const d = await (await fetch(`assets/${id}.json`)).json(), [g, lm] = d.custom ? [await glb(d.custom + ''), null] : await Promise.all([glb(`map_${id}`), tex(`${id}_light.webp`)]); if (lm) { lm.flipY = false; lm.channel = 1; lm.anisotropy = 4; }
     const th = MAPS[id], root = new THREE.Group(), sky = new THREE.ShaderMaterial({ ...SKY, uniforms: THREE.UniformsUtils.clone(SKY.uniforms) }); const u = sky.uniforms; u.t.value.set(th.top); u.m.value.set(th.mid); u.l.value.set(th.low); u.g.value.set(th.glow); u.s.value.set(...d.sun.dir);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), sky); dome.renderOrder = -1; root.add(dome, g);
     const ms = new Map(), TX = { floor: 'panel', stone: 'stone', wall: 'plaster', wood: 'plank', metal: 'plaster', grass: 'grass', roof: 'plank', teamA: 'plaster', teamB: 'plaster', trim: 'plaster', bg_tower: 'window', bg_tower2: 'window', brick: 'brick', conc: 'conc', metalp: 'metalp', tiles: 'tiles', asph: 'asph', rock: 'rock', dirt: 'dirt', hex: 'hex' };
@@ -439,7 +439,7 @@ $('#go').onclick = start; $('#again').onclick = () => match?.br ? brOpen() : sta
 
 // ---------- boot
 try {
-  renderer.setPixelRatio(1); const [wp, wp2, fg, fa, ...tx] = await Promise.all([glb(LOWQ ? 'weapons_lite' : 'weapons'), null, glb(LOWQ ? 'fighter_lite' : 'fighter'), glb('fparm'), ...TILES.map(n => tex(`tile_${n}.webp`))]);
+  renderer.setPixelRatio(1); const [wp, wp2, fg, fa, ...tx] = await Promise.all([glb('weapons'), null, glb('fighter'), glb('fparm'), ...TILES.map(n => tex(`tile_${n}.webp`))]);
   TILES.forEach((n, i) => { const t = tx[i]; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; tiles[n] = t; });
   for (const o of [...wp.children]) guns[o.name] = o; if (wp2) for (const o of [...wp2.children]) guns[o.name] = o; addModels(guns); { const n = guns.none = new THREE.Object3D(); n.name = 'none'; for (const k of ['fore', 'sight', 'muzzle']) { const e = new THREE.Object3D(); e.name = 'none_' + k; e.position.set(0, -.03, k === 'muzzle' ? -.3 : -.12); n.add(e); } } fighter = fg.getObjectByName('fighter') || fg; arm = fa.getObjectByName('fparm') || fa; fx = new FX(scene); setVol(cfg.sfx, cfg.mus);
   /* ロビー（B1F）から来た時：?auto= で、すぐに始める（bot / team / range / random / make / join） */

@@ -1,5 +1,5 @@
 // バトロワ用の道具：データ（回復・ドリンク・投げ物・弓・レア度）と、その 3D モデル（すべてプログラムで組み立てるオリジナル）。
-import * as THREE from '../lib/three.module.js';
+import * as THREE from '../../octo/lib/three.module.js';
 import { W } from './data.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2;
 // ---------- レア度：名前・色・威力の倍率・リロード時間の倍率

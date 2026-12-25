@@ -1,5 +1,5 @@
 // 広いステージの見た目：区画ごとのメッシュ・地面・海・木・草・風車・ジャンプ台の光・リングの壁。
-import * as THREE from '../lib/three.module.js';
+import * as THREE from '../../octo/lib/three.module.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const noiseTex = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), im = x.createImageData(128, 128); for (let i = 0; i < 128 * 128; i++) { const a = i % 128 / 128 * 6.2832, b = (i / 128 | 0) / 128 * 6.2832; let v = 0; for (const [p, q, w, o] of [[3, 2, .3, 0], [5, -4, .25, 1], [2, 7, .2, 2], [9, 5, .13, 3], [-7, 11, .12, 4]]) v += Math.sin(a * p + b * q + o) * w; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 128 + v * 110; im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 /* 木の形（4 種）：0 まるい木、1 すぎ、2 ひろがる木、3 サボテン */

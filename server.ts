@@ -40,8 +40,12 @@ const PORT = process.env.PORT || 3000;
 const BOOT = Math.random().toString(36).slice(2, 8), T0 = Date.now();
 app.get('/healthz', (_req, res) => { res.json({ ok: true, id: BOOT, up: Math.round((Date.now() - T0) / 1000), ws: wss.clients.size, mem: Math.round(process.memoryUsage().rss / 1048576) }); });
 
+const DIST = path.resolve(__dirname, 'dist');
+const PUBLIC = path.resolve(__dirname, 'public');
+
 /* 圧縮して置いてある 3D モデルなど（.gz）を、もとの名前で配る */
-app.use(packed(path.resolve(__dirname, isProd ? 'dist' : 'public')));
+if (isProd) app.use(packed(DIST));
+app.use(packed(PUBLIC));
 
 if (!isProd) {
   const { createServer: createViteServer } = await import('vite');
@@ -56,9 +60,18 @@ if (!isProd) {
 } else {
   /* 読み込みを軽く：画面(html)・3Dモデル(glb/vrm)は圧縮して送る（初回に作ってメモリに置く）。
      音楽・動画・写真はもともと圧縮済みなのでそのまま。素材は1時間ブラウザに置いておける */
-  const DIST = path.resolve(__dirname, 'dist');
   const GZ_TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary', '.vrm': 'model/gltf-binary', '.svg': 'image/svg+xml' };
   const gzCache = new Map<string, { gz: Buffer; type: string; etag: string; mtime: number }>();
+  const resolveAsset = (rel: string): string | null => {
+    for (const root of [DIST, PUBLIC]) {
+      const candidate = path.resolve(root, '.' + rel);
+      if (!candidate.startsWith(root + path.sep)) continue;
+      try {
+        if (fs.statSync(candidate).isFile()) return candidate;
+      } catch {}
+    }
+    return null;
+  };
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     if (!/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) return next();
@@ -66,7 +79,7 @@ if (!isProd) {
     try { rel = decodeURIComponent(req.path); } catch { return next(); }
     if (rel === '/' || !path.extname(rel)) rel = '/index.html';
     const ext = path.extname(rel).toLowerCase(), type = GZ_TYPES[ext]; if (!type) return next();
-    const file = path.resolve(DIST, '.' + rel); if (!file.startsWith(DIST + path.sep)) return next();
+    const file = resolveAsset(rel); if (!file) return next();
     let st: fs.Stats; try { st = fs.statSync(file); } catch { return next(); }
     if (!st.isFile()) return next();
     let c = gzCache.get(file);
@@ -78,8 +91,12 @@ if (!isProd) {
     if (req.method === 'HEAD') { res.end(); return; }
     res.end(c.gz);
   });
-  app.use(express.static(DIST, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); if (p.endsWith('.sjz')) { res.setHeader('Content-Type', 'application/octet-stream'); res.setHeader('Content-Encoding', 'gzip'); } } }));   /* .sjz は展望台の街のデータ（圧縮ずみ） */
-  app.get('*', (_req, res) => {
+  const staticOpts = { maxAge: '1h', setHeaders: (res: express.Response, p: string) => { if (p.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); if (p.endsWith('.sjz')) { res.setHeader('Content-Type', 'application/octet-stream'); res.setHeader('Content-Encoding', 'gzip'); } } };   /* .sjz は展望台の街のデータ（圧縮ずみ） */
+  app.use(express.static(DIST, staticOpts));
+  app.use(express.static(PUBLIC, staticOpts));
+  app.get('*', (req, res) => {
+    /* 素材が見つからないときにページを返すと、原因がわからないまま 3D が消えるので、はっきり 404 にする */
+    if (/^\/(assets|games|lib3)\/.+\.[a-z0-9]+$/i.test(req.path)) { res.status(404).type('text/plain').send('not found'); return; }
     res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.resolve(DIST, 'index.html'));
   });

@@ -1,5 +1,5 @@
 // Bot = perceive (8 Hz facts) -> decide (hunt / fight / hide) -> path -> steer -> press the same buttons a player has.
-import * as THREE from '../lib/three.module.js';
+import * as THREE from '../../octo/lib/three.module.js';
 import { SLOTS } from './data.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a);
 const IDEAL = { lmg: 14, dmr: 20, deagle: 12, mpistol: 7, axe: 1.8, ar: 13, smg: 7, shotgun: 4.5, sniper: 22, rocket: 11, pistol: 10, revolver: 13, katana: 1.8, hammer: 1.9 };

@@ -1,6 +1,6 @@
 // バトロワ：空から降下 → 物資を集める → リングがせまくなる → 最後の 1 チームが勝ち。
 // だれの画面でも、同じ種から同じ地図・物資・リングを作る。自分の体は自分の画面、ボットはホストの画面が動かす。
-import * as THREE from '../lib/three.module.js';
+import * as THREE from '../../octo/lib/three.module.js';
 import { W, DIFF } from './data.js';
 import { Actor } from './sim.js';
 import { Bot } from './bot.js';

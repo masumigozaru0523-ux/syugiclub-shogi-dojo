@@ -1,5 +1,5 @@
 // First-person weapon view: own scene and camera so the gun never clips into walls.
-import * as THREE from '../lib/three.module.js';
+import * as THREE from '../../octo/lib/three.module.js';
 import { paint } from './rig.js';
 import { setString } from './items.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);

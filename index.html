@@ -333,6 +333,7 @@
 </style>
 <script>
 /* 3D表示ライブラリ（three.js r128）の読み込み：複数の配信元を順に試し、だめなら fail を呼ぶ */
+window.ygMeshopt = () => import(new URL('lib3/meshopt_decoder.module.js', location.href).href).catch(() => import(new URL('games/octo/lib/jsm/libs/meshopt_decoder.module.js', location.href).href));   /* 圧縮された 3D（電車・家具・武器など）を開く部品 */
 window.load3D = function (cb, fail) {
   if (window.THREE) return cb && cb();
   if (window.__no3d) return fail && fail();
@@ -7209,11 +7210,49 @@ const TSU = (function () {
   }
 
   /* ---- ログイン／アカウント作成（パスワードはソルト付きハッシュで保存） ---- */
-  const c2 = document.createElement('style'); c2.textContent = '.ykbox input[type=password]{width:100%;font:inherit;font-size:18px;padding:10px;border-radius:8px;border:1px solid #c9a24f;background:#0e1220;color:#fff;margin-top:4px}.ykbox select{width:100%;font:inherit;font-size:17px;padding:10px;border-radius:8px;border:1px solid #c9a24f;background:#0e1220;color:#fff;margin:4px 0 8px}.ykbox label{display:block;font-size:13px;margin-top:8px}.ykbox .ykhint{font-size:11.5px;opacity:.72;margin-top:3px;line-height:1.5}.ykbox .ykuid{display:flex;align-items:center;gap:0;margin-top:4px;border:1px solid #c9a24f;border-radius:8px;background:#0e1220;overflow:hidden}.ykbox .ykuid b{padding:0 4px 0 12px;color:#c9a24f;font-size:18px}.ykbox .ykuid input{flex:1;border:0!important;margin:0!important;background:transparent!important;outline:0}.ykbox .ykok{font-size:12px;margin-top:3px;min-height:16px}.ykbox .ykbd{display:flex;gap:8px}.ykbox .ykbd select{margin:4px 0 0}.ykbox .ykmine{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#ykbd{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(8,6,20,.72);color:#f4e9d0;padding:16px;font-family:var(--jp-ui);animation:ykbdIn .5s ease}#ykbd .ykbox{border-color:#ffd34a;box-shadow:0 0 40px #ffcc3366}@keyframes ykbdIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}.ykbox .ykmine button{border:1px solid #c9a24f66;background:#151a2c;color:#fff;border-radius:16px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}'; document.head.appendChild(c2);
+  const c2 = document.createElement('style'); c2.textContent = '.ykbox input[type=password]{width:100%;font:inherit;font-size:18px;padding:10px;border-radius:8px;border:1px solid #c9a24f;background:#0e1220;color:#fff;margin-top:4px}.ykbox select{width:100%;font:inherit;font-size:17px;padding:10px;border-radius:8px;border:1px solid #c9a24f;background:#0e1220;color:#fff;margin:4px 0 8px}.ykbox label{display:block;font-size:13px;margin-top:8px}.ykbox .ykhint{font-size:11.5px;opacity:.72;margin-top:3px;line-height:1.5}.ykbox .ykuid{display:flex;align-items:center;gap:0;margin-top:4px;border:1px solid #c9a24f;border-radius:8px;background:#0e1220;overflow:hidden}.ykbox .ykuid b{padding:0 4px 0 12px;color:#c9a24f;font-size:18px}.ykbox .ykuid input{flex:1;border:0!important;margin:0!important;background:transparent!important;outline:0}.ykbox .ykok{font-size:12px;margin-top:3px;min-height:16px}.ykbox .ykbd{display:flex;gap:8px}.ykbox .ykbd select{margin:4px 0 0}.ykbox .ykmine{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#ykbd{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(8,6,20,.72);color:#f4e9d0;padding:16px;font-family:var(--jp-ui);animation:ykbdIn .5s ease}#ykbd .ykbox{border-color:#ffd34a;box-shadow:0 0 40px #ffcc3366}@keyframes ykbdIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}.ykbox .ykmine button{border:1px solid #c9a24f66;background:#151a2c;color:#fff;border-radius:16px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}#ykdlg{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;background:rgba(5,6,12,.76);color:#f4e9d0;padding:16px;font-family:var(--jp-ui)}#ykdlg textarea{width:100%;min-height:92px;font:13px/1.5 ui-monospace,monospace;padding:10px;border-radius:8px;border:1px solid #c9a24f;background:#0e1220;color:#fff;resize:vertical;word-break:break-all}#ykdlg .ykdrow{display:flex;gap:8px;margin-top:12px}#ykdlg .ykdrow .ykbtn{margin-top:0;flex:1}'; document.head.appendChild(c2);
+  /* iframe内では alert/confirm/prompt がブロックされるため、画面内のダイアログを使う */
+  function ykConfirm(msg, okTxt, cancelTxt) {
+    return new Promise(res => {
+      const o = mk('', 'ykdlg', '<div class="ykbox"><p style="margin:0 0 12px;font-size:15px;line-height:1.6;white-space:pre-wrap">' + esc(msg) + '</p><div class="ykdrow"><button class="ykbtn s" data-d="0">' + esc(cancelTxt || 'キャンセル') + '</button><button class="ykbtn" data-d="1">' + esc(okTxt || 'OK') + '</button></div></div>');
+      const done = v => { o.remove(); res(v); };
+      o.querySelector('[data-d="0"]').onclick = () => done(false);
+      o.querySelector('[data-d="1"]').onclick = () => done(true);
+      o.onclick = e => { if (e.target === o) done(false); };
+      document.body.appendChild(o);
+      o.querySelector('[data-d="1"]').focus();
+    });
+  }
+  function ykPrompt(msg, opt) {
+    opt = opt || {};
+    return new Promise(res => {
+      const inp = opt.area
+        ? '<textarea id="ykdI" autocomplete="off" spellcheck="false"></textarea>'
+        : '<input id="ykdI" type="' + (opt.password ? 'password' : 'text') + '" autocomplete="' + (opt.password ? 'current-password' : 'off') + '" maxlength="' + (opt.max || 128) + '">';
+      const ro = opt.readOnly ? '<button class="ykbtn s" data-d="cp">コピー</button>' : '';
+      const btns = opt.readOnly
+        ? ro + '<button class="ykbtn" data-d="0">閉じる</button>'
+        : '<button class="ykbtn s" data-d="0">キャンセル</button><button class="ykbtn" data-d="1">' + esc(opt.okTxt || 'OK') + '</button>';
+      const o = mk('', 'ykdlg', '<div class="ykbox"><p style="margin:0 0 10px;font-size:14px;line-height:1.6;white-space:pre-wrap">' + esc(msg) + '</p>' + inp + '<div class="ykdrow">' + btns + '</div></div>');
+      const el = o.querySelector('#ykdI');
+      el.value = opt.value || '';
+      if (opt.placeholder) el.placeholder = opt.placeholder;
+      if (opt.readOnly) el.readOnly = true;
+      const done = v => { o.remove(); res(v); };
+      o.querySelector('[data-d="0"]').onclick = () => done(null);
+      const okb = o.querySelector('[data-d="1"]'); if (okb) okb.onclick = () => done(el.value);
+      const cpb = o.querySelector('[data-d="cp"]'); if (cpb) cpb.onclick = () => { el.select(); try { navigator.clipboard && navigator.clipboard.writeText(el.value); toast('コピーしました'); } catch (e) { try { document.execCommand('copy'); toast('コピーしました'); } catch (e2) {} } };
+      el.onkeydown = e => { if (e.key === 'Enter' && !opt.area && !opt.readOnly) { e.preventDefault(); done(el.value); } else if (e.key === 'Escape') done(null); };
+      o.onclick = e => { if (e.target === o) done(null); };
+      document.body.appendChild(o);
+      if (opt.readOnly) el.select(); else el.focus();
+    });
+  }
+  window.YKDlg = { confirm: ykConfirm, prompt: ykPrompt };
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   const rs = () => hex(crypto.getRandomValues(new Uint8Array(16)));
   async function hpw(pw, salt, weak) {
-    if (!weak && window.crypto && crypto.subtle) { const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(pw), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: e.encode(salt), iterations: 150000, hash: 'SHA-256' }, k, 256)); }
+    if (!weak && window.crypto && crypto.subtle) { try { const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(pw), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: e.encode(salt), iterations: 150000, hash: 'SHA-256' }, k, 256)); } catch (e) {} }
     let h = 5381; const t = salt + pw; for (let r = 0; r < 20000; r++) for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return 'w' + h.toString(16);
   }
   const okPw = (a, b) => a.length >= 4 && a.length <= 64 && a === b;
@@ -7317,28 +7356,34 @@ const TSU = (function () {
       if (Date.now() < lock) { toast('しばらく待ってからやり直してください'); return; }
       if (await hpw(pw, a.salt, a.hash[0] === 'w') !== a.hash) { if (++fails >= 5) { lock = Date.now() + 30000; fails = 0; } toast('パスワードが違います'); return; }
       fails = 0; fin(a, q('#ykRm1').checked); };
+    q('#ykPw').addEventListener('keydown', e => { if (e.key === 'Enter') q('#ykLg').click(); });
+    q('#ykPb').addEventListener('keydown', e => { if (e.key === 'Enter') q('#ykMk').click(); });
     let making = false;
     q('#ykMk').onclick = async () => { if (making) return; const n = q('#ykN').value.trim(), p1 = q('#ykPa').value, u = normU(q('#ykU2').value), bm = +q('#ykBm').value, bd = +q('#ykBd').value;
       if (!n) { toast('名前を入力してください'); return; } if (ST.list.some(x => x.n === n)) { toast('その名前はすでに使われています'); return; }
       if (!u) { toast('ユーザー名を入力してください'); return; }
       if (!bdOk(bm, bd)) { toast('生まれた月日を選んでください'); return; }
       if (!okPw(p1, q('#ykPb').value)) { toast('パスワードは4文字以上で、確認と同じにしてください'); return; }
-      making = true; const pr = await uidProblem(u); if (pr) { making = false; toast(pr); return; }
-      if (!confirm('@' + u + '（ユーザー名）と ' + bm + '月' + bd + '日（誕生日）は、あとから変更できません。これで作成しますか？')) { making = false; return; }
-      const salt = rs(), a = { id: rs().slice(0, 16), n, u, bm, bd, a: av, p: pl, s: { w: 0, l: 0, st: 0, bs: 0 }, c: Date.now(), salt, hash: await hpw(p1, salt) }; ST.list.push(a); making = false; fin(a, q('#ykRm2').checked); };
-    q('#ykRs').onclick = () => { const c = prompt('引き継ぎコードを貼り付けてください'); if (!c) return; try { const v = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (!v.n || !v.id || !v.s) throw 0; const i = ST.list.findIndex(x => x.id === v.id); if (i >= 0) ST.list[i] = v; else ST.list.push(v); persist(); q('#ykTb').querySelector('[data-t=in]').style.display = ''; sel.innerHTML = opts(); sel.value = v.id; sync(); tab('in'); toast('読み込みました。パスワードでログインしてください'); } catch (e) { toast('コードが正しくありません'); } };
+      const btn = q('#ykMk'), oldTxt = btn.textContent; making = true; btn.disabled = true; btn.textContent = '確認中…';
+      try {
+        const pr = await uidProblem(u); if (pr) { toast(pr); return; }
+        if (!await ykConfirm('@' + u + '（ユーザー名）と ' + bm + '月' + bd + '日（誕生日）は、あとから変更できません。これで作成しますか？', '作成する', 'やめる')) return;
+        const salt = rs(), a = { id: rs().slice(0, 16), n, u, bm, bd, a: av, p: pl, s: { w: 0, l: 0, st: 0, bs: 0 }, c: Date.now(), salt, hash: await hpw(p1, salt) }; ST.list.push(a); fin(a, q('#ykRm2').checked);
+      } catch (e) { console.error(e); toast('作成に失敗しました。もう一度お試しください'); }
+      finally { making = false; btn.disabled = false; btn.textContent = oldTxt; } };
+    q('#ykRs').onclick = async () => { const c = await ykPrompt('引き継ぎコードを貼り付けてください', { area: true, okTxt: '読み込む', placeholder: 'ここに貼り付け' }); if (!c) return; try { const v = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (!v.n || !v.id || !v.s) throw 0; const i = ST.list.findIndex(x => x.id === v.id); if (i >= 0) ST.list[i] = v; else ST.list.push(v); persist(); q('#ykTb').querySelector('[data-t=in]').style.display = ''; const mc = q('#ykMine'); if (mc) mc.innerHTML = mineChips(); q('#ykU').value = v.u || v.n; sync(); tab('in'); q('#ykPw').focus(); toast('読み込みました。パスワードでログインしてください'); } catch (e) { toast('コードが正しくありません'); } };
   }
   gate();
 
   /* ---- ホーム：プロフィール・観戦ボタン ---- */
   function profile() {
-    const o = mk('', 'ykpro', '<div class="ykbox"><h2>プロフィール</h2><div style="width:min(260px,100%);margin:0 auto;background:#0d0f18;padding:12px;border-radius:10px;color:#fff" id="ykPc"></div>' + (A.u ? '<div style="text-align:center;font-size:14px;margin-top:8px;color:#ffe3a0">@' + esc(A.u) + (A.bm ? '　🎂 ' + A.bm + '月' + A.bd + '日' + (isBday(A) ? '（今日！）' : '') : '') + '</div>' : '') + '<div style="text-align:center;font-size:13px;margin-top:8px;color:#c9c2a8">最多連勝 ' + (A.s.bs | 0) + ' ・ ' + A.s.w + '勝' + A.s.l + '敗</div><button class="ykbtn s" id="ykRn">名前を変える</button><details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px">パスワードを変更</summary><input type="password" id="ykO" placeholder="いまのパスワード" autocomplete="current-password" maxlength="64"><input type="password" id="ykN1" placeholder="新しいパスワード（4文字以上）" autocomplete="new-password" maxlength="64"><input type="password" id="ykN2" placeholder="新しいパスワード（もう一度）" autocomplete="new-password" maxlength="64"><button class="ykbtn s" id="ykCp">変更する</button></details><button class="ykbtn s" id="ykCd">引き継ぎコードを表示</button><button class="ykbtn s" id="ykLo">ログアウト</button><button class="ykbtn s" id="ykCl">閉じる</button></div>');
+    const o = mk('', 'ykpro', '<div class="ykbox"><h2>プロフィール</h2><div style="width:min(260px,100%);margin:0 auto;background:#0d0f18;padding:12px;border-radius:10px;color:#fff" id="ykPc"></div>' + (A.u ? '<div style="text-align:center;font-size:14px;margin-top:8px;color:#ffe3a0">@' + esc(A.u) + (A.bm ? '　🎂 ' + A.bm + '月' + A.bd + '日' + (isBday(A) ? '（今日！）' : '') : '') : '') + '<div style="text-align:center;font-size:13px;margin-top:8px;color:#c9c2a8">最多連勝 ' + (A.s.bs | 0) + ' ・ ' + A.s.w + '勝' + A.s.l + '敗</div><button class="ykbtn s" id="ykRn">名前を変える</button><details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px">パスワードを変更</summary><input type="password" id="ykO" placeholder="いまのパスワード" autocomplete="current-password" maxlength="64"><input type="password" id="ykN1" placeholder="新しいパスワード（4文字以上）" autocomplete="new-password" maxlength="64"><input type="password" id="ykN2" placeholder="新しいパスワード（もう一度）" autocomplete="new-password" maxlength="64"><button class="ykbtn s" id="ykCp">変更する</button></details><button class="ykbtn s" id="ykCd">引き継ぎコードを表示</button><button class="ykbtn s" id="ykLo">ログアウト</button><button class="ykbtn s" id="ykCl">閉じる</button></div>');
     document.body.appendChild(o); const pc = o.querySelector('#ykPc'); pc.className = 'ykc'; pc.innerHTML = card(me()); pc.querySelectorAll('[data-c]').forEach(b => b.textContent = b.dataset.c);
     const q = s => o.querySelector(s);
     q('#ykCl').onclick = () => o.remove();
-    q('#ykRn').onclick = () => { const n = (prompt('新しい名前（10文字まで）', A.n) || '').trim().slice(0, 10); if (!n || n === A.n) return; if (ST.list.some(x => x.n === n)) { toast('その名前はすでに使われています'); return; } A.n = n; save(); o.remove(); refreshChip(); profile(); };
+    q('#ykRn').onclick = async () => { const raw = await ykPrompt('新しい名前（10文字まで）', { value: A.n, max: 10, okTxt: '変更' }); const n = (raw || '').trim().slice(0, 10); if (!n || n === A.n) return; if (ST.list.some(x => x.n === n)) { toast('その名前はすでに使われています'); return; } A.n = n; save(); o.remove(); refreshChip(); profile(); };
     q('#ykCp').onclick = async () => { if (await hpw(q('#ykO').value, A.salt, A.hash && A.hash[0] === 'w') !== A.hash) { toast('いまのパスワードが違います'); return; } if (!okPw(q('#ykN1').value, q('#ykN2').value)) { toast('新しいパスワードは4文字以上で、確認と同じにしてください'); return; } A.salt = rs(); A.hash = await hpw(q('#ykN1').value, A.salt); save(); toast('パスワードを変更しました'); o.remove(); };
-    q('#ykCd').onclick = () => prompt('このコードで別の端末でも復元できます（パスワードの照合情報も含まれるので、他の人には見せないでください）', code());
+    q('#ykCd').onclick = () => ykPrompt('このコードで別の端末でも復元できます（パスワードの照合情報も含まれるので、他の人には見せないでください）', { area: true, readOnly: true, value: code() });
     q('#ykLo').onclick = () => { ST.cur = null; persist(); try { sessionStorage.removeItem('yk-sess'); } catch (e) {} location.reload(); };
   }
 
@@ -8947,6 +8992,23 @@ const TSU = (function () {
   })();
   window.YGMatKit = MATKIT;
 
+  /* 動かない置き物：同じ材質の部品を 1 つの形にまとめる（見た目は同じで、描く回数だけ減る。iPad で効く） */
+  function packMeshes(T, root) {
+    root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), G = new Map(), gone = [];
+    root.traverse(m => { if (!m.isMesh || m.isSkinnedMesh || m === root || Array.isArray(m.material) || m.morphTargetInfluences) return; const a = m.geometry.attributes, k = [m.material.uuid, Object.keys(a).sort().join(), m.castShadow, m.receiveShadow, m.renderOrder, m.visible].join('|'); (G.get(k) || G.set(k, []).get(k)).push(m); });
+    const v = new T.Vector3(), nm = new T.Matrix3(), mx = new T.Matrix4();
+    G.forEach(L => {
+      if (L.length < 2) return; const names = Object.keys(L[0].geometry.attributes), out = {}, idx = []; let base = 0; names.forEach(n => { out[n] = []; });
+      for (const m of L) {
+        mx.multiplyMatrices(inv, m.matrixWorld); nm.getNormalMatrix(mx); const g = m.geometry, c = g.attributes.position.count, flip = mx.determinant() < 0;
+        for (const n of names) { const A = g.attributes[n], z = A.itemSize; for (let i = 0; i < c; i++) { if (n === 'position') { v.fromBufferAttribute(A, i).applyMatrix4(mx); out[n].push(v.x, v.y, v.z); } else if (n === 'normal') { v.fromBufferAttribute(A, i).applyMatrix3(nm).normalize(); out[n].push(v.x, v.y, v.z); } else { const q = [A.getX(i)]; if (z > 1) q.push(A.getY(i)); if (z > 2) q.push(A.getZ(i)); if (z > 3) q.push(A.getW(i)); const d = !A.normalized || !A.array ? 1 : A.array instanceof Uint8Array ? 255 : A.array instanceof Uint16Array ? 65535 : 1; for (const e of q) out[n].push(e / d); } } }
+        const I = g.index, N = I ? I.count : c; for (let i = 0; i < N; i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, d = I ? I.getX(i + 2) : i + 2; flip ? idx.push(base + a, base + d, base + b) : idx.push(base + a, base + b, base + d); } base += c; gone.push(m);
+      }
+      const g = new T.BufferGeometry(); names.forEach(n => g.setAttribute(n, new T.BufferAttribute(new Float32Array(out[n]), L[0].geometry.attributes[n].itemSize))); g.setIndex(base > 65535 ? new T.BufferAttribute(new Uint32Array(idx), 1) : new T.BufferAttribute(new Uint16Array(idx), 1));
+      const m = new T.Mesh(g, L[0].material); m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; m.renderOrder = L[0].renderOrder; m.visible = L[0].visible; m.userData = Object.assign({}, L[0].userData); m.name = L[0].name; root.add(m);
+    });
+    gone.forEach(m => { m.children.slice().forEach(c => m.parent.attach(c)); m.parent.remove(m); });
+  }
   let propsP = null, MESHOPT = null;
   /* 作り直した台に、もとの羅紗・盤・看板の面を載せかえる（絵の貼り方が変わらないように） */
   const KEEP = { bj_table: ['bj_felt'], poker_table: ['pk_felt'], roulette_table: ['rl_felt'], othello_set: ['oth_top'], goban: ['goban_top'], mahjong_table: ['mj_felt'], pool_table: ['pool_felt'], dart_machine: ['dart_face', 'dart_sign'], crane_machine: ['crane_sign'] };
@@ -8966,9 +9028,10 @@ const TSU = (function () {
       ok();
     }, undefined, ng); });
     propsP = need3D().then(() => Promise.all([one('assets/props.glb'), one('assets/props2.glb').catch(() => {}), one('assets/props3.glb').catch(() => {}), one('assets/props4.glb').catch(() => {}), one('assets/props11.glb').catch(() => {}), one('assets/props12.glb').catch(() => {}), one('assets/keiba1.glb').catch(() => {}), one('assets/keiba2.glb').catch(() => {}), one('assets/keiba3.glb').catch(() => {}), one('assets/keiba4.glb').catch(() => {}), one('assets/arena1.glb').catch(() => {}), one('assets/props5.glb').catch(() => {}), one('assets/props6.glb').catch(() => {}), one('assets/props7.glb').catch(() => {}), one('assets/props8.glb').then(() => one('assets/shogi_kit.glb')).then(() => window.YG_LOW ? 0 : one('assets/shogi_room.glb')).catch(() => {}), one('assets/props9.glb').catch(() => {}), ]))
-      .then(() => import(new URL('games/duel/lib/meshopt_decoder.module.js', location.href).href).then(m => { MESHOPT = m.MeshoptDecoder; return Promise.all((window.YG_LOW ? ['metro', 'jtower'] : ['furn', 'tabl', 'aren', 'metro', 'jtower']).map(n => one('assets/' + n + '.glb', 1))); }).catch(e => console.warn('furn', e)))
+      .then(() => ygMeshopt().then(m => { MESHOPT = m.MeshoptDecoder; return Promise.all((window.YG_LOW ? ['metro', 'jtower'] : ['furn', 'tabl', 'aren', 'metro', 'jtower']).map(n => one('assets/' + n + '.glb', 1))); }).catch(e => console.warn('furn', e)))
       .then(() => { try { leafyPlant(map.plant); } catch (e) { console.warn('plant', e); } })
       .then(() => { try { faceAll(THREE, map); } catch (e) { console.warn('face', e); } })
+      .then(() => { for (const n of ['deco_palm', 'deco_sconce', 'deco_frame', 'plant', 'pool_table', 'kart_cabinet', 'crane_machine', 'dart_machine']) try { if (map[n]) packMeshes(THREE, map[n]); } catch (e) { console.warn('merge', n, e); } })
       .then(() => ({ get: n => { const t = map[n]; return t ? t.clone(true) : null; }, names: Object.keys(map) }))
       .catch(e => { propsP = null; throw e; });
     return propsP;
@@ -10277,8 +10340,8 @@ const TSU = (function () {
     };
   }
   /* 運営ログイン（プロフィールの「編集」から） */
-  function adminLogin() {
-    const pw = prompt('運営パスワードを入力してください（サーバーの YUGI_ADMIN_PASSWORD）'); if (!pw) return;
+  async function adminLogin() {
+    const m = '運営パスワードを入力してください（サーバーの YUGI_ADMIN_PASSWORD）', pw = window.YKDlg ? await YKDlg.prompt(m, { password: true, max: 128, okTxt: 'ログイン' }) : prompt(m); if (!pw) return;
     const GS = GSo(); if (GS) GS.send({ type: 'pf_admin', password: pw });
   }
   /* ===== 運営の「管理」タブ：プレイヤーを探して コイン・書き込み禁止・利用停止、全体お知らせ、コイン○倍 ===== */
@@ -12545,7 +12608,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   const SJC = new Map(), sjKeep = n => { if (!SJC.has(n)) SJC.set(n, sjBuf0(n).catch(e => { SJC.delete(n); throw e; })); return SJC.get(n); };
   const SJ_EV = ['sj_dem.sjz', 'sj_city_ev.sjz', 'sj_near_ev.sjz', 'sj_tree_ev.sjz'];
   function sjCity(T, W, r, v, u0, o0) {
-    const ev = !!(o0 && o0.ev), low = ev || !!window.YG_LOW, sfx = low ? '_lo' : '', dx = ev ? '_ev' : sfx, sjBuf = ev ? sjKeep : sjBuf0, night = Math.max(0, Math.min(1, 1.5 - v)), px = (c, a) => { const t = new T.DataTexture(new Uint8Array([c[0], c[1], c[2], 255]), 1, 1); t.needsUpdate = true; return t; }, grey = px([112, 116, 112]), black = px([0, 0, 0]), V3 = a => new T.Vector3(...a), st = { dead: 0, ready: 0, pts: null, sm: 0 }, own = [grey, black];
+    const ev = !!(o0 && o0.ev), low = ev || !!window.YG_LOW, sfx = '', dx = ev ? '_ev' : '', sjBuf = ev ? sjKeep : sjBuf0, night = Math.max(0, Math.min(1, 1.5 - v)), px = (c, a) => { const t = new T.DataTexture(new Uint8Array([c[0], c[1], c[2], 255]), 1, 1); t.needsUpdate = true; return t; }, grey = px([112, 116, 112]), black = px([0, 0, 0]), V3 = a => new T.Vector3(...a), st = { dead: 0, ready: 0, pts: null, sm: 0 }, own = [grey, black];
     const u = Object.assign({ off: { value: new T.Vector3() }, flat0: { value: 0 }, g0: { value: grey }, g1: { value: grey }, g2: { value: grey }, rd: { value: black }, wall: { value: grey }, sm: { value: null }, smM: { value: new T.Matrix4() }, smK: { value: 0 }, smR: { value: 1 }, N: { value: v < 1 ? 1.25 - v * .65 : .6 * (2 - v) }, fogD: { value: 1 / (v < 1 ? 7600 : 7600 + (v - 1) * 2600) },
       sunC: { value: V3(mix3(v, [.018, .026, .055], [1.35, .62, .30], [1.42, 1.30, 1.12])) }, hemS: { value: V3(mix3(v, [.014, .020, .042], [.34, .34, .46], [.44, .52, .64])) }, hemG: { value: V3(mix3(v, [.014, .012, .014], [.22, .17, .16], [.27, .25, .23])) } }, u0);
     const mat = (vs, fs, o) => { const m = new T.ShaderMaterial(Object.assign({ uniforms: u, vertexShader: SJ_V + vs, fragmentShader: `const float smT = ${(1 / (low ? 2048 : 4096)).toFixed(8)};\n` + SJ_HZ + SJ_F + fs, fog: false, toneMapped: false, extensions: { derivatives: true } }, o || {})); m.userData.cm = 1; m.userData.envSet = 1; return m; };
@@ -12579,7 +12642,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
           const g = new T.BufferGeometry(), ib = new T.InterleavedBuffer(A, 6); g.setAttribute('position', new T.InterleavedBufferAttribute(ib, 3, 0)); g.setAttribute('aS', new T.InterleavedBufferAttribute(ib, 3, 3)); g.setIndex(new T.BufferAttribute(E, 1)); const cx = (c % 20) * 500 - 4750, cy = -((c / 20 | 0) * 500 - 4750); g.boundingSphere = new T.Sphere(new T.Vector3(cx * 5, mx * .5, cy * 5), 5 * Math.hypot(430, mx * .05 + 10)); const me = new T.Mesh(g, mCi); me.scale.set(.2, .1, .2); me.userData.far = Math.hypot(cx - SJ.tx, cy - SJ.tz); put(me); }
         st.tops = tops; }
       /* 駅のまわり：実写の外壁 */
-      const big = !low && st.R && st.R.capabilities.maxTextureSize < 6144; const [nb] = await Promise.all([sjBuf(`sj_near${dx}.sjz`), tx('g1', `sj_g1${sfx}.webp`), tx('wall', `sj_wall${low || big ? '_lo' : ''}.webp`), tx('rd', `sj_road${sfx}.webp`)]); if (st.dead) return; { const h = new Uint32Array(nb, 0, 6), ib = new T.InterleavedBuffer(new Int16Array(nb.slice(24, 24 + h[0] * 12)), 6), ix = new T.BufferAttribute(new Uint32Array(nb.slice(24 + h[0] * 12, 24 + h[0] * 12 + h[1] * 4)), 1), ub = new T.InterleavedBuffer(new Uint16Array(ib.array.buffer), 6), P = new T.InterleavedBufferAttribute(ib, 4, 0), Q = new T.InterleavedBufferAttribute(ub, 2, 4, true); let s = 0; const bx = [[-630, -400], [430, -400], [-630, 470], [430, 470]]; for (let k = 0; k < 4; k++) { const g = new T.BufferGeometry(); g.setAttribute('pk', P); g.setAttribute('auv', Q); g.setIndex(ix); g.setDrawRange(s, h[2 + k]); s += h[2 + k]; g.boundingSphere = new T.Sphere(new T.Vector3(bx[k][0], 120, bx[k][1]), 860); put(new T.Mesh(g, mNe)); } }
+      const big = !low && st.R && st.R.capabilities.maxTextureSize < 6144; const [nb] = await Promise.all([sjBuf(`sj_near${dx}.sjz`), tx('g1', `sj_g1${sfx}.webp`), tx('wall', `sj_wall.webp`), tx('rd', `sj_road${sfx}.webp`)]); if (st.dead) return; { const h = new Uint32Array(nb, 0, 6), ib = new T.InterleavedBuffer(new Int16Array(nb.slice(24, 24 + h[0] * 12)), 6), ix = new T.BufferAttribute(new Uint32Array(nb.slice(24 + h[0] * 12, 24 + h[0] * 12 + h[1] * 4)), 1), ub = new T.InterleavedBuffer(new Uint16Array(ib.array.buffer), 6), P = new T.InterleavedBufferAttribute(ib, 4, 0), Q = new T.InterleavedBufferAttribute(ub, 2, 4, true); let s = 0; const bx = [[-630, -400], [430, -400], [-630, 470], [430, 470]]; for (let k = 0; k < 4; k++) { const g = new T.BufferGeometry(); g.setAttribute('pk', P); g.setAttribute('auv', Q); g.setIndex(ix); g.setDrawRange(s, h[2 + k]); s += h[2 + k]; g.boundingSphere = new T.Sphere(new T.Vector3(bx[k][0], 120, bx[k][1]), 860); put(new T.Mesh(g, mNe)); } }
       /* 木 */
       const tb = await sjBuf(`sj_tree${dx}.sjz`); if (st.dead) return; { const n = tb.byteLength / 9, a = new Int16Array(tb, 0, n * 3), c = new Uint8Array(tb, n * 6), near = [], far = []; for (let i = 0; i < n; i++) (Math.hypot(a[i] / 5 - SJ.tx, a[n + i] / 5 + SJ.tz) < (low ? 260 : 650) ? near : far).push(i); const M = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), s = new T.Vector3(), t = new T.Vector3(); [near, far].forEach((L, d) => { const g = new T.IcosahedronGeometry(1, d ? 0 : 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .17 * Math.sin(x * 5.1 + z * 3.7) * Math.cos(y * 4.3 + x * 2); p.setXYZ(i, x * k, y * k * .95, z * k); } const im = new T.InstancedMesh(g, mTr, L.length), C = new Float32Array(L.length * 3); L.forEach((i, j) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, w = 3.6 + r * 3; t.set(a[i] / 5, a[n * 2 + i] / 10 + w * 1.35, -a[n + i] / 5); q.setFromEuler(e.set(0, r * 6.28, 0)); s.set(w, w * (1.05 + r * .4), w); im.setMatrixAt(j, M.compose(t, q, s)); const l = (c[i * 3] + c[i * 3 + 1] + c[i * 3 + 2]) / 3 * .5 + 36; [.72 + r * .22, .98, .5].forEach((k, m) => { C[j * 3 + m] = Math.pow(l * k / 255, 2.2) * (.95 + r * .4); }); }); im.instanceColor = new T.InstancedBufferAttribute(C, 3); im.frustumCulled = false; put(im); }); }
       /* 航空障害灯（高いビルの赤い灯） */
@@ -15282,7 +15345,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const holo = new T.Group(); holo.position.set(0, 1.55, 5.4); g.add(holo);
     const SHOW = ['ar', 'sniper', 'lmg', 'katana', 'deagle', 'rocket', 'dmr', 'shotgun'];
     let guns = null;
-    import(new URL('games/duel/lib/meshopt_decoder.module.js', location.href).href).catch(() => ({})).then(MD => Promise.all(['games/duel/assets/weapons.glb'].map(u => new Promise(ok => { try { const L = new T.GLTFLoader(); if (MD.MeshoptDecoder) L.setMeshoptDecoder(MD.MeshoptDecoder); L.load(u, gl => ok(gl.scene), undefined, () => ok(null)); } catch (e) { ok(null); } })))).then(sc => {
+    ygMeshopt().catch(() => ({})).then(MD => Promise.all(['games/duel/assets/weapons.glb'].map(u => new Promise(ok => { try { const L = new T.GLTFLoader(); if (MD.MeshoptDecoder) L.setMeshoptDecoder(MD.MeshoptDecoder); L.load(u, gl => ok(gl.scene), undefined, () => ok(null)); } catch (e) { ok(null); } })))).then(sc => {
       guns = {}; sc.forEach(s => s && [...s.children].forEach(o => { guns[o.name] = o; }));
     });
     let showI = -1;

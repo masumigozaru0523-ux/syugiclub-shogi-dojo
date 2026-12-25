@@ -1,5 +1,5 @@
 // Shared simulation: the player and the bots run through exactly the same movement and weapon code.
-import * as THREE from '../lib/three.module.js';
+import * as THREE from '../../octo/lib/three.module.js';
 import { W, HP } from './data.js';
 import { play } from './audio.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), D = Math.PI / 180;

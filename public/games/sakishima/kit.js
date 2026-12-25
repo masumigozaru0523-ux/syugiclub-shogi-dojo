@@ -12,7 +12,7 @@ export async function loadAll(onP){
   const total=FILES.length*3+IMGS.length;let done=0;const step=w=>{done+=w;onP(done/total);};
   const im={};
   await Promise.all([...FILES.map(async f=>{const r=await fetch('a/'+f);if(!r.ok)throw Error(f);A[f.slice(0,-5)]=await r.json();step(3);}),
-    ...IMGS.map(f=>new Promise((ok,ng)=>{const i=new Image();i.onload=()=>{im[f]=i;step(1);ok();};i.onerror=()=>ng(Error(f));i.src='a/'+f;}))]);
+    ...IMGS.map(f=>new Promise((ok,ng)=>{const i=new Image();i.onload=()=>{im[f]=i;step(1);ok();};i.onerror=()=>ng(Error(f));i.src=(/^t[01234678]\.jpg$/.test(f)?'../kyukoka/a/':'a/')+f;}))]);
   const S=matchMedia('(pointer:coarse)').matches?512:1024,n=9,d=new Uint8Array(S*S*4*n),c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});
   for(let k=0;k<n;k++){x.drawImage(im[`t${k}.jpg`],0,0,S,S);d.set(x.getImageData(0,0,S,S).data,k*S*S*4);await new Promise(r=>setTimeout(r));}
   const t=new THREE.DataArrayTexture(d,S,S,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;KU.uA.value=t;
