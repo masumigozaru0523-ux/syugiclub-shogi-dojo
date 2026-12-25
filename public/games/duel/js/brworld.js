@@ -1,7 +1,7 @@
 // バトロワ用の広い世界：起伏のある地面（高さの格子）＋箱の当たり＋1.5m ますの道さがし。
 // 箱だけの World を広げた物なので、動き・弾・ボットのコードはそのまま使える。
 import { World } from './world.js';
-const L3 = 3;                      // 1 ますに持つ床の数（地面・2 階・屋上）
+const L3 = 5;                      // 1 ますに持つ床の数（地面・2 階・3 階・屋上）
 export class BigWorld extends World {
   constructor(d) { super(d); }
   // ---- 地面
@@ -38,7 +38,7 @@ export class BigWorld extends World {
     for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
       const x = -X + (i + .5) * C, z = -X + (k + .5) * C, g = this.ground(x, z); ys.length = 0;
       if (g > (this.d.water ?? -99) - .75 && this.slope(x, z) < 1.1) ys.push(g);
-      this.around(x, z, x, z, b => { if (b[6] && x > b[0] && x < b[3] && z > b[2] && z < b[5] && b[4] > g - .1 && b[4] < g + 14 && Math.min(b[3] - b[0], b[5] - b[2]) > .45) ys.push(b[4]); return false; });
+      this.around(x, z, x, z, b => { if (b[6] && x > b[0] && x < b[3] && z > b[2] && z < b[5] && b[4] > g - .1 && b[4] < g + 16 && Math.min(b[3] - b[0], b[5] - b[2]) > .45) ys.push(b[4]); return false; });
       ys.sort((a, b) => a - b); let c = 0, last = -99; for (const y of ys) { if (c >= L3) break; if (y - last < .3) { if (super.hit(x, y + .5, y + 1.75, z, .3)) continue; if (c) { Y[(i * n + k) * L3 + c - 1] = y; last = y; } continue; } if (super.hit(x, y + .5, y + 1.75, z, .3)) continue; Y[(i * n + k) * L3 + c++] = last = y; }
     }
     this.reach = []; this.ok = null;

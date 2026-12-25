@@ -99,10 +99,10 @@ export class Sim {
   }
   arms(a, dt, frozen) {
     const i = a.in, p = a.prev, it = a.inv[a.slot], w = it.d; a.since += dt; a.altCd -= dt; a.flash -= dt; a.inv0 -= dt;
-    a.ads = clamp(a.ads + ((i.alt && w.type !== 'melee' && w.type !== 'throw' && w.type !== 'heal' && a.reloadT <= 0 && a.swapT <= 0) ? dt / .13 : -dt / .12), 0, 1);
+    a.ads = clamp(a.ads + ((i.alt && w.type !== 'melee' && w.type !== 'throw' && w.type !== 'heal' && w.type !== 'use' && a.reloadT <= 0 && a.swapT <= 0) ? dt / .13 : -dt / .12), 0, 1);
     a.bloom = Math.max(0, a.bloom - dt * (a.since > .12 ? 9 : 1.2)); const rk = Math.exp(-dt * (a.since > .09 ? 11 : 3.2)); a.recP *= rk; a.recY *= rk; if (a.since > .4) a.shotI = 0;
     if (a.healLeft > 0) { const h = Math.min(a.healLeft, 48 * dt); a.healLeft -= h; a.hp = Math.min(HP, a.hp + h); }
-    if (i.slot >= 0 && i.slot !== a.slot) { const n = a.inv[i.slot]; if (!(n.d.slot === 3 && n.ammo <= 0) && n.d.type !== 'none') { a.lastSlot = a.slot; a.slot = i.slot; a.swapT = .26; a.reloadT = 0; a.ads = 0; a.bloom = 0; a.fireHeld = true; if (a.isPlayer) play('swap'); this.ev.swap?.(a); } i.slot = -1; Object.assign(a.prev, i); return; }
+    if (i.slot >= 0 && i.slot !== a.slot) { const n = a.inv[i.slot]; if (!(n.d.slot === 3 && n.ammo <= 0) && n.d.type !== 'none') { if (!a.hot || a.w.type !== 'none') a.lastSlot = a.slot; a.slot = i.slot; a.swapT = .26; a.draw = 0; if (a.busy && a.hot) a.busy = null; a.reloadT = 0; a.ads = 0; a.bloom = 0; a.fireHeld = true; if (a.isPlayer) play('swap'); this.ev.swap?.(a); } i.slot = -1; Object.assign(a.prev, i); return; }
     i.slot = -1;
     if (a.swapT > 0) a.swapT -= dt;
     /* リロードが終わった：弾が残っていたら（タクティカルリロード）薬室の 1 発が足される */
@@ -126,12 +126,16 @@ export class Sim {
         if (w.alt === 'dash') { const d = a.dir(V(), clamp(a.pitch, -.2, .45)); a.vel.set(d.x * 21, Math.max(d.y * 13, 1.5), d.z * 21); a.dashT = .2; a.dashHit = new Set(); a.grounded = false; play('slash', a.isPlayer ? null : a.pos, 1.4); }
         else { a.vel.y = 11; const d = a.dir(V(), 0); a.vel.x += d.x * 4; a.vel.z += d.z * 4; a.grounded = false; a.slam = true; a.coy = 0; play('swing', a.isPlayer ? null : a.pos, 1.3); }
       }
+    } else if (w.type === 'bow') {   /* 弓：押している間引きしぼり、はなすと飛ぶ */
+      if (ready && i.fire && !a.fireHeld && a.next <= this.time) { if (!a.draw) play('magout', a.isPlayer ? null : a.pos, .5); a.draw = Math.min(1, (a.draw || 0) + dt / .72); }
+      else if (a.draw > 0) { if (ready && a.draw > .12) this.loose(a, w, a.draw); a.draw = 0; }
+    } else if (w.type === 'use') { if (ready && i.fire && !a.fireHeld && it.ammo > 0) { a.fireHeld = true; this.ev.use?.(a, w); }
     } else if (ready && i.fire && !a.fireHeld && it.ammo > 0 && a.next <= this.time) {
       a.fireHeld = true; a.next = this.time + 1 / w.rate; it.ammo--; a.since = 0; this.ev.swing?.(a); a.rig && (a.rig.recoil = 1);
       if (w.type === 'heal') { a.healLeft = w.heal; play('heal', a.isPlayer ? null : a.pos); this.fx.burst(a.chest(), 16, 2, .08, .8, ['#37e07f', '#c4ffd9'], 2.5, 2); a.swapBack = .55; }
       else { const d = a.dir(V(), a.pitch + .13), o = a.eye(); this.throwIt(a, w, o, d.multiplyScalar(19).add(V(a.vel.x * .35, Math.max(0, a.vel.y) * .3, a.vel.z * .35))); play('pin', a.isPlayer ? null : a.pos); a.swapBack = .35; }
     }
-    if (a.swapBack > 0 && (a.swapBack -= dt) <= 0) { if (a.slot === 3) i.slot = a.lastSlot ?? 0; a.swapBack = 0; Object.assign(p, i); return; }
+    if (a.swapBack > 0 && (a.swapBack -= dt) <= 0) { if (a.hot) this.ev.spent?.(a); else if (a.slot === 3) i.slot = a.lastSlot ?? 0; a.swapBack = 0; Object.assign(p, i); return; }
     Object.assign(p, i);
   }
   muzzle(a) { if (a.isPlayer && this.ev.muzzle) return this.ev.muzzle(a); return a.rig ? a.rig.socket('muzzle', V()) : a.eye(); }
@@ -175,6 +179,9 @@ export class Sim {
     if (!any) { const h = this.world.ray(o, d, range * .75); if (h) { this.fx.impact(o.addScaledVector(d, h.t), h.n); play('thud', a.isPlayer ? null : a.pos, .5); if (a.isPlayer) this.fx.shake(.15); } } else play('thud', a.isPlayer ? null : a.pos, .9);
   }
   slam(a) { a.slam = false; this.fx.boom(a.pos.clone().setY(a.pos.y + .2), 3.6); play('boom', a.isPlayer ? null : a.pos, .6); this.fx.shake(a.isPlayer ? .5 : .2); for (const b of this.foes(a)) { const L = b.pos.distanceTo(a.pos); if (L < 4.2) this.damage(b, 55 * (a.meleeK || 1), a, 'body', b.chest(), b.pos.clone().sub(a.pos).normalize().multiplyScalar(6).setY(7)); } }
+  loose(a, w, k) { const d = a.dir(), o = a.eye().addScaledVector(d, .35), v = d.clone().multiplyScalar(w.vel * (.34 + .66 * k)); this.proj.push({ k: 'arrow', a, w, dmg: w.dmg * (.28 + .72 * k), p: o, v, t: 0, life: 4 }); a.next = this.time + .38; a.since = 0; a.shots++; if (a.rig) a.rig.recoil = .6; play('swing', a.isPlayer ? null : a.pos, 1); play('bounce', a.isPlayer ? null : a.pos, .5); this.ev.spawnShell?.(this.proj.at(-1)); this.ev.loose?.(a, w); }
+  /* インパルス：ダメージなしで、まわりの人を（投げた人も）はじき飛ばす。自分の画面が動かしている体だけ動かす */
+  pulse(q) { const c = q.p.clone(); c.y -= .3; this.ev.pulse?.(c); play('boom', q.p, .6); play('big', q.p, .5); for (const b of this.actors) { if (b.dead || b.sky) continue; const t = b.chest(), L = t.distanceTo(c); if (b.isPlayer) this.fx.shake(clamp(1 - L / 16, 0, .6)); if (b.remote || L > 6.5) continue; const k = 1 - .45 * L / 6.5, d = t.clone().sub(c).setY(0); if (d.lengthSq() < .02) d.set(-Math.sin(b.yaw), 0, -Math.cos(b.yaw)).multiplyScalar(.3); d.normalize(); b.vel.set(b.vel.x * .3 + d.x * 14 * k, 14.5 * k, b.vel.z * .3 + d.z * 14 * k); b.pos.y += .05; b.grounded = false; b.coy = 0; b.sliding = false; b.air2 = 1; } }
   throwIt(a, w, p, v) { this.proj.push({ k: w.id, a, w, p, v, t: 0, life: w.fuse }); this.ev.spawnShell?.(this.proj.at(-1)); }
   projectiles(dt) {
     for (let i = this.proj.length - 1; i >= 0; i--) {
@@ -182,15 +189,17 @@ export class Sim {
       if (q.k === 'rocket') {
         const d = q.v.clone().normalize(), h = this.trace(q.a, q.p, d); if (h && h.t <= L + .1) { q.p.addScaledVector(d, Math.max(0, h.t - .12)); q.direct = h.b; end = true; } else q.p.addScaledVector(q.v, dt);
         if (Math.random() < .8) this.fx.puffs.push({ x: q.p.x, y: q.p.y, z: q.p.z, vx: 0, vy: .3, vz: 0, s: .13, t: 0, l: .5, c: '#e6e6ee', grow: 1.6 });
+      } else if (q.k === 'arrow') {
+        q.v.y -= 11 * dt; const l2 = q.v.length() * dt, d = q.v.clone().normalize(), h = this.trace(q.a, q.p, d); if (h && h.t <= l2 + .05) { q.p.addScaledVector(d, Math.max(0, h.t)); this.proj.splice(i, 1); if (h.b) { this.ev.endShell?.(q); if (!q.ghost) this.damage(h.b, q.dmg * (h.z === 'head' ? q.w.head : 1), q.a, h.z, q.p.clone(), d.clone().multiplyScalar(2)); } else { this.ev.endShell?.(q, 1); this.fx.impact(q.p, h.n); play('thud', q.p, .5); } continue; } q.p.addScaledVector(q.v, dt); if (end) { this.proj.splice(i, 1); this.ev.endShell?.(q); continue; }
       } else {
         q.v.y -= 17 * dt; let left = dt;
-        for (let k = 0; k < 2; k++) { const sp = q.v.length(); if (sp < .05) break; const d = q.v.clone().divideScalar(sp), h = this.world.ray(q.p, d, sp * left + .09); if (!h) { q.p.addScaledVector(q.v, left); break; } q.p.addScaledVector(d, Math.max(0, h.t - .09)); const n = V(...h.n), vn = q.v.dot(n); q.v.addScaledVector(n, -1.42 * vn).multiplyScalar(.72); if (Math.abs(vn) > 2) play('bounce', q.p, .5); left *= .3; }
+        for (let k = 0; k < 2; k++) { const sp = q.v.length(); if (sp < .05) break; const d = q.v.clone().divideScalar(sp), h = this.world.ray(q.p, d, sp * left + .09); if (!h) { q.p.addScaledVector(q.v, left); break; } q.p.addScaledVector(d, Math.max(0, h.t - .09)); if (q.k === 'impulse') { end = true; break; } const n = V(...h.n), vn = q.v.dot(n); q.v.addScaledVector(n, -1.42 * vn).multiplyScalar(.72); if (Math.abs(vn) > 2) play('bounce', q.p, .5); left *= .3; }
         const X = this.world.half; q.p.x = clamp(q.p.x, -X[0] + .2, X[0] - .2); q.p.z = clamp(q.p.z, -X[1] + .2, X[1] - .2);
       }
       if (end) {
         this.proj.splice(i, 1); this.ev.endShell?.(q);
         if (q.k === 'smoke') { this.world.smokes.push({ x: q.p.x, y: q.p.y + .8, z: q.p.z, r: .1, max: 3.9, t: 0, life: 7 }); this.fx.smoke(q.p.clone().setY(q.p.y + .9), 3.9, 6.6); play('smoke', q.p); }
-        else this.explode(q);
+        else if (q.k === 'impulse') this.pulse(q); else this.explode(q);
       }
     }
   }
@@ -207,7 +216,7 @@ export class Sim {
   }
   damage(b, d, a, zone, p, push) {
     if (b.dead || b.inv0 > 0 || this.over) return;
-    if (b.remote) { d = Math.max(1, Math.round(d)); if (a !== b) a.dealt += d; this.fx.burst(p, zone === 'head' ? 12 : 6, 4, .06, .45, zone === 'head' ? ['#ffe14d', '#fff'] : ['#ff6b5e', '#fff'], 1.5); this.ev.hit(a, b, d, zone, p); this.ev.netDmg?.(b, d, a, zone, p, push); return; } if (a.bot && b !== a) d *= a.bot.df.dmg; d = Math.max(1, Math.round(d)); if (b.dummy && b === a) return;
+    if (b.remote) { d = Math.max(1, Math.round(d)); if (a !== b) a.dealt += d; this.fx.burst(p, zone === 'head' ? 12 : 6, 4, .06, .45, zone === 'head' ? ['#ffe14d', '#fff'] : ['#ff6b5e', '#fff'], 1.5); this.ev.hit(a, b, d, zone, p); this.ev.netDmg?.(b, d, a, zone, p, push); return; } if (a.bot && b !== a) d *= a.bot.df.dmg * (b.bot ? a.bot.df.vb ?? 1 : 1); d = Math.max(1, Math.round(d)); if (b.dummy && b === a) return;
     if (push && !b.dummy) { b.vel.add(push); if (push.y > 2) { b.grounded = false; b.coy = 0; } }
     const d0 = d; if (b.sh > 0) { const s = Math.min(b.sh, d); b.sh -= s; d -= s; if (b.sh <= 0) this.ev.crack?.(b, a); }
     d = Math.min(d, Math.ceil(b.hp)); b.hp -= d; if (b.res) d = d0; b.flash = .09; if (b.healLeft > 0 && b !== a) b.healLeft *= .5; if (a !== b) { a.dealt += d; b.lastHitBy = a; }
