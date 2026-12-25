@@ -4,13 +4,16 @@ import path from 'path';
 import { defineConfig, Plugin } from 'vite';
 import { WebSocketServer } from 'ws';
 import { setupGameWebSocket } from './server/gameServer.ts';
+import { packed } from './server/packed.ts';
 
 import { fileURLToPath } from 'url';
 
 function webSocketPlugin(): Plugin {
   return {
     name: 'websocket-game-server',
+    configurePreviewServer(server) { server.middlewares.use(packed('dist')); },
     configureServer(server) {
+      server.middlewares.use(packed('public'));   // 圧縮して置いてある素材（.gz）
       if (!server.httpServer) return;
       const wss = new WebSocketServer({ noServer: true });
       setupGameWebSocket(wss);

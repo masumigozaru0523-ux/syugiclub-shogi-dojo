@@ -6,6 +6,7 @@ import fs from 'fs';
 import zlib from 'zlib';
 import { WebSocketServer } from 'ws';
 import { setupGameWebSocket } from './server/gameServer.ts';
+import { packed } from './server/packed.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,6 +39,9 @@ const PORT = process.env.PORT || 3000;
 /* 生きているかの確認用（どの台のサーバーにつながっているかも分かる） */
 const BOOT = Math.random().toString(36).slice(2, 8), T0 = Date.now();
 app.get('/healthz', (_req, res) => { res.json({ ok: true, id: BOOT, up: Math.round((Date.now() - T0) / 1000), ws: wss.clients.size, mem: Math.round(process.memoryUsage().rss / 1048576) }); });
+
+/* 圧縮して置いてある 3D モデルなど（.gz）を、もとの名前で配る */
+app.use(packed(path.resolve(__dirname, isProd ? 'dist' : 'public')));
 
 if (!isProd) {
   const { createServer: createViteServer } = await import('vite');
