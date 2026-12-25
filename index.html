@@ -448,7 +448,7 @@ window.load3D = function (cb, fail) {
     step(); return end;
   };
   /* タワーの中でゲームを開くとき：ゲームの画面が出るまで */
-  addEventListener('DOMContentLoaded', () => { try { new MutationObserver(ms => { for (const m of ms) for (const a of m.addedNodes) { if (a.nodeType !== 1 || a.id === 'ygLoad') continue; const f = a.querySelector && a.querySelector('iframe[src]'); if (!f || f.title === '' || f.__ygl) continue; f.__ygl = 1; const go = () => L.close(t), t = L.open({ to: (window.YGDojoState && YGDojoState().room) || 'lobby', name: f.title, no: 'ゲーム', msg: 'ゲームを読み込んでいます', go }); let v = .1; const iv = setInterval(() => { if (!open || tok !== t || !f.isConnected) { clearInterval(iv); L.close(t); return; } v += (.92 - v) * .12; L.set(v); }, 300); f.addEventListener('load', () => { L.set(1, 'まもなく始まります'); setTimeout(go, 250); }, { once: true }); } }).observe(document.body, { childList: true }); } catch (e) {} });
+  addEventListener('DOMContentLoaded', () => { try { new MutationObserver(ms => { for (const m of ms) for (const a of m.addedNodes) { if (a.nodeType !== 1 || a.id === 'ygLoad') continue; const f = a.querySelector && a.querySelector('iframe[src]'); if (!f || f.title === '' || f.__ygl) continue; f.__ygl = 1; try { window.__dojoFree && __dojoFree(); } catch (e) {} const go = () => L.close(t), t = L.open({ to: (window.YGDojoState && YGDojoState().room) || 'lobby', name: f.title, no: 'ゲーム', msg: 'ゲームを読み込んでいます', go }); let v = .1; const iv = setInterval(() => { if (!open || tok !== t || !f.isConnected) { clearInterval(iv); L.close(t); return; } v += (.92 - v) * .12; L.set(v); }, 300); f.addEventListener('load', () => { L.set(1, 'まもなく始まります'); setTimeout(go, 250); }, { once: true }); } }).observe(document.body, { childList: true }); } catch (e) {} });
 })();
   </script>
   <!--/YGLOAD-->
@@ -3007,6 +3007,7 @@ window.load3D = function (cb, fail) {
    if(h=='rk'){hm.hidden=true;window.openShogiRank&&openShogiRank(true);return}
    if(h=='ru')rules();else if(h=='on'){hm.hidden=true;$('bNet').click()}else{hm.hidden=true;selL=Math.min(10,Math.ceil((P.k+1)/10));selM=P.k>=100?10:P.k%10+1;tab=h;if(h=='st'&&!P.tut&&!P.k){P.tut=1;sv();rules(hub)}else hub()}};
   const hb=sb.cloneNode();hb.id='bHome';hb.textContent='ホーム';hb.onclick=()=>window.shogiHome();sb.before(hb);
+  ['iStart','iSkip'].forEach(i=>$(i).addEventListener('click',()=>{if(window.YGLoad&&!document.getElementById('ykacc'))YGLoad.open({to:'lobby',name:'1F ロビー',msg:'3Dの部品を読み込んでいます'})}));
   ['iStart','iSkip'].forEach(i=>$(i).addEventListener('click',()=>setTimeout(()=>window.shogiHome(),1300)));
   })();
   </script>
@@ -3925,7 +3926,7 @@ const TSU = (function () {
     const dome = new T.Mesh(dg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }));
     s.add(dome);
     (warm || []).forEach(w => { const m = new T.Mesh(new T.PlaneGeometry(w[3], w[4]), new T.MeshBasicMaterial({ color: new T.Color(w[5]), side: T.DoubleSide })); m.position.set(w[0], w[1], w[2]); m.lookAt(0, 0, 0); s.add(m); });
-    const pm = new T.PMREMGenerator(R), rt = pm.fromScene(s, .04); pm.dispose(); return rt.texture;
+    const pm = new T.PMREMGenerator(R), rt = pm.fromScene(s, .04); pm.dispose(); s.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); rt.texture.dispose = () => rt.dispose(); return rt.texture;
   };
   /* サンタ（細密：コートの裾・毛皮・ベルト・ひげ・帽子・袋） */
   XM3D.santa = T => {
@@ -5039,7 +5040,21 @@ const TSU = (function () {
   };
   const RM = {};
   const cur = () => RM[D.room];
-  const seatPos = i => { const bd = cur().def.boards[i >> 1], s = i & 1; return { x: bd.x, z: bd.z + (s ? -.85 : .85), ry: s ? 0 : Math.PI }; };
+  /* GPU に置いた形と絵を返す（絵のもとは残るので、また映すときに自動で置き直される） */
+  function gpuFree(root) { const tx = new Set(); root.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture) tx.add(v); } }); if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } }); tx.forEach(t => t.dispose()); }
+  /* 記憶の少ない端末：ゲームやエレベーターを開くあいだ、部屋を記憶から全部出す。戻ったとき tick が作り直す */
+  function freeTower() {
+    if (!window.YG_LOW || !D.built || D.ldg || !Object.keys(RM).length) return;
+    D.remotes.forEach(r => sc.remove(r.av.g)); D.remotes.clear(); Object.keys(RM).forEach(k => dropRoom(k, true)); D.roomLRU = []; gpuFree(sc); sc.environment = null; if (window.__artFree) __artFree();
+    try { R.renderLists.dispose(); R.setSize(1, 1, false); } catch (e) {}
+  }
+  window.__dojoFree = freeTower;
+  function backRoom() {
+    const id = D.room, t0 = performance.now(), Y = window.YGLoad; D.ldg = 1; D.keys = {}; const tk = Y ? Y.open({ to: id, name: ROOMS[id].name, msg: '部屋にもどっています', go: () => D.ldFin && D.ldFin() }) : 0; D.ldFin = null;
+    const go = () => { try { ensureRoom(id).group.visible = true; roomLook(id); updateBoards(); D.fit(); } catch (e) { console.error('back', e); } if (Y) D.ldFin = warmRoom(tk, t0); else D.ldg = 0; };
+    Y ? Y.paint(go) : go();
+  }
+  const seatPos = i => { const bd = ROOMS[D.room].boards[i >> 1], s = i & 1; return { x: bd.x, z: bd.z + (s ? -.85 : .85), ry: s ? 0 : Math.PI }; };
   const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
   /* ---------- 状態 ---------- */
@@ -6121,7 +6136,7 @@ const TSU = (function () {
       }
       let r = D.remotes.get(p.id);
       if (!r) {
-        if (!p.look) continue;
+        if (!p.look || !cur()) continue;
         const av = buildAvatar(p.look), nm = makeLabel(256, 80, 1.15, .36), bb = makeLabel(320, 90, 1.55, .44);
         nm.position.y = 2.05; bb.position.y = 2.55; av.g.add(nm); av.g.add(bb); sc.add(av.g);
         r = { av, nm, bb, x: p.x, z: p.z, ry: p.ry, tx: p.x, tz: p.z, try_: p.ry, seat: p.seat, spd: 0, say: '', name: '' }; D.remotes.set(p.id, r);
@@ -6137,7 +6152,7 @@ const TSU = (function () {
   }
   function nameOf(id) { if (id === D.id || id === 'me') return AV.n; const r = D.remotes.get(id); return r ? r.name : '対局者'; }
   function updateBoards() {
-    const bs = cur().boards;
+    if (!cur()) return; const bs = cur().boards;
     for (let b = 0; b < bs.length; b++) {
       const a = D.seatOcc[b * 2], c = D.seatOcc[b * 2 + 1], o = bs[b];
       o.rings[0].visible = !a; o.rings[1].visible = !c;
@@ -6204,8 +6219,9 @@ const TSU = (function () {
   window.__dojoAvatarChanged = () => { try { const a = JSON.parse(localStorage.getItem(AVK) || 'null'); if (a && a.look) { AV = a; if (D.built && sc) { makeMine(); if (D.online) join(); } } } catch (e) {} };
   function changeRoom(to) {
     if (D.seat >= 0 || !ROOMS[to]) return;
-    const from = D.room, prev = cur(), nx = ensureRoom(to);
-    prev.group.visible = false; D.room = to; nx.group.visible = true;
+    const from = D.room, prev = cur(); if (prev) prev.group.visible = false;
+    if (window.YG_LOW && !RM[to]) { Object.keys(RM).forEach(k => dropRoom(k, true)); D.roomLRU = []; if (window.__artFree) __artFree(); }   /* 前の部屋を先に片づける（2 部屋ぶんを同時に持たない） */
+    const nx = ensureRoom(to); D.room = to; nx.group.visible = true;
     D.remotes.forEach(r => sc.remove(r.av.g)); D.remotes.clear(); D.seatOcc.fill(null); D.boardCode = [];
     const dr = nx.def.doors.find(x => x.to === from), sp = D.spawnAt ? D.spawnAt : dr ? { x: dr.x - Math.sign(dr.x) * (dr.out || 1.9), z: dr.z, ry: dr.x < 0 ? Math.PI / 2 : -Math.PI / 2 } : nx.def.spawn;
     D.spawnAt = null; D.chair = null; D.enter = (D.enter || 0) + 1; D.tx = D.tz = D.cd = D.pe = null; D.x = sp.x; D.z = sp.z; D.ry = sp.ry; D.yaw = sp.ry + Math.PI; D.y = nx.def.floorY(sp.z);
@@ -6213,11 +6229,11 @@ const TSU = (function () {
     const rn = $('dj3rn'); if (rn) rn.textContent = '— ' + nx.def.name;
     updateBoards(); toast(nx.def.name + 'へ');
     if (D.online) GS.send({ type: 'dojo_room', room: to, x: D.x, z: D.z, ry: D.ry });
-    { const keep = window.YG_LOW ? 2 : 6; D.roomLRU = (D.roomLRU || []).filter(k => k !== to && k !== from); D.roomLRU.push(from, to); while (D.roomLRU.length > keep) dropRoom(D.roomLRU.shift()); Object.keys(RM).forEach(k => { if (!D.roomLRU.includes(k)) dropRoom(k); }); }
+    { const keep = window.YG_LOW ? 1 : 6; D.roomLRU = (D.roomLRU || []).filter(k => k !== to && k !== from); D.roomLRU.push(from, to); while (D.roomLRU.length > keep) dropRoom(D.roomLRU.shift()); Object.keys(RM).forEach(k => { if (!D.roomLRU.includes(k)) dropRoom(k); }); }
   }
   /* しばらく行っていない部屋の 3D を片付ける（残すのは軽量 2・通常 6 部屋。次に来たときに作り直す） */
-  function dropRoom(id) {
-    const r = RM[id]; if (!r || id === D.room) return; try { r.drop && r.drop(); } catch (e) {}
+  function dropRoom(id, all) {
+    const r = RM[id]; if (!r || (id === D.room && !all)) return; try { r.drop && r.drop(); } catch (e) {}
     try { sc.remove(r.group); const tex = new Set(); r.group.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture) tex.add(v); } m.dispose(); }); }); tex.forEach(t => t.dispose()); if (r.env && r.env.dispose) r.env.dispose(); } catch (e) { console.warn('dropRoom', e); }
     delete RM[id];
   }
@@ -6241,7 +6257,7 @@ const TSU = (function () {
     return null;
   }
   function doAct() {
-    if (D.ldg) return; const a = nearAct(); if (!a) return;
+    if (D.ldg || !cur()) return; const a = nearAct(); if (!a) return;
     if (a.k === 'sit') {
       if (D.online) { D.sitAt = performance.now(); GS.send({ type: 'dojo_sit', seat: a.i }); }
       else { D.seat = a.i; D.seatOcc[a.i] = 'me'; const s = seatPos(a.i); D.x = s.x; D.z = s.z; D.ry = s.ry; updateBoards(); }
@@ -6279,7 +6295,7 @@ const TSU = (function () {
     const b = document.createElement('button'); b.id = 'dj3back'; b.textContent = label; document.body.appendChild(b); b.onclick = fn;
   }
   function resume() {
-    D.active = true; D.mode = 'dojo'; ov.style.display = ''; D.fit(); last = performance.now();
+    D.sg = 0; D.active = true; D.mode = 'dojo'; ov.style.display = ''; D.fit(); last = performance.now();
     removeEventListener('keydown', D.kd); removeEventListener('keyup', D.ku); removeEventListener('resize', D.fit);
     addEventListener('keydown', D.kd); addEventListener('keyup', D.ku); addEventListener('resize', D.fit);
     const bk = $('dj3back'); if (bk) bk.remove();
@@ -6293,9 +6309,9 @@ const TSU = (function () {
     try { window.NET.on = false; if (!over) GS.sendResign(); GS.leave(); newGame({ mode: 'ai', level: 2, human: 0, handicap: 'hirate' }); } catch (e) {}
     resume();
   }
-  function enterGame() { D.mode = 'game'; hideOverlay(); showBack('🏢 タワーへ戻る', backFromGame); }
+  function enterGame() { D.mode = 'game'; hideOverlay(); freeTower(); showBack('🏢 タワーへ戻る', backFromGame); }
   function enterWatch() {
-    D.mode = 'watch'; hideOverlay(); D.watchSeen = false; D.watchT = Date.now();
+    D.mode = 'watch'; hideOverlay(); freeTower(); D.watchSeen = false; D.watchT = Date.now();
     const iv = setInterval(() => {
       if (D.mode !== 'watch') { clearInterval(iv); return; }
       const has = !!$('ykbk'); if (has) D.watchSeen = true;
@@ -6316,12 +6332,12 @@ const TSU = (function () {
     if (key === 'og:shogi') {
       if (!window.YGShogiOnline) { toast('開けませんでした'); return; }
       const back = () => { const S2 = window.YGOnline && YGOnline.session; if (S2 && !S2.ended && S2.game === 'shogi') { if (!confirm('オンライン対戦の途中です。やめると負けになります。よろしいですか？')) return; try { S2.forfeit(); } catch (e) {} } resume(); };
-      YGShogiOnline({ onStart: () => { D.mode = 'game'; hideOverlay(); showBack('🏯 対局の間へ戻る', back); } });
+      YGShogiOnline({ onStart: () => { D.mode = 'game'; hideOverlay(); freeTower(); showBack('🏯 対局の間へ戻る', back); } });
       return;
     }
     /* 2F 稽古の間：二人で指す ／ ボット練習の間：強さ別のボットと対局（ランクは変わらない） */
     if (key === 'pvp' || key.startsWith('bot:')) {
-      D.mode = 'away'; hideOverlay(); showBack('🏯 部屋へ戻る', resume);
+      D.mode = 'away'; D.sg = 1; hideOverlay(); freeTower(); showBack('🏯 部屋へ戻る', resume);
       const lv = key === 'pvp' ? 2 : Math.max(1, Math.min(4, +key.slice(4) || 2));
       try { newGame({ mode: key === 'pvp' ? 'pvp' : 'ai', level: lv, human: 0, handicap: 'hirate', bot: key !== 'pvp' }); } catch (e) { console.warn(e); }
       const hm = $('home'); if (hm) hm.hidden = true;
@@ -6331,27 +6347,29 @@ const TSU = (function () {
     if (key.startsWith('yg:')) {
       if (D.seat >= 0 && D.boardCode[D.seat >> 1]) { toast('対局中は移動できません'); return; }
       D.mode = 'away'; hideOverlay();
+      if (key === 'yg:elev') freeTower();
       const done = to => { resume(); if (to && to !== D.room) elevTo(to); };
       if (window.YGAct) YGAct(key.slice(3), D.room, done); else done(null);
       return;
     }
     if (key.startsWith('ogo:')) {
       D.mode = 'away'; hideOverlay(); showBack('🏢 部屋へ戻る', resume);
-      if (window.YGOnline) YGOnline.open(key.slice(4)); else { toast('開けませんでした'); resume(); }
+      freeTower(); if (window.YGOnline) YGOnline.open(key.slice(4)); else { toast('開けませんでした'); resume(); }
       return;
     }
     if (key.startsWith('g:')) {
       if (D.seat >= 0 && D.boardCode[D.seat >> 1]) { toast('対局中は移動できません'); return; }
       D.mode = 'away'; hideOverlay(); showBack('🏢 部屋へ戻る', resume);
+      if (!/^g:(duel|keiba)/.test(key)) freeTower();
       if (window.YGPlay) YGPlay(key.slice(2)); else { toast('開けませんでした'); resume(); }
       return;
     }
     if (key === 'c3' || key === 'sl') {
       D.mode = 'away'; hideOverlay(); showBack('🏢 タワーへ戻る', resume);
-      const f = key === 'c3' ? window.openChess3D : window.openSlot; if (f) f(); else { toast('開けませんでした'); resume(); }
+      freeTower(); const f = key === 'c3' ? window.openChess3D : window.openSlot; if (f) f(); else { toast('開けませんでした'); resume(); }
       return;
     }
-    D.mode = 'away'; hideOverlay(); showBack('🏢 タワーへ戻る', resume);
+    D.mode = 'away'; D.sg = 1; hideOverlay(); showBack('🏢 タワーへ戻る', resume);
     try { if (window.shogiMenu) window.shogiMenu(); } catch (e) {}
     const hm = $('home'), b = hm && hm.querySelector('[data-h="' + key + '"]');
     if (b) { b.click(); if (key === 'ru') hm.hidden = true; } else { toast('開けませんでした'); resume(); }
@@ -6386,9 +6404,10 @@ const TSU = (function () {
   function tick(now) {
     if (!D.active || D.mode !== 'dojo') return; D.raf = requestAnimationFrame(tick); if (D.ldg) { last = now; return; }
     /* 軽量化：ガンゲー・スロット・野球・カートなど、画面いっぱいの別ゲームを開いている間は、後ろのビルを描かない（スマホで2つ同時に3D を動かすと重くて落ちる） */
-    if (now - (tick.cT || 0) > 400) { tick.cT = now; tick.cov = ['ygDuel', 'ygEuro', 'ygKiiro', 'ygOcto', 'ygNew', 'ygSlot', 'ygVegas', 'ygBase', 'ygKart'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; }); }
+    if (now - (tick.cT || 0) > 400 || !RM[D.room]) { tick.cT = now; tick.cov = ['ygDuel', 'ygEuro', 'ygKiiro', 'ygOcto', 'ygNew', 'ygSlot', 'ygVegas', 'ygBase', 'ygKart'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetWidth > 0; }); }
     if (tick.cov !== tick.bz) { tick.bz = tick.cov; if (GS && D.online) GS.send({ type: 'dojo_busy', on: tick.cov ? 1 : 0 }); }
     if (tick.cov) { if (window.YG_LOW && !tick.shr) { tick.shr = 1; try { R.setSize(1, 1, false); } catch (e) {} } last = now; return; }   /* 記憶の少ない端末：ゲーム中はビルの絵の置き場を最小にする */
+    if (!RM[D.room]) { backRoom(); last = now; return; }
     if (tick.shr) { tick.shr = 0; if (D.fit) D.fit(); }
     const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000, rm = cur();
     let spd = 0;
@@ -6516,7 +6535,7 @@ const TSU = (function () {
   const KAYA = { base: ['#c98d38', '#d69c45', '#cf9440', '#c4882f'], band: 'rgba(170,100,25,', line: 'rgba(150,85,22,', gap: 7, pores: 2600, seed: 31 };
   const TSUGE = { base: ['#e0b259', '#eac26c', '#e3b762'], band: 'rgba(170,110,30,', line: 'rgba(150,90,25,', gap: 3.2, pores: 400 };
   const KUWA = { base: ['#8a4e22', '#9c5c2a', '#83481e'], band: 'rgba(50,20,5,', line: 'rgba(40,16,4,', gap: 5, pores: 1400, seed: 77 };
-  function cvT(w, h, f, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h, c); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 12; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
+  function cvT(w, h, f, rep) { let c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h, c); if (window.YG_LOW && w * h >= 700000) { const d = document.createElement('canvas'); d.width = w >> 1; d.height = h >> 1; const x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, d.width, d.height); c.width = c.height = 0; c = d; } const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 12; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
 
   /* ---------- 駒の面：柘植の木地に、盛り上げ駒の漆（影・漆・つや）。凹凸の地図も作って光で浮かせる ---------- */
   const sgTexC = {};
@@ -6738,7 +6757,7 @@ const TSU = (function () {
     { const bt = byobuTex(), w = .50, h = 1.42; for (let i = 0; i < 6; i++) { const a = (i % 2 ? 1 : -1) * .26, g = new T.Group(), mt = new T.MeshStandardMaterial({ map: bt.clone(), metalness: .35, roughness: .42 }); mt.map.needsUpdate = true; mt.map.repeat.set(1 / 6, 1); mt.map.offset.set(i / 6, 0); const p = new T.Mesh(new T.PlaneGeometry(w - .03, h - .03), mt); p.position.z = .012; g.add(p); const f = new T.Mesh(new T.BoxGeometry(w, h, .02), M(0x120806, { roughness: .25 })); f.castShadow = true; g.add(f); [-1, 1].forEach(q => [-1, 1].forEach(r => { const k = new T.Mesh(new T.BoxGeometry(.045, .045, .023), new T.MeshStandardMaterial({ color: 0xd8a040, metalness: 1, roughness: .3 })); k.position.set(q * (w / 2 - .022), r * (h / 2 - .022), 0); g.add(k); })); g.position.set((i - 2.5) * w * Math.cos(a) + .25, h / 2, -1.72 + 0); g.rotation.y = a; sgSc.add(g); } }
     /* ---- 光：盤の真上から（影はやわらかく）＋木につやが出る環境光 ---- */
     sgSc.add(new T.HemisphereLight(0xfff2dc, 0x3a2614, .32));
-    const key = new T.SpotLight(0xffe8c8, 1.05, 6, .42, .75, 1.1); key.position.set(.18, 2.2, .28); key.target.position.set(0, .28, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.00015; key.shadow.radius = 4; key.shadow.camera.near = 1; key.shadow.camera.far = 3; sgSc.add(key, key.target);
+    const key = new T.SpotLight(0xffe8c8, 1.05, 6, .42, .75, 1.1); key.position.set(.18, 2.2, .28); key.target.position.set(0, .28, 0); key.castShadow = true; key.shadow.mapSize.set(window.YG_LOW ? 1024 : 2048, window.YG_LOW ? 1024 : 2048); key.shadow.bias = -.00015; key.shadow.radius = 4; key.shadow.camera.near = 1; key.shadow.camera.far = 3; sgSc.add(key, key.target);
     const fill = new T.DirectionalLight(0xd8e4ff, .22); fill.position.set(-1.5, 1.6, 1.2); sgSc.add(fill);
     const rim = new T.DirectionalLight(0xffd8a0, .18); rim.position.set(.8, 1.0, -1.6); sgSc.add(rim);
     /* ---- Blender の道具（木はすべて画面で描いた木目に）---- */
@@ -7033,7 +7052,7 @@ const TSU = (function () {
   function sgShow(on) {
     if (on === SG.on) return;
     SG.on = on;
-    if (!on) { cancelAnimationFrame(sgRaf); if (sgEl) sgEl.hidden = true; if (SG.pending) sgClack(); return; }
+    if (!on) { cancelAnimationFrame(sgRaf); if (sgEl) sgEl.hidden = true; if (SG.pending) sgClack(); if (window.YG_LOW && sgR && sgSc) { gpuFree(sgSc); try { sgR.renderLists.dispose(); sgR.setSize(1, 1, false); } catch (e) {} } return; }
     const go = () => { if (!SG.on) return; sgEl.hidden = false; sgFit(); sgState.key = ''; sgState.oppKey = ''; if (sgMesh.coords) sgMesh.coords.userData.fl = 0; sgSync(); cancelAnimationFrame(sgRaf); sgRaf = requestAnimationFrame(sgLoop); };
     if (SG.built && sgP) { go(); return; }
     new Promise((ok, ng) => window.load3D(ok, ng)).then(() => new Promise(r => window.HeroVRM ? HeroVRM.load(r, r) : r())).then(() => window.YGProps()).then(P => { sgP = P; if (!SG.built) sgBuild(P); go(); }).catch(e => { console.warn('sg3d', e); SG.on = false; });
@@ -7042,7 +7061,8 @@ const TSU = (function () {
     if (!SG.pref || !window.ShogiAPI) return false;
     if (document.getElementById('intro') || document.getElementById('ykacc')) return false;
     const hm = $('home'); if (hm && !hm.hidden) return false;
-    if (D.active && D.mode === 'dojo') return false;
+    /* 本当に将棋を指す・見るときだけ。裏で作ると、それだけで約 290MB 使って iPad が落ちる */
+    if (D.mode !== 'game' && D.mode !== 'watch' && !(D.mode === 'away' && D.sg)) return false;
     if (document.querySelector('.yg-ov:not([hidden])')) return false;
     const ts = document.getElementById('tsume'); if (ts && !ts.hidden && ts.offsetParent !== null && ts.getBoundingClientRect().height > 50) return false;
     const ov2 = ['ygSlot', 'ygKart', 'ygChess', 'ygPF', 'ygDM']; if (ov2.some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; })) return false;
@@ -8163,6 +8183,7 @@ const TSU = (function () {
   }
   const ART = {};
   const cachedT = (k, mk) => ART[k] || (ART[k] = T2(mk()));
+  window.__artFree = () => { for (const q in ART) { try { const t = ART[q], c = t.image; t.dispose(); if (q.startsWith('rm_') && c && c.getContext) c.width = c.height = 0; } catch (e) {} delete ART[q]; } };   /* 描いた絵の置き場を空にする（次に使うとき描き直す） */
   function artCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
   const T2 = c => { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
   function starBurst(x, cx, cy, r, n, col) { x.save(); x.fillStyle = col; x.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n - Math.PI / 2, rr = i % 2 ? r * .38 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); x.restore(); }
