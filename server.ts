@@ -12,12 +12,17 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const server = createServer(app);
-const wss = new WebSocketServer({ noServer: true });
+/* 大きいメッセージ（対戦の状態など）だけ圧縮して送る。1 通は 2MB まで */
+const wss = new WebSocketServer({ noServer: true, maxPayload: 2 * 1024 * 1024, perMessageDeflate: { threshold: 3000, serverNoContextTakeover: true, clientNoContextTakeover: true, concurrencyLimit: 8, zlibDeflateOptions: { level: 3, memLevel: 7 } } });
+/* 1 か所の思わぬエラーで、対戦中の全員が切れないようにする */
+process.on('uncaughtException', e => console.error('uncaughtException', e));
+process.on('unhandledRejection', e => console.error('unhandledRejection', e));
 setupGameWebSocket(wss);
 
 server.on('upgrade', (req, socket, head) => {
   try {
     const pathname = new URL(req.url || '', `http://${req.headers.host}`).pathname;
+    socket.on('error', () => {});
     if (pathname === '/ws') {
       wss.handleUpgrade(req, socket, head, (ws) => {
         wss.emit('connection', ws, req);
@@ -30,6 +35,9 @@ server.on('upgrade', (req, socket, head) => {
 
 const isProd = process.env.NODE_ENV === 'production';
 const PORT = process.env.PORT || 3000;
+/* 生きているかの確認用（どの台のサーバーにつながっているかも分かる） */
+const BOOT = Math.random().toString(36).slice(2, 8), T0 = Date.now();
+app.get('/healthz', (_req, res) => { res.json({ ok: true, id: BOOT, up: Math.round((Date.now() - T0) / 1000), ws: wss.clients.size, mem: Math.round(process.memoryUsage().rss / 1048576) }); });
 
 if (!isProd) {
   const { createServer: createViteServer } = await import('vite');
@@ -73,6 +81,7 @@ if (!isProd) {
   });
 }
 
+server.keepAliveTimeout = 75000; server.headersTimeout = 80000;
 server.listen(Number(PORT), '0.0.0.0', () => {
   console.log(`Server listening on http://0.0.0.0:${PORT}`);
 });

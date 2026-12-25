@@ -1943,6 +1943,9 @@ window.load3D = function (cb, fail) {
   /* ============ サーバー経由オンライン対戦 (WebSocket) ============ */
   window.GameServer = (function(){
     let ws = null, handlers = {}, room = null, oppSeen = 0, queue = [], retry = 0, rt = null, rejoining = false, lostAt = 0, lastRx = Date.now();
+    /* つなぎ直し：一度でもつながったら、切れてもずっと自動でつなぎ直す。入場（dojo_join）を先に送り直してから、たまった操作を送る */
+    let ever = false, pend = [], lastJoin = null, tries = 0, at = null, downAt = 0, told = false;
+    const CID = Math.random().toString(36).slice(2, 10);
     const TOKEN = (function(){
       try { let t = sessionStorage.getItem('gc-token'); if (!t) { t = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('gc-token', t); } return t; }
       catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
@@ -1959,6 +1962,18 @@ window.load3D = function (cb, fail) {
       else if (typeof list === 'function') list(d);
     }
     function raw(msg) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg)); }
+    function opened() {
+      const re = ever; ever = true; tries = 0; lastRx = Date.now(); if (at) { clearTimeout(at); at = null; }
+      if (re && lastJoin) raw(lastJoin);
+      if (re) emit({ type: '_reopen' });
+      const q = pend; pend = []; q.forEach(raw);
+      if (told) { told = false; note('つながりました'); } downAt = 0;
+    }
+    function again(now) {
+      if (!ever || (ws && ws.readyState <= 1)) return; if (!downAt) downAt = Date.now();
+      if (at && !now) return; if (at) clearTimeout(at);
+      at = setTimeout(() => { at = null; tries++; if (!told && Date.now() - downAt > 2500 && !document.hidden) { told = true; note('通信が切れました。つなぎ直しています…'); } connect(); }, now ? 0 : Math.min(5000, 250 * Math.pow(1.7, tries)) * (.7 + Math.random() * .6));
+    }
     function flush() { const q = queue; queue = []; q.forEach(raw); }
 
     function connect(onOpen) {
@@ -1976,13 +1991,13 @@ window.load3D = function (cb, fail) {
       const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const sock = new WebSocket(`${proto}//${location.host}/ws`);
       ws = sock;
-      sock.onopen = () => { lastRx = Date.now(); onOpen && onOpen(sock); };
+      sock.onopen = () => { if (ws !== sock) return; opened(); onOpen && onOpen(sock); if (room && !rejoining) scheduleReconnect(true); };
       sock.onclose = () => {
-        if (ws === sock) ws = null;
-        if (room) scheduleReconnect();
+        if (ws !== sock) return; ws = null; rejoining = false;
+        if (room) scheduleReconnect(); again();
       };
       sock.onmessage = (e) => {
-        lastRx = Date.now();
+        if (ws !== sock) return; lastRx = Date.now();
         try {
           const d = JSON.parse(e.data);
           if (d.type === 'pong') return;
@@ -2011,7 +2026,7 @@ window.load3D = function (cb, fail) {
         } catch(err) { console.error('WS parse error:', err); }
       };
       sock.onerror = () => {
-        if (room) return; // 対局中は自動再接続に任せる
+        if (room || ever) return; // 自動のつなぎ直しに任せる
         emit({ type: 'error', message: 'サーバーに接続できませんでした。' });
       };
       return sock;
@@ -2033,20 +2048,34 @@ window.load3D = function (cb, fail) {
       if (inGame && (!ws || ws.readyState !== WebSocket.OPEN || rejoining)) {
         queue.push(msg); scheduleReconnect(true); return;
       }
-      if (ws && ws.readyState === WebSocket.OPEN) raw(msg);
-      else connect(() => raw(msg));
+      if (msg.type === 'dojo_join') { msg.cid = CID; lastJoin = msg; }
+      else if (lastJoin) { if (msg.type === 'dojo_room') { lastJoin.room = msg.room; lastJoin.x = msg.x; lastJoin.z = msg.z; } else if (msg.type === 'dojo_move') { lastJoin.x = msg.x; lastJoin.z = msg.z; lastJoin.ry = msg.ry; } }
+      if (ws && ws.readyState === WebSocket.OPEN) { raw(msg); return; }
+      if (!ever) { connect(() => raw(msg)); return; }
+      /* 切れている間：流れ続ける物（位置・状態）は捨て、操作だけためておく（古い順に 60 個まで） */
+      if (!/^(dojo_move|dojo_join|dojo_busy|ping|pr_set|du_rel|br_s|(eu|as)_(st|ev|hello)|kb_)/.test(msg.type)) { pend.push(msg); if (pend.length > 60) pend.shift(); }
+      again(true);
     }
     /* 心拍：アイドル切断を防ぎ、無応答の接続は張り直す */
     setInterval(() => {
       if (!ws || ws.readyState !== WebSocket.OPEN) return;
-      raw({ type: 'ping' });
-      if (room && Date.now() - lastRx > 150000) { try { ws.close(); } catch (e) {} }
-    }, 20000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && room && (!ws || ws.readyState !== WebSocket.OPEN)) scheduleReconnect(true); });
-    window.addEventListener('online', () => { if (room) scheduleReconnect(true); });
+      const q = Date.now() - lastRx;
+      if (q > 22000 && !document.hidden) { drop(); return; }
+      if (q > 5000 || !(beatN = (beatN + 1) % 3)) raw({ type: 'ping' });
+    }, 6000);
+    /* 返事のない接続は、閉じるのを待たずに捨ててつなぎ直す */
+    function drop() { const s = ws; ws = null; rejoining = false; try { s && s.close(); } catch (e) {} if (room) scheduleReconnect(true); again(true); }
+    let hidAt = 0; var beatN = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hidAt = Date.now(); return; }
+      /* 画面にもどってきた：眠っている間に死んだ接続かもしれないので、3 秒返事がなければつなぎ直す */
+      if (ws && ws.readyState === WebSocket.OPEN && Date.now() - hidAt > 4000) { const t = Date.now(), s = ws; raw({ type: 'ping' }); setTimeout(() => { if (ws === s && lastRx < t) drop(); }, 3000); } else again(true);
+      if (!document.hidden && room && (!ws || ws.readyState !== WebSocket.OPEN)) scheduleReconnect(true); });
+    window.addEventListener('online', () => { if (room) scheduleReconnect(true); again(true); });
+    window.addEventListener('offline', () => { if (ws) drop(); });
 
     return {
-      connect, send,
+      connect, send, buffered: () => ws ? ws.bufferedAmount : 0,
       on(type, fn) { if (!handlers[type]) handlers[type] = []; handlers[type].push(fn); },
       createRoom(game, code) { send({ type: 'create_room', game, code, token: TOKEN }); },
       joinRoom(code, game) { send({ type: 'join_room', code, game, token: TOKEN }); },
@@ -6242,6 +6271,7 @@ const TSU = (function () {
     if (!D.active || D.mode !== 'dojo') return; D.raf = requestAnimationFrame(tick);
     /* 軽量化：ガンゲー・スロット・野球・カートなど、画面いっぱいの別ゲームを開いている間は、後ろのビルを描かない（スマホで2つ同時に3D を動かすと重くて落ちる） */
     if (now - (tick.cT || 0) > 400) { tick.cT = now; tick.cov = ['ygDuel', 'ygEuro', 'ygKiiro', 'ygOcto', 'ygNew', 'ygSlot', 'ygVegas', 'ygBase', 'ygKart'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; }); }
+    if (tick.cov !== tick.bz) { tick.bz = tick.cov; if (GS && D.online) GS.send({ type: 'dojo_busy', on: tick.cov ? 1 : 0 }); }
     if (tick.cov) { if (window.YG_LOW && !tick.shr) { tick.shr = 1; try { R.setSize(1, 1, false); } catch (e) {} } last = now; return; }   /* 記憶の少ない端末：ゲーム中はビルの絵の置き場を最小にする */
     if (tick.shr) { tick.shr = 0; if (D.fit) D.fit(); }
     const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000, rm = cur();
@@ -9419,13 +9449,14 @@ const TSU = (function () {
     GS.on('og_away', d => OGS && OGS.mark(d.seat, 'away'));
     GS.on('og_back', d => OGS && OGS.mark(d.seat, ''));
     GS.on('og_rejoined', () => { if (OGS) ctoast('オンライン対戦に復帰しました'); });
-    GS.on('og_rejoin_failed', () => { if (OGS && !OGS.ended) { ctoast('オンライン対戦に復帰できませんでした'); OGS.finish(true); } });
+    GS.on('og_rejoin_failed', () => { if (!OGS && OGL && OGL.inRoom) { OGL.inRoom = false; OGL.msg('部屋がなくなりました。もう一度入り直してください'); } if (OGS && !OGS.ended) { ctoast('オンライン対戦に復帰できませんでした'); OGS.finish(true); } });
     GS.on('error', d => { if (OGL && !OGL.inRoom) OGL.msg(d.message || 'サーバーに接続できませんでした'); });
     /* 切れたら張り直して部屋に戻る */
     setInterval(() => {
       const GS2 = GSv(); if (!GS2 || !GS2.isOpen) return;
-      if (OGS && !OGS.ended && !GS2.isOpen()) GS2.connect(() => GS2.send({ type: 'og_rejoin', code: OGS.code, token: GS2.token }));
+      if (OGS && !OGS.ended && !GS2.isOpen()) GS2.connect();
     }, 2500);
+    GS.on('_reopen', () => { const c = OGS && !OGS.ended ? OGS.code : OGL && OGL.inRoom ? OGL.code : ''; if (c) GS.send({ type: 'og_rejoin', code: c, token: GS.token }); });
     return true;
   }
   /* ロビーを開く。始まったら cfg.start(セッション) を呼ぶ */
@@ -9704,6 +9735,7 @@ const TSU = (function () {
     pfSave(); pfPush(); reportSoon(); setTimeout(pfWhere, 500);
     try { window.YGEv && YGEv('og', { game, win: !!win, vsBot: !!vsBot }); } catch (e) {}
   }
+  { const f = () => { const GS = GSo(); if (!GS || !GS.on) return setTimeout(f, 1500); GS.on('_reopen', () => { if (pfHelloed) pfHello(); }); }; f(); }
   window.YGPfHello = () => { try { if (pfHelloed || (GSo() && GSo().isOpen && GSo().isOpen())) pfHello(); } catch (e) {} };
   window.YGProfile = { get: () => PF, lv: pfLv, xp: pfXP, rankOf, record: pfRecord };
   /* プレイ時間：画面が見えている間だけ数える */
@@ -15029,7 +15061,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   (function duWire() {
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(duWire, 1500);
     GS.on('du_lobby', m => { LOB.info = m; if (LOB.el) { const inp = LOB.el.querySelector('#luCode'), v = inp ? inp.value : '', foc = inp && document.activeElement === inp; drawLobby(); const n = LOB.el.querySelector('#luCode'); if (n) { n.value = v; if (foc) n.focus(); } } ARENA.info = m; });
-    ['du_q', 'du_match', 'du_rel', 'du_left', 'du_room', 'du_room_err'].forEach(k => GS.on(k, m => { if (DUEL.fr && DUEL.fr.contentWindow) try { DUEL.fr.contentWindow.postMessage({ type: 'duel_net', m }, location.origin); } catch (e) {} }));
+    ['du_q', 'du_match', 'du_rel', 'du_left', 'du_room', 'du_room_err', 'du_wait', 'du_ok', 'br_room', 'br_err', 'br_start', 'br_m', 'br_host', 'br_left', 'br_back', 'br_list'].forEach(k => GS.on(k, m => { if (DUEL.fr && DUEL.fr.contentWindow) try { DUEL.fr.contentWindow.postMessage({ type: 'duel_net', m }, location.origin); } catch (e) {} }));
   })();
   { const st = document.createElement('style'); st.textContent = `#ygDuLob{position:fixed;inset:0;z-index:9840;background:rgba(8,9,14,.72);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;font-family:var(--jp-ui);color:#fff}
 #ygDuLob .lw{width:min(920px,100%);max-height:100%;overflow:auto;background:#14161f;border:2px solid #ffd42a;border-radius:18px;box-shadow:0 20px 60px #000c}
@@ -15198,12 +15230,12 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
     EURO.fr = fr;
     /* オンライン対戦：ゲームからの頼みをタワーの通信で送る（中身の検査はサーバーでする） */
-    const OPS = { hello: 1, lobby: 1, make: 1, join: 1, pick: 1, start: 1, leave: 1, st: 1, ev: 1, cmd: 1, chat: 1 };
+    const OPS = { hello: 1, lobby: 1, make: 1, join: 1, pick: 1, start: 1, leave: 1, st: 1, ev: 1, cmd: 1, chat: 1, gap: 1 };
     const onMsg = e => {
       if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'eu_net' || !OPS[e.data.op]) return;
       const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return;
       const m = { type: 'eu_' + d.op };
-      if (d.op === 'lobby') m.on = d.on ? 1 : 0; if (d.op === 'hello' && d.code) m.code = String(d.code).slice(0, 4); if (d.op === 'make') m.pub = d.pub ? 1 : 0; if (d.op === 'join') m.code = String(d.code || '').slice(0, 4); if (d.op === 'pick') m.c = String(d.c || '').slice(0, 3);
+      if (d.op === 'lobby') m.on = d.on ? 1 : 0; if (d.op === 'hello' && d.code) { m.code = String(d.code).slice(0, 4); m.you = String(d.you || '').slice(0, 16); if (d.re) m.re = d.re; } if (d.op === 'make') m.pub = d.pub ? 1 : 0; if (d.op === 'join') m.code = String(d.code || '').slice(0, 4); if (d.op === 'pick') m.c = String(d.c || '').slice(0, 3);
       if (d.op === 'st' || d.op === 'ev' || d.op === 'cmd') { m.d = typeof d.d === 'string' ? d.d : ''; if (d.to) m.to = String(d.to).slice(0, 24); }
       if (d.op === 'chat') m.s = String(d.s || '').slice(0, 80);
       try { GS.send(m); } catch (err) {}
@@ -15391,9 +15423,9 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const onMsg = e => {
       if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'pr_net') return;
       const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return;
-      if (d.op === 'join') GS.send({ type: 'pr_join', g: String(d.g || '').slice(0, 40), create: d.create ? 1 : 0 });
+      if (d.op === 'join') KIIRO.g = String(d.g || '').slice(0, 40); if (d.op === 'join') GS.send({ type: 'pr_join', g: String(d.g || '').slice(0, 40), create: d.create ? 1 : 0 });
       else if (d.op === 'set') GS.send({ type: 'pr_set', p: typeof d.p === 'string' ? d.p.slice(0, 30000) : '' });
-      else if (d.op === 'leave') GS.send({ type: 'pr_leave' });
+      else if (d.op === 'leave') { KIIRO.g = ''; GS.send({ type: 'pr_leave' }); }
     };
     addEventListener('message', onMsg); KIIRO.off = () => removeEventListener('message', onMsg);
     ov.querySelector('.bbx').onclick = () => {
@@ -15406,6 +15438,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   YGGames.kiiro = openKiiro;
   (function prWire() {
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(prWire, 1500);
+    GS.on('pr_lost', () => { if (KIIRO.fr && KIIRO.g && Date.now() - (KIIRO.lt || 0) > 2000) { KIIRO.lt = Date.now(); GS.send({ type: 'pr_join', g: KIIRO.g, any: 1 }); } });
     ['pr_you', 'pr_err', 'pr_up', 'pr_gone'].forEach(k => GS.on(k, m => { if (KIIRO.fr && KIIRO.fr.contentWindow) try { KIIRO.fr.contentWindow.postMessage({ type: 'pr_net', m }, location.origin); } catch (e) {} }));
   })();
   { const st = document.createElement('style'); st.textContent = '#ygKiiro{position:fixed;inset:0;z-index:9850;background:#1a1408;display:flex;flex-direction:column}#ygKiiro iframe{flex:1;border:0;width:100%}#ygKiiro .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#1a1408;color:#ffd84a;font:700 15px var(--jp-ui);border-bottom:2px solid #ffd84a}#ygKiiro .bbh small{color:#fff;opacity:.7}body:has(#ygKiiro) #xmfx{display:none!important}#ygKiiro .bbx,#ygKiiro .bbf{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid #ffd84a;background:#2a2210;color:#ffd84a;cursor:pointer}@media (max-height:500px){#ygKiiro .bbh{padding-top:3px;padding-bottom:3px}#ygKiiro .bbh small{display:none}}'; document.head.appendChild(st); }
@@ -15460,9 +15493,9 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const onMsg = e => {
       if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'pr_net') return;
       const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return;
-      if (d.op === 'join') GS.send({ type: 'pr_join', g: String(d.g || '').slice(0, 40), create: d.create ? 1 : 0 });
+      if (d.op === 'join') OCTO.g = String(d.g || '').slice(0, 40); if (d.op === 'join') GS.send({ type: 'pr_join', g: String(d.g || '').slice(0, 40), create: d.create ? 1 : 0 });
       else if (d.op === 'set') GS.send({ type: 'pr_set', p: typeof d.p === 'string' ? d.p.slice(0, 64000) : '' });
-      else if (d.op === 'leave') GS.send({ type: 'pr_leave' });
+      else if (d.op === 'leave') { OCTO.g = ''; GS.send({ type: 'pr_leave' }); }
     };
     addEventListener('message', onMsg); OCTO.off = () => removeEventListener('message', onMsg);
     ov.querySelector('.bbx').onclick = () => {
@@ -15475,6 +15508,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   YGGames.octo = openOcto;
   (function prWireOcto() {
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(prWireOcto, 1500);
+    GS.on('pr_lost', () => { if (OCTO.fr && OCTO.g && Date.now() - (OCTO.lt || 0) > 2000) { OCTO.lt = Date.now(); GS.send({ type: 'pr_join', g: OCTO.g, any: 1 }); } });
     ['pr_you', 'pr_err', 'pr_up', 'pr_gone'].forEach(k => GS.on(k, m => { if (OCTO.fr && OCTO.fr.contentWindow) try { OCTO.fr.contentWindow.postMessage({ type: 'pr_net', m }, location.origin); } catch (e) {} }));
   })();
   { const st = document.createElement('style'); st.textContent = '#ygOcto{position:fixed;inset:0;z-index:9850;background:#2a1408;display:flex;flex-direction:column}#ygOcto iframe{flex:1;border:0;width:100%}#ygOcto .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#2a1408;color:#ffc65c;font:700 15px var(--jp-ui);border-bottom:2px solid #ff6a3a}#ygOcto .bbh small{color:#fff;opacity:.7}body:has(#ygOcto) #xmfx{display:none!important}#ygOcto .bbx,#ygOcto .bbf{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid #ffc65c;background:#3a1e0e;color:#ffc65c;cursor:pointer}@media (max-height:500px){#ygOcto .bbh{padding-top:3px;padding-bottom:3px}#ygOcto .bbh small{display:none}}'; document.head.appendChild(st); }
@@ -15583,7 +15617,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     document.body.appendChild(ov); const fr = ov.querySelector('iframe'); NG.fr = fr; NG.id = id; try { window.YGEv && YGEv(id); } catch (e) {}
     const fsb = ov.querySelector('.bbf'); if (document.fullscreenEnabled) { fsb.hidden = false; fsb.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await ov.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } } catch (e) {} fr.contentWindow && fr.contentWindow.focus(); }; }
     fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
-    if (D.net) { const OPS = { hello: 1, lobby: 1, make: 1, join: 1, pick: 1, start: 1, leave: 1, st: 1, ev: 1, cmd: 1, chat: 1 }, onMsg = e => { if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'eu_net' || !OPS[e.data.op]) return; const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return; const m = { type: 'as_' + d.op }; if (d.op === 'lobby') m.on = d.on ? 1 : 0; if (d.op === 'hello' && d.code) m.code = String(d.code).slice(0, 4); if (d.op === 'make') m.pub = d.pub ? 1 : 0; if (d.op === 'join') m.code = String(d.code || '').slice(0, 4); if (d.op === 'pick') m.c = String(d.c || '').slice(0, 3); if (d.op === 'st' || d.op === 'ev' || d.op === 'cmd') { m.d = typeof d.d === 'string' ? d.d : ''; if (d.to) m.to = String(d.to).slice(0, 24); } if (d.op === 'chat') m.s = String(d.s || '').slice(0, 80); try { GS.send(m); } catch (err) {} }; addEventListener('message', onMsg); NG.off = () => removeEventListener('message', onMsg); }
+    if (D.net) { const OPS = { hello: 1, lobby: 1, make: 1, join: 1, pick: 1, start: 1, leave: 1, st: 1, ev: 1, cmd: 1, chat: 1, gap: 1 }, onMsg = e => { if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'eu_net' || !OPS[e.data.op]) return; const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return; const m = { type: 'as_' + d.op }; if (d.op === 'lobby') m.on = d.on ? 1 : 0; if (d.op === 'hello' && d.code) { m.code = String(d.code).slice(0, 4); m.you = String(d.you || '').slice(0, 16); if (d.re) m.re = d.re; } if (d.op === 'make') m.pub = d.pub ? 1 : 0; if (d.op === 'join') m.code = String(d.code || '').slice(0, 4); if (d.op === 'pick') m.c = String(d.c || '').slice(0, 3); if (d.op === 'st' || d.op === 'ev' || d.op === 'cmd') { m.d = typeof d.d === 'string' ? d.d : ''; if (d.to) m.to = String(d.to).slice(0, 24); } if (d.op === 'chat') m.s = String(d.s || '').slice(0, 80); try { GS.send(m); } catch (err) {} }; addEventListener('message', onMsg); NG.off = () => removeEventListener('message', onMsg); }
     ov.querySelector('.bbx').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} if (D.net) try { window.GameServer && GameServer.send({ type: 'as_leave' }); } catch (e) {} if (NG.off) NG.off(); NG.off = null; NG.fr = null; fr.src = 'about:blank'; ov.remove(); try { backToDojoOrHome(); } catch (e) {} };
   }
   YGGames.asia = o => openNew('asia', o); YGGames.kyukoka = () => openNew('kyukoka'); YGGames.sakishima = () => openNew('sakishima');

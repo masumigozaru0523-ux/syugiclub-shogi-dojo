@@ -228,10 +228,9 @@ export function createOnlineGames(sendJson: Send, metaOf: Meta = () => null, onM
     const wr = watching.get(ws); if (wr) { wr.watchers?.delete(ws); watching.delete(ws); watchCount(wr); } reactAt.delete(ws);
     const c = byWs.get(ws); if (!c) return;
     const { room: r, p } = c; byWs.delete(ws);
-    if (!r.started) { remove(r, p, '接続が切れました'); return; }
     p.connected = false; p.ws = null;
     all(r, { type: 'og_away', seat: p.seat }, p); update(r);
-    p.leftTimer = setTimeout(() => remove(r, p, '接続が切れたままでした'), GRACE_MS);
+    p.leftTimer = setTimeout(() => remove(r, p, '接続が切れたままでした'), r.started ? GRACE_MS : 20000);
   }
   /* 古い部屋の片づけ（6時間） */
   setInterval(() => { const now = Date.now(); rooms.forEach(r => { if (now - r.created > 6 * 3600e3) destroy(r); }); }, 600e3).unref?.();

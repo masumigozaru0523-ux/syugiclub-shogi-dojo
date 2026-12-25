@@ -54,10 +54,32 @@
   const sendEv = (list, to) => post('ev', { d: JSON.stringify(list), to });
   // ---------------- ホストの仕事 ----------------
   let hostT = null, evT = null;
-  const pack = S => JSON.stringify({ s: S, spd: window.__g.speed }, (k, v) => k === '_en' || k === '_al' || k === '_m' || k === 'hist' || k === 'x' || k === 'z' || k === 'sp' ? undefined : typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v);
+  /* 状態は「変わった所だけ」送る。12 秒に 1 回と、頼まれたときは全部。番号 q がとんだら、受け手が全部を頼む（gap）
+     P：土地（番号ごと）、A：部隊（id ごと。Ax は並び順）、C：国、K：そのほか */
+  const rep = (k, v) => k === '_en' || k === '_al' || k === '_m' || k === 'hist' || k === 'x' || k === 'z' || k === 'sp' ? undefined : typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v;
+  let snap = null, seq = 0, fullAt = 0, wantFull = true;
+  function pack(S, full) {
+    const J = v => JSON.stringify(v, rep), n = { P: S.P.map(J), A: new Map(S.A.map(u => [u.id, J(u)])), C: {}, K: {} }; for (const c in S.C) n.C[c] = J(S.C[c]);
+    for (const k in S) if (k !== 'P' && k !== 'A' && k !== 'C' && rep(k, 0) !== undefined) { const j = J(S[k]); if (j !== undefined) n.K[k] = j }
+    const o = full ? null : snap, out = [], dict = (name, a, b) => { const L = []; for (const k in a) if (!b || a[k] !== b[k]) L.push(JSON.stringify(k) + ':' + a[k]); if (L.length) out.push('"' + name + '":{' + L.join(',') + '}'); if (b) { const x = Object.keys(b).filter(k => !(k in a)); if (x.length) out.push('"' + name + 'x":' + JSON.stringify(x)) } };
+    if (o) { const L = []; n.P.forEach((j, i) => { if (j !== o.P[i]) L.push('"' + i + '":' + j) }); if (L.length) out.push('"P":{' + L.join(',') + '}') } else out.push('"P":[' + n.P.join(',') + ']');
+    { const L = []; n.A.forEach((j, id) => { if (!o || o.A.get(id) !== j) L.push(j) }); if (L.length) out.push('"A":[' + L.join(',') + ']'); if (!o || o.A.size !== n.A.size || [...n.A.keys()].some(id => !o.A.has(id))) out.push('"Ax":' + JSON.stringify([...n.A.keys()])) }
+    dict('C', n.C, o && o.C); dict('K', n.K, o && o.K); snap = n; seq++; return '{"q":' + seq + ',"f":' + (o ? 0 : 1) + ',"spd":' + window.__g.speed + (out.length ? ',' + out.join(',') : '') + '}';
+  }
+  let base = null, bq = -1, gapAt = 0;
+  function unpack(d) {
+    if (d.f) base = { P: d.P, A: new Map((d.A || []).map(u => [u.id, u])), Ax: d.Ax || [], C: d.C || {}, K: d.K || {} };
+    else {
+      if (!base || d.q !== bq + 1) { base = null; if (Date.now() - gapAt > 1500) { gapAt = Date.now(); post('gap') } return null }
+      for (const i in d.P || {}) base.P[i] = d.P[i]; for (const u of d.A || []) base.A.set(u.id, u); if (d.Ax) base.Ax = d.Ax;
+      for (const n of ['C', 'K']) { Object.assign(base[n], d[n] || {}); for (const k of d[n + 'x'] || []) delete base[n][k] }
+    }
+    bq = d.q; if (d.Ax) { const s = new Set(d.Ax); for (const id of [...base.A.keys()]) if (!s.has(id)) base.A.delete(id) }
+    return JSON.parse(JSON.stringify(Object.assign({}, base.K, { P: base.P, A: base.Ax.map(id => base.A.get(id)).filter(Boolean), C: base.C })));
+  }
   function startHost() {
     stopHost(); E.host = true; let last = 0;
-    hostT = setInterval(() => { const S = window.__g.S; if (!S || !E.on) return; const now = Date.now(); if (stDirty || now - last > 550) { stDirty = false; last = now; post('st', { d: pack(S) }) } }, 150);
+    wantFull = true; hostT = setInterval(() => { const S = window.__g.S; if (!S || !E.on || !E.host) return; const now = Date.now(); if ((stDirty && now - last > 250) || now - last > 600) { stDirty = false; last = now; const full = wantFull || now - fullAt > 12000; if (full) { fullAt = now; wantFull = false } post('st', { d: pack(S, full) }) } }, 150);
     evT = setInterval(() => { if (evQ.length) { sendEv(evQ.splice(0, 60)) } }, 200);
     bar();
   }
@@ -65,7 +87,7 @@
   // ---------------- ほかの人：届いた状態に入れかえ・移動の先読み ----------------
   function onState(raw) {
     let d; try { d = JSON.parse(raw) } catch (e) { return }
-    const s = d.s; if (s) { s.hist = window.__g.S && window.__g.S.H ? window.__g.S.hist || [] : [] } if (!s || !s.P || s.P.length !== M.N) return;
+    const s = unpack(d); if (s) { s.hist = window.__g.S && window.__g.S.H ? window.__g.S.hist || [] : [] } if (!s || !s.P || s.P.length !== M.N) return;
     const g = window.__g;
     if (!g.S || !g.S.H || !document.getElementById('hud') || $('hud').classList.contains('hide')) { s.me = E.me; M.reindex(s); g.begin(s); g.setSpeed(d.spd); closeLobby(); bar(); g.toast('オンライン対戦が始まりました。' + C0[E.me].n + 'を動かします', 'ok'); return }
     g.swap(s); g.setSpeed(d.spd);
@@ -91,15 +113,15 @@
     const m = e.data.m;
     switch (m.type) {
       case 'eu_lobby': E.lobbyRooms = m.rooms || []; if (!E.room) drawLobby(); break;
-      case 'eu_room': { const same = JSON.stringify(E.room) === JSON.stringify(m.room); E.room = m.room; const wasHost = E.host; if (m.room.started) { E.on = true; E.host = m.room.host === E.myName; if (E.host && !hostT && window.__g.S && window.__g.S.H) startHost(); if (!E.host && wasHost) { stopHost(); window.__g.toast('ホストは ' + m.room.host + ' さんになりました') } } E.me = (m.room.mem.find(x => x.n === E.myName) || {}).c || E.me; if (!same) { drawLobby(); bar() } break }
+      case 'eu_room': { if (m.room.you) E.myName = m.room.you; const same = JSON.stringify(E.room) === JSON.stringify(m.room); E.room = m.room; const wasHost = E.host; if (m.room.started) { E.on = true; E.host = m.room.host === E.myName; if (E.host && !hostT && window.__g.S && window.__g.S.H) startHost(); if (!E.host && wasHost) { stopHost(); window.__g.toast('ホストは ' + m.room.host + ' さんになりました') } } E.me = (m.room.mem.find(x => x.n === E.myName) || {}).c || E.me; if (!same) { drawLobby(); bar() } break }
       case 'eu_me': if (E.myName !== m.n) { E.myName = m.n; drawLobby() } break;
       case 'eu_err': lobMsg(m.why); try { window.__g.toast(m.why, 'bad') } catch (er) { } break;
-      case 'eu_start': E.room = m.room; E.on = true; E.me = (m.room.mem.find(x => x.n === E.myName) || {}).c; E.host = m.room.host === E.myName; if (E.host) hostBegin(m.room); else lobMsg('ホストが準備しています…'); break;
+      case 'eu_start': E.room = m.room; if (m.room.you) E.myName = m.room.you; E.on = true; E.me = (m.room.mem.find(x => x.n === E.myName) || {}).c; E.host = m.room.host === E.myName; if (E.host) hostBegin(m.room); else lobMsg('ホストが準備しています…'); break;
       case 'eu_st': if (E.on && !E.host) onState(m.d); break;
       case 'eu_ev': if (E.on && !E.host) { let L; try { L = JSON.parse(m.d) } catch (er) { L = [] } for (const x of L) deliver(x.t, x.d) } break;
       case 'eu_cmd': if (E.on && E.host) runCmd(m.from, m.n, m.d); break;
-      case 'eu_need': if (E.host) stDirty = true; break;
-      case 'eu_host': if (E.on) { startHost(); window.__g.toast('ホストが抜けたので、あなたがホストになりました', 'ok') } break;
+      case 'eu_need': if (E.host) { wantFull = true; stDirty = true } break;
+      case 'eu_host': if (E.on && !(E.host && hostT)) { if (!window.__g.S) break; startHost(); window.__g.toast('ホストが抜けたので、あなたがホストになりました', 'ok') } break;
       case 'eu_left': if (E.on) window.__g.note(m.n + 'が抜けました（国はそのまま残ります）', 'x'); break;
       case 'eu_back': if (E.on) window.__g.note(m.n + 'がもどってきました', 'ok'); break;
       case 'eu_chat': deliver('chat', m); break;
@@ -171,5 +193,5 @@
   // スタート画面に「オンライン対戦」ボタン
   const go = $('go'); if (go) { const btn = document.createElement('button'); btn.className = 'b u'; btn.id = 'euonline'; btn.textContent = '🌐 オンライン対戦（AIなし）'; btn.onclick = openLobby; go.appendChild(btn); if (!inTower) btn.title = 'タワーの中で使えます' }
   if (/[?&]online=1/.test(location.search)) setTimeout(openLobby, 300);
-  setInterval(() => { if (!inTower) return; if (E.room) post('hello', { code: E.room.code }); else if (lob && !E.myName) { post('hello'); post('lobby', { on: 1 }) } }, 2000);
+  setInterval(() => { if (!inTower) return; if (E.room) post('hello', { code: E.room.code, you: E.myName, re: E.room.started ? { host: E.room.host, mem: E.room.mem.map(x => ({ n: x.n, c: x.c })) } : undefined }); else if (lob && !E.myName) { post('hello'); post('lobby', { on: 1 }) } }, 2000);
 })();

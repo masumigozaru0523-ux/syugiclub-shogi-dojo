@@ -42,6 +42,8 @@ interface DojoPlayer {
   id: string;
   ws: WebSocket;
   token: string;
+  key: string;            // 席を覚える合言葉（token。同じ token の別タブがあるときは cid を足す）
+  cid: string;            // 開いているページごとの番号
   n: string;
   look: any;
   rk: string;
@@ -53,6 +55,7 @@ interface DojoPlayer {
   say: string;
   sayTimer?: NodeJS.Timeout;
   lastActive: number;
+  busy?: boolean; busyAt?: number;
   vt?: { t: number; mode: string; atLeft: number; got: number };
   vtAt?: number;
   annAt?: number;
@@ -70,30 +73,33 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
   // 3D道場マルチプレイヤー状態
   const dojoPlayers = new Map<WebSocket, DojoPlayer>();
+  /* その接続の人：名前と、つなぎ直しても変わらない合言葉（席を覚えるのに使う） */
+  const whoOf = (ws: WebSocket) => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, key: p.key, muted: PF.isMutedWs(p.ws) } : null; };
+  const resumeAll = (ws: WebSocket) => { const p = dojoPlayers.get(ws); if (p) for (const m of [DU, EU, AS0, PR]) try { m.resume(ws, p.key); } catch (e) { console.error('resume', e); } };
   const hallBoards = ['', '', '', '']; // 4 boards
   /* 競馬（3 分ごとにビル中のみんなで同じレース） */
   const KB = createKeiba({ all: () => Array.from(dojoPlayers.values()).filter(p => p.ws.readyState === WebSocket.OPEN).map(p => ({ ws: p.ws, n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) })), send: (ws, d) => sendJson(ws, d) });
   /* ガチデュエルのオンライン対戦（B1F） */
   const DU = createDuel({
     send: (ws, d) => sendJson(ws, d),
-    who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
+    who: whoOf,
     announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); }
   });
   /* ヨーロッパをコントロールのオンライン対戦（7F アミューズメント） */
   const EU = createEurope({
     send: (ws, d) => sendJson(ws, d),
-    who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
+    who: whoOf,
     announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); }
   });
   /* アジアをコントロールのオンライン対戦（1F アミューズメント）：しくみはヨーロッパと同じ。合図の頭だけ as_ に変える */
   const AS0 = createEurope({
     send: (ws, d) => sendJson(ws, { ...d, type: 'as_' + String(d.type).slice(3) }),
-    who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
+    who: whoOf,
     announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, { ...d, kind: 'asia_wait' }); }
   });
   const AS = { handle: (ws: any, d: any) => AS0.handle(ws, { ...d, type: 'eu_' + String(d.type).slice(3) }), onClose: (ws: any) => AS0.onClose(ws) };
   /* iframe のゲームの「見せ合い」部屋（きいろ館の鬼ごっこ など・7F アミューズメント） */
-  const PR = createPresence({ send: (ws, d) => sendJson(ws, d), who: ws => { const p = dojoPlayers.get(ws); return p ? { n: p.n, muted: PF.isMutedWs(p.ws) } : null; } });
+  const PR = createPresence({ send: (ws, d) => sendJson(ws, d), who: whoOf });
   const xmasBoards = ['', ''];         // 2 boards
   const boardGameMap = new Map<string, { room: 'online' | 'xmas'; boardIndex: number }>();
 
@@ -213,11 +219,12 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     return findRoomByWs(ws);
   }
 
-  function adoptGhost(ws: WebSocket, token: string): DojoPlayer | null {
+  function adoptGhost(ws: WebSocket, token: string, cid: string): DojoPlayer | null {
     if (!token) return null;
     for (const [oldWs, p] of dojoPlayers.entries()) {
-      if (p.token === token && oldWs.readyState !== WebSocket.OPEN) {
-        dojoPlayers.delete(oldWs);
+      /* 切れた接続か、同じページのつなぎ直し（前の接続が死んでいるのにサーバーがまだ気づいていない）なら引きつぐ */
+      if (p.token === token && oldWs !== ws && (oldWs.readyState !== WebSocket.OPEN || (cid && p.cid === cid))) {
+        dojoPlayers.delete(oldWs); p.cid = cid || p.cid; if (oldWs.readyState === WebSocket.OPEN) { taken.add(oldWs); try { oldWs.terminate(); } catch (e) {} }
         p.ws = ws;
         p.lastActive = Date.now();
         dojoPlayers.set(ws, p);
@@ -227,6 +234,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     return null;
   }
 
+  const taken = new WeakSet<WebSocket>();
   function vacateSeat(p: DojoPlayer) {
     if (p.seat < 0) return;
     const b = p.seat >> 1;
@@ -248,7 +256,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     p.seat = -1;
   }
 
-  function broadcastDojoState(roomName: DojoRoomId) {
+  const lastSig = new Map<string, { s: string; t: number }>();
+  function broadcastDojoState(roomName: DojoRoomId, tick = false) {
     const allRoomPlayers = Array.from(dojoPlayers.values()).filter((p) => p.room === roomName);
     const openRecipients = allRoomPlayers.filter((p) => p.ws.readyState === WebSocket.OPEN);
     if (openRecipients.length === 0) return;
@@ -273,8 +282,12 @@ export function setupGameWebSocket(wss: WebSocketServer) {
       boards,
     };
 
+    const s = JSON.stringify(payload), now = Date.now(), L = lastSig.get(roomName);
+    if (tick) { if (L && L.s === s && now - L.t < 900) return; }   // 何も変わっていなければ 0.9 秒に 1 回だけ
+    lastSig.set(roomName, { s, t: now });
     for (const p of openRecipients) {
-      sendJson(p.ws, payload);
+      if (tick && ((p.busy && now - (p.busyAt || 0) < 2000) || p.ws.bufferedAmount > 200000)) continue;
+      p.busyAt = now; try { p.ws.send(s); } catch (e) {}
     }
   }
 
@@ -299,18 +312,21 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
   // 10Hz 定期同期 (道場のプレイヤー位置・姿勢・状態)
   const dojoTickInterval = setInterval(() => {
-    DOJO_ROOMS.forEach((r) => {
-      broadcastDojoState(r);
-    });
+    for (const r of DOJO_ROOMS) try { broadcastDojoState(r, true); } catch (e) { console.error('dojo tick', e); }
   }, 100);
+  /* 心拍：返事のない（電波が切れた・画面が閉じた）接続を 25 秒で片づける。放っておくと席がふさがったままになる */
+  const beat = setInterval(() => { for (const c of wss.clients as Set<any>) { if (c.readyState !== WebSocket.OPEN) continue; if ((c.miss = (c.miss || 0) + 1) > 3) { try { c.terminate(); } catch (e) {} continue; } try { c.ping(); } catch (e) {} } }, 8000);
 
   wss.on('close', () => {
-    clearInterval(dojoTickInterval);
+    clearInterval(dojoTickInterval); clearInterval(beat);
     KB.stop();
   });
 
   wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+    ws.on('error', e => console.error('ws error', (e as any)?.message));   // 受け手がないとサーバー全体が止まる
+    ws.on('pong', () => { (ws as any).miss = 0; });
     ws.on('message', (message: string) => {
+      (ws as any).miss = 0;
       try {
         const d = JSON.parse(message.toString());
 
@@ -318,6 +334,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           sendJson(ws, { type: 'pong' });
           return;
         }
+        if (d.type === 'dojo_busy') { const p = dojoPlayers.get(ws); if (p) p.busy = !!d.on; return; }   // ゲーム中：道場の様子は 2 秒に 1 回でよい
 
         /* ================== 全ゲーム共通のオンライン対戦 ================== */
         /* 予約した名前（麻清）は運営だけ。利用停止の人は何もできない */
@@ -330,7 +347,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         if (d.type === 'dojo_join') {
           let p = dojoPlayers.get(ws);
           if (!p && d.token) {
-            p = adoptGhost(ws, d.token) || undefined;
+            p = adoptGhost(ws, d.token, String(d.cid || '').slice(0, 24)) || undefined;
           }
 
           if (p) {
@@ -339,7 +356,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             if (d.rk != null) p.rk = String(d.rk).slice(0, 32);
             p.lastActive = Date.now();
             registerOrUpdatePlayer(K(p.token), PF.isAdminWs(ws) ? '運営' : p.n, p.rk, p.look);
-            sendJson(ws, { type: 'dojo_welcome', id: p.id });
+            sendJson(ws, { type: 'dojo_welcome', id: p.id }); resumeAll(ws);
             sendJson(ws, { type: 'ranking_data', list: getCurrentRankings() });
             broadcastDojoState(p.room);
             broadcastRanking();
@@ -350,7 +367,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           const newP: DojoPlayer = {
             id,
             ws,
-            token: d.token || Math.random().toString(36),
+            token: d.token || Math.random().toString(36), cid: String(d.cid || '').slice(0, 24), key: '',
             n: (d.name || '名無し').slice(0, 10),
             look: d.look || null,
             rk: String(d.rk || '').slice(0, 32),
@@ -363,8 +380,9 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             lastActive: Date.now(),
           };
           registerOrUpdatePlayer(K(newP.token), PF.isAdminWs(ws) ? '運営' : newP.n, newP.rk, newP.look);
+          newP.key = [...dojoPlayers.values()].some(q => q.token === newP.token) ? newP.token + '/' + newP.cid : newP.token;
           dojoPlayers.set(ws, newP);
-          sendJson(ws, { type: 'dojo_welcome', id });
+          sendJson(ws, { type: 'dojo_welcome', id }); resumeAll(ws);
           sendJson(ws, { type: 'ranking_data', list: getCurrentRankings() });
           broadcastDojoState(newP.room);
           broadcastRanking();
@@ -763,7 +781,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
         if (d.type === 'rejoin') {
           if (d.token) {
-            adoptGhost(ws, d.token);
+            adoptGhost(ws, d.token, String(d.cid || '').slice(0, 24));
           }
           const found = findRoomByToken(d.code, d.token);
           if (found) {
@@ -947,9 +965,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', () => {
-      DU.onClose(ws); EU.onClose(ws); AS.onClose(ws); PR.onClose(ws);
-      OG.onClose(ws);
-      PF.onClose(ws);
+      for (const f of [DU, EU, AS, PR, OG, PF]) try { f.onClose(ws); } catch (e) { console.error('onClose', e); }
       // 1. Remove from quickQueue
       for (const [game, waiting] of quickQueue.entries()) {
         if (waiting.ws === ws) {

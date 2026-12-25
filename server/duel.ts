@@ -8,9 +8,10 @@
    ====================================================================== */
 import type { WebSocket } from 'ws';
 
-type Who = { n: string; muted: boolean };
+type Who = { n: string; key: string; muted: boolean };
 type Wait = { ws: WebSocket; n: string; map: string; at: number };
-type Match = { id: string; a: WebSocket; b: WebSocket; at: number };
+type Match = { id: string; a: WebSocket; b: WebSocket; ka: string; kb: string; at: number; off: number };
+const GRACE = 15000;      // 試合中に通信が切れても、この間につなぎ直せば続けられる
 const MAPS = new Set(['rooftop', 'harbor', 'shrine', 'alley', 'yard', 'temple', 'subway', 'forest', 'moon', 'mall', 'factory', 'town', 'yunagi', 'onsen', 'yuuen']);
 type Room = { code: string; ws: WebSocket; n: string; map: string; pub: boolean; at: number };
 
@@ -37,7 +38,7 @@ export function createDuel(o: { send: (ws: WebSocket, d: any) => void; who: (ws:
   const tellLobby = () => { if (lobT) return; lobT = setTimeout(() => { lobT = null; const d = lobbyInfo(); subs.forEach(ws => { if (ws.readyState === 1) o.send(ws, d); else subs.delete(ws); }); }, 150); };
   const closeRoom = (ws: WebSocket) => { for (const [c, r] of rooms) if (r.ws === ws) { rooms.delete(c); tellLobby(); } };
   function pair(a: { ws: WebSocket; n: string; map: string }, bws: WebSocket, bn: string, how: string) {
-    const id = Math.random().toString(36).slice(2, 10), m: Match = { id, a: a.ws, b: bws, at: Date.now() };
+    const id = Math.random().toString(36).slice(2, 10), m: Match = { id, a: a.ws, b: bws, ka: (o.who(a.ws) || { key: '' }).key, kb: (o.who(bws) || { key: '' }).key, at: Date.now(), off: 0 };
     matches.set(id, m); byWs.set(a.ws, m); byWs.set(bws, m);
     const seed = Math.floor(Math.random() * 1e9);
     o.send(a.ws, { type: 'du_match', id, host: true, map: a.map, opp: bn, seed, how });
@@ -54,8 +55,13 @@ export function createDuel(o: { send: (ws: WebSocket, d: any) => void; who: (ws:
     o.send(other, { type: 'du_left', id: m.id, why });
     tellLobby();
   }
+  const swp = setInterval(() => { const now = Date.now(); for (const m of [...matches.values()]) if (m.off && now - m.off > GRACE) endMatch(m.a.readyState === 1 ? m.b : m.a, 'disconnect'); }, 1500); (swp as any).unref?.();
   return {
     count: () => queue.length,
+    resume(ws: WebSocket, key: string) {
+      if (!key || byWs.has(ws)) return;
+      for (const m of matches.values()) { const side = m.ka === key ? 'a' : m.kb === key ? 'b' : ''; if (!side) continue; byWs.delete(m[side as 'a' | 'b']); m[side as 'a' | 'b'] = ws; byWs.set(ws, m); const other = side === 'a' ? m.b : m.a; if (other.readyState === 1) m.off = 0; o.send(ws, { type: 'du_ok', id: m.id }); o.send(other, { type: 'du_ok', id: m.id }); return; }
+    },
     handle(ws: WebSocket, d: any) {
       const me = o.who(ws); if (!me) return;
       if (d.type === 'du_queue') {
@@ -96,6 +102,6 @@ export function createDuel(o: { send: (ws: WebSocket, d: any) => void; who: (ws:
         return;
       }
     },
-    onClose(ws: WebSocket) { leaveQueue(ws); closeRoom(ws); subs.delete(ws); endMatch(ws, 'disconnect'); }
+    onClose(ws: WebSocket) { leaveQueue(ws); closeRoom(ws); subs.delete(ws); const m = byWs.get(ws); if (m) { m.off = Date.now(); o.send(m.a === ws ? m.b : m.a, { type: 'du_wait', id: m.id }); } }
   };
 }
