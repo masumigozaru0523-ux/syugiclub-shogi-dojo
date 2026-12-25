@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><script src="../lowpower.js"></script>
+<title>先島、午前五時</title>
+<meta name="claude:search" content="台湾有事を日本の目線で描いた架空の一人用3Dアクションゲーム。護衛艦の戦闘機操縦士カイトになり、待機室から格納庫、甲板へ歩いて発艦し、先島諸島を出る最後の避難船を守る。警告、ミサイル戦、巡航ミサイルの迎撃、対艦攻撃、一騎打ちと続く約12分。Modern jet fighter air combat game, Taiwan contingency fiction from Japan.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3f1ea;--dim:#c5cad4;--sig:#ffb13d;--foe:#ff5a45;--pal:#8fc4ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b2530;color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.playing #hud{cursor:none}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"../octo/lib/three.module.js","three/addons/":"../octo/lib/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<style>
+.bars::before,.bars::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;z-index:3;pointer-events:none}
+.bars::before{top:0}.bars::after{bottom:0}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:4;text-shadow:0 1px 3px #000a}
+#obj{position:absolute;top:max(3.5vh,14px);left:50%;transform:translateX(-50%);text-align:center;transition:opacity .5s;width:min(92vw,620px)}
+#obj b{display:inline-block;background:#10161dcc;color:var(--sig);font-size:14px;padding:1px 12px}
+#obj p{margin:4px 0 0;font-size:18px;font-weight:700}
+#sub{position:absolute;bottom:max(9.5vh,58px);left:50%;transform:translateX(-50%);width:min(88vw,760px);text-align:center;font-size:18px;font-weight:700;line-height:1.5;text-wrap:balance}
+#sub:not(:empty){background:#070b10a8;border-radius:4px;padding:3px 16px;width:fit-content;max-width:min(88vw,760px)}#sub span{color:var(--pal);margin-right:.7em}
+#gun{position:absolute;right:max(3vw,18px);bottom:max(4vh,18px);text-align:right}
+#gun strong{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+#gun small{display:block;font-size:14px;color:var(--dim)}
+#flt{position:absolute;left:max(3vw,18px);bottom:max(4vh,18px);font-size:15px;font-variant-numeric:tabular-nums;font-weight:700}
+#flt i{font-style:normal;color:var(--dim);font-weight:500;margin-right:.5em}
+#hp{width:150px;height:5px;background:#0008;margin-top:6px}#hp div{height:100%;background:var(--ink)}
+#hint{position:absolute;left:50%;top:70%;transform:translate(-50%,0);background:#10161dcc;padding:5px 16px;font-weight:700;font-size:16px;white-space:nowrap;max-width:94vw}
+#hint kbd{font:inherit;color:#10161d;background:var(--ink);padding:0 8px;margin-right:8px;border-radius:3px;text-shadow:none}
+#pbtn{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;background:#10161d88;pointer-events:auto;font-size:15px;font-weight:700;cursor:pointer;border-radius:4px}
+#skip{position:absolute;right:max(3vw,18px);bottom:calc(9vh + 16px);pointer-events:auto;background:#10161daa;border:1px solid #fff6;min-height:44px;padding:6px 20px;font-weight:700;cursor:pointer;border-radius:3px;z-index:6}
+#cho{position:absolute;left:50%;top:54%;transform:translateX(-50%);width:min(90vw,520px);text-align:center}#cho p{margin:0 0 8px;font-weight:700;font-size:18px}#cho button{display:flex;width:100%;gap:12px;align-items:center;margin:0 0 8px;padding:9px 16px;min-height:46px;background:#10161de0;border:1px solid #fff7;border-radius:3px;font-weight:700;font-size:17px;text-align:left;cursor:pointer;pointer-events:auto}#cho button:hover{background:#2b3846}#cho kbd{font:inherit;color:#10161d;background:var(--ink);padding:0 9px;border-radius:3px;text-shadow:none}#cho i{display:block;height:3px;background:var(--sig);margin:0 auto}
+@media (max-height:460px){#cho{top:27%;left:44%;width:min(54vw,430px)}#cho button{font-size:14px;min-height:44px;padding:5px 12px;margin-bottom:5px}#cho p{font-size:15px;margin-bottom:4px}}
+#card{position:absolute;left:max(6vw,24px);bottom:24vh;opacity:0}#card b{display:block;font:800 clamp(26px,4vw,44px)/1.2 "Shippori Mincho B1",serif}#card span{font-size:16px;color:var(--dim)}#card.on{animation:cd 6s both}@keyframes cd{0%{opacity:0;transform:translateX(-14px)}14%,78%{opacity:1;transform:none}100%{opacity:0}}
+#ttl{position:absolute;left:0;right:0;top:36%;text-align:center;font:800 clamp(34px,7.4vw,104px)/1.1 "Shippori Mincho B1",serif;opacity:0;transition:opacity 1.6s;text-shadow:0 4px 40px #000a}#ttl.on{opacity:1}
+#touch{position:absolute;inset:0}
+#touch button{position:absolute;pointer-events:auto;border:2px solid #fff8;background:#10161d77;border-radius:50%;width:76px;height:76px;font-weight:700;font-size:14px;touch-action:none}
+#touch button:active{background:#ffb13d99}
+body.tch #gun{right:auto;left:max(3vw,18px);bottom:62px;text-align:left}body.tch #gun strong{font-size:22px}body.tch #gun small{font-size:12px}body.tch #sub:not(:empty){max-width:min(48vw,560px)}body.tch #sub{font-size:15px;bottom:14px}
+#tf{right:26px;bottom:84px}#ts{right:114px;bottom:46px}#tq{right:122px;bottom:134px}#tb{right:34px;bottom:176px}#tc{right:126px;bottom:222px}
+</style>
+<div id="ui" hidden>
+  <div id="obj"><b></b><p></p></div>
+  <div id="hint" hidden></div>
+  <div id="cho" hidden><p></p><div></div><i></i></div>
+  <button id="skip" hidden>スキップ</button>
+  <div id="card" hidden><b></b><span></span></div>
+  <div id="ttl">先島、午前五時</div>
+  <div id="sub"></div>
+  <div id="flt"><b>機体</b><div hidden><i>高度</i><span id="alt">0</span> m</div><div hidden><i>速度</i><span id="spd">0</span> km/h</div><div id="hp"><div></div></div></div>
+  <div id="gun"><strong id="ammo">300</strong><small id="bomb"></small></div>
+  <button id="pbtn" aria-label="一時停止">II</button>
+  <div id="touch" hidden><button id="tf">射撃</button><button id="ts">ミサイル</button><button id="tq">フレア</button><button id="tb">加速</button><button id="tc">減速</button></div>
+</div>
+
+<style>
+.panel{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);overflow:auto}
+#title{background:linear-gradient(to top,#0c131bd0 0,#0c131b60 22%,#0c131b00 45%),linear-gradient(to right,#0c131bb0,#0c131b00 62%)}
+h1{font:800 clamp(36px,6.2vw,76px)/1.1 "Shippori Mincho B1","Hiragino Mincho ProN",serif;margin:0 0 10px;text-shadow:0 2px 18px #000a}
+#title>p{margin:0 0 20px;max-width:34em;font-size:17px;text-shadow:0 1px 4px #000}
+.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.go{background:var(--sig);color:#17120a;border:0;font-weight:700;font-size:20px;padding:12px 40px;min-height:52px;cursor:pointer;border-radius:3px}
+.go:hover{background:#ffc566}.go:disabled{background:#8b8f96;cursor:wait}
+.alt{background:#10161dcc;border:1px solid #fff6;padding:9px 20px;min-height:48px;cursor:pointer;border-radius:3px;font-weight:700}
+.alt:hover{background:#2b3846}.alt:disabled{opacity:.5;cursor:wait}
+#load{width:min(260px,60vw);height:4px;background:#fff3}#load i{display:block;height:100%;width:0;background:var(--sig)}
+button:focus-visible,label:focus-within{outline:3px solid var(--pal);outline-offset:2px}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input{accent-color:var(--sig);width:20px;height:20px}
+input[type=range]{width:110px}
+dl{display:flex;flex-wrap:wrap;gap:4px 26px;margin:18px 0 0;font-size:15px}
+#title #cr{font-size:13px;color:var(--dim);margin:12px 0 0;max-width:none}
+@media (max-height:460px){#title{padding-top:10px;padding-bottom:12px}h1{font-size:32px;margin:0 0 4px}#title>p{font-size:14px;margin:0 0 10px;line-height:1.45}#title #cr{font-size:11px;margin:6px 0 0}#title dl,#title #keys{font-size:12px;margin-top:8px}#title button{padding-top:8px;padding-bottom:8px}}
+dl div{display:flex;gap:8px}dt{color:var(--sig);font-weight:700}dd{margin:0}
+.mid{justify-content:center;align-items:center;background:#0c131bcc;text-align:center}
+.mid h2{font:800 clamp(30px,5vw,52px)/1.2 "Shippori Mincho B1",serif;margin:0 0 14px}
+#res table{border-collapse:collapse;margin:0 0 18px;font-size:17px}
+#res td{padding:5px 18px;border-bottom:1px solid #fff3;text-align:left}#res td+td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-height:620px){.mid h2{font-size:26px;margin:0 0 4px}#res #rank{font-size:36px;margin:0 0 6px}#res tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}#res tr{display:flex;justify-content:space-between;border-bottom:1px solid #fff3}#res td{border:0;padding:4px 6px;font-size:15px}#res table{margin:0 0 12px}}
+#rank{font:800 64px/1 "Shippori Mincho B1",serif;color:var(--sig);margin:0 0 10px}
+</style>
+<section id="title" class="panel">
+  <h1>先島、午前五時</h1>
+  <p>台湾海峡で戦闘が始まって四日目。護衛艦あまぎの戦闘機操縦士カイトとして、先島諸島を出る最後の避難船を空から守る。</p>
+  <div class="row"><button class="go" id="start" disabled>読み込み中</button><button class="alt" id="quick" disabled>発艦から始める</button><div id="load"><i></i></div>
+    <label><input type="checkbox" id="oinv">上下反転</label>
+    <label><input type="checkbox" id="ocalm">揺れと閃光を抑える</label>
+    <label>音量<input type="range" id="ovol" min="0" max="100" value="70"></label></div>
+  <dl id="keys"><div><dt>マウス</dt><dd>見る・操縦・照準</dd></div><div><dt>W A S D</dt><dd>歩く</dd></div><div><dt>左クリック / Space</dt><dd>機関砲</dd></div><div><dt>右クリック / E</dt><dd>ミサイル・調べる</dd></div><div><dt>Q</dt><dd>フレア</dd></div><div><dt>W / Shift</dt><dd>加速</dd></div><div><dt>S</dt><dd>減速（小回りがきく）</dd></div><div><dt>1 2 3</dt><dd>言葉や行動を選ぶ</dd></div><div><dt>R</dt><dd>装填</dd></div><div><dt>P</dt><dd>一時停止</dd></div></dl>
+  <p id="cr">この物語はフィクションです。実在の計画や出来事、人物を描いたものではなく、登場する艦、機体、人物は架空です。人体データ：MakeHuman（CC0）　動作データ：mocap.cs.cmu.edu</p>
+</section>
+<section id="pause" class="panel mid" hidden><h2>一時停止</h2><div class="row" style="justify-content:center"><button class="go" id="resume">再開</button><button class="alt" id="recp">この場面をやり直す</button><button class="alt" id="full">全画面</button></div></section>
+<section id="dead" class="panel mid" hidden><h2>撃墜された</h2><div class="row" style="justify-content:center"><button class="go" id="retry">この場面からやり直す</button></div></section>
+<section id="res" class="panel mid" hidden><h2>作戦完了</h2><p id="rank"></p><table><tbody id="rows"></tbody></table><button class="go" id="again">もう一度出撃</button></section>
+
+<script>
+addEventListener('error',e=>{const b=document.getElementById('start');if(b&&b.disabled)b.textContent='読み込めませんでした。再読み込みしてください';});
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

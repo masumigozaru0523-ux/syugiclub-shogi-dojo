@@ -29,7 +29,7 @@
     if (typeof t === 'string' && /webgl/.test(t)) {
       if (low) a = Object.assign({}, a || {}, { antialias: false, powerPreference: 'default' });
       const g = gc.call(this, t, a);
-      if (g && !this.__ygW) { this.__ygW = 1; gls.push(g); this.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!window.__ygClosing) setTimeout(lostUI, 300); }); }
+      if (g && !this.__ygW) { this.__ygW = 1; gls.push(g); this.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!window.__ygClosing) setTimeout(() => { if (this.isConnected) lostUI(); }, 300); }); }
       return g;
     }
     return gc.call(this, t, a);

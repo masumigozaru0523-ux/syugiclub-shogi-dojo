@@ -502,7 +502,7 @@ window.load3D = function (cb, fail) {
     if (typeof t === 'string' && /webgl/.test(t)) {
       if (low) a = Object.assign({}, a || {}, { antialias: false, powerPreference: 'default' });
       const g = gc.call(this, t, a);
-      if (g && !this.__ygW) { this.__ygW = 1; gls.push(g); this.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!window.__ygClosing) setTimeout(lostUI, 300); }); }
+      if (g && !this.__ygW) { this.__ygW = 1; gls.push(g); this.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!window.__ygClosing) setTimeout(() => { if (this.isConnected) lostUI(); }, 300); }); }
       return g;
     }
     return gc.call(this, t, a);
@@ -4797,12 +4797,12 @@ const TSU = (function () {
     /* ===== 2F 将棋の階：エレベーター前の広間から、ふすまで4つの部屋へ（すべて畳敷きの和室） ===== */
     hall: {
       name: '2F 広間', bg: 0x14100c, boards: [],
-      lanterns: [[-4, -3], [4, -3], [-4, 2.5], [4, 2.5], [0, 6]],
+      lanterns: [[-4.6, -3.4], [4.6, -3.4], [-4.9, 3.0], [4.9, 3.0], [0, 7.7]],
       doors: [{ x: -11.3, z: -1.2, to: 'rank', label: '🏆 段位の間（ランク戦）' }, { x: -11.3, z: 4.2, to: 'study', label: '📚 稽古の間（練習）' },
         { x: 11.3, z: -1.2, to: 'online', label: '🌐 対局の間（オンライン対戦）' }, { x: 11.3, z: 4.2, to: 'bot', label: '🤖 ボット練習の間' },
         { x: -11.3, z: -6.4, to: 'chess', label: '♞ チェスクラブ' }, { x: 11.3, z: -6.4, to: 'games', label: '⚫ ゲームラウンジ' }],
       elev: [{ x: 6.5, z: 8.8, ry: Math.PI }],
-      stations: [{ x: -7, z: 7.2, key: 'ranking', label: '🏆 オンライン番付看板' }], spawn: { x: 0, z: 5.6, ry: Math.PI }, floorY: z => (z < 3 ? .06 : 0)
+      stations: [{ x: -7, z: 7.2, key: 'ranking', label: '🏆 オンライン番付看板' }], spawn: { x: 0, z: 6.4, ry: Math.PI }, floorY: z => (z < 3 ? .06 : 0)
     },
     online: {
       name: '2F 対局の間', bg: 0x14100c,
@@ -4844,7 +4844,7 @@ const TSU = (function () {
       stations: [
         { x: 9.6, z: -5.8, key: 'yg:rank', label: '🪙 コインランキング', hy: 1.5 }, { x: 9.6, z: -1.2, key: 'yg:rank', label: '♞ チェスランキング', hy: 1.5 },
         { x: 9.6, z: 3.3, key: 'yg:rank', label: '☗ 将棋ランキング', hy: 1.5 }, { x: 7.4, z: -7.3, key: 'yg:rank', label: '🌐 オンライン対戦ランキング', hy: 1.5 }, { x: -7.1, z: -2.6, key: 'yg:shop', label: '👘 ブティック「遊」（服を買う）', hy: 1.6 }
-      ].concat((() => { const n = new Date(), m = n.getMonth(), d = n.getDate(); return m === 10 || (m === 11 && d <= 26); })() ? [{ x: -6.0, z: 3.7, key: 'yg:tree', label: '🎄 ツリーにメッセージを書く（来年への意気込み・だれかへ）', hy: 1.7 }] : []).concat([{ x: -3.9, z: 6.6, key: 'yg:omikuji', label: '⛩️ おみくじを引く（1日1回）', hy: 1.5 }]).concat((() => { const n = new Date(), m = n.getMonth(), d = n.getDate(); return (m === 11 && d >= 27) || (m === 0 && d <= 15); })() ? [{ x: -6.5, z: 3.9, key: 'yg:kakizome', label: '🖌️ 書き初め（来年への意気込みを書く・見る）', hy: 1.7 }] : []),
+      ].concat((() => { const n = new Date(), m = n.getMonth(), d = n.getDate(); return m === 10 || (m === 11 && d <= 26); })() ? [{ x: -2.3, z: 3.0, key: 'yg:tree', label: '🎄 ツリーにメッセージを書く（来年への意気込み・だれかへ）', hy: 1.7 }] : []).concat([{ x: -3.9, z: 6.6, key: 'yg:omikuji', label: '⛩️ おみくじを引く（1日1回）', hy: 1.5 }]).concat((() => { const n = new Date(), m = n.getMonth(), d = n.getDate(); return (m === 11 && d >= 27) || (m === 0 && d <= 15); })() ? [{ x: -6.5, z: 3.9, key: 'yg:kakizome', label: '🖌️ 書き初め（来年への意気込みを書く・見る）', hy: 1.7 }] : []),
       spawn: { x: 0, z: 6.2, ry: Math.PI }, floorY: () => 0
     },
     /* 3F カジノ・2F ゲームラウンジ・1F アミューズメント */
@@ -4860,7 +4860,7 @@ const TSU = (function () {
     },
     amuse: {
       name: '1F アミューズメント', bg: 0x0c0a18, boards: [], custom: true, lightStations: true, doors: [{ x: 11.3, z: 2, to: 'lobby', label: '🏢 ロビー' }],
-      stations: [{ x: -2.8, z: -6.2, key: 'g:crane', label: '🧸 クレーンゲーム（奥の列）', hy: 1.6 }, { x: -1.2, z: 2.6, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -9.0, z: 1.0, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: -3.9, z: 7.0, key: 'g:crane', label: '🧸 クレーンゲーム', hy: 1.6 }, { x: 2.2, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.4, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.7, z: -6.5, key: 'g:baseball', label: '⚾ 伝統の一戦 3D（野球）', hy: 1.6 }, { x: 7.2, z: -1.0, key: 'g:europe', label: '🗺 ヨーロッパをコントロール（国盗り戦略）', hy: 1.5 }, { x: -8.2, z: -4.2, key: 'g:kiiro', label: '👻 きいろ館の鬼ごっこ（オンライン対戦）', hy: 1.5 }, { x: 9.6, z: 5.2, key: 'g:octo', label: '🐙 オクトパスラン（協力・ナワバリバトル）', hy: 1.5 }],
+      stations: [{ x: -2.8, z: -6.2, key: 'g:crane', label: '🧸 クレーンゲーム（奥の列）', hy: 1.6 }, { x: -1.2, z: 2.6, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -9.0, z: 1.0, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: -3.9, z: 7.0, key: 'g:crane', label: '🧸 クレーンゲーム', hy: 1.6 }, { x: 2.2, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.4, z: 5.6, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 5.7, z: -6.5, key: 'g:baseball', label: '⚾ 伝統の一戦 3D（野球）', hy: 1.6 }, { x: 7.2, z: -1.0, key: 'g:europe', label: '🗺 ヨーロッパをコントロール（国盗り戦略）', hy: 1.5 }, { x: -8.2, z: -4.2, key: 'g:kiiro', label: '👻 きいろ館の鬼ごっこ（オンライン対戦）', hy: 1.5 }, { x: 9.6, z: 5.2, key: 'g:octo', label: '🐙 オクトパスラン（協力・ナワバリバトル）', hy: 1.5 }, { x: 3.2, z: -1.05, key: 'g:asia', label: '🌏 アジアをコントロール（国盗り・オンライン対戦）', hy: .62 }, { x: -1.0, z: -.75, key: 'g:kyukoka', label: '🛩 急降下、雲の下へ（プロペラ機）', hy: .62 }, { x: -4.9, z: -.75, key: 'g:sakishima', label: '✈️ 先島、午前五時（ジェット機）', hy: .62 }],
       spawn: { x: 9.5, z: 2, ry: -Math.PI / 2 }, floorY: () => 0
     },
     /* B1F 地下アリーナ（ガチデュエル。中身は arcade スクリプトの YGRooms が作る） */
@@ -5629,7 +5629,7 @@ const TSU = (function () {
       const rkLabel = makeLabel(440, 100, 2.3, .55);
       rkLabel.position.set(-7, 3.65, 8.88); g.add(rkLabel);
       rkLabel.userData.set(['🏆 オンライン番付看板', '調べる [E] キー'], 'rgba(168,50,45,.88)');
-      const ck = new T.Group(); ck.position.set(7, 2.6, 8.9); ck.rotation.y = Math.PI; g.add(ck);
+      const ck = new T.Group(); ck.position.set(3.0, 2.75, 8.9); ck.rotation.y = Math.PI; g.add(ck);
       SP(new T.CircleGeometry(.5, 32), new T.MeshStandardMaterial({ map: clockTex(), roughness: .5 }), 0, 0, .0, ck);
       const hh = SP(new T.BoxGeometry(.035, .26, .01), dark, 0, 0, .012, ck), mh = SP(new T.BoxGeometry(.025, .38, .01), dark, 0, 0, .02, ck); hh.geometry.translate(0, .1, 0); mh.geometry.translate(0, .16, 0);
       let lastS = -1; r.anim.push(() => { const d = new Date(), s = d.getMinutes(); if (s === lastS) return; lastS = s; mh.rotation.z = -s / 60 * Math.PI * 2; hh.rotation.z = -((d.getHours() % 12) + s / 60) / 12 * Math.PI * 2; });
@@ -5840,18 +5840,17 @@ const TSU = (function () {
     (def.elev || []).forEach(e => {
       const eg = new T.Group(); eg.position.set(e.x, 0, e.z); eg.rotation.y = e.ry; g.add(eg);
       const el = { g: eg, doors: [], t: -1e9 };
-      if (window.YGPlace) YGPlace(eg, 'elevator', 0, 0, 0, 0, 1, o => { o.traverse(m => { if (/^elevator_door[LR]$/.test(m.name)) { m.geometry.computeBoundingBox(); m.userData.x0 = m.position.x; m.userData.dir = Math.sign(m.geometry.boundingBox.getCenter(new T.Vector3()).x) || 1; el.doors.push(m); } }); });
+      if (window.YGElevGate) try { YGElevGate(T, eg, id, el); } catch (e2) { console.warn('elevGate', e2); }
       const fl = window.YGFloorOf ? YGFloorOf(id) : { f: '', name: '' };
-      const ic = cvTex(256, 80, (c, w, h) => { c.fillStyle = '#07080a'; c.fillRect(0, 0, w, h); c.font = 'bold 56px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ff9a3a'; c.shadowColor = '#ff6a00'; c.shadowBlur = 12; c.fillText(fl.f, w / 2, h / 2 + 2); }, 1, 1, false);
-      const ip = new T.Mesh(new T.PlaneGeometry(.62, .18), new T.MeshBasicMaterial({ map: ic, toneMapped: false })); ip.position.set(0, 2.95, .06); eg.add(ip);
       const fx2 = Math.sin(e.ry), fz2 = Math.cos(e.ry), sx = e.x + fx2 * 1.35, sz = e.z + fz2 * 1.35;
       const rg = new T.Mesh(new T.RingGeometry(.55, .64, 32), new T.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false })); rg.rotation.x = -Math.PI / 2; rg.position.set(sx, .02, sz); g.add(rg);
-      const lb = makeLabel(360, 100, 2.0, .56); lb.position.set(e.x + fx2 * .5, 3.55, e.z + fz2 * .5); g.add(lb); lb.userData.set(['🛗 エレベーター ' + fl.f], 'rgba(40,44,52,.88)');
+      const lb = makeLabel(360, 100, 2.0, .56); lb.position.set(e.x + fx2 * .5, 3.42, e.z + fz2 * .5); g.add(lb); lb.userData.set(['🛗 エレベーター ' + fl.f], 'rgba(40,44,52,.88)');
       r.stations.push({ x: sx, z: sz, key: 'yg:elev', label: '🛗 エレベーター' });
-      r.anim.push(t => { const k = (performance.now() - el.t) / 1000, open = k < 0 ? 0 : k < .9 ? k / .9 : k < 2.6 ? 1 : k < 3.5 ? 1 - (k - 2.6) / .9 : 0; el.doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * .92 * open; }); rg.material.opacity = .45 + Math.sin(t * 3) * .2; });
+      r.anim.push(t => { const k = (performance.now() - el.t) / 1000, open = k < 0 ? 0 : k < .9 ? k / .9 : k < 2.6 ? 1 : k < 3.5 ? 1 - (k - 2.6) / .9 : 0; el.doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * (d.userData.sl || .92) * open; }); rg.material.opacity = .45 + Math.sin(t * 3) * .2; });
       r.elevs.push(el);
     });
     g.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && (o.geometry.type === 'BoxGeometry' || o.geometry.type === 'PlaneGeometry') && o.position.y < .2 && o.castShadow !== true) o.receiveShadow = true; });
+    if (window.YGRoomPost) try { YGRoomPost(id, { T, g, r, box, glow }); } catch (e) { console.warn('roomPost', id, e); }
     fx.visible = QL >= 1;
     linTree(g);
     return r;
@@ -6050,7 +6049,7 @@ const TSU = (function () {
   }
   window.__dojoElev = elevTo; window.__dojoRM = RM;
   window.YGDojoState = () => ({ active: D.active, mode: D.mode, room: D.room });
-  window.__dojoCam = () => cam; window.__dojoLP = LP; window.__dojoLight = () => applyRoomLight();
+  window.__dojoCam = () => cam; window.__dojoGL = () => R; window.__dojoLP = LP; window.__dojoLight = () => applyRoomLight();
   window.__dojoD = D;   /* 動作確認用 */   /* 動作確認用 */
   /* ショップで着替えたとき：保存されたアバターを読み直して作り直す */
   /* ほかの画面からアバターを使う（VS画面の写真・対局相手の姿） */
@@ -6067,9 +6066,9 @@ const TSU = (function () {
     const rn = $('dj3rn'); if (rn) rn.textContent = '— ' + nx.def.name;
     updateBoards(); toast(nx.def.name + 'へ');
     if (D.online) GS.send({ type: 'dojo_room', room: to, x: D.x, z: D.z, ry: D.ry });
-    if (window.YG_LOW) { D.roomLRU = (D.roomLRU || []).filter(k => k !== to && k !== from); D.roomLRU.push(from, to); while (D.roomLRU.length > 2) dropRoom(D.roomLRU.shift()); Object.keys(RM).forEach(k => { if (!D.roomLRU.includes(k)) dropRoom(k); }); }
+    { const keep = window.YG_LOW ? 2 : 6; D.roomLRU = (D.roomLRU || []).filter(k => k !== to && k !== from); D.roomLRU.push(from, to); while (D.roomLRU.length > keep) dropRoom(D.roomLRU.shift()); Object.keys(RM).forEach(k => { if (!D.roomLRU.includes(k)) dropRoom(k); }); }
   }
-  /* 記憶の少ない端末：しばらく行っていない階の 3D を片付ける（次に来たときに作り直す） */
+  /* しばらく行っていない部屋の 3D を片付ける（残すのは軽量 2・通常 6 部屋。次に来たときに作り直す） */
   function dropRoom(id) {
     const r = RM[id]; if (!r || id === D.room) return; try { r.drop && r.drop(); } catch (e) {}
     try { sc.remove(r.group); const tex = new Set(); r.group.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture) tex.add(v); } m.dispose(); }); }); tex.forEach(t => t.dispose()); if (r.env && r.env.dispose) r.env.dispose(); } catch (e) { console.warn('dropRoom', e); }
@@ -8956,310 +8955,7 @@ const TSU = (function () {
   /* 階を通るたびの小さな「ピッ」と、到着の案内（声が使える端末だけ） */
   const passTick = () => tone(2093, 0, .06, .035, 'sine');
   function announce(txt) { try { if (!window.speechSynthesis || localStorage.getItem('yugi-elev-voice') === '0') return; const u = new SpeechSynthesisUtterance(txt); u.lang = 'ja-JP'; u.rate = 1.05; u.pitch = 1.15; u.volume = .7; const v = speechSynthesis.getVoices().find(v => /ja/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
-  /* エレベーター（3D）：かごの中に自分のアバターが立ち、操作盤のボタンで行き先を選ぶ。done(行き先id or null) */
-  function openElevator(from, done) {
-    AX();
-    const cur0 = floorOf(from);
-    const ov = document.createElement('div'); ov.className = 'yg-ov'; ov.id = 'ygElev3'; ov.style.zIndex = 10200;
-    ov.innerHTML = `<canvas></canvas>
-      <div class="yg-bar"><span class="yg-ttl">🛗 エレベーター</span><span class="yg-coin" style="background:#16181c;border-color:#7a8088;color:#ffb060" id="yeF">${cur0.f}　${cur0.name}</span></div>
-      <div class="yg-st" id="yeS" style="bottom:calc(126px + env(safe-area-inset-bottom,0px))">操作盤のボタン（または下のボタン・数字キー1〜3・S＝展望台）で行き先を選んでください</div>
-      <div class="yg-ctl" id="yeB">${FLOORS.slice().reverse().map(f => `<button class="yg-btn${f.f === cur0.f ? ' gold' : ''}" data-id="${f.id}" title="${f.sub}">${f.f} ${f.name}</button>`).join('')}<button class="yg-btn" id="yeX">降りる</button></div>
-      <div class="yg-load" id="yeL">エレベーターを呼んでいます…</div>`;
-    document.body.appendChild(ov); ov.hidden = false;
-    const cv = ov.querySelector('canvas'), stEl = ov.querySelector('#yeS'), say = s => { stEl.textContent = s; };
-    let R = null, raf = 0, alive = true, busy = false, chosen = null, offResize = null;
-    const finish = to => {
-      if (!alive) return; alive = false; hum(false); cancelAnimationFrame(raf); removeEventListener('keydown', kh); if (offResize) removeEventListener('resize', offResize);
-      try { R && R.dispose(); } catch (e) {} ov.remove(); done && done(to);
-    };
-    const kh = e => { if (e.key === 'Escape' && !busy) finish(null); const n = /^s$/i.test(e.key) ? FLOORS[0] : FLOORS.find(q => q.f === e.key + 'F'); if (n) go(n.id); };
-    addEventListener('keydown', kh);
-    ov.querySelector('#yeX').onclick = () => { if (!busy) finish(null); };
-    ov.querySelectorAll('#yeB [data-id]').forEach(b => b.onclick = () => go(b.dataset.id));
-    let go = () => {};
-    Promise.all([need3D(), YGProps(), new Promise(r => window.HeroVRM ? HeroVRM.load(r, r) : r())]).then(([, P]) => {
-      if (!alive) return;
-      const T = THREE; R = makeRenderer(cv); R.toneMappingExposure = 1.0;
-      const sc = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, .03, 40);
-      sc.environment = envOf(R); sc.background = new T.Color(0x050506);
-      sc.add(linFix(new T.HemisphereLight(0xfff6ea, 0x40403a, .55)));
-      const pl = new T.PointLight(0xfff4e6, .9, 6, 1.5); pl.position.set(0, 2.3, 0); sc.add(pl);
-      const spot = new T.SpotLight(0xffffff, .7, 6, Math.PI / 3, .6, 1.5); spot.position.set(0, 2.4, -.2); spot.target.position.set(0, 0, .2); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); sc.add(spot); sc.add(spot.target);
-      const car = P.get('elevator_car'); if (!car) throw new Error('car');
-      sc.add(car); car.updateMatrixWorld(true);   /* 位置を測る前に行列を更新（しないと文字盤が反対側に付く） */
-      const byName = {}; car.traverse(o => { if (o.name) (byName[o.name] = byName[o.name] || []).push(o); });
-      const doors = ['car_doorL', 'car_doorR'].map(n => (byName[n] || [])[0]).filter(Boolean);
-      /* 扉は頂点に位置が焼き込まれているので、形の中心から開く向きを決める */
-      doors.forEach(d => { d.geometry.computeBoundingBox(); d.userData.x0 = d.position.x; d.userData.dir = Math.sign(d.geometry.boundingBox.getCenter(new T.Vector3()).x) || 1; });
-      /* 階数表示（扉の上・操作盤）とボタンの文字 */
-      const dispCv = document.createElement('canvas'); dispCv.width = 256; dispCv.height = 96; const dispT = T2(dispCv);
-      function drawDisp(f, arrow) { const x = dispCv.getContext('2d'); x.fillStyle = '#060607'; x.fillRect(0, 0, 256, 96); x.font = 'bold 62px "Courier New",monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#ff6a00'; x.shadowBlur = 14; x.fillStyle = '#ffa040'; x.fillText((arrow || '') + f, 128, 52); dispT.needsUpdate = true; }
-      drawDisp(cur0.f);
-      const wpos = o => { o.updateMatrixWorld(true); const v = new T.Vector3(); o.getWorldPosition(v); return v; };
-      const facePlane = (w, h, mat, at, dz) => { const p = new T.Mesh(new T.PlaneGeometry(w, h), mat); p.position.copy(at); p.position.z += dz; p.rotation.y = Math.PI; sc.add(p); return p; };
-      const dm = new T.MeshBasicMaterial({ map: dispT, toneMapped: false });
-      ['car_ind_box', 'car_panel_disp'].forEach(n => { const o = (byName[n] || [])[0]; if (!o) return; const bb = new T.Box3().setFromObject(o), sz = bb.getSize(new T.Vector3()); facePlane(sz.x * .92, sz.y * .8, dm, bb.getCenter(new T.Vector3()), -sz.z / 2 - .002); });
-      const btns = {};
-      const btnName = f => 'btn_' + (FLOORS.length - FLOORS.indexOf(f)) + 'F';   /* 操作盤のボタンは下から順に使い、余りは外す */
-      [7, 8].forEach(k => [...(byName['btn_' + k + 'F'] || []), ...(byName['btn_ring_' + k + 'F'] || [])].forEach(o => { o.visible = false; }));
-      FLOORS.forEach(f => {
-        const o = (byName[btnName(f)] || [])[0]; if (!o) return;
-        o.material = o.material.clone(); o.material.emissive = new T.Color(0x000000); btns[f.id] = o; o.userData.floor = f.id;
-        const lc = document.createElement('canvas'); lc.width = lc.height = 128; const x = lc.getContext('2d'); x.font = '900 ' + (f.f.length > 2 && !f.k ? 54 : 72) + 'px "Hiragino Kaku Gothic ProN","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#16181c'; x.fillText(f.k || f.f, 64, 70);
-        const bb = new T.Box3().setFromObject(o); facePlane(.05, .05, new T.MeshBasicMaterial({ map: T2(lc), transparent: true, depthWrite: false }), bb.getCenter(new T.Vector3()), -(bb.max.z - bb.min.z) / 2 - .002).userData.floor = f.id;
-      });
-      const lit = id => { Object.keys(btns).forEach(k => { const m = btns[k].material, on = k === id; m.color.setHex(on ? 0xffa040 : 0xeef0f3).convertSRGBToLinear(); m.emissive.setHex(on ? 0xff7a10 : 0x000000); m.emissiveIntensity = on ? 1.2 : 0; }); };
-      /* 扉の外（今いる階・着いた階の景色） */
-      const outCv = document.createElement('canvas'); outCv.width = 1024; outCv.height = 768; const outT = T2(outCv);
-      const COL = { lobby: ['#e9e2d4', '#b8a888', '#5a1018'], hall: ['#e8d4a8', '#8a6a3a', '#3a2414'], chess: ['#1f3a2a', '#3a2414', '#b08a3c'], slots: ['#2a0b3a', '#ff3aa0', '#ffd34a'], casino: ['#4a0c16', '#d2a240', '#1a0408'], games: ['#e9e2d4', '#9a6a3a', '#3a2414'], amuse: ['#1a1040', '#3ad0ff', '#ff3aa0'], turf: ['#9cc4ea', '#4c9a3c', '#2a5a2a'], arena: ['#12141c', '#ffd42a', '#38e1ff'], metro: ['#dfe4e8', '#5a6470', '#1c6a8a'], sky: ['#1c2a5a', '#c8a86a', '#2a3040'] };
-      function drawOut(id) {
-        const f = floorOf(id), c = COL[id] || COL.lobby, x = outCv.getContext('2d'), w = 1024, h = 768;
-        const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, c[0]); g.addColorStop(.62, c[0]); g.addColorStop(.62, c[1]); g.addColorStop(1, c[2]); x.fillStyle = g; x.fillRect(0, 0, w, h);
-        x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 3; for (let i = -6; i <= 6; i++) { x.beginPath(); x.moveTo(w / 2 + i * 30, h * .62); x.lineTo(w / 2 + i * 260, h); x.stroke(); }
-        x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(w / 2 - 300, 120, 600, 220);
-        x.font = '700 120px "Yuji Syuku","Hiragino Mincho ProN",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffe08a'; x.fillText(f.f, w / 2, 190);
-        x.font = '700 54px "Zen Kaku Gothic New",sans-serif'; x.fillStyle = '#fff'; { const tw = x.measureText(f.name).width; if (tw > 560) x.font = `700 ${54 * 560 / tw}px "Zen Kaku Gothic New",sans-serif`; } x.fillText(f.name, w / 2, 290);
-        outT.needsUpdate = true;
-      }
-      drawOut(from);
-      const outside = new T.Mesh(new T.PlaneGeometry(3.2, 2.4), new T.MeshBasicMaterial({ map: outT, toneMapped: false })); outside.position.set(0, 1.2, 2.4); outside.rotation.y = Math.PI; sc.add(outside);
-      const shaft = new T.Mesh(new T.BoxGeometry(3.4, 3.0, 1.4), new T.MeshStandardMaterial({ color: 0x0c0c0e, side: T.BackSide, roughness: .9 })); shaft.position.set(0, 1.3, 1.75); sc.add(shaft);
-      /* ガラスの壁：操作盤と反対側の壁をガラスにして、塔の外の景色が見えるようにする */
-      const fnum = f => f.n || (f.f === 'B2F' ? -1 : f.f === 'B1F' ? 0 : (parseInt(f.f, 10) || 1));
-      const pb = (byName[btnName(cur0)] || byName['car_panel'] || [])[0], gSide = pb ? -Math.sign(wpos(pb).x || 1) : 1;
-      car.traverse(o => { if (!o.isMesh || !/^car_wall_side/.test(o.name)) return; if (Math.sign(new T.Box3().setFromObject(o).getCenter(new T.Vector3()).x) === gSide) o.visible = false; });
-      const GW = 1.0 * gSide;
-      const glass = new T.Mesh(new T.PlaneGeometry(1.96, 2.3), new T.MeshPhysicalMaterial({ color: 0xe6f4fa, transparent: true, opacity: .14, roughness: .04, metalness: .1, clearcoat: 1, envMapIntensity: 2.2, side: T.DoubleSide, depthWrite: false }));
-      glass.rotation.y = -gSide * Math.PI / 2; glass.position.set(GW, 1.2, 0); glass.renderOrder = 5; sc.add(glass);
-      /* ガラスに映る光の筋（斜めのハイライト） */
-      const glintCv = document.createElement('canvas'); glintCv.width = 256; glintCv.height = 256; { const x = glintCv.getContext('2d'); const g2 = x.createLinearGradient(0, 0, 256, 256); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(.42, 'rgba(255,255,255,0)'); g2.addColorStop(.47, 'rgba(255,255,255,.35)'); g2.addColorStop(.5, 'rgba(255,255,255,.08)'); g2.addColorStop(.56, 'rgba(255,255,255,.22)'); g2.addColorStop(.6, 'rgba(255,255,255,0)'); x.fillStyle = g2; x.fillRect(0, 0, 256, 256); }
-      const glint = new T.Mesh(new T.PlaneGeometry(1.96, 2.3), new T.MeshBasicMaterial({ map: T2(glintCv), transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending }));
-      glint.rotation.copy(glass.rotation); glint.position.set(GW - gSide * .004, 1.2, 0); glint.renderOrder = 6; sc.add(glint);
-      /* ステンレスの枠（縦2本・横2本） */
-      const frM = new T.MeshStandardMaterial({ color: 0xc9ced6, metalness: 1, roughness: .22 });
-      [-.99, 0, .99].forEach(z => { const b = new T.Mesh(new T.BoxGeometry(.035, 2.36, z ? .035 : .022), frM); b.position.set(GW, 1.2, z); sc.add(b); });
-      [.06, 2.36].forEach(y => { const b = new T.Mesh(new T.BoxGeometry(.05, .05, 2.0), frM); b.position.set(GW, y, 0); sc.add(b); });
-      /* ===== 外の景色：立川駅北口の駅前を 3D で作る（夕暮れ） =====
-         かごはビルの外壁のガラスのシャフトを上下する。景色は本物の立体なので、上がると駅前を見下ろす角度に変わる。
-         ・手前：バスのりばとタクシー、イルミネーションの並木
-         ・2階の高さ：広いペデストリアンデッキ（ガラスの手すり・街灯・白い膜の屋根・歩く人）
-         ・デッキの上を横切る多摩モノレールの高架と立川北駅、走ってきて止まる 4 両の電車
-         ・正面：立川駅の駅ビル、まわりの高いビル群、遠くに丹沢の山並みと富士山 */
-      const FH = 3.6;                                   // 1 階分の高さ（m）
-      let posF = fnum(cur0) - 1, tgtF = posF;
-      const X = d => d * gSide;                          // 外向きの距離 → 世界座標
-      const faceIn = o => { o.rotation.y = -gSide * Math.PI / 2; return o; };   // かごの方を向く板
-      const city = new T.Group(); sc.add(city);
-      cam.far = 4200; sc.fog = new T.Fog(0x4a3a62, 260, 2600);
-      const nofog = m => { m.fog = false; return m; };
-      const cvTex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = T2(c); if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; };
-      let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const box = (w, h, d, mat, x, y, z, par) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(X(x), y, z); (par || city).add(m); return m; };
-      /* 箱の UV を実寸に合わせる（窓が建物の大きさで伸びない） */
-      const uvFit = (g, w, h, d, tw, th) => { const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / tw, uv.getY(i) * dims[f][1] / th); } uv.needsUpdate = true; return g; };
-      /* 空（グラデーション＋星） */
-      const skyT = cvTex(8, 1024, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#060a24'); g.addColorStop(.3, '#141c4c'); g.addColorStop(.42, '#3a3474'); g.addColorStop(.47, '#8a4f86'); g.addColorStop(.49, '#e07a6a'); g.addColorStop(.5, '#ffb070'); g.addColorStop(.52, '#5a4068'); g.addColorStop(1, '#1a1426'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-      sc.add(new T.Mesh(new T.SphereGeometry(3600, 32, 24), nofog(new T.MeshBasicMaterial({ map: skyT, side: T.BackSide, toneMapped: false, depthWrite: false }))));
-      { const n = 700, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, e = .12 + rnd() * 1.3; p.set([Math.cos(a) * Math.cos(e) * 3400, Math.sin(e) * 3400, Math.sin(a) * Math.cos(e) * 3400], i * 3); }
-        const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); sc.add(new T.Points(g, nofog(new T.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: .8, toneMapped: false })))); }
-      /* 夕日の残り光（外から差し込む弱い光） */
-      const dusk = new T.DirectionalLight(0xffb48a, .55); dusk.position.set(X(400), 160, 900); sc.add(dusk); sc.add(dusk.target);
-      /* 遠景：丹沢・奥多摩の山並みと富士山（見る方向の正面、かなり遠くに大きな板） */
-      { const dir = new T.Vector3(X(1.1), 0, .94).normalize(), at = dir.clone().multiplyScalar(2300);
-        const mt = cvTex(2048, 512, (x, w, h) => {
-          x.clearRect(0, 0, w, h); const ridge = (base, amp, col, f) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, h); for (let u = 0; u <= w; u += 8) x.lineTo(u, base - amp * (.5 + .5 * Math.sin(u * f) * Math.sin(u * f * 2.7 + 1.3)) - amp * .3 * Math.sin(u * f * 7.1)); x.lineTo(w, h); x.fill(); };
-          ridge(400, 70, '#5a4a7c', .004); 
-          const fx = w * .56, fy = 150, fb = 420; const fg = x.createLinearGradient(0, fy, 0, fb); fg.addColorStop(0, '#7a68a2'); fg.addColorStop(1, '#4c3e6e'); x.fillStyle = fg;
-          x.beginPath(); x.moveTo(fx - 560, fb + 20); x.bezierCurveTo(fx - 260, fb - 60, fx - 110, fy + 60, fx - 46, fy); x.lineTo(fx + 46, fy); x.bezierCurveTo(fx + 110, fy + 60, fx + 260, fb - 60, fx + 560, fb + 20); x.fill();
-          x.fillStyle = 'rgba(246,238,255,.92)'; x.beginPath(); x.moveTo(fx - 46, fy); x.lineTo(fx + 46, fy); [[96, 58], [70, 50], [52, 74], [28, 52], [6, 80], [-18, 56], [-40, 76], [-64, 54], [-98, 60]].forEach(([dx, dy]) => x.lineTo(fx + dx, fy + dy)); x.fill();
-          ridge(470, 60, '#3c3058', .006); ridge(505, 26, '#2e2646', .011); });
-        const m = new T.Mesh(new T.PlaneGeometry(4400, 1100), new T.MeshBasicMaterial({ map: mt, transparent: true, toneMapped: false, fog: false, depthWrite: false }));
-        m.position.set(at.x, 330, at.z); m.rotation.y = Math.atan2(-dir.x, -dir.z); city.add(m);
-        const glow = new T.Mesh(new T.PlaneGeometry(5200, 900), new T.MeshBasicMaterial({ map: cvTex(64, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,170,110,0)'); g.addColorStop(.75, 'rgba(255,170,110,.45)'); g.addColorStop(1, 'rgba(255,190,120,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), transparent: true, toneMapped: false, fog: false, depthWrite: false }));
-        glow.position.set(at.x * 1.05, 260, at.z * 1.05); glow.rotation.y = m.rotation.y; city.add(glow); glow.renderOrder = -1; }
-      /* 地面：道路・広場・横断歩道の絵 */
-      { const g = new T.Mesh(new T.PlaneGeometry(5000, 5000), new T.MeshStandardMaterial({ color: 0x1c1b22, roughness: .95 })); g.rotation.x = -Math.PI / 2; city.add(g);
-        const pl = cvTex(1024, 1024, (x, w, h) => { x.fillStyle = '#2a2830'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a3640'; x.fillRect(0, 0, w * .22, h);
-          for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) { x.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.04)'; x.fillRect(i * w * .0055, j * h / 40, w * .0055, h / 40); }
-          x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 4; x.setLineDash([30, 26]); [.42, .58].forEach(u => { x.beginPath(); x.moveTo(w * u, 0); x.lineTo(w * u, h); x.stroke(); }); x.setLineDash([]);
-          x.strokeStyle = 'rgba(255,220,0,.75)'; x.lineWidth = 6; x.beginPath(); x.moveTo(w * .26, 0); x.lineTo(w * .26, h); x.stroke();
-          for (let k = 0; k < 3; k++) for (let i = 0; i < 14; i++) { x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(w * .23 + i * 28, h * (.2 + k * .3), 16, 60); }
-          for (let i = 0; i < 8; i++) { x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.strokeRect(w * .27, h * (.08 + i * .1), w * .12, h * .07); } });
-        const p = new T.Mesh(new T.PlaneGeometry(90, 160), new T.MeshStandardMaterial({ map: pl, roughness: .9 })); p.rotation.x = -Math.PI / 2; p.rotation.z = gSide > 0 ? 0 : Math.PI; p.position.set(X(42), .03, 50); city.add(p); }
-      /* ビルの窓（夜の灯り）：会社・ホテル・マンションの 3 種類 */
-      const winTex = kind => cvTex(256, 512, (x, w, h) => {
-        x.fillStyle = '#000'; x.fillRect(0, 0, w, h); const cols = kind === 2 ? 8 : 14, rows = 16, cw = w / cols, rh = h / rows;
-        for (let r = 0; r < rows; r++) { const lit = rnd() < .8, zone = (rnd() * cols) | 0, zl = 2 + (rnd() * 5 | 0);
-          for (let c = 0; c < cols; c++) { const on = lit && (kind === 0 ? (Math.abs(c - zone) < zl || rnd() < .25) : rnd() < .55);
-            if (!on) { const d = 14 + rnd() * 14 | 0; x.fillStyle = `rgb(${d},${d + 4},${d + 12})`; }
-            else { const t = rnd(), k = .62 + rnd() * .38; const c0 = kind === 0 ? (t < .85 ? [225, 236, 250] : [255, 232, 190]) : kind === 1 ? (t < .7 ? [255, 214, 160] : [250, 238, 215]) : (t < .6 ? [255, 200, 140] : t < .88 ? [255, 236, 205] : [180, 210, 255]); x.fillStyle = `rgb(${c0[0] * k | 0},${c0[1] * k | 0},${c0[2] * k | 0})`; }
-            x.fillRect(c * cw + cw * (kind === 0 ? .04 : .14), r * rh + rh * (kind === 0 ? .14 : .26), cw * (kind === 0 ? .92 : .72), rh * (kind === 0 ? .68 : .52));
-            if (on && kind === 2 && rnd() < .5) { x.fillStyle = 'rgba(60,40,30,.5)'; x.fillRect(c * cw + cw * .14, r * rh + rh * .26, cw * .3, rh * .52); } } }
-        x.fillStyle = 'rgba(0,0,0,.6)'; for (let r = 0; r < rows; r++) x.fillRect(0, r * rh, w, rh * .1); if (kind === 0) for (let c = 0; c <= cols; c++) x.fillRect(c * cw - 1, 0, 2, h); });
-      const WT = [winTex(0), winTex(0), winTex(1), winTex(2), winTex(2)].map(t => { t.wrapS = t.wrapT = T.RepeatWrapping; return t; });
-      const roofM = new T.MeshStandardMaterial({ color: 0x24222c, roughness: .9 });
-      const redM = new T.MeshBasicMaterial({ color: 0xff2a2a, toneMapped: false }), blinkers = [];
-      const signs = [['ホテル', '#ffe08a'], ['映画館', '#ff6ab0'], ['書店', '#7ad8ff'], ['カフェ', '#ffb070'], ['銀行', '#9effa8'], ['百貨店', '#ffffff'], ['家電', '#ffd040'], ['クリニック', '#a8e0ff']];
-      const signMesh = (txt, col, hgt) => { const n = [...txt].length, t = cvTex(96, 96 * n + 24, (x, w, h) => { x.fillStyle = '#101018'; x.fillRect(0, 0, w, h); x.strokeStyle = col; x.lineWidth = 4; x.strokeRect(4, 4, w - 8, h - 8); x.font = '900 70px "Hiragino Kaku Gothic ProN","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 12; [...txt].forEach((c, i) => x.fillText(c, w / 2, 12 + 48 + i * 96)); });
-        return new T.Mesh(new T.PlaneGeometry(hgt / (n + .25) , hgt), new T.MeshBasicMaterial({ map: t, toneMapped: false })); };
-      const tower = (x, z, w, d, h, kind, sign) => {
-        const col = [0x3a4050, 0x2e3442, 0x4a4250, 0x50464a, 0x3c3a46][kind];
-        const side = new T.MeshStandardMaterial({ color: col, roughness: .45, metalness: .45, emissive: 0xffffff, emissiveMap: WT[kind], emissiveIntensity: .78 });
-        const g = uvFit(new T.BoxGeometry(w, h, d), w, h, d, kind < 2 ? 24 : 18, 48);
-        const m = new T.Mesh(g, [side, side, roofM, roofM, side, side]); m.position.set(X(x), h / 2, z); city.add(m);
-        box(w * .5, 2.4, d * .4, roofM, x, h + 1.2, z + d * .1);                       // 屋上の機械室
-        if (h > 40) { const r = new T.Mesh(new T.SphereGeometry(.7, 8, 6), redM); r.position.set(X(x), h + 3, z); city.add(r); blinkers.push(r); }
-        if (sign) { const s = signMesh(sign[0], sign[1], Math.min(h * .45, 22)); faceIn(s); s.position.set(X(x - w / 2 - .4), h * .62, z + d * .32); city.add(s); }
-        return m;
-      };
-      /* 駅前の建物の配置（見える方向：外へ X、横へ Z。正面奥が駅） */
-      [[40, -40, 22, 26, 62, 0, signs[0]], [70, -48, 26, 24, 88, 1], [26, -18, 14, 14, 30, 3, signs[3]], [96, -30, 24, 30, 54, 2, signs[1]],
-       [34, 150, 26, 26, 70, 2, signs[2]], [62, 160, 28, 24, 96, 0], [100, 150, 24, 28, 58, 3, signs[5]], [26, 128, 16, 16, 36, 4, signs[4]],
-       [150, 10, 34, 30, 74, 1], [160, 70, 30, 30, 42, 3, signs[6]], [158, 130, 28, 34, 110, 0], [210, -40, 30, 30, 90, 2], [230, 40, 40, 34, 64, 1], [240, 110, 30, 30, 130, 0], [215, 180, 30, 30, 76, 3, signs[7]],
-       [320, -20, 40, 40, 120, 1], [340, 90, 40, 40, 84, 0], [330, 200, 36, 36, 150, 2], [300, 290, 40, 40, 95, 1], [420, 160, 50, 50, 70, 3], [460, 20, 50, 50, 105, 0], [480, 300, 50, 50, 160, 1], [560, 120, 60, 60, 90, 2]
-      ].forEach(b => tower(...b));
-      for (let i = 0; i < 70; i++) { const d = 620 + rnd() * 900, a = -.25 + rnd() * 1.5, h = 20 + rnd() * 110; tower(Math.cos(a) * d, Math.sin(a) * d + 80, 30 + rnd() * 40, 30 + rnd() * 40, h, (rnd() * 5) | 0); }
-      /* 駅ビル・ペデストリアンデッキ・赤いアーチ・ガラスの大屋根・階段・ロータリーは Blender で作ったモデル（tachikawa.glb） */
-      const DY = 6.5, deckM = new T.MeshStandardMaterial({ color: 0xbdb7ae, roughness: .8 }), pilM = new T.MeshStandardMaterial({ color: 0x9a96a0, roughness: .6, metalness: .2 });
-      const glassR = new T.MeshPhysicalMaterial({ color: 0xcfe8ff, transparent: true, opacity: .25, roughness: .05, metalness: .1, depthWrite: false });
-      const lampM = new T.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false });
-      new T.GLTFLoader().load('assets/tachikawa.glb', gl => {
-        if (!alive) return; const m = gl.scene; if (gSide < 0) m.scale.x = -1;
-        m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; const mt = o.material; if (!mt) return;
-          mt.envMapIntensity = .15; if (mt.transparent) { mt.depthWrite = false; mt.side = T.DoubleSide; }
-          if (/^tk_(sign|concourse|shop|bulb|sig_)/.test(mt.name)) { mt.toneMapped = false; }
-          if (mt.name === 'tk_glass') mt.emissiveIntensity = .9;
-          if (mt.name === 'tk_concourse' || mt.name === 'tk_shop') mt.emissiveIntensity = mt.name === 'tk_shop' ? .55 : .95; });
-        city.add(m); window.__tachikawa = m;
-      }, undefined, () => {});
-      /* 歩く人（デッキと広場）：色ちがいの細い円柱をまとめて描く */
-      const PPL = 260, ppl = new T.InstancedMesh(new T.CylinderGeometry(.2, .16, 1.62, 7), new T.MeshStandardMaterial({ roughness: .8 }), PPL), pD = [], mx4 = new T.Matrix4();
-      const pc = [0x2a2a34, 0x5a3a2a, 0x2a3a5a, 0x7a2a3a, 0x8a8a8a, 0x3a4a3a, 0xd8d0c0, 0x1a1a22];
-      for (let i = 0; i < PPL; i++) { const onDeck = i < 190; const p = { x: onDeck ? 31 + rnd() * 66 : 2 + rnd() * 24, z: onDeck ? 8 + rnd() * 112 : -10 + rnd() * 136, y: onDeck ? DY : 0, v: (rnd() - .5) * 2.6 }; if (!onDeck && Math.hypot(p.x - 12, p.z - 42) < 7.5) p.x = 2 + rnd() * 3; pD.push(p); ppl.setColorAt(i, new T.Color(pc[i % pc.length])); }
-      const heads = new T.InstancedMesh(new T.SphereGeometry(.15, 8, 6), new T.MeshStandardMaterial({ roughness: .7 }), PPL); for (let i = 0; i < PPL; i++) heads.setColorAt(i, new T.Color(i % 4 ? 0x2a1c14 : 0xe6c4a4));
-      city.add(ppl); city.add(heads); ppl.frustumCulled = heads.frustumCulled = false;
-      const pplTick = dt => { for (let i = 0; i < PPL; i++) { const p = pD[i]; p.z += p.v * dt; if (p.y > 0 ? (p.z < 7 || p.z > 121) : (p.z < -12 || p.z > 128)) p.v = -p.v; mx4.makeTranslation(X(p.x), p.y + .83 + Math.abs(Math.sin(p.z * 2.4)) * .03, p.z); ppl.setMatrixAt(i, mx4); mx4.makeTranslation(X(p.x), p.y + 1.8, p.z); heads.setMatrixAt(i, mx4); } ppl.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true; };
-      pplTick(0);
-      /* イルミネーションの並木（青・白・金の小さな光） */
-      { const n = 34 * 260, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), c3 = [new T.Color(0x7ac8ff), new T.Color(0xffffff), new T.Color(0xffd27a)]; let k = 0;
-        const trunk = new T.MeshStandardMaterial({ color: 0x2a1e16 });
-        for (let t = 0; t < 34; t++) { const tx = t < 17 ? 4.5 : 25.2, tz = t < 17 ? -6 + t * 8 : 26 + (t - 17) * 6; if ((tx < 10 && tz > 33 && tz < 51) || (tz > 12 && tz < 24)) continue; const tr = new T.Mesh(new T.CylinderGeometry(.18, .25, 5, 6), trunk); tr.position.set(X(tx), 2.5, tz); city.add(tr);
-          for (let i = 0; i < 260; i++, k++) { const a = rnd() * 6.283, e = rnd() * 2 - 1, r = 2.3 * Math.cbrt(rnd()); pos.set([X(tx + Math.cos(a) * r * Math.sqrt(1 - e * e)), 5.6 + e * r * 1.3, tz + Math.sin(a) * r * Math.sqrt(1 - e * e)], k * 3); const c = c3[rnd() < .55 ? 0 : rnd() < .6 ? 1 : 2]; col.set([c.r, c.g, c.b], k * 3); } }
-        const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
-        city.add(new T.Points(g, new T.PointsMaterial({ size: .13, vertexColors: true, toneMapped: false, transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: cvTex(32, 32, (x, w) => { const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); }) }))); }
-      /* バスのりば：路線バスとタクシー */
-      const vehTex = (body, stripe, wn) => cvTex(512, 128, (x, w, h) => { x.fillStyle = body; x.fillRect(0, 0, w, h); x.fillStyle = stripe; x.fillRect(0, h * .72, w, h * .1); for (let i = 0; i < wn; i++) { x.fillStyle = '#ffe9b8'; x.fillRect(20 + i * (w - 40) / wn, h * .2, (w - 40) / wn - 10, h * .38); } x.fillStyle = '#222'; x.fillRect(0, h * .9, w, h * .1); });
-      const busTx = vehTex('#e8e8e2', '#2a8a4a', 9), busM = new T.MeshStandardMaterial({ map: busTx, roughness: .45, metalness: .2, emissive: 0xffffff, emissiveMap: busTx, emissiveIntensity: .12 });
-      const tireM = new T.MeshStandardMaterial({ color: 0x111114, roughness: .8 }), wsM = new T.MeshStandardMaterial({ color: 0x0c1018, roughness: .1, metalness: .6, emissive: 0x302a20 });
-      [[24, 6], [24, 92], [33, 24], [33, 62], [33, 102]].forEach(([xx, zz]) => { box(2.5, 2.9, 11, busM, xx, 1.75, zz); box(2.3, 1.4, .06, wsM, xx, 2.2, zz + 5.52); box(2.3, .25, .08, lampM, xx, .75, zz + 5.52);
-        [-3.6, 3.6].forEach(dz => [-1.2, 1.2].forEach(dx => { const t = new T.Mesh(new T.CylinderGeometry(.5, .5, .3, 14), tireM); t.rotation.z = Math.PI / 2; t.position.set(X(xx + dx), .5, zz + dz); city.add(t); })); });
-      const taxiM = [new T.MeshStandardMaterial({ color: 0x15151c, roughness: .3, metalness: .5 }), new T.MeshStandardMaterial({ color: 0xf0c020, roughness: .4 })];
-      for (let i = 0; i < 9; i++) { const zz = 40 + i * 5.5, m = taxiM[i % 3 ? 0 : 1]; box(1.7, 1.0, 4.4, m, 2.6, .7, zz + 12); box(1.5, .6, 2.2, m, 2.6, 1.5, zz + 12.2); const hl = new T.Mesh(new T.BoxGeometry(1.4, .15, .05), lampM); hl.position.set(X(2.6), .9, zz + 14.22); city.add(hl); }
-      /* 流れる車（ヘッドライトとテールランプ） */
-      const cars = []; for (let i = 0; i < 10; i++) { const g = new T.Group(); const b = new T.Mesh(new T.BoxGeometry(1.8, 1.4, 4.4), new T.MeshStandardMaterial({ color: [0xdddddd, 0x222228, 0x8a1a1a, 0x1a3a7a, 0x9a9aa4][i % 5], roughness: .35, metalness: .5 })); b.position.y = .8; g.add(b);
-        const hl = new T.Mesh(new T.BoxGeometry(1.5, .18, .05), lampM); hl.position.set(0, .8, 2.21); g.add(hl); const tl = new T.Mesh(new T.BoxGeometry(1.5, .16, .05), redM); tl.position.set(0, .85, -2.21); g.add(tl);
-        const lane = i % 2; g.position.set(X(lane ? 49 : 53), 0, -150 + rnd() * 400); g.rotation.y = lane ? 0 : Math.PI; g.userData.v = (lane ? 1 : -1) * (9 + rnd() * 5); city.add(g); cars.push(g); }
-      /* 多摩モノレール：駅前の右手を、外へ向かってまっすぐ伸びる高架（Z=140）。T 字の柱と立川北駅 */
-      const MZ = 140, BT = 15.2, conM = new T.MeshStandardMaterial({ color: 0xb4b0b8, roughness: .7 });
-      box(2000, 1.6, .85, conM, 400, BT - .8, MZ);
-      for (let x = -560; x < 1400; x += 30) { if (x > 50 && x < 116) continue; box(1.8, BT - 2.4, 1.8, conM, x, (BT - 2.4) / 2, MZ); box(3.2, 1.2, 2.6, conM, x, BT - 2.2, MZ); }
-      { const x0 = 52, x1 = 114, xc = (x0 + x1) / 2, Ln = x1 - x0;
-        [-1, 1].forEach(s => { box(Ln, .6, 4, deckM, xc, BT - 2.2, MZ + s * 3.6); box(Ln, 2.2, .1, glassR, xc, BT - 1, MZ + s * 5.6); });
-        box(2, 9, 12, conM, x0 + 4, BT - 6.5, MZ); box(2, 9, 12, conM, x1 - 4, BT - 6.5, MZ);
-        for (let x = x0 + 2; x <= x1 - 2; x += 8) [-1, 1].forEach(s => box(.25, 6, .25, pilM, x, BT + 1.0, MZ + s * 5.5));
-        const rf = new T.Mesh(new T.CylinderGeometry(8, 8, Ln + 2, 24, 1, true, -Math.PI / 2, Math.PI), new T.MeshStandardMaterial({ color: 0xeceef2, roughness: .4, metalness: .3, side: T.DoubleSide })); rf.rotation.z = Math.PI / 2; rf.scale.set(1, 1, .28); rf.position.set(X(xc), BT + 4, MZ); rf.rotation.y = 0; city.add(rf);
-        const nm = cvTex(512, 112, (x, w, h) => { x.fillStyle = '#1a3a6e'; x.fillRect(0, 0, w, h); x.fillStyle = '#ff8a20'; x.fillRect(0, h - 10, w, 10); x.font = '800 62px "Hiragino Kaku Gothic ProN","Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('立川北駅', w / 2, h / 2 - 4); });
-        const sg = faceIn(new T.Mesh(new T.PlaneGeometry(10, 2.2), new T.MeshBasicMaterial({ map: nm, toneMapped: false }))); sg.position.set(X(x0 - .3), BT + 5.4, MZ); city.add(sg);
-        const pl = new T.PointLight(0xfff0d8, .8, 40, 2); pl.position.set(X(xc), BT + 3, MZ); city.add(pl); }
-      /* モノレールの電車（4 両。白い車体にオレンジと青の帯、窓に明かり） */
-      const mono = new T.Group(); city.add(mono);
-      { const side = cvTex(1024, 256, (x, w, h) => { x.fillStyle = '#f4f5f7'; x.fillRect(0, 0, w, h); x.fillStyle = '#e4e6ea'; x.fillRect(0, h * .78, w, h * .22); x.fillStyle = '#ff7a1a'; x.fillRect(0, h * .66, w, h * .07); x.fillStyle = '#1f5fc0'; x.fillRect(0, h * .74, w, h * .03);
-          for (let k = 0; k < 6; k++) { x.fillStyle = '#ffeec8'; x.fillRect(70 + k * 150, h * .2, 110, h * .36); x.fillStyle = 'rgba(70,50,40,.55)'; x.fillRect(90 + k * 150, h * .36, 14, h * .2); x.fillRect(130 + k * 150, h * .33, 14, h * .23); }
-          [30, w - 60].forEach(dx => { x.fillStyle = '#9aa2ac'; x.fillRect(dx, h * .14, 30, h * .5); }); });
-        const sideM = new T.MeshStandardMaterial({ map: side, roughness: .35, metalness: .25, emissive: 0xffffff, emissiveMap: side, emissiveIntensity: .35 }), endM = new T.MeshStandardMaterial({ color: 0xeef0f2, roughness: .3, metalness: .3 });
-        for (let c = 0; c < 4; c++) { const car = new T.Mesh(new T.BoxGeometry(3, 3.4, 14.6), [sideM, sideM, endM, endM, endM, endM]); car.position.set(0, BT + 1.3, (c - 1.5) * 15); mono.add(car);
-          const sk = new T.Mesh(new T.BoxGeometry(3.05, 1.2, 12), new T.MeshStandardMaterial({ color: 0x5a5e68, roughness: .6 })); sk.position.set(0, BT - .7, (c - 1.5) * 15); mono.add(sk); }
-        [1, -1].forEach(s => { const nose = new T.Mesh(new T.SphereGeometry(1.7, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), endM); nose.scale.set(.9, 1, 1.1); nose.rotation.x = s * Math.PI / 2; nose.position.set(0, BT + 1.3, s * 30.3); mono.add(nose);
-          const lt = new T.Mesh(new T.BoxGeometry(2, .25, .1), s > 0 ? lampM : redM); lt.position.set(0, BT + .4, s * 31.6); mono.add(lt); mono.userData['l' + s] = lt; });
-        mono.position.set(X(-500), 0, MZ); }
-      const MN = { z: -500, dir: 1, wait: 0, stop: 83, done: false };
-      window.__elevMN = MN;
-      const monoTick = dt => {
-        if (MN.wait > 0) { MN.wait -= dt; return; }
-        const toStop = (MN.stop - MN.z) * MN.dir, sp = !MN.done && toStop > 0 ? Math.max(2, Math.min(16, Math.sqrt(toStop * 2 * 1.1))) : Math.min(16, (MN.sp || 2) + dt * 1.2);
-        MN.sp = sp; MN.z += MN.dir * sp * dt;
-        if (!MN.done && (MN.stop - MN.z) * MN.dir <= 0) { MN.z = MN.stop; MN.wait = 8; MN.done = true; MN.sp = 0; }
-        if (Math.abs(MN.z - 420) > 980) { MN.dir *= -1; MN.done = false; MN.wait = 6 + Math.random() * 8; MN.sp = 16; }
-        mono.position.x = X(MN.z); mono.rotation.y = Math.sign(X(MN.dir)) * Math.PI / 2;
-      };
-      /* このビル自身の外壁：低層は各階の床のスラブ、その上は塔の斜めの骨組みと、10m ごとの輪（上り下りで横切る） */
-      { const pm = new T.MeshStandardMaterial({ color: 0xdfe4ea, roughness: .4, metalness: .4 }), gm = new T.MeshStandardMaterial({ color: 0xc9a24f, roughness: .3, metalness: 1 }); for (let y = 5 * FH; y < 61 * FH; y += 10) { box(.5, .34, 13, pm, 3.2, y, 0); [-1, 1].forEach(q => { const t = new T.Mesh(new T.CylinderGeometry(.16, .16, 11.6, 8), pm); t.position.set(X(3.2), y + 5, q * 3); t.rotation.x = q * ((y / 10 | 0) % 2 ? .54 : -.54); city.add(t); }); box(.06, .06, 13, gm, 2.92, y + .2, 0); } }
-      const slabM = new T.MeshStandardMaterial({ color: 0x2a2c33, roughness: .7, metalness: .2 }), stripM = new T.MeshBasicMaterial({ color: 0xffe2a8, toneMapped: false });
-      /* 地下：コンクリートの縦穴と、階ごとの灯 */
-      box(.4, 14, 16, new T.MeshStandardMaterial({ color: 0x3c3e42, roughness: .95 }), 2.3, -7.02, 0); for (let y = -1.6; y > -12; y -= 1.8) { box(.06, .10, 1.4, stripM, 2.05, y, 1.6); box(.10, .16, 16, roofM, 2.06, y - .9, 0); }
-      for (let k = -1; k <= 4; k++) { box(.35, .5, 12, slabM, 1.4, k * FH - .25, 0); box(.03, .04, 12, stripM, 1.22, k * FH - .05, 0); }
-      /* 街の金属・ガラスが周りの白い環境光を映して白っぽくならないように */
-      city.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if ('envMapIntensity' in m) m.envMapIntensity = .12; }); });
-      const setView = () => { city.position.y = -posF * FH; };
-      setView();
-      const cityTick = (dt, now) => { monoTick(dt); pplTick(dt); cars.forEach(c => { c.position.z += c.userData.v * dt; if (c.position.z > 260) c.position.z = -200; if (c.position.z < -200) c.position.z = 260; }); const on = (now % 1400) < 500; blinkers.forEach(b => { b.visible = on; }); };
-      /* 自分のアバター（扉の方を向いて立つ） */
-      let me = null;
-      try { const a = JSON.parse(localStorage.getItem('shogi-avatar-v1') || 'null'); if (window.HeroVRM && HeroVRM.ready()) { me = HeroVRM.create(a && a.look ? a.look : { orig: true }); me.g.position.set(-.5, 0, -.2); sc.add(me.g); } } catch (e) { me = null; }
-      /* 扉の開閉 */
-      let doorK = 1, doorTo = 1;
-      const setDoor = () => doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * .56 * ease(doorK); });
-      /* 入力：3Dのボタンを押す */
-      const ray = new T.Raycaster(), v2 = new T.Vector2();
-      cv.addEventListener('pointerdown', e => { AX(); const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam); const h = ray.intersectObjects(sc.children, true).find(x => x.object.userData.floor); if (h) go(h.object.userData.floor); });
-      go = id => {
-        if (busy || !alive) return; const tgt = FLOORS.find(f => f.id === id); if (!tgt) return;
-        if (tgt.f === cur0.f) { say('ここは ' + tgt.f + ' です。ほかの階を選ぶか「降りる」を押してください'); return; }
-        busy = true; chosen = tgt; lit(id); tick(); say(tgt.f + '「' + tgt.name + '」へ向かいます');
-        ov.querySelectorAll('#yeB button').forEach(b => b.disabled = true);
-        doorTo = 0; doorSnd(false);
-        const a = FLOORS.indexOf(cur0), z = FLOORS.indexOf(tgt), dir = z < a ? 1 : -1;   // FLOORS は上の階から並ぶ
-        setTimeout(() => {
-          hum(true); moving = dir; let i = a;
-          const step = () => {
-            if (!alive) return;
-            i -= dir; tgtF = fnum(FLOORS[i]) - 1; passTick(); drawDisp(FLOORS[i].f, dir > 0 ? '▲' : '▼'); ov.querySelector('#yeF').textContent = FLOORS[i].f + '　' + FLOORS[i].name;
-            const far = () => Math.abs(tgtF - posF) > .04; if (i === z) { const w = () => { if (!alive) return; if (far()) setTimeout(w, 80); else setTimeout(arrive, 500); }; setTimeout(w, 700); } else if (FLOORS[i].n) { const w = () => { if (!alive) return; if (far()) setTimeout(w, 80); else step(); }; w(); } else setTimeout(step, 1000);
-          };
-          setTimeout(step, 900);
-        }, 1000);
-      };
-      let dispAt = 0, moving = 0, moveT0 = 0, vw = 0, arrived = false;
-      function arrive() {
-        if (!alive) return; arrived = true; const d0 = moving; moving = 0; hum(false); chime(d0 > 0 ? 1 : -1); drawDisp(chosen.f); drawOut(chosen.id); lit(null);
-        say(chosen.f + '「' + chosen.name + '」に着きました');
-        setTimeout(() => announce((chosen.n ? '展望台' : chosen.f[0] === 'B' ? '地下' + chosen.f[1] + '階' : chosen.f.replace('F', '階')) + '、' + chosen.name + 'です'), 500);
-        setTimeout(() => { if (!alive) return; doorTo = 1; doorSnd(true); }, 650);
-        setTimeout(() => finish(chosen.id), 2600);
-      }
-      /* 描画 */
-      let last = 0, mx = 0, my = 0;
-      ov.addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-      function loop(now) {
-        raf = requestAnimationFrame(loop); const rdt = Math.min(.4, (now - (last || now)) / 1000), dt = Math.min(.05, rdt); last = now;
-        doorK += Math.sign(doorTo - doorK) * Math.min(Math.abs(doorTo - doorK), dt / .9); setDoor();
-        /* 外の景色を今の高さへなめらかに */
-        { const dF = tgtF - posF; const hi = Math.max(posF, tgtF) > 12, vm = hi ? Math.min(.25 + Math.abs(dF) * 1.3, .6 + Math.abs(posF - (cur0.n ? cur0.n - 1 : 0)) * 1.3, 9.5) : Math.min(1.1, .25 + Math.abs(dF) * 1.6); posF += Math.sign(dF) * Math.min(Math.abs(dF), rdt * vm); setView(); if (hi && moving && now - dispAt > 90) { dispAt = now; drawDisp(Math.round(Math.max(0, posF) * FH) + 'm', moving > 0 ? '▲' : '▼'); } } cityTick(dt, now);
-        const bob = moving ? Math.sin(now / 90) * .004 + Math.sin(now / 37) * .0015 : 0;
-        vw += ((moving || busy && doorK < .05 && !arrived ? 1 : 0) - vw) * Math.min(1, dt * 1.6); const e = vw * vw * (3 - 2 * vw);
-        const dc = window.__elevCam;
-        if (dc) { cam.position.set(dc[0], dc[1], dc[2]); cam.lookAt(dc[3], dc[4], dc[5]); }
-        else { cam.position.set(-.1 - .3 * e + mx * .1, 1.66 + bob - my * .05, -.94 + .2 * e); cam.lookAt(.32 + (gSide * 3.2 - .32) * e + mx * .15, 1.15 + .25 * e + bob, 1.2 + .5 * e); }
-        if (me) HeroVRM.pose(me, false, 0, now / 1000);
-        R.render(sc, cam);
-      }
-      const resize = () => { const w = ov.clientWidth || innerWidth, h = ov.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < .9 ? 78 : 60; cam.updateProjectionMatrix(); };
-      offResize = resize; addEventListener('resize', resize); resize();
-      ov.querySelector('#yeL').hidden = true; tone(1318, 0, .5, .08, 'sine');
-      raf = requestAnimationFrame(loop);
-    }).catch(e => { console.warn('elevator3d', e); ov.querySelector('#yeL').textContent = '3Dを読み込めませんでした。下のボタンで行き先を選べます'; go = id => { if (FLOORS.find(f => f.id === id).f !== cur0.f) finish(id); }; });
-  }
+  /* エレベーター（3D）の中身は elev.js */
   window.YGElevator = openElevator;
 
   /* ======================================================================
@@ -9471,12 +9167,8 @@ const TSU = (function () {
   ROOMB.lobby = function (ctx) {
     const { T, g, r, box, glow } = ctx;
     rmLay(T, g, 'lobby'); rmShell(T, g, 'lobby'); lobbyFloor(T, g);
-    /* 入口側（手前の壁）はガラス張り：夜の街 */
-    const city = T2(artCanvas(1024, 512, (x, w, h) => {
-      const gg = x.createLinearGradient(0, 0, 0, h); gg.addColorStop(0, '#0b1430'); gg.addColorStop(.7, '#2a3a6a'); gg.addColorStop(1, '#3a2a40'); x.fillStyle = gg; x.fillRect(0, 0, w, h);
-      for (let i = 0; i < 40; i++) { const bw = 30 + Math.random() * 60, bh = 80 + Math.random() * 300, bx = Math.random() * w; x.fillStyle = `rgb(${14 + Math.random() * 20},${18 + Math.random() * 20},${34 + Math.random() * 30})`; x.fillRect(bx, h - bh, bw, bh); for (let k = 0; k < bh / 14; k++) for (let m = 0; m < bw / 10; m++) if (Math.random() < .35) { x.fillStyle = `rgba(255,${200 + Math.random() * 55},${120 + Math.random() * 80},.85)`; x.fillRect(bx + 3 + m * 10, h - bh + 6 + k * 14, 4, 6); } }
-    }));
-    const glassW = new T.Mesh(new T.PlaneGeometry(23.6, 3.9), new T.MeshBasicMaterial({ map: city })); glassW.position.set(0, 2.05, 8.98); glassW.rotation.y = Math.PI; g.add(glassW);
+    /* 入口側（手前の壁）はガラス張り：塔から南を見た新宿の街（時刻で昼・夕方・夜） */
+    const wm = mtBasic(T, { color: 0x20283a }), glassW = new T.Mesh(new T.PlaneGeometry(23.6, 3.9), wm); { const v = skMode(); new T.TextureLoader().load('assets/at_win_' + (v < .6 ? 'n' : v < 1.5 ? 'e' : 'd') + '.webp', t => { t.encoding = T.sRGBEncoding; t.anisotropy = 8; wm.map = t; wm.color.set(0xffffff); wm.needsUpdate = true; }); } glassW.position.set(0, 2.05, 8.98); glassW.rotation.y = Math.PI; g.add(glassW);
     const mull = new T.MeshStandardMaterial({ color: 0x2a2d33, metalness: .8, roughness: .35 });
     for (let x = -12; x <= 12; x += 2.4) { const m = new T.Mesh(new T.BoxGeometry(.08, 4.2, .12), mull); m.position.set(x, 2.1, 8.92); g.add(m); }
     const tr = new T.Mesh(new T.BoxGeometry(24, .08, .12), mull); tr.position.set(0, 3.0, 8.92); g.add(tr);
@@ -9520,7 +9212,7 @@ const TSU = (function () {
     place(g, 'sofa', 5.2, 0, 4.8, Math.PI, 1); box(5.2, 4.8, 1.05, .5);
     place(g, 'sofa', 8.6, 0, 4.8, Math.PI, 1); box(8.6, 4.8, 1.05, .5);
     [[-11, -8.2], [11, -8.2], [-11, 8.2], [5.2, -8.3], [-5.2, -8.3], [6.9, 4.8]].forEach(p => { place(g, 'plant', p[0], 0, p[1], Math.random() * 6, 1.25); box(p[0], p[1], .35, .35); });
-    lobbyFountain(T, g, r); box(0, .6, 1.62, 1.62);
+    if (window.YGBigTree && YGBigTree()) box(0, .6, 2.15, 2.15); else { lobbyFountain(T, g, r); box(0, .6, 1.62, 1.62); }
     linFix(g);
   };
 
@@ -11595,7 +11287,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     let ai = rid.length;
     (D.col || []).forEach(([x, z]) => { P('deco_column', x, 0, z, 0, 1); box(x, z, .42, .42); });
     const sn = (x, z) => g.userData.cell ? g.userData.cell.snap(x, z) : [x, z];
-    (D.chand || []).forEach(([x, z, s]) => { [x, z] = sn(x, z); P('deco_medallion', x, 4.19, z, 0, 1); P('deco_chandelier', x, 4.19, z, 0, s || 1); glow(x, 3.0, z, 3.2, 0xffe2b0, .42); });
+    (D.chand || []).forEach(([x, z, s]) => { [x, z] = sn(x, z); if (rid === 'lobby' && Math.hypot(x, z - .6) < 4) return;   /* まん中は吹き抜け */ P('deco_medallion', x, 4.19, z, 0, 1); P('deco_chandelier', x, 4.19, z, 0, s || 1); glow(x, 3.0, z, 3.2, 0xffe2b0, .42); });
     (D.med || []).map(q => sn(q[0], q[1])).forEach(([x, z]) => P('deco_medallion', x, 4.19, z, 0, 1));
     const wall = (x, z) => z <= -8.9 ? [x, -9.0, 0] : z >= 8.9 ? [x, 9.0, Math.PI] : x <= -11.9 ? [-12.0, z, Math.PI / 2] : [12.0, z, -Math.PI / 2];
     (D.sconce || []).forEach(([x, z]) => { const [wx, wz, ry] = wall(x, z); P('deco_sconce', wx, 2.45, wz, ry, 1); glow(wx + Math.sin(ry) * .22, 2.68, wz + Math.cos(ry) * .22, 1.4, 0xffd8a0, .55); });
@@ -11788,17 +11480,14 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   /* ---------- 3D：メッセージがオーナメントになって枝に下がる ---------- */
   function lobbyTree(ctx) {
     if (!treeSeason()) return;
-    const { T, g, box } = ctx, x = -7.6, z = 5.0;
-    place(g, 'xmas_tree', x, 0, z, .4, 1);
-    box(x, z, .62, .62);
-    const sp = new T.SpotLight(0xfff0d8, .7, 7, .55, .7, 1.4); sp.position.set(x + 1.6, 3.9, z + 1.4); sp.target.position.set(x, 1.6, z); g.add(sp, sp.target);
-    /* 枝の段ごとの吊り下げ位置（Blender の木と同じ寸法：一番下の枝 0.98m・てっぺん 3.62m・9段） */
+    const { T, g } = ctx, x = 0, z = .6;
+    /* 大きなツリー（atrium.js）の、手の届く高さの枝先に下げる */
     const slots = [];
-    for (let t = 0; t < 8; t++) { const f = t / 8, y = .98 + f * (3.62 - .98 - .55), r = (1.18 * Math.pow(1 - f, .95) + .16) * .86, n = Math.round(6 + (1 - f) * 8); for (let i = 0; i < n; i++) { const a = (i + (t % 2) * .5) / n * Math.PI * 2 + t * .7; slots.push({ x: x + Math.cos(a) * r, y: y - .02, z: z + Math.sin(a) * r, a, f }); } }
-    /* ロビーの中央側（近づいてくる側）から見える場所から順に使う */
-    const fx = .77, fz = -.64, score = q => ((q.x - x) * fx + (q.z - z) * fz) / Math.hypot(q.x - x, q.z - z) + (q.y > 1.2 && q.y < 2.6 ? .35 : 0);
+    for (let t = 0; t < 9; t++) { const y = 1.35 + t * .27, r = 2.32 * Math.pow(1 - (y - 1.15) / 7.35, .90) + .10, n = 22 - t; for (let i = 0; i < n; i++) { const a = (i + (t % 2) * .5) / n * Math.PI * 2 + t * .7; slots.push({ x: x + Math.cos(a) * r, y, z: z + Math.sin(a) * r, a }); } }
+    /* 書く場所（左手前）から見える所を先に使う */
+    const fx = -.71, fz = .71, score = q => ((q.x - x) * fx + (q.z - z) * fz) / Math.hypot(q.x - x, q.z - z) + (q.y > 1.4 && q.y < 2.7 ? .35 : 0);
     slots.sort((p, q) => score(q) - score(p));
-    const orn = new T.Group(); g.add(orn);
+    const orn = new T.Group(); orn.userData.atTree = 1; g.add(orn);
     const ballG = new T.SphereGeometry(.075, 22, 16), capG = new T.CylinderGeometry(.018, .02, .022, 10), strG = new T.CylinderGeometry(.002, .002, .09, 4), envG = new T.BoxGeometry(.16, .11, .01);
     const capM = new T.MeshStandardMaterial({ color: 0xd9b45a, metalness: .9, roughness: .3 }), strM = new T.MeshBasicMaterial({ color: 0xe8d8a0 });
     const mats = TREE_COL.map(c => new T.MeshPhysicalMaterial({ color: c[1], metalness: .35, roughness: .18, clearcoat: 1, clearcoatRoughness: .08, emissive: c[1], emissiveIntensity: .12 }));
@@ -11812,14 +11501,14 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
         const str = new T.Mesh(strG, strM); str.position.y = -.045; k.add(str);
         if (m.kind === 'to') { const e = new T.Mesh(envG, envM[m.color] || envM[0]); e.position.y = -.15; e.rotation.y = -s.a + Math.PI / 2; e.rotation.z = .08; k.add(e); }
         else { const b = new T.Mesh(ballG, mats[m.color] || mats[0]); b.position.y = -.16; const c = new T.Mesh(capG, capM); c.position.y = -.085; k.add(b, c); }
-        k.userData.msg = m; orn.add(k);
+        k.scale.setScalar(1.35); k.userData.msg = m; orn.add(k);
       });
     }
     hang(); TR.fns.add(hang); trAsk();
     /* ツリーの横に浮かぶカード：飾られたメッセージを1枚ずつ見せる */
     const cv = document.createElement('canvas'); cv.width = 768; cv.height = 300; const tx = T2(cv);
     const card = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false }));
-    card.scale.set(1.7, .664, 1); card.position.set(x + 1.15, 3.15, z - 1.0); g.add(card);
+    card.scale.set(1.7, .664, 1); card.position.set(-4.1, 2.75, 1.3); g.add(card);
     let idx = 0;
     const paint = () => {
       const c = cv.getContext('2d'), w = cv.width, h = cv.height; c.clearRect(0, 0, w, h);
@@ -12665,13 +12354,13 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
      ====================================================================== */
   const SJ = { tx: 426, tz: 367, dk: 223 };
   const SJL = [['新宿駅', 48, 140, 95], ['東京都庁', -772, -112, 300], ['コクーンタワー', -290, 122, 245], ['新宿住友ビル', -700, 111, 248], ['新宿三井ビル', -558, 145, 262], ['新宿センタービル', -429, 126, 277], ['新宿パークタワー', -842, -557, 275], ['ドコモタワー', 256, -680, 310], ['東急歌舞伎町タワー', 31, 599, 262], ['東京オペラシティ', -1212, -847, 275], ['新宿御苑', 876, -560, 60], ['明治神宮', -90, -1570, 65], ['代々木公園', -430, -2090, 60], ['国立競技場', 1285, -1400, 85], ['渋谷スクランブルスクエア', 150, -3569, 250], ['サンシャイン60', 1616, 4332, 275], ['東京ミッドタウン', 2803, -2710, 280], ['六本木ヒルズ', 2623, -3352, 270], ['麻布台ヒルズ', 3649, -3300, 350]];
-  const sjBuf = async n => { const q = await fetch('assets/' + n); if (!q.ok) throw Error(n + ' ' + q.status); const b = await q.arrayBuffer(), h = new Uint8Array(b, 0, 2); return h[0] === 31 && h[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
+  const sjBuf0 = async n => { const q = await fetch('assets/' + n); if (!q.ok) throw Error(n + ' ' + q.status); const b = await q.arrayBuffer(), h = new Uint8Array(b, 0, 2); return h[0] === 31 && h[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
   const sjTex = (T, n, an) => new Promise((ok, ng) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.flipY = false; t.anisotropy = an; t.minFilter = T.LinearMipmapLinearFilter; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; t.onUpdate = () => { t.image = { width: i.width, height: i.height }; t.onUpdate = null; }; ok(t); }; i.onerror = () => ng(Error(n)); i.src = 'assets/' + n; });
   const sjWait = () => new Promise(q => setTimeout(q, 0));
   /* 空のもや（空と街の果てで同じ色になるように、1 つの式を使う） */
   const SJ_HZ = 'uniform vec3 hor, sun, sc; vec3 haze(vec3 d){ float s2 = max(0., dot(normalize(vec3(d.x, 0., d.z)), normalize(vec3(sun.x, 0., sun.z)))), sd = max(0., dot(d, sun)); return mix(hor, hor * .65, (1. - s2) * .45) + sc * pow(sd, 6.) * .20; }\n';
-  /* 街の奥行きは塔の中とは別に計る（近くて 60m・遠くて 14km。計り終えたら奥行きを消して塔の中を描く） */
-  const SJ_V = 'varying vec3 vW; uniform vec3 off; uniform float flat0; void sjOut(vec4 w){ vW = w.xyz - off; vec4 e = viewMatrix * w; gl_Position = projectionMatrix * e; if (flat0 < .5) gl_Position.z = 1.00861 * -e.z - 120.52; }\n';
+  /* 街の奥行きは塔の中とは別に計る（近くて 4m・遠くて 14km。計り終えたら奥行きを消して塔の中を描く） */
+  const SJ_V = 'varying vec3 vW; uniform vec3 off; uniform float flat0; void sjOut(vec4 w){ vW = w.xyz - off; vec4 e = viewMatrix * w; gl_Position = projectionMatrix * e; if (flat0 < .5) gl_Position.z = 1.000571 * -e.z - 8.0023; }\n';
   const SJ_F = `varying vec3 vW; uniform vec3 off, sunC, hemS, hemG; uniform sampler2D g0, g1, g2, rd; uniform highp sampler2D sm; uniform mat4 smM; uniform float N, smK, smR, fogD, uT;
     float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
@@ -12686,8 +12375,11 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     vec3 nrm(){ return normalize(cross(dFdx(vW), dFdy(vW))); }
     void sjEnd(vec3 al, vec3 n, vec3 em, float sh){ vec3 cp = cameraPosition - off, d = vW - cp; float l = length(d); d /= l; if (dot(n, d) > 0.) n = -n; vec3 c = al * (mix(hemG, hemS, n.y * .5 + .5) + sunC * max(0., dot(n, sun)) * sh) + em * N; c = c / (1. + max(vec3(0.), c - .72) * .55); c = pow(c, vec3(1. / 2.2)); c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.12); float f = 1. - exp(-pow(l * fogD, 1.5)); f = max(f, smoothstep(9500., 12400., l)); gl_FragColor = vec4(mix(c, haze(d), f), 1.); }
   `;
-  function sjCity(T, W, r, v, u0) {
-    const low = !!window.YG_LOW, sfx = low ? '_lo' : '', night = Math.max(0, Math.min(1, 1.5 - v)), px = (c, a) => { const t = new T.DataTexture(new Uint8Array([c[0], c[1], c[2], 255]), 1, 1); t.needsUpdate = true; return t; }, grey = px([112, 116, 112]), black = px([0, 0, 0]), V3 = a => new T.Vector3(...a), st = { dead: 0, ready: 0, pts: null, sm: 0 }, own = [grey, black];
+  /* o.ev＝エレベーターの窓用：西〜北西の扇形だけの小さなデータを使い、読んだものは覚えておく */
+  const SJC = new Map(), sjKeep = n => { if (!SJC.has(n)) SJC.set(n, sjBuf0(n).catch(e => { SJC.delete(n); throw e; })); return SJC.get(n); };
+  const SJ_EV = ['sj_dem.sjz', 'sj_city_ev.sjz', 'sj_near_ev.sjz', 'sj_tree_ev.sjz'];
+  function sjCity(T, W, r, v, u0, o0) {
+    const ev = !!(o0 && o0.ev), low = ev || !!window.YG_LOW, sfx = low ? '_lo' : '', dx = ev ? '_ev' : sfx, sjBuf = ev ? sjKeep : sjBuf0, night = Math.max(0, Math.min(1, 1.5 - v)), px = (c, a) => { const t = new T.DataTexture(new Uint8Array([c[0], c[1], c[2], 255]), 1, 1); t.needsUpdate = true; return t; }, grey = px([112, 116, 112]), black = px([0, 0, 0]), V3 = a => new T.Vector3(...a), st = { dead: 0, ready: 0, pts: null, sm: 0 }, own = [grey, black];
     const u = Object.assign({ off: { value: new T.Vector3() }, flat0: { value: 0 }, g0: { value: grey }, g1: { value: grey }, g2: { value: grey }, rd: { value: black }, wall: { value: grey }, sm: { value: null }, smM: { value: new T.Matrix4() }, smK: { value: 0 }, smR: { value: 1 }, N: { value: v < 1 ? 1.25 - v * .65 : .6 * (2 - v) }, fogD: { value: 1 / (v < 1 ? 7600 : 7600 + (v - 1) * 2600) },
       sunC: { value: V3(mix3(v, [.018, .026, .055], [1.35, .62, .30], [1.42, 1.30, 1.12])) }, hemS: { value: V3(mix3(v, [.014, .020, .042], [.34, .34, .46], [.44, .52, .64])) }, hemG: { value: V3(mix3(v, [.014, .012, .014], [.22, .17, .16], [.27, .25, .23])) } }, u0);
     const mat = (vs, fs, o) => { const m = new T.ShaderMaterial(Object.assign({ uniforms: u, vertexShader: SJ_V + vs, fragmentShader: `const float smT = ${(1 / (low ? 2048 : 4096)).toFixed(8)};\n` + SJ_HZ + SJ_F + fs, fog: false, toneMapped: false, extensions: { derivatives: true } }, o || {})); m.userData.cm = 1; m.userData.envSet = 1; return m; };
@@ -12715,15 +12407,15 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
       const [db] = await Promise.all([sjBuf('sj_dem.sjz'), tx('g0', `sj_g0${sfx}.webp`), tx('g2', `sj_g2${sfx}.webp`)]); if (st.dead) return; const H = new Int16Array(db), hAt = (x, z) => { const a = Math.max(0, Math.min(263.99, (x + 5300) / 10600 * 264)), b = Math.max(0, Math.min(263.99, (z + 5300) / 10600 * 264)), i = a | 0, j = b | 0, p = a - i, q = b - j, g = (m, n) => H[n * 265 + m] / 50; return (g(i, j) * (1 - p) + g(i + 1, j) * p) * (1 - q) + (g(i, j + 1) * (1 - p) + g(i + 1, j + 1) * p) * q; };
       const gy = hAt(SJ.tx, SJ.tz); st.gy = gy; G.position.set(-SJ.tx, -(gy + SJ.dk), -SJ.tz); u.off.value.copy(G.position); const ns = low ? 132 : 264, gg = new T.PlaneGeometry(10600, 10600, ns, ns); gg.rotateX(-Math.PI / 2); const gp = gg.attributes.position; for (let i = 0; i < gp.count; i++) gp.setY(i, hAt(gp.getX(i), gp.getZ(i))); gg.deleteAttribute('normal'); gg.deleteAttribute('uv'); put(new T.Mesh(gg, mGr), -9).frustumCulled = false; const fg = new T.PlaneGeometry(25600, 25600, 16, 16); fg.rotateX(-Math.PI / 2); fg.translate(0, 22, 0); put(new T.Mesh(fg, mFar), -9).frustumCulled = false; st.ready = 1;
       /* 全域の建物（500m ごとのかたまり） */
-      const cb = await sjBuf(`sj_city${sfx}.sjz`); if (st.dead) return; { let o = 12; const [B, Vn, In] = new Uint32Array(cb, 0, 3), take = (A, n) => { const a = new A(cb.slice(o, o + n * A.BYTES_PER_ELEMENT)); o += n * A.BYTES_PER_ELEMENT; return a; }, cnt = take(Uint32Array, 400), nv = take(Uint16Array, B), bz = take(Int16Array, B), hh = take(Uint16Array, B), X = take(Int16Array, Vn), Y = take(Int16Array, Vn), I = take(Uint16Array, In), tops = []; let b = 0, q = 0, ii = 0;
-        for (let c = 0; c < 400; c++) { const n = cnt[c]; if (!n) continue; if (c % 25 === 0) { await sjWait(); if (st.dead) return; } let tv = 0, ti = 0; for (let k = b; k < b + n; k++) { tv += nv[k]; ti += nv[k] * 6 + (nv[k] - 2) * 3; } const A = new Int16Array(tv * 12), E = tv * 2 < 65536 ? new Uint16Array(ti) : new Uint32Array(ti); let p = 0, e = 0, vb = 0, mx = 0;
+      const cb = await sjBuf(`sj_city${dx}.sjz`); if (st.dead) return; { let o = 12; const [B, Vn, In] = new Uint32Array(cb, 0, 3), take = (A, n) => { const a = new A(cb.slice(o, o + n * A.BYTES_PER_ELEMENT)); o += n * A.BYTES_PER_ELEMENT; return a; }, cnt = take(Uint32Array, 400), nv = take(Uint16Array, B), bz = take(Int16Array, B), hh = take(Uint16Array, B), X = take(Int16Array, Vn), Y = take(Int16Array, Vn), I = take(Uint16Array, In), tops = []; let b = 0, q = 0, ii = 0;
+        for (let c = 0; c < 400; c++) { const n = cnt[c]; if (!n) continue; if (c % (ev ? 80 : 25) === 0) { await sjWait(); if (st.dead) return; } let tv = 0, ti = 0; for (let k = b; k < b + n; k++) { tv += nv[k]; ti += nv[k] * 6 + (nv[k] - 2) * 3; } const A = new Int16Array(tv * 12), E = tv * 2 < 65536 ? new Uint16Array(ti) : new Uint32Array(ti); let p = 0, e = 0, vb = 0, mx = 0;
           for (let k = 0; k < n; k++, b++) { const m = nv[b], sd = (b * 7919) % 997, z = bz[b], h = hh[b], x0 = X[q], y0 = Y[q]; mx = Math.max(mx, z + h); if (h > 1000) tops.push([x0 * .2, (z + h) * .1 + 3, -y0 * .2]); for (let w = 0; w < m; w++, q++) { const x = X[q], y = -Y[q]; A[p] = A[p + 6] = x; A[p + 1] = z; A[p + 7] = z + h; A[p + 2] = A[p + 8] = y; A[p + 3] = A[p + 9] = sd; A[p + 4] = A[p + 10] = h; A[p + 11] = h; p += 12; const s = (w + 1) % m, a0 = vb + w * 2, b0 = vb + s * 2; E[e++] = a0; E[e++] = b0; E[e++] = b0 + 1; E[e++] = a0; E[e++] = b0 + 1; E[e++] = a0 + 1; } for (let w = 0; w < (m - 2) * 3; w++) E[e++] = vb + I[ii++] * 2 + 1; vb += m * 2; }
           const g = new T.BufferGeometry(), ib = new T.InterleavedBuffer(A, 6); g.setAttribute('position', new T.InterleavedBufferAttribute(ib, 3, 0)); g.setAttribute('aS', new T.InterleavedBufferAttribute(ib, 3, 3)); g.setIndex(new T.BufferAttribute(E, 1)); const cx = (c % 20) * 500 - 4750, cy = -((c / 20 | 0) * 500 - 4750); g.boundingSphere = new T.Sphere(new T.Vector3(cx * 5, mx * .5, cy * 5), 5 * Math.hypot(430, mx * .05 + 10)); const me = new T.Mesh(g, mCi); me.scale.set(.2, .1, .2); me.userData.far = Math.hypot(cx - SJ.tx, cy - SJ.tz); put(me); }
         st.tops = tops; }
       /* 駅のまわり：実写の外壁 */
-      const big = !low && st.R && st.R.capabilities.maxTextureSize < 6144; const [nb] = await Promise.all([sjBuf(`sj_near${sfx}.sjz`), tx('g1', `sj_g1${sfx}.webp`), tx('wall', `sj_wall${low || big ? '_lo' : ''}.webp`), tx('rd', `sj_road${sfx}.webp`)]); if (st.dead) return; { const h = new Uint32Array(nb, 0, 6), ib = new T.InterleavedBuffer(new Int16Array(nb.slice(24, 24 + h[0] * 12)), 6), ix = new T.BufferAttribute(new Uint32Array(nb.slice(24 + h[0] * 12, 24 + h[0] * 12 + h[1] * 4)), 1), ub = new T.InterleavedBuffer(new Uint16Array(ib.array.buffer), 6), P = new T.InterleavedBufferAttribute(ib, 4, 0), Q = new T.InterleavedBufferAttribute(ub, 2, 4, true); let s = 0; const bx = [[-630, -400], [430, -400], [-630, 470], [430, 470]]; for (let k = 0; k < 4; k++) { const g = new T.BufferGeometry(); g.setAttribute('pk', P); g.setAttribute('auv', Q); g.setIndex(ix); g.setDrawRange(s, h[2 + k]); s += h[2 + k]; g.boundingSphere = new T.Sphere(new T.Vector3(bx[k][0], 120, bx[k][1]), 860); put(new T.Mesh(g, mNe)); } }
+      const big = !low && st.R && st.R.capabilities.maxTextureSize < 6144; const [nb] = await Promise.all([sjBuf(`sj_near${dx}.sjz`), tx('g1', `sj_g1${sfx}.webp`), tx('wall', `sj_wall${low || big ? '_lo' : ''}.webp`), tx('rd', `sj_road${sfx}.webp`)]); if (st.dead) return; { const h = new Uint32Array(nb, 0, 6), ib = new T.InterleavedBuffer(new Int16Array(nb.slice(24, 24 + h[0] * 12)), 6), ix = new T.BufferAttribute(new Uint32Array(nb.slice(24 + h[0] * 12, 24 + h[0] * 12 + h[1] * 4)), 1), ub = new T.InterleavedBuffer(new Uint16Array(ib.array.buffer), 6), P = new T.InterleavedBufferAttribute(ib, 4, 0), Q = new T.InterleavedBufferAttribute(ub, 2, 4, true); let s = 0; const bx = [[-630, -400], [430, -400], [-630, 470], [430, 470]]; for (let k = 0; k < 4; k++) { const g = new T.BufferGeometry(); g.setAttribute('pk', P); g.setAttribute('auv', Q); g.setIndex(ix); g.setDrawRange(s, h[2 + k]); s += h[2 + k]; g.boundingSphere = new T.Sphere(new T.Vector3(bx[k][0], 120, bx[k][1]), 860); put(new T.Mesh(g, mNe)); } }
       /* 木 */
-      const tb = await sjBuf(`sj_tree${sfx}.sjz`); if (st.dead) return; { const n = tb.byteLength / 9, a = new Int16Array(tb, 0, n * 3), c = new Uint8Array(tb, n * 6), near = [], far = []; for (let i = 0; i < n; i++) (Math.hypot(a[i] / 5 - SJ.tx, a[n + i] / 5 + SJ.tz) < (low ? 260 : 650) ? near : far).push(i); const M = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), s = new T.Vector3(), t = new T.Vector3(); [near, far].forEach((L, d) => { const g = new T.IcosahedronGeometry(1, d ? 0 : 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .17 * Math.sin(x * 5.1 + z * 3.7) * Math.cos(y * 4.3 + x * 2); p.setXYZ(i, x * k, y * k * .95, z * k); } const im = new T.InstancedMesh(g, mTr, L.length), C = new Float32Array(L.length * 3); L.forEach((i, j) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, w = 3.6 + r * 3; t.set(a[i] / 5, a[n * 2 + i] / 10 + w * 1.35, -a[n + i] / 5); q.setFromEuler(e.set(0, r * 6.28, 0)); s.set(w, w * (1.05 + r * .4), w); im.setMatrixAt(j, M.compose(t, q, s)); const l = (c[i * 3] + c[i * 3 + 1] + c[i * 3 + 2]) / 3 * .5 + 36; [.72 + r * .22, .98, .5].forEach((k, m) => { C[j * 3 + m] = Math.pow(l * k / 255, 2.2) * (.95 + r * .4); }); }); im.instanceColor = new T.InstancedBufferAttribute(C, 3); im.frustumCulled = false; put(im); }); }
+      const tb = await sjBuf(`sj_tree${dx}.sjz`); if (st.dead) return; { const n = tb.byteLength / 9, a = new Int16Array(tb, 0, n * 3), c = new Uint8Array(tb, n * 6), near = [], far = []; for (let i = 0; i < n; i++) (Math.hypot(a[i] / 5 - SJ.tx, a[n + i] / 5 + SJ.tz) < (low ? 260 : 650) ? near : far).push(i); const M = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), s = new T.Vector3(), t = new T.Vector3(); [near, far].forEach((L, d) => { const g = new T.IcosahedronGeometry(1, d ? 0 : 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .17 * Math.sin(x * 5.1 + z * 3.7) * Math.cos(y * 4.3 + x * 2); p.setXYZ(i, x * k, y * k * .95, z * k); } const im = new T.InstancedMesh(g, mTr, L.length), C = new Float32Array(L.length * 3); L.forEach((i, j) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, w = 3.6 + r * 3; t.set(a[i] / 5, a[n * 2 + i] / 10 + w * 1.35, -a[n + i] / 5); q.setFromEuler(e.set(0, r * 6.28, 0)); s.set(w, w * (1.05 + r * .4), w); im.setMatrixAt(j, M.compose(t, q, s)); const l = (c[i * 3] + c[i * 3 + 1] + c[i * 3 + 2]) / 3 * .5 + 36; [.72 + r * .22, .98, .5].forEach((k, m) => { C[j * 3 + m] = Math.pow(l * k / 255, 2.2) * (.95 + r * .4); }); }); im.instanceColor = new T.InstancedBufferAttribute(C, 3); im.frustumCulled = false; put(im); }); }
       /* 航空障害灯（高いビルの赤い灯） */
       if (v < 1.5) { const P = (st.tops || []).concat(SJL.filter(q => q[3] > 200 && Math.abs(q[1]) < 1300 && Math.abs(q[2]) < 900).map(q => [q[1], q[3] - 2, -q[2]])), g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P.flat(), 3)); const m = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, vertexShader: SJ_V + 'uniform float uT; varying float vB; void main(){ sjOut(modelMatrix * vec4(position, 1.)); vB = .25 + .75 * smoothstep(-.2, .5, sin(uT * 2.4 + position.x)); gl_PointSize = clamp(4200. / gl_Position.w, 2.2, 8.); }', fragmentShader: 'varying float vB; void main(){ gl_FragColor = vec4(vec3(1., .10, .05) * vB, smoothstep(.5, .1, length(gl_PointCoord - .5))); }' }); m.userData.cm = 1; const q = new T.Points(g, m); q.frustumCulled = false; put(q, -6); }
       st.sm = 1; st.ready = 2;
@@ -12732,7 +12424,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const shadow = R => { st.sm = 0; if (v < .7) return; const S = low ? 2048 : 4096, half = low ? 1250 : 1900, d = u.sun.value, rt = new T.WebGLRenderTarget(S, S, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false, stencilBuffer: false }); rt.depthTexture = new T.DepthTexture(S, S, T.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter; const c = new T.OrthographicCamera(-half, half, half, -half, 100, 9000), at = new T.Vector3(SJ.tx - half * .45, 40, SJ.tz - half * .25).add(G.position); c.position.copy(d).multiplyScalar(4500).add(at); c.lookAt(at); c.updateMatrixWorld(); const s2 = new T.Scene(), hid = [], pa = G.parent; G.children.forEach(m => { if (m.isPoints || (m.userData.far || 0) > half * 1.6) { hid.push(m); m.visible = false; } }); const t0 = R.getRenderTarget(), ac = R.autoClear, se = R.shadowMap.enabled; R.shadowMap.enabled = false; R.autoClear = true; u.flat0.value = 1; s2.add(G); G.updateMatrixWorld(true); R.setRenderTarget(rt); R.render(s2, c); R.setRenderTarget(t0); R.autoClear = ac; R.shadowMap.enabled = se; u.flat0.value = 0; pa.add(G); hid.forEach(m => { m.visible = true; }); u.sm.value = rt.depthTexture; u.smM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).multiply(new T.Matrix4().makeTranslation(G.position.x, G.position.y, G.position.z)); u.smR.value = 2 * half / S; u.smK.value = Math.min(1, (v - .7) * 2.5); st.rt = rt; };
     const drop = () => { st.dead = 1; own.forEach(t => t.dispose()); if (st.rt) { st.rt.depthTexture.dispose(); st.rt.dispose(); } };
     loadAll().catch(e => { console.warn('sjCity', e); if (!st.dead) ctoast('街のデータを読み込めませんでした。通信を確かめて、もう一度来てください'); });
-    window.__sj = st; st.drop = drop; st.tick = t => { if (st.sm && st.R) shadow(st.R); }; return st;
+    if (!ev) window.__sj = st; st.drop = drop; st.tick = t => { if (st.sm && st.R) shadow(st.R); }; return st;
   }
 
   /* ======================================================================
@@ -12920,7 +12612,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   const skMode = () => { if (window.__skHour != null) return skAt(window.__skHour); const d = new Date(); return skAt(d.getHours() + d.getMinutes() / 60); };
   const skAt = h => { const K = [[0, 0], [5, 0], [6.2, 1], [8, 2], [15.2, 2], [16.8, 1], [18, 0], [24, 0]]; let v = 0; for (let i = 0; i < K.length - 1; i++) if (h >= K[i][0] && h <= K[i + 1][0]) { const k = (h - K[i][0]) / (K[i + 1][0] - K[i][0]); v = K[i][1] + (K[i + 1][1] - K[i][1]) * k; } return v; };   /* 0 夜・1 朝夕・2 昼 */
   const mix3 = (v, a, b, c) => { const m = (p, q, k) => p.map((x, i) => x + (q[i] - x) * k); return v < 1 ? m(a, b, v) : m(b, c, v - 1); };
-  function skCity(T, W, r, v) {
+  function skCity(T, W, r, v, o) {
     /* 太陽は東から南を通って西へ（朝は東南東・昼は南・夕方は西南西） */
     const low = window.YG_LOW, am = (window.__skHour != null ? window.__skHour : new Date().getHours()) < 12, k = Math.max(0, Math.min(1, v - 1)), az = (am ? 116 + k * 40 : 244 - k * 36) * Math.PI / 180, el = (v < 1 ? 2 : 7 + k * 34) * Math.PI / 180, sun = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)], ln = 1;
     const u = { uT: KBT, top: { value: mix3(v, [.004, .008, .030], [.10, .13, .34], [.10, .29, .66]) }, mid: { value: mix3(v, [.012, .020, .060], [.52, .34, .42], [.34, .58, .88]) }, hor: { value: mix3(v, [.050, .050, .095], [1.0, .52, .24], [.78, .87, .94]) }, sun: { value: sun.map(x => x / ln) }, sc: { value: mix3(v, [.0, .0, .0], [1.4, .62, .22], [1.0, .9, .7]) }, st: { value: Math.max(0, 1 - v * 1.3) } }; ['top', 'mid', 'hor', 'sun', 'sc'].forEach(k => { u[k].value = new T.Vector3(...u[k].value); });
@@ -12931,7 +12623,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
         if (st > 0.) { vec3 q = floor(d * 260.); float s = kh(q); c += vec3(.9, .95, 1.) * step(.9975, s) * st * smoothstep(.02, .25, h) * (.5 + .5 * sin(uT * 2. + s * 900.)); }
         if (h > .02) { vec2 p = d.xz / (h + .16); float n = fb(vec3(p * .9 + uT * .003, 2.)), n2 = fb(vec3(p * .9 + sun.xz * .2, 2.)); float cv = smoothstep(.54, .80, n) * smoothstep(.02, .16, h); vec3 cc = mix(mid * .55, mix(vec3(1.), hor, .45) * (.10 + .9 * clamp(length(hor), 0., 1.)), clamp(.55 + (n - n2) * 3., 0., 1.)) + sc * pow(sd, 5.) * .5; c = mix(c, cc, cv * .85); }
         vec3 hzc = haze(d); float az = atan(d.z, d.x); vec3 mt = mix(hor, mid * .5 + .02, .55); float hh = d.y + .052, m1 = .046 + .009 * sin(az * 5. + 1.) + .007 * sin(az * 11.3 + 2.) + .004 * sin(az * 27. + .5) + .002 * sin(az * 61.), fz = abs(az - 2.72), fj = .112 - .30 * pow(fz, .86); fj = max(fj, 0.); c = mix(c, mix(mt, vec3(.92, .94, 1.) * (.12 + .88 * clamp(length(hor), 0., 1.)), smoothstep(-.001, .001, hh - .074 - .004 * sin(az * 90.) - .003 * sin(az * 210. + 1.)) * .8), smoothstep(.0012, -.0012, hh - fj)); c = mix(c, mix(mt, mid * .35, .45), smoothstep(.0012, -.0012, hh - m1)); c = mix(hzc, c, smoothstep(-.004, .040, hh)); gl_FragColor = vec4(c, 1.); }` })); sky.renderOrder = -10; W.add(sky);
-    return sjCity(T, W, r, v, { uT: KBT, hor: u.hor, sun: u.sun, sc: u.sc });
+    return sjCity(T, W, r, v, { uT: KBT, hor: u.hor, sun: u.sun, sc: u.sc }, o);
   }
   ROOMB.sky = function (ctx) {
     const { T, g, r, box, glow } = ctx, low = window.YG_LOW, v = skMode(), night = Math.max(0, Math.min(1, 1.5 - v)), P2 = Math.PI * 2;
@@ -12969,6 +12661,273 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const up = () => { const x = Math.sin(a) * 11.9, zz = Math.cos(a) * 11.9, c = Math.cos(p); window.__dojoCamFix = [x, 1.6, zz, x + Math.sin(a) * c * 50, 1.6 + Math.sin(p) * 50, zz + Math.cos(a) * c * 50]; cam.fov = z; cam.updateProjectionMatrix(); ov.querySelector('span').textContent = Math.round(50 / z * 10) / 10 + ' 倍'; };
     const end = () => { ov.remove(); clearInterval(iv); window.__dojoCamFix = null; D.lock = 0; cam.fov = f0; cam.updateProjectionMatrix(); removeEventListener('keydown', kd, true); }, kd = e => { if (e.key === 'Escape') { e.stopPropagation(); end(); } }; addEventListener('keydown', kd, true); const iv = setInterval(() => { if (D.room !== 'sky' || !D.active) return end(); tagUp(); }, 60);
     let q = null; ov.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; q = [e.clientX, e.clientY]; ov.setPointerCapture(e.pointerId); }); ov.addEventListener('pointermove', e => { if (!q) return; const k = z / 57.3 / innerHeight; a += (e.clientX - q[0]) * k; const lim = 1.1, c = (i + .5) * Math.PI / 2; a = Math.max(c - lim, Math.min(c + lim, a)); p = Math.max(-.9, Math.min(.25, p + (e.clientY - q[1]) * k)); q = [e.clientX, e.clientY]; up(); }); ['pointerup', 'pointercancel'].forEach(n => ov.addEventListener(n, () => { q = null; })); ov.querySelectorAll('button').forEach(b => { b.onclick = () => { const k = b.dataset.k; if (k === 'x') return end(); z = Math.max(2.5, Math.min(32, z * (k === '+' ? .66 : 1.5))); up(); }; }); up();
+  }
+
+  /* ======================================================================
+     1F ロビー ⇔ 2F 広間の吹き抜け：まん中をまるく抜き、1F の床から 2F の天窓まで届く大きなクリスマスツリーを立てる
+     ・上の階・下の階で「見える所」は、それぞれの部屋を写した絵（assets/at_*.webp）を実寸の面に張って軽くする
+     ・ツリー・手すり・床の断面は、どちらの階でも本物の立体
+     ・ツリーは 11/1〜1/7（YGBigTree が決める）。それ以外の時期は噴水が戻る
+     ====================================================================== */
+  const AT = { x: 0, z: .6, R: 3.7, FL: 4.75 };
+  const bigTreeOn = () => { if (window.__treeOn != null) return !!window.__treeOn; const n = new Date(), m = n.getMonth(), d = n.getDate(); return m >= 10 || (m === 0 && d <= 7) || document.body.classList.contains('xm'); };
+  window.YGBigTree = bigTreeOn;
+  const atRad = y => 2.32 * Math.pow(Math.max(0, 1 - (y - 1.15) / 7.35), .90) + .06;      // 高さ y での枝の先までの半径
+  /* 部品をまとめて 1 つの形にする：[[形, 位置, 回転, 大きさ]…] */
+  function atMerge(T, L) { const P = [], N = [], U = [], m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), nm = new T.Matrix3(), v = new T.Vector3(); L.forEach(([g0, p, r, s]) => { const g = g0.index ? g0.toNonIndexed() : g0; e.set(...(r || [0, 0, 0])); q.setFromEuler(e); m.compose(new T.Vector3(...p), q, typeof s === 'object' ? new T.Vector3(...s) : new T.Vector3(s || 1, s || 1, s || 1)); nm.getNormalMatrix(m); const a = g.attributes; for (let i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(m); P.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); U.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0); } }); const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(P, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); b.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); return b; }
+  /* まるい穴：半径 R の内側で、高さ y0〜y1 にある面を描かない */
+  function atCut(T, g, R, y0, y1, pick) {
+    const done = new Map(), B = new T.Box3(), seen = new Set(); g.updateMatrixWorld(true);
+    g.traverse(o => {
+      if (!o.isMesh || !o.geometry || seen.has(o) || (pick && !pick(o))) return; seen.add(o); B.setFromObject(o); if (B.isEmpty() || B.max.y < y0 || B.min.y > y1 || B.max.x < AT.x - R || B.min.x > AT.x + R || B.max.z < AT.z - R || B.min.z > AT.z + R) return;
+      const f = m => { if (!m || m.isShaderMaterial) return m; if (done.has(m)) return done.get(m); const c = m.clone(); c.userData = Object.assign({}, m.userData); const pv = m.onBeforeCompile, pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null; c.onBeforeCompile = function (s, r) { if (pv) pv.call(c, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAtW;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 atW = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natW = instanceMatrix * atW;\n#endif\nvAtW = (modelMatrix * atW).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAtW;').replace('#include <clipping_planes_fragment>', `if (vAtW.y > ${y0.toFixed(3)} && vAtW.y < ${y1.toFixed(3)} && distance(vAtW.xz, vec2(${AT.x.toFixed(2)}, ${AT.z.toFixed(2)})) < ${R.toFixed(3)}) discard;\n#include <clipping_planes_fragment>`); }; c.customProgramCacheKey = () => (pk ? pk() : '') + '|at' + R + y0 + y1; done.set(m, c); return c; };
+      o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material);
+    });
+  }
+  const atGlow = T => rmTex(T, 'at_glow', 256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); const g1 = x.createRadialGradient(128, 128, 2, 128, 128, 126); g1.addColorStop(0, 'rgba(255,240,200,.9)'); g1.addColorStop(.18, 'rgba(255,200,110,.42)'); g1.addColorStop(1, 'rgba(255,170,60,0)'); x.fillStyle = g1; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 8; i++) { x.save(); x.translate(128, 128); x.rotate(i * .7854); const g2 = x.createLinearGradient(0, 0, 124, 0); g2.addColorStop(0, 'rgba(255,240,210,.8)'); g2.addColorStop(1, 'rgba(255,220,150,0)'); x.fillStyle = g2; x.beginPath(); x.moveTo(0, i % 2 ? -2 : -4); x.lineTo(i % 2 ? 80 : 124, 0); x.lineTo(0, i % 2 ? 2 : 4); x.fill(); x.restore(); } });
+  /* 枝の絵：軸・小枝・針のような葉・先の雪 */
+  const atBough = T => cachedT('at_bough', () => artCanvas(512, 512, (x, w, h) => {
+    const R = seedR('bough'); x.clearRect(0, 0, w, h); const nd = (X, Y, a, l, d) => { for (let i = 0; i < l; i += 2.1) { const px = X + Math.cos(a) * i, py = Y + Math.sin(a) * i, k = i / l, q = (15 + R() * 11) * (1 - k * .45); for (const s of [-1, 1]) { const b = a + s * (.75 + R() * .35), g = 62 + R() * 70 | 0; x.strokeStyle = `rgb(${g * .28 | 0},${g},${g * .42 | 0})`; x.lineWidth = 1.5 + R(); x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(b) * q, py + Math.sin(b) * q); x.stroke(); } } x.strokeStyle = '#3a2a16'; x.lineWidth = d; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l * .96, Y + Math.sin(a) * l * .96); x.stroke(); };
+    /* 下（根もと）から上（先）へ */
+    for (let i = 0; i < 9; i++) { const t = .08 + i * .095, Y = h * (1 - t), l = (1 - Math.abs(t - .34) * 1.15) * 205 * (1 - t * .32); for (const s of [-1, 1]) { const a = -Math.PI / 2 + s * (1.02 - t * .28), X = w / 2; nd(X, Y - (s > 0 ? 12 : 0), a, l, 3); for (let k = 1; k < 4; k++) for (const u of [-1, 1]) nd(X + Math.cos(a) * l * k * .24, Y - (s > 0 ? 12 : 0) + Math.sin(a) * l * k * .24, a + u * .72, l * (.42 - k * .06), 2); } }
+    nd(w / 2, h - 4, -Math.PI / 2, h * .93, 7);
+    x.globalCompositeOperation = 'source-atop'; const g = x.createLinearGradient(0, h, 0, 0); g.addColorStop(0, 'rgba(0,10,4,.55)'); g.addColorStop(.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(190,235,190,.20)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 520; i++) { const a = R() * 6.28, r = 150 + R() * 110, X = w / 2 + Math.cos(a) * r, Y = h * .52 + Math.sin(a) * r; x.fillStyle = `rgba(240,250,255,${.25 + R() * .55})`; x.beginPath(); x.arc(X, Y, 1 + R() * 2.6, 0, 7); x.fill(); } x.globalCompositeOperation = 'source-over';
+  }));
+  /* 大きなツリー本体。y0＝1F の床の高さ */
+  function atTree(T, g, r, y0) {
+    const low = !!window.YG_LOW, G = new T.Group(); G.position.set(AT.x, y0, AT.z); G.userData.atTree = 1; g.add(G); const R = seedR('tree'), D = new T.Object3D(), col = new T.Color(), gold = rmStd(T, { color: 0xe0b24a, roughness: .22, metalness: 1 }), inst = (geo, mat, L, cast) => { const m = new T.InstancedMesh(geo, mat, L.length); L.forEach((q, i) => { D.position.set(...q.p); D.rotation.set(0, 0, 0); if (q.q) D.quaternion.copy(q.q); else D.rotation.set(...(q.r || [0, 0, 0])); typeof q.s === 'object' ? D.scale.set(...q.s) : D.scale.setScalar(q.s || 1); D.updateMatrix(); m.setMatrixAt(i, D.matrix); if (q.c != null) m.setColorAt(i, Array.isArray(q.c) ? col.setRGB(...q.c) : col.setHex(q.c).convertSRGBToLinear()); }); m.frustumCulled = false; m.castShadow = !!cast; m.receiveShadow = true; G.add(m); return m; };
+    /* 幹と、すき間から向こうが見えないための暗い芯 */
+    const tk = new T.Mesh(new T.CylinderGeometry(.05, .20, 7.4, 14), rmStd(T, { color: 0x4a3220, roughness: .95 })); tk.position.y = 4.4; G.add(tk);
+    { const pts = []; for (let i = 0; i <= 22; i++) { const y = 1.0 + i / 22 * 7.2; pts.push(new T.Vector2(Math.max(.01, atRad(y) * .66 - .05 + (i % 2) * .10), y)); } pts.unshift(new T.Vector2(.1, 1.35)); const c = new T.Mesh(new T.LatheGeometry(pts, low ? 20 : 36), rmStd(T, { color: 0x0c2416, roughness: 1, side: T.DoubleSide })); c.material.envMapIntensity = .1; c.castShadow = true; G.add(c); }
+    /* 枝：曲がった板を十字に組んだ 1 本を、下から上までびっしり並べる */
+    { const P = [], N = [], U = [], n = low ? 3 : 5, card = (w, ax) => { for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, y = t => .10 * Math.sin(t * 2.4) - .20 * t * t, q = [[-w, a], [w, a], [w, b], [-w, a], [w, b], [-w, b]]; q.forEach(([s, t]) => { ax ? P.push(0, y(t) + s, t) : P.push(s, y(t) - Math.abs(s) * .18, t); N.push(ax ? 0 : s * .7, .62, .60); U.push(s / w * .5 + .5, t); }); } }; card(.46, 0); card(.26, 1); const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(P, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); b.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+      const m = rmStd(T, { map: atBough(T), alphaTest: .42, roughness: .85, side: T.DoubleSide }); m.envMapIntensity = .35; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal); geometryNormal = normal;'); }; m.customProgramCacheKey = () => 'atBough';
+      const L = [], tier = low ? .33 : .245; for (let y = 1.2, k = 0; y < 8.15; y += tier * (1 - (y - 1.2) * .035), k++) { const f = (y - 1.2) / 7, ra = atRad(y); for (let l = 0; l < (low ? 1 : 2); l++) { const ro = ra * (l ? .80 : 1), c = Math.max(5, Math.round(6.2832 * ro / (low ? .50 : .40))); for (let i = 0; i < c; i++) { const a = (i + (k % 2) * .5 + R() * .5) / c * 6.2832, len = (.62 + ra * .24) * (.86 + R() * .3), tl = -.34 + f * .95 + (R() - .5) * .22, rr = Math.max(.02, ro - len * Math.cos(tl) * .92), sh = .72 + R() * .42 - l * .22; L.push({ p: [Math.sin(a) * rr, y + l * .1 + (R() - .5) * .08 + .10, Math.cos(a) * rr], q: new T.Quaternion().setFromEuler(new T.Euler(-tl, a, (R() - .5) * .5, 'YXZ')), s: len, c: [sh * .95, sh, sh * .92] }); } } } inst(b, m, L, !low); }
+    const at = (y, a, o) => { const q = atRad(y) + (o || 0); return [Math.sin(a) * q, y, Math.cos(a) * q]; };
+    /* 飾り玉（大小・5 色・つや消しも）と金具 */
+    { const L = [], C = [], cs = [0xc4121e, 0xe2ae3c, 0xc4121e, 0xdfe4ec, 0x1c5a3a, 0x24489a, 0xe2ae3c], n = low ? 130 : 270; for (let i = 0; i < n; i++) { const u = (i + .5) / n, y = 1.25 + 6.75 * (1 - Math.pow(1 - u * .985, .66)), a = i * 2.39996 + R() * .3, s = (.055 + R() * .06) * (1.12 - (y - 1.2) * .05), p = at(y, a, -.06 - R() * .12); L.push({ p, s: [s, s * (i % 9 === 0 ? 1.35 : 1), s], c: cs[(i * 5 + (R() * 3 | 0)) % 7] }); C.push({ p: [p[0], p[1] + s * (i % 9 === 0 ? 1.35 : 1), p[2]], s: s * .30 }); } const m = rmStd(T, { color: 0xffffff, roughness: .13, metalness: .62 }); m.envMapIntensity = 1.5; inst(new T.SphereGeometry(1, low ? 12 : 24, low ? 8 : 16), m, L); inst(new T.CylinderGeometry(.8, 1, 1, 10), gold, C); }
+    /* 金のビーズの鎖：らせんに巻く（少したるむ） */
+    { const L = [], turns = 7.5, n = low ? 420 : 900; for (let i = 0; i < n; i++) { const t = 1 - Math.pow(1 - i / n, .62), y = 1.35 + t * 6.5, a = i / n * turns * 6.2832; const p = at(y - .055 * Math.abs(Math.sin(a * 5)), a, -.03); L.push({ p, s: i % 6 ? .016 : .027 }); } inst(new T.SphereGeometry(1, 8, 6), gold, L); }
+    /* 赤いリボンの結び目・雪の結晶・ステッキ */
+    { const lp = new T.TorusGeometry(.5, .17, 6, 18), bow = atMerge(T, [[lp, [-.52, .10, 0], [0, .5, .25], [1, .62, .7]], [lp, [.52, .10, 0], [0, -.5, -.25], [1, .62, .7]], [new T.SphereGeometry(.22, 12, 8), [0, 0, .08], 0, 1], [new T.BoxGeometry(.26, 1.1, .05), [-.30, -.62, .02], [.1, 0, -.42]], [new T.BoxGeometry(.26, 1.1, .05), [.30, -.62, .02], [.1, 0, .42]]]), L = [], S = [], K = []; for (let i = 0; i < (low ? 16 : 30); i++) { const y = 1.5 + 6.0 * (1 - Math.pow(1 - (i + .5) / 31, .66)), a = i * 2.39996 + 1.1; L.push({ p: at(y, a, .01), r: [0, a, 0], s: .15 - y * .007 }); } for (let i = 0; i < (low ? 14 : 34); i++) { const y = 1.45 + 6.1 * (1 - Math.pow(1 - (i + .5) / 35, .66)), a = i * 2.39996 + 2.6; S.push({ p: at(y, a, .02), r: [0, a, R() * 1], s: .13 }); const y2 = y + .3, b = a + 1.2; if (i % 2 === 0) K.push({ p: at(y2, b, .02), r: [0, b, .3 - R() * .6], s: .20 }); } inst(bow, rmStd(T, { color: 0xb0101c, roughness: .55 }), L);
+      const fl = [], bx = new T.BoxGeometry(1, 1, 1); for (let k = 0; k < 6; k++) { const a = k * 1.0472; fl.push([bx, [Math.cos(a) * .5, Math.sin(a) * .5, 0], [0, 0, a], [1, .09, .06]]); for (const q of [.42, .70]) for (const s of [-1, 1]) fl.push([bx, [Math.cos(a) * q + Math.cos(a + s * .9) * .15, Math.sin(a) * q + Math.sin(a + s * .9) * .15, 0], [0, 0, a + s * .9], [.30, .07, .05]]); } inst(atMerge(T, fl), rmStd(T, { color: 0xeaf2ff, roughness: .25, metalness: .4, side: T.DoubleSide }), S);
+      const cv = new T.CatmullRomCurve3([[0, -1, 0], [0, -.3, 0], [0, .45, 0], [.12, .78, 0], [.38, .88, 0], [.60, .72, 0], [.64, .45, 0]].map(p => new T.Vector3(...p))), st = rmRep(rmTex(T, 'at_cane', 64, 128, (x, w, h) => { x.fillStyle = '#fbf6f0'; x.fillRect(0, 0, w, h); x.fillStyle = '#c8141e'; for (let i = -2; i < 4; i++) { x.beginPath(); x.moveTo(0, i * 64); x.lineTo(w, i * 64 + 64); x.lineTo(w, i * 64 + 96); x.lineTo(0, i * 64 + 32); x.fill(); } }).clone(), 1, 1); st.rotation = Math.PI / 2; st.repeat.set(1, 6); st.needsUpdate = true; inst(new T.TubeGeometry(cv, 18, .11, 8), rmStd(T, { map: st, roughness: .3 }), K); }
+    /* 灯：小さな粒の光。1 つずつゆっくりまたたく */
+    { const n = low ? 520 : 1300, P = [], C = [], S = []; for (let i = 0; i < n; i++) { const y = 1.2 + 6.95 * (1 - Math.pow(1 - (i + .5) / n * .992, .64)), p = at(y, i * 2.39996 + R(), .02 - R() * .22); P.push(...p); const k = R(); C.push(...(k < .74 ? [1, .74, .36] : k < .82 ? [1, .22, .14] : k < .90 ? [.35, .62, 1] : [.42, 1, .5])); S.push(R() * 6.28); } const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(P, 3)); b.setAttribute('aC', new T.Float32BufferAttribute(C, 3)); b.setAttribute('aS', new T.Float32BufferAttribute(S, 1)); const u = { uT: { value: 0 }, uH: { value: 700 } }, m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: u, vertexShader: 'attribute vec3 aC; attribute float aS; uniform float uT, uH; varying vec3 vC; void main(){ float k = .55 + .45 * sin(uT * 1.7 + aS) * sin(uT * .6 + aS * 3.); vC = aC * (.45 + .75 * k); vec4 e = modelViewMatrix * vec4(position, 1.); gl_PointSize = clamp(uH * .085 / -e.z, 2.5, 46.); gl_Position = projectionMatrix * e; }', fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; float c = smoothstep(.22, .10, d), h = pow(max(0., 1. - d), 2.6); gl_FragColor = vec4(vC * h * .75 + mix(vC, vec3(1.), .6) * c, 1.); }' }); m.userData.cm = 1; const q = new T.Points(b, m); q.frustumCulled = false; q.renderOrder = 3; G.add(q); r.anim.push(t => { u.uT.value = t % 1000; u.uH.value = innerHeight * Math.min(devicePixelRatio || 1, 2); }); }
+    /* てっぺんの星：12 面の立体と、光のすじ */
+    { const K = new T.Group(); K.position.y = 8.72; G.add(K); const p = [], pt = i => { const a = i * Math.PI / 5 + Math.PI / 2, q = i % 2 ? .19 : .46; return [Math.cos(a) * q, Math.sin(a) * q, 0]; }; for (let i = 0; i < 10; i++) { const a = pt(i), c = pt(i + 1); p.push(0, 0, .15, ...a, ...c, 0, 0, -.15, ...c, ...a); } const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p, 3)); b.computeVertexNormals(); const sm = rmStd(T, { color: 0xffcf5a, roughness: .18, metalness: .9, flatShading: true }); sm.emissive = new T.Color(1, .52, .10); sm.emissiveIntensity = .55; K.add(new T.Mesh(b, sm)); const hd = new T.Mesh(new T.LatheGeometry([[.10, -.72], [.075, -.50], [.05, -.36], [.03, -.28]].map(q => new T.Vector2(...q)), 14), gold); K.add(hd);
+      const gt = atGlow(T); const s = new T.Sprite(new T.SpriteMaterial({ map: gt, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); s.scale.setScalar(2.1); s.material.userData.cm = 1; K.add(s); r.anim.push(t => { K.rotation.y = t * .35; s.material.opacity = .72 + Math.sin(t * 1.9) * .16; }); }
+    return G;
+  }
+  /* ツリーの台：大理石のうつわ・金の帯・リースの帯・贈り物・まわりを走るおもちゃの汽車 */
+  function atBase(T, g, r, y0) {
+    const low = !!window.YG_LOW, G = new T.Group(); G.position.set(AT.x, y0, AT.z); G.userData.atTree = 1; g.add(G); const gold = rmStd(T, { color: 0xd8a83e, roughness: .22, metalness: 1 }), R = seedR('gift');
+    const mb = rmTex(T, 'at_mb', 1024, 512, (x, w, h, Q) => rmMarble(x, 0, 0, w, h, '#20382e', '#a8c8b4', Q, 16)), mw = rmTex(T, 'at_mw', 1024, 512, (x, w, h, Q) => rmMarble(x, 0, 0, w, h, '#ddd4c2', '#7a6a50', Q, 16)), la = (p, m, n) => { const q = new T.Mesh(new T.LatheGeometry(p.map(a => new T.Vector2(...a)), low ? 36 : 72), m); q.castShadow = q.receiveShadow = true; G.add(q); return q; };
+    la([[1.72, 0], [1.72, .10], [1.69, .13], [1.62, .15], [1.0, .15]], rmStd(T, { map: rmRep(mw.clone(), 6, .4), roughness: .2 })).material.map.needsUpdate = true;
+    la([[1.02, .15], [1.02, .22], [.97, .25], [.93, .28], [.92, .34], [.98, .60], [1.04, .74], [1.10, .80], [1.12, .84], [1.10, .88], [1.02, .90], [.96, .86], [.2, .84]], rmStd(T, { map: rmRep(mb.clone(), 5, 1), roughness: .16 })).material.map.needsUpdate = true;
+    [[1.025, .235, .016], [1.115, .84, .020], [.935, .30, .012], [1.722, .115, .012]].forEach(([a, y, q]) => { const m = new T.Mesh(new T.TorusGeometry(a, q, 8, 72), gold); m.rotation.x = Math.PI / 2; m.position.y = y; G.add(m); });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, m = new T.Mesh(new T.SphereGeometry(.055, 14, 10), gold); m.scale.set(1, 1, .4); m.position.set(Math.sin(a) * 1.0, .58, Math.cos(a) * 1.0); m.rotation.y = a; G.add(m); }
+    { const L = []; const n = low ? 60 : 130; for (let i = 0; i < n; i++) L.push([Math.sin(i / n * 6.2832), Math.cos(i / n * 6.2832)]); const c = new T.InstancedMesh(new T.IcosahedronGeometry(.085, 0), rmStd(T, { color: 0xe8eef6, roughness: .95 }), n), D = new T.Object3D(); L.forEach((q, i) => { const a = .55 + R() * .40; D.position.set(q[0] * a, .86 + R() * .03, q[1] * a); D.rotation.set(R() * 6, R() * 6, 0); D.scale.set(1.6, .7, 1.6); D.updateMatrix(); c.setMatrixAt(i, D.matrix); }); G.add(c); }
+    /* 贈り物：紙の柄 4 種・リボンと結び目 */
+    const pp = [['#a5141f', '#e8c45a', 0], ['#f3ead6', '#a5141f', 1], ['#1c4a34', '#f3ead6', 2], ['#22408a', '#e8c45a', 0], ['#d9a83c', '#7a1018', 1]].map(([a, b, k], i) => rmStd(T, { map: rmTex(T, 'at_wr' + i, 256, 256, (x, w, h) => { x.fillStyle = a; x.fillRect(0, 0, w, h); x.fillStyle = b; x.strokeStyle = b; if (k === 0) for (let p = 0; p < 5; p++) for (let q = 0; q < 5; q++) { const X = (p + .5 + (q % 2) * .5) * w / 5, Y = (q + .5) * h / 5; x.save(); x.translate(X, Y); x.beginPath(); for (let j = 0; j < 10; j++) { const t = j * .6283, l = j % 2 ? 4 : 10; x.lineTo(Math.sin(t) * l, -Math.cos(t) * l); } x.fill(); x.restore(); } else if (k === 1) for (let p = 0; p < 8; p++) x.fillRect(p * 32, 0, p % 2 ? 4 : 14, h); else { x.lineWidth = 3; for (let p = -8; p < 9; p++) { x.beginPath(); x.moveTo(p * 32, 0); x.lineTo(p * 32 + h, h); x.moveTo(p * 32 + h, 0); x.lineTo(p * 32, h); x.stroke(); } } }), roughness: .45 }));
+    const rb = [rmStd(T, { color: 0xe0b040, roughness: .3, metalness: .6 }), rmStd(T, { color: 0xb8121e, roughness: .4 })], tor = new T.TorusGeometry(.5, .13, 6, 16), bow = atMerge(T, [[tor, [-.42, .26, 0], [.5, .4, .5], [1, .7, .8]], [tor, [.42, .26, 0], [.5, -.4, -.5], [1, .7, .8]], [tor, [0, .26, -.42], [.6, 1.57, 0], [1, .7, .8]], [tor, [0, .26, .42], [-.6, 1.57, 0], [1, .7, .8]], [new T.SphereGeometry(.2, 10, 8), [0, .16, 0], 0, 1]]);
+    for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832 + .2, w = .24 + R() * .16, h = .16 + R() * .24, d = .22 + R() * .14, q = new T.Group(); q.position.set(Math.sin(a) * 1.34, .15, Math.cos(a) * 1.34); q.rotation.y = a + (R() - .5) * .8; G.add(q); const add = (ge, m, x, y, z, s) => { const b = new T.Mesh(ge, m); b.position.set(x, y, z); if (s) b.scale.setScalar(s); b.castShadow = true; q.add(b); return b; }, m = pp[i % 5], b = rb[(i % 5 === 1 || i % 5 === 2) ? 1 : 0]; add(new T.BoxGeometry(w, h, d), m, 0, h / 2, 0); add(new T.BoxGeometry(w + .012, .03, d + .012), m, 0, h - .008, 0); add(new T.BoxGeometry(.035, h + .008, d + .016), b, 0, h / 2, 0); add(new T.BoxGeometry(w + .016, h + .008, .035), b, 0, h / 2, 0); add(bow, b, 0, h + .004, 0, .115); }
+    /* おもちゃの汽車 */
+    { const TR = 2.04, st = rmStd(T, { color: 0xb8bcc2, roughness: .3, metalness: 1 }), wd = rmStd(T, { color: 0x5a3a20, roughness: .7 }); [-.045, .045].forEach(o => { const m = new T.Mesh(new T.TorusGeometry(TR + o, .007, 6, 96), st); m.rotation.x = Math.PI / 2; m.position.y = .028; G.add(m); }); const sl = new T.InstancedMesh(new T.BoxGeometry(.16, .014, .03), wd, 96), D = new T.Object3D(); for (let i = 0; i < 96; i++) { const a = i / 96 * 6.2832; D.position.set(Math.sin(a) * TR, .010, Math.cos(a) * TR); D.rotation.set(0, a - Math.PI / 2 + Math.PI / 2, 0); D.updateMatrix(); sl.setMatrixAt(i, D.matrix); } G.add(sl);
+      const red = rmStd(T, { color: 0xb0141e, roughness: .28 }), grn = rmStd(T, { color: 0x1c5a3a, roughness: .28 }), blk = rmStd(T, { color: 0x17181c, roughness: .4 }), cars = [], B = (q, w, h, d, m, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; q.add(b); return b; }, C = (q, a, b2, l, m, x, y, z, ax) => { const b = new T.Mesh(new T.CylinderGeometry(a, b2, l, 16), m); b.position.set(x, y, z); if (ax === 'x') b.rotation.z = Math.PI / 2; if (ax === 'z') b.rotation.x = Math.PI / 2; b.castShadow = true; q.add(b); return b; };
+      for (let i = 0; i < 4; i++) { const q = new T.Group(), wh = []; if (i === 0) { B(q, .10, .03, .30, blk, 0, .075, 0); C(q, .052, .052, .19, red, 0, .145, .055, 'z'); C(q, .055, .055, .02, gold, 0, .145, .15, 'z'); C(q, .056, .056, .012, gold, 0, .145, .05, 'z'); C(q, .024, .016, .07, blk, 0, .215, .115); C(q, .018, .022, .03, gold, 0, .205, .03); B(q, .12, .14, .10, red, 0, .165, -.09); B(q, .145, .014, .13, blk, 0, .242, -.09); B(q, .124, .05, .05, rmStd(T, { color: 0xffe0a0, roughness: .4 }), 0, .19, -.09); C(q, .014, .014, .02, mtBasic(T, { color: 0xfff0c0 }), 0, .17, .165, 'z'); B(q, .11, .035, .03, gold, 0, .055, .165); [-.09, 0, .09].forEach(z => [-1, 1].forEach(s => wh.push(C(q, .034, .034, .014, gold, s * .058, .052, z, 'x')))); } else { const m = [grn, red, grn][i - 1]; B(q, .11, .02, .24, blk, 0, .07, 0); if (i === 1) { B(q, .115, .08, .23, m, 0, .12, 0); for (let k = 0; k < 6; k++) { const b = new T.Mesh(new T.SphereGeometry(.03, 10, 8), [gold, red, st][k % 3]); b.position.set((k % 2 - .5) * .05, .165, (k - 2.5) * .035); q.add(b); } } else { B(q, .115, .12, .23, m, 0, .14, 0); B(q, .135, .014, .25, blk, 0, .207, 0); [-.07, 0, .07].forEach(z => B(q, .12, .045, .045, mtBasic(T, { color: 0xffd890 }), 0, .155, z)); } B(q, .118, .012, .235, gold, 0, .088, 0); [-.075, .075].forEach(z => [-1, 1].forEach(s => wh.push(C(q, .028, .028, .014, gold, s * .058, .046, z, 'x')))); } q.userData.a = -i * .148 + (i ? -.012 : 0); G.add(q); cars.push(q); }
+      r.anim.push(t => { const b = t * .34; cars.forEach(q => { const a = b + q.userData.a; q.position.set(Math.sin(a) * TR, .012, Math.cos(a) * TR); q.rotation.y = a + Math.PI / 2; }); }); }
+    return G;
+  }
+  /* 床の断面と手すり。fy＝2F の床の高さ */
+  function atRing(T, g, r, fy) {
+    const low = !!window.YG_LOW, R = AT.R, gold = rmStd(T, { color: 0xd0a040, roughness: .24, metalness: 1 }), cream = rmStd(T, { color: 0xddd0b4, roughness: .55, side: T.DoubleSide }), wood = rmStd(T, { color: 0x4a2814, roughness: .34, side: T.DoubleSide }), G = new T.Group(); G.position.set(AT.x, fy, AT.z); g.add(G); const la = (p, m) => { const q = new T.Mesh(new T.LatheGeometry(p.map(a => new T.Vector2(...a)), low ? 60 : 120), m); q.receiveShadow = true; G.add(q); return q; }, to = (a, y, q, m) => { const t = new T.Mesh(new T.TorusGeometry(a, q, 8, low ? 72 : 128), m); t.rotation.x = Math.PI / 2; t.position.y = y; G.add(t); return t; };
+    /* 下の天井の縁：段のついた白い輪・歯飾り・金の線、上は木の框（かまち） */
+    la([[R + .34, -.79], [R + .30, -.82], [R + .20, -.84], [R + .10, -.82], [R + .06, -.77], [R + .04, -.70], [R + .04, -.62], [R - .02, -.58], [R - .02, -.44], [R + .03, -.40], [R + .03, -.20], [R - .01, -.16], [R - .03, -.12]], cream); la([[R - .03, -.12], [R - .05, -.10], [R - .05, .05], [R - .03, .075], [R + .02, .085], [R + .30, .085], [R + .33, .07], [R + .34, .0]], wood); to(R + .005, -.595, .011, gold); to(R - .045, -.108, .010, gold); to(R + .16, -.845, .013, gold);
+    { const n = low ? 72 : 144, m = new T.InstancedMesh(new T.BoxGeometry(.075, .075, .05), cream, n), D = new T.Object3D(); for (let i = 0; i < n; i++) { const a = i / n * 6.2832; D.position.set(Math.sin(a) * (R - .035), -.51, Math.cos(a) * (R - .035)); D.rotation.y = a; D.updateMatrix(); m.setMatrixAt(i, D.matrix); } G.add(m); const lm = new T.InstancedMesh(new T.SphereGeometry(.028, 8, 6), mtBasic(T, { color: 0xffe2a8 }), 48); for (let i = 0; i < 48; i++) { const a = i / 48 * 6.2832; D.position.set(Math.sin(a) * (R + .02), -.30, Math.cos(a) * (R + .02)); D.updateMatrix(); lm.setMatrixAt(i, D.matrix); } G.add(lm); }
+    /* 手すり：柱 24 本・ガラス・木の笠木 */
+    const RR = R + .16, gl = new T.MeshPhysicalMaterial({ color: 0xd8ecf4, transparent: true, opacity: .13, roughness: .04, metalness: .1, side: T.DoubleSide, depthWrite: false }); gl.userData.cm = 1; const gc = new T.Mesh(new T.CylinderGeometry(RR, RR, .72, low ? 72 : 120, 1, true), gl); gc.position.y = .55; gc.renderOrder = 5; G.add(gc); to(RR, 1.03, .036, rmStd(T, { color: 0x7a4422, roughness: .3 })); to(RR, .95, .012, gold); to(RR, .16, .014, gold);
+    { const p = new T.LatheGeometry([[.001, 0], [.055, 0], [.055, .03], [.036, .05], [.028, .08], [.020, .14], [.024, .30], [.034, .40], [.024, .50], [.019, .62], [.019, .86], [.030, .90], [.036, .94], [.030, .98], [.030, 1.02]].map(q => new T.Vector2(...q)), low ? 8 : 14), m = new T.InstancedMesh(p, gold, 24), D = new T.Object3D(); for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * 6.2832; D.position.set(Math.sin(a) * RR, .06, Math.cos(a) * RR); D.updateMatrix(); m.setMatrixAt(i, D.matrix); } m.castShadow = true; G.add(m); }
+    /* 手すりの外側に、もみの葉のつなと赤いリボン、小さな灯（ツリーの時期だけ） */
+    if (bigTreeOn()) { const m = rmStd(T, { map: atBough(T), alphaTest: .4, roughness: .85, side: T.DoubleSide }); m.envMapIntensity = .35; const n = low ? 150 : 330, c = new T.InstancedMesh(new T.PlaneGeometry(.30, .30), m, n), D = new T.Object3D(), Q = seedR('gar'), P = [], C = [], hy = a => .90 - .26 * Math.pow(Math.abs(Math.sin(a * 6)), 1.3); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, s = Q(); D.position.set(Math.sin(a) * (RR - .045), hy(a) + (s - .5) * .05, Math.cos(a) * (RR - .045)); D.rotation.set((Q() - .5) * 1.4, a + (Q() - .5) * 1.4, Q() * 6.28); D.scale.setScalar(.75 + Q() * .5); D.updateMatrix(); c.setMatrixAt(i, D.matrix); if (i % 3 === 0) { const y = hy(a) + (Q() - .5) * .10; P.push(Math.sin(a) * (RR - .12), y, Math.cos(a) * (RR - .12)); C.push(1, .76, .38); } } G.add(c);
+      const lp = new T.TorusGeometry(.5, .17, 6, 16), bw = atMerge(T, [[lp, [-.5, .1, 0], [0, .5, .25], [1, .62, .7]], [lp, [.5, .1, 0], [0, -.5, -.25], [1, .62, .7]], [new T.SphereGeometry(.22, 10, 8), [0, 0, 0], 0, 1], [new T.BoxGeometry(.24, 1.3, .05), [-.28, -.72, 0], [0, 0, -.3]], [new T.BoxGeometry(.24, 1.3, .05), [.28, -.72, 0], [0, 0, .3]]]), bm = new T.InstancedMesh(bw, rmStd(T, { color: 0xb0101c, roughness: .55, side: T.DoubleSide }), 24); let k = 0; for (let i = 0; i < 12; i++) for (const o of [-.12, .10]) { const a = i / 12 * 6.2832; D.position.set(Math.sin(a) * (RR + o), .90, Math.cos(a) * (RR + o)); D.rotation.set(0, a, 0); D.scale.setScalar(.15); D.updateMatrix(); bm.setMatrixAt(k++, D.matrix); } G.add(bm);
+      const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(P, 3)); const pm = new T.PointsMaterial({ map: atGlow(T), color: 0xffc878, size: .16, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }); pm.userData.cm = 1; const pt = new T.Points(b, pm); pt.renderOrder = 4; G.add(pt); }
+    return G;
+  }
+  /* 2F の天井のまん中の天窓：木の枠と、空の色のガラス */
+  function atSky(T, g, cy) {
+    const v = skMode(), G = new T.Group(); G.position.set(AT.x, cy, AT.z); g.add(G); const R = AT.R, wd = rmStd(T, { color: 0x3a2010, roughness: .45, side: T.DoubleSide }), gold = rmStd(T, { color: 0xc9a24f, roughness: .28, metalness: 1 }), rf = new T.Mesh(new T.LatheGeometry([[R + .16, -.42], [R - .02, -.42], [R - .02, -.30], [R + .03, -.26], [R + .03, .30], [R - .06, .36], [R - .06, .44]].map(p => new T.Vector2(...p)), 72), wd); G.add(rf);
+    const c = q => new T.Color(...q), dome = new T.Mesh(new T.SphereGeometry(R + 1.1, 32, 10, 0, 6.2832, 0, .92), new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { a: { value: c(mix3(v, [.030, .040, .10], [.62, .38, .34], [.50, .70, .92])) }, b: { value: c(mix3(v, [.010, .016, .050], [.20, .18, .36], [.24, .48, .82])) }, st: { value: Math.max(0, 1 - v * 1.3) } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 a, b; uniform float st; varying vec3 p; float h(vec3 q){ return fract(sin(dot(q, vec3(12.99, 78.23, 37.7))) * 43758.5); } void main(){ vec3 d = normalize(p); vec3 c = mix(a, b, smoothstep(.55, 1., d.y)); c += step(.996, h(floor(d * 90.))) * st * .8; gl_FragColor = vec4(c, 1.); }' })); dome.material.userData.cm = 1; const yc = .40 - (R + 1.1) * Math.cos(.92); dome.position.y = yc; G.add(dome);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, L = [], K = R + 1.06; for (let k = 0; k <= 8; k++) { const t = .92 * (1 - k / 8 * .93); L.push(new T.Vector3(Math.sin(a) * Math.sin(t) * K, yc + Math.cos(t) * K, Math.cos(a) * Math.sin(t) * K)); } G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(L), 12, .035, 6), wd)); } [.92, .62, .34, .065].forEach((t, i) => { const m = new T.Mesh(new T.TorusGeometry(Math.sin(t) * (R + 1.05), i === 3 ? .06 : .03, 8, 64), i === 3 ? gold : wd); m.rotation.x = Math.PI / 2; m.position.y = yc + Math.cos(t) * (R + 1.05); G.add(m); });
+  }
+  /* 写した絵を実寸の面に張る。t＝[名前, 幅, 高さ, 位置, 回転] */
+  function atPhoto(T, g, L) { L.forEach(([n, w, h, p, ry, rx]) => { const m = mtBasic(T, { color: 0x1a1510 }); let ge = new T.PlaneGeometry(w, h); if (n === 'h_c') { const sh = new T.Shape([[-12, -9], [12, -9], [12, 9], [-12, 9]].map(a => new T.Vector2(...a))), hp = new T.Path(); hp.absarc(AT.x, AT.z, AT.R + .04, 0, Math.PI * 2); sh.holes.push(hp); ge = new T.ShapeGeometry(sh, 48); const a = ge.attributes.position, uv = ge.attributes.uv; for (let i = 0; i < a.count; i++) uv.setXY(i, a.getX(i) / 24 + .5, a.getY(i) / 18 + .5); } const q = new T.Mesh(ge, m); q.rotation.order = 'YXZ'; q.rotation.set(rx || 0, ry || 0, 0); q.position.set(...p); q.userData.atBack = 1; g.add(q); new T.TextureLoader().load('assets/at_' + n + (window.YG_LOW ? '_lo' : '') + '.webp', t => { t.encoding = T.sRGBEncoding; t.anisotropy = 8; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; }); }); }
+  /* ---------- 1F ロビー ---------- */
+  function atLobby(ctx) {
+    const { T, g, r, box } = ctx, F = AT.FL, on = bigTreeOn();
+    atCut(T, g, AT.R + .02, 3.6, 4.6, o => !o.isSprite); atRing(T, g, r, F); atSky(T, g, F + 4.2);
+    atPhoto(T, g, [['h_c', 24, 18, [0, F + 4.17, 0], 0, Math.PI / 2], ['h_n', 24, 4.2, [0, F + 2.1, -8.9], 0], ['h_s', 24, 4.2, [0, F + 2.1, 8.9], Math.PI], ['h_e', 18, 4.2, [11.9, F + 2.1, 0], -Math.PI / 2], ['h_w', 18, 4.2, [-11.9, F + 2.1, 0], Math.PI / 2]]);
+    if (on) { atTree(T, g, r, 0); atBase(T, g, r, 0); const l = new T.PointLight(0xffc27a, .9, 9, 1.6); l.position.set(0, 3.4, 3.6); l.userData.cm = 1; g.add(l); }
+    /* 天窓からの明かり */
+    if (!window.YG_LOW) { const s = new T.SpotLight(0xfff0d8, .55, 16, .62, .7, 1.1); s.position.set(1.6, F + 4.0, 2.2); s.target.position.set(0, 1.5, .6); s.userData.cm = 1; g.add(s, s.target); }
+  }
+  /* ---------- 2F 広間 ---------- */
+  function atHall(ctx) {
+    const { T, g, r, box } = ctx, F = AT.FL, on = bigTreeOn();
+    atCut(T, g, AT.R + .05, -1, .35); atCut(T, g, AT.R + .02, 3.4, 4.6); atRing(T, g, r, .06); atSky(T, g, 4.2);
+    atPhoto(T, g, [['l_f', 24, 18, [0, -F, 0], 0, -Math.PI / 2], ['l_n', 24, 4, [0, -F + 2, -8.95], 0], ['l_s', 24, 4, [0, -F + 2, 8.95], Math.PI], ['l_e', 18, 4, [11.95, -F + 2, 0], -Math.PI / 2], ['l_w', 18, 4, [-11.95, -F + 2, 0], Math.PI / 2]]);
+    if (on) { atTree(T, g, r, -F); atBase(T, g, r, -F); } else { const K = { anim: r.anim }; const q = new T.Group(); q.position.y = -F; g.add(q); lobbyFountain(T, q, K); }
+    [[2.6, -1.4, 3.2, 1.0], [-1.6, 2.7, 3.0, .75]].forEach(q => { const l = new T.PointLight(0xffd8a0, q[3], 11, 1.5); l.position.set(q[0], q[1], q[2]); l.userData.cm = 1; g.add(l); });
+    /* 落ちないように、まるく囲う */
+    const R = AT.R + .40, n = 9; for (let i = 0; i < n; i++) { const a = -R + (i + .5) * 2 * R / n, h = Math.sqrt(Math.max(0, R * R - a * a)); box(AT.x + a, AT.z, R / n, h); }
+  }
+  { const lb = ROOMB.lobby; ROOMB.lobby = function (ctx) { lb(ctx); try { atLobby(ctx); } catch (e) { console.warn('atrium', e); } }; }
+  window.YGRoomPost = (id, ctx) => { if (id === 'hall') atHall(ctx); };
+
+  /* ======================================================================
+     エレベーター：くるみ材と真ちゅうのかご・大理石の床・半円の針の階数表示・片側は大きなガラス窓
+     窓の外は新宿の街（shinjuku.js の街を、西〜北西だけ小さくまとめたデータ）。高さに合わせて本当に見下ろす角度が変わる
+     乗り場（各階の扉）も同じ部品で作る
+     ====================================================================== */
+  const EV_H = { sky: 223, casino: 9.5, hall: 4.75, lobby: 0, arena: -4.75, metro: -9.5 };
+  const EVD = { w: .72, h: 2.25 };                 // 扉のあき：左右 0.72m・高さ 2.25m
+  /* ---------- 絵 ---------- */
+  const evWood = (T, id, base) => rmTex(T, 'ev_wd' + id, 512, 1024, (x, w, h, R) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (const s of [0, 1]) { x.save(); if (s) { x.translate(w, 0); x.scale(-1, 1); } x.beginPath(); x.rect(0, 0, w / 2, h); x.clip(); const Q = seedR('evw' + id); for (let i = 0; i < 150; i++) { const o = i * 3.6 - 60, a = .05 + Q() * .16, d = Q() < .55; x.strokeStyle = d ? `rgba(24,10,4,${a})` : `rgba(255,190,120,${a * .45})`; x.lineWidth = .8 + Q() * 2.6; x.beginPath(); for (let j = 0; j <= 24; j++) { const y = j / 24 * h, u = (y / h - .46) * 2.4; x.lineTo(o + 150 * Math.exp(-u * u) * (1 - i / 190) + Math.sin(y * .011 + i * .05) * 7, y); } x.stroke(); } x.restore(); } rmGrain(x, w, h, R, 9000, .07); });
+  /* 扉の彫り：日の出と摩天楼（全体で 1 枚、4 枚の扉に分けて張る） */
+  const evDoorArt = T => rmTex(T, 'ev_door', 1024, 1600, (x, w, h, R) => {
+    const g = x.createLinearGradient(0, 0, w, h); ['#8d6b38', '#c39a58', '#80602f', '#b98f4e', '#7c5c2c'].forEach((c, i) => g.addColorStop(i / 4, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < h; i += 2) { x.fillStyle = `rgba(${R() < .5 ? '255,235,190' : '40,24,6'},${R() * .07})`; x.fillRect(0, i, w, 1.4); }
+    const L = (p, l, c, off) => { x.lineWidth = l; x.lineJoin = 'miter'; for (const [d, k] of [[2.5, 'rgba(30,16,4,.75)'], [0, c || '#f0d596']]) { x.strokeStyle = k; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](q[0] + d, q[1] + d)); x.stroke(); } }, cx = w / 2, cy = h * .60;
+    x.save(); x.beginPath(); x.rect(44, 44, w - 88, h - 88); x.clip(); for (let i = -15; i <= 15; i++) { const a = i * .1047; if (i % 2) { x.fillStyle = 'rgba(70,42,12,.55)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.sin(a - .052) * 1500, cy - Math.cos(a - .052) * 1500); x.lineTo(cx + Math.sin(a + .052) * 1500, cy - Math.cos(a + .052) * 1500); x.fill(); } L([[cx + Math.sin(a) * 250, cy - Math.cos(a) * 250], [cx + Math.sin(a) * 1500, cy - Math.cos(a) * 1500]], 4); }
+    for (const r of [250, 232, 176]) { x.lineWidth = r === 232 ? 3 : 7; for (const [d, k] of [[2.5, 'rgba(30,16,4,.75)'], [0, '#f0d596']]) { x.strokeStyle = k; x.beginPath(); x.arc(cx + d, cy + d, r, Math.PI, 0); x.stroke(); } }
+    const T1 = [[0, 1000, 74], [104, 760, 60], [196, 610, 58], [284, 470, 54], [366, 330, 50], [444, 210, 46]]; T1.forEach(([o, t, b], i) => { for (const s of i ? [-1, 1] : [1]) { const X = cx + s * o, y1 = h - 44, y0 = y1 - t; const k = x.createLinearGradient(X - b, 0, X + b, 0); k.addColorStop(0, '#6a4a20'); k.addColorStop(.5, '#d8b06a'); k.addColorStop(1, '#6a4a20'); x.fillStyle = k; x.fillRect(X - b, y0, b * 2, t); L([[X - b, y1], [X - b, y0], [X - b * .6, y0], [X - b * .6, y0 - 34], [X - b * .28, y0 - 34], [X - b * .28, y0 - 70], [X, y0 - (i ? 96 : 170)], [X + b * .28, y0 - 70], [X + b * .28, y0 - 34], [X + b * .6, y0 - 34], [X + b * .6, y0], [X + b, y0], [X + b, y1]], 5); for (let q = -1; q <= 1; q++) L([[X + q * b * .42, y0 + 22], [X + q * b * .42, y1]], 3, 'rgba(240,213,150,.75)'); for (let q = y0 + 60; q < y1; q += 52) { x.fillStyle = 'rgba(40,22,6,.55)'; x.fillRect(X - b * .82, q, b * 1.64, 6); } } }); x.restore();
+    for (const [o, l] of [[20, 8], [38, 3]]) L([[o, o], [w - o, o], [w - o, h - o], [o, h - o], [o, o]], l); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) L([[cx + s * (430 - i * 26), 60 + i * 24], [cx + s * 486, 60 + i * 24], [cx + s * 486, 120 + i * 60]], 4);
+  });
+  /* 半円の階数表示：盤の絵と、針を動かす関数を返す */
+  function evDial(T, g, x, y, z, ry, s, cur) {
+    const N = FLOORS.length, ang = i => Math.PI * (.93 - .86 * i / (N - 1)), G = new T.Group(); G.position.set(x, y, z); G.rotation.y = ry || 0; G.scale.setScalar(s); g.add(G); const gold = rmStd(T, { color: 0xd4a84a, roughness: .22, metalness: 1 });
+    const t = rmTex(T, 'ev_dial', 1024, 560, (c, w, h) => { c.clearRect(0, 0, w, h); const X = w / 2, Y = h - 30; c.fillStyle = '#14202c'; c.beginPath(); c.arc(X, Y, 480, Math.PI, 0); c.closePath(); c.fill(); const g1 = c.createRadialGradient(X, Y, 60, X, Y, 480); g1.addColorStop(0, 'rgba(255,214,140,.40)'); g1.addColorStop(1, 'rgba(255,214,140,.04)'); c.fillStyle = g1; c.fill(); c.strokeStyle = '#e8c878'; for (const [r, l] of [[470, 10], [448, 3], [300, 4]]) { c.lineWidth = l; c.beginPath(); c.arc(X, Y, r, Math.PI, 0); c.stroke(); } for (let i = 0; i < N; i++) { const f = FLOORS[N - 1 - i], a = ang(i), k = f.k || f.f; mtText(c, k, X + Math.cos(a) * 376, Y - Math.sin(a) * 376, k.length > 2 ? 62 : 78, '#ffe9b8', 'center', 900); c.lineWidth = 6; c.beginPath(); c.moveTo(X + Math.cos(a) * 300, Y - Math.sin(a) * 300); c.lineTo(X + Math.cos(a) * 268, Y - Math.sin(a) * 268); c.stroke(); } for (let i = 0; i < 41; i++) { const a = Math.PI * (.93 - .86 * i / 40); c.lineWidth = 2; c.beginPath(); c.moveTo(X + Math.cos(a) * 300, Y - Math.sin(a) * 300); c.lineTo(X + Math.cos(a) * 284, Y - Math.sin(a) * 284); c.stroke(); } });
+    const p = new T.Mesh(new T.PlaneGeometry(2.0, 2.0 * 560 / 1024), mtBasic(T, { map: t, transparent: true, color: new T.Color(.92, .92, .92) })); p.position.y = .488; G.add(p); const rim = new T.Mesh(new T.TorusGeometry(.965, .035, 10, 60, Math.PI), gold); G.add(rim); const b = MB(); b.box(0, -.022, .0, 2.02, .06, .08); b.mesh(T, gold, G);
+    const nd = new T.Group(); nd.position.z = .035; G.add(nd); const sh = new T.Shape(); [[-.022, -.10], [.022, -.10], [.028, .30], [.055, .36], [0, .60], [-.055, .36], [-.028, .30]].forEach((q, i) => sh[i ? 'lineTo' : 'moveTo'](q[0], q[1])); nd.add(new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .014, bevelEnabled: false }), rmStd(T, { color: 0xc4281c, roughness: .3, metalness: .3 }))); const hb = new T.Mesh(new T.SphereGeometry(.075, 18, 12), gold); hb.position.z = .035; G.add(hb);
+    /* 高さ（m）→ 針の向き：階のあいだをなめらかに */
+    const set = h => { const H = FLOORS.map(f => EV_H[f.id]).reverse(); let i = 0; while (i < N - 2 && h > H[i + 1]) i++; const k = Math.max(0, Math.min(1, (h - H[i]) / (H[i + 1] - H[i]))); nd.rotation.z = ang(i + k) - Math.PI / 2; }; set(cur); return set;
+  }
+  /* 引き戸：左右 2 枚ずつ、内側が倍の速さで動いて重なる */
+  function evDoors(T, g, z, face) {
+    const art = evDoorArt(T), L = [], back = rmStd(T, { color: 0x6a4e26, roughness: .4, metalness: .9 }), w = EVD.w / 2; for (const s of [-1, 1]) for (const k of [0, 1]) { const x0 = s * (k + .5) * w, t = art.clone(); t.needsUpdate = true; const m = rmStd(T, { map: t, roughness: .30, metalness: .72 }); m.envMapIntensity = 1.25; m.bumpMap = t; m.bumpScale = .004; const u0 = (x0 * face - w / 2 + EVD.w) / (EVD.w * 2); t.repeat.set(.25, 1); t.offset.set(u0, 0); const d = new T.Group(); d.position.set(x0, EVD.h / 2, z - face * k * .028); const f = new T.Mesh(new T.PlaneGeometry(w + .004, EVD.h), m); f.position.z = face * .0125; if (face < 0) f.rotation.y = Math.PI; d.add(f); const b = new T.Mesh(new T.BoxGeometry(w + .004, EVD.h, .024), back); d.add(b); f.castShadow = f.receiveShadow = b.castShadow = true; d.userData = { x0, dir: s, sl: k ? w : w * 2 }; g.add(d); L.push(d); } return L; }
+  const EV_STYLE = { lobby: ['#d9cdb4', '#7a6448', 0x4a2a16], hall: ['#4a2c18', '#1c0e06', 0x3a2010, 1], casino: ['#5a1420', '#d8a08a', 0x2a0a10], arena: ['#363a48', '#8a92a8', 0x1c1e28], metro: ['#22505a', '#a8d0d4', 0x10282e], sky: ['#1e2a48', '#9ab0dc', 0x141c30] };
+  /* ---------- 乗り場 ---------- */
+  window.YGElevGate = (T, g, id, el) => {
+    const st = EV_STYLE[id] || EV_STYLE.lobby, gold = rmStd(T, { color: 0xcfa348, roughness: .24, metalness: 1 }), stone = rmStd(T, { map: rmRep((st[3] ? evWood(T, 'h', st[0]) : rmTex(T, 'ev_st' + id, 512, 1024, (x, w, h, R) => rmMarble(x, 0, 0, w, h, st[0], st[1], R, 12))).clone(), 1, .5), roughness: st[3] ? .38 : .18 }); stone.map.needsUpdate = true; const M = MB(), G = MB(), D = MB(), W = EVD.w, H = EVD.h, Z = .20;
+    /* 柱：台・溝のある胴・段のついた頭 */
+    for (const s of [-1, 1]) { const x = s * (W + .21); M.box(x, .09, Z / 2 + .015, .46, .18, Z + .03); G.box(x, .188, Z / 2 + .008, .44, .012, Z + .02); M.box(x, 1.24, Z / 2 - .01, .40, 2.10, Z - .02); for (let i = -2; i <= 2; i++) D.box(x + i * .066, 1.24, Z - .0165, .016, 1.86, .006); M.box(x, 2.33, Z / 2 + .012, .44, .10, Z + .024); G.box(x, 2.275, Z / 2 + .006, .425, .012, Z + .012); G.box(x, 2.385, Z / 2 + .016, .455, .012, Z + .034); G.box(s * (W + .008), H / 2, Z / 2, .018, H, Z + .004); }
+    /* まぐさと、針の表示を納める段々の額 */
+    M.box(0, 2.33, Z / 2 - .006, W * 2 + .02, .16, Z - .012); G.box(0, H + .008, Z / 2, W * 2 + .02, .018, Z + .004); [[1.86, 2.44, .08], [1.60, 2.53, .10], [1.34, 2.63, .10], [1.02, 2.72, .08]].forEach(([w, y, h], i) => { M.box(0, y, Z / 2 - .01, w, h + .012, Z - .02 - i * .004); G.box(0, y + h / 2, Z / 2 - .006, w + .012, .010, Z - .012 - i * .004); });
+    M.mesh(T, stone, g, { cast: true }); G.mesh(T, gold, g); D.mesh(T, rmStd(T, { color: st[2], roughness: .5 }), g); evDial(T, g, 0, 2.42, Z + .012, 0, .33, EV_H[id] != null ? EV_H[id] : 0);
+    /* 奥：開いたときに見えるかごの中（写し絵） */
+    const bm = mtBasic(T, { color: 0x2a1c10 }), bp = new T.Mesh(new T.PlaneGeometry(W * 2, H), bm); bp.position.set(0, H / 2, .012); g.add(bp); new T.TextureLoader().load('assets/ev_in.webp', t => { t.encoding = T.sRGBEncoding; bm.map = t; bm.color.set(0xffffff); bm.needsUpdate = true; });
+    const sill = MB(); sill.box(0, .006, Z / 2, W * 2, .012, Z + .06); sill.mesh(T, gold, g); evDoors(T, g, .10, 1).forEach(d => el.doors.push(d));
+    /* 呼びボタン：黒いガラスの板と、上・下の三角 */
+    const px = W + .62, P = MB(); P.box(px, 1.20, .016, .13, .30, .032); P.mesh(T, rmStd(T, { color: 0x0c0e12, roughness: .12, metalness: .3 }), g); const E = MB(); E.frame({ o: [0, 0, .033], u: [1, 0, 0], n: [0, 0, 1] }, px, 1.20, .14, .31, [[0, 0], [.004, .006], [.010, .004], [.012, 0]]); E.mesh(T, gold, g); const f = FLOORS.findIndex(q => q.id === id); [[1, 1.262], [-1, 1.138]].forEach(([s, y]) => { if ((s > 0 && f === 0) || (s < 0 && f === FLOORS.length - 1)) return; const t = new T.Mesh(new T.TorusGeometry(.034, .005, 8, 28), gold); t.position.set(px, y, .034); g.add(t); const sh = new T.Shape(); [[-.017, -s * .010], [.017, -s * .010], [0, s * .017]].forEach((q, i) => sh[i ? 'lineTo' : 'moveTo'](...q)); const a = new T.Mesh(new T.ShapeGeometry(sh), mtBasic(T, { color: 0xffc25a, side: T.DoubleSide })); a.position.set(px, y, .035); g.add(a); });
+  };
+  /* ---------- かご ---------- */
+  function evCar(T, sc, low) {
+    const g = new T.Group(); sc.add(g); const gold = rmStd(T, { color: 0xd0a44c, roughness: .20, metalness: 1 }), wd = evWood(T, 'a', '#5a3419'), wm = (a, b) => { const t = rmRep(wd.clone(), a, b); t.needsUpdate = true; const m = rmStd(T, { map: t, roughness: .26 }); m.envMapIntensity = .8; return m; }, dark = rmStd(T, { color: 0x24120a, roughness: .34 }), A = 1.1, H = 2.62, WL = [{ o: [0, 0, -A], u: [1, 0, 0], n: [0, 0, 1] }, { o: [-A, 0, 0], u: [0, 0, 1], n: [1, 0, 0] }, { o: [A, 0, 0], u: [0, 0, 1], n: [-1, 0, 0] }];
+    /* 床：大理石に真ちゅうの線、まん中に羅針の飾り */
+    const ft = rmTex(T, 'ev_fl', 1024, 1024, (x, w, h, R) => { rmMarble(x, 0, 0, w, h, '#1e2f2a', '#9ac0b0', R, 18); const c = w / 2; x.save(); x.beginPath(); x.rect(118, 118, w - 236, h - 236); x.clip(); rmMarble(x, 0, 0, w, h, '#e0d6c4', '#8a7658', R, 16); x.restore(); x.strokeStyle = '#d8ae58'; for (const [o, l] of [[40, 5], [104, 12], [132, 4]]) { x.lineWidth = l; x.strokeRect(o, o, w - o * 2, h - o * 2); } for (const [r, col] of [[318, '#4a1a18'], [296, '#e0d6c4']]) { x.save(); x.beginPath(); x.arc(c, c, r, 0, 7); x.clip(); rmMarble(x, 0, 0, w, h, col, col === '#4a1a18' ? '#d8a08a' : '#8a7658', R, 9); x.restore(); x.lineWidth = 6; x.beginPath(); x.arc(c, c, r, 0, 7); x.stroke(); } for (const [n, r, q, a0, f1, f2] of [[4, 200, 60, .785, '#7a5a2a', '#c49a50'], [4, 286, 62, 0, '#1e2f2a', '#3c5a4e']]) for (let i = 0; i < n; i++) { const a = a0 + i * 1.5708; for (const s of [-1, 1]) { x.fillStyle = s > 0 ? f1 : f2; x.beginPath(); x.moveTo(c, c); x.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); x.lineTo(c + Math.cos(a + s * .785) * q, c + Math.sin(a + s * .785) * q); x.fill(); x.lineWidth = 2.5; x.stroke(); } } mtMark(x, c, c, 44, '#d8ae58', '#1e2f2a'); }); const fl = new T.Mesh(new T.PlaneGeometry(A * 2, A * 2), rmStd(T, { map: ft, roughness: .12 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; fl.material.envMapIntensity = .8; g.add(fl);
+    /* 腰から上下に分けた木の壁：後ろと左 */
+    const Wd = MB(), Up = MB(), G = MB(), Dk = MB(); [0, 1].forEach(k => { const W = WL[k]; for (let i = -1; i <= 1; i++) { const u = i * .72; Wd.frame(W, u, .52, .66, .70, [[0, .004], [.006, .016], [.016, .020], [.028, .012], [.034, .006], [.05, .006]], 1); G.frame(W, u, .52, .56, .60, [[0, .0065], [.003, .010], [.008, .010], [.010, .0065]]); if (k === 0 || i !== 0) { Up.frame(W, u, 1.72, .66, 1.36, [[0, .004], [.006, .016], [.016, .020], [.028, .012], [.034, .006], [.05, .006]], 1); G.frame(W, u, 1.72, .56, 1.26, [[0, .0065], [.003, .010], [.008, .010], [.010, .0065]]); } } });
+    const quad = (W, u0, u1, y0, y1, o, b) => { const p = (u, y) => [W.o[0] + W.u[0] * u + W.n[0] * o, y, W.o[2] + W.u[2] * u + W.n[2] * o]; b.quad(p(u0, y0), p(u1, y0), p(u1, y1), p(u0, y1), W.n, [[u0, y0], [u1, y0], [u1, y1], [u0, y1]]); }; [0, 1].forEach(k => quad(WL[k], -A, A, 0, H, 0, Dk)); quad(WL[2], -A, A, 0, .42, 0, Dk); quad(WL[2], -A, A, 2.46, H, 0, Dk);
+    for (let i = -1; i <= 1; i++) { Wd.frame(WL[2], i * .72, .215, .66, .29, [[0, .004], [.006, .016], [.016, .020], [.028, .012], [.034, .006]], 1); }
+    /* 幅木・腰の帯・まわり縁（ぐるり） */
+    const lp = (b, p, sk) => b.loop(p, 0, 0, A, A, 1, sk); lp(Dk, [[.03, 0], [.03, .10], [.022, .115], [0, .12]], [2]); lp(G, [[.0305, .095], [.034, .098], [.034, .104], [.029, .108]], [2]); lp(Wd, [[0, .90], [.018, .905], [.030, .925], [.034, .95], [.030, .975], [.018, .995], [0, 1.0]], [1, 2]); lp(G, [[.034, .938], [.038, .942], [.038, .958], [.034, .962]], [1, 2]); lp(Dk, [[0, 2.44], [.02, 2.45], [.03, 2.48], [.07, 2.52], [.08, 2.56], [.12, 2.58], [.14, 2.62]]); lp(G, [[.0805, 2.535], [.086, 2.54], [.086, 2.552], [.0805, 2.557]]);
+    Wd.mesh(T, wm(1.3, .72), g); Up.mesh(T, wm(1.3, .60), g); G.mesh(T, gold, g); Dk.mesh(T, dark, g);
+    /* 後ろの壁のまん中は鏡（色のついたガラス） */
+    { const m = new T.Mesh(new T.PlaneGeometry(.55, 1.25), rmStd(T, { color: 0xb8a890, roughness: .05, metalness: 1 })); m.material.envMapIntensity = 1.3; m.position.set(0, 1.72, -A + .016); g.add(m); }
+    /* 手すり（3 方） */
+    const bar = (x, z, ry, l) => { const c = new T.Mesh(new T.CylinderGeometry(.019, .019, l, 16), gold); c.rotation.set(0, ry, Math.PI / 2); c.position.set(x, .93, z); c.castShadow = true; g.add(c); for (const s of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(.026, 14, 10), gold); e.position.set(x + Math.cos(ry) * s * l / 2, .93, z - Math.sin(ry) * s * l / 2); g.add(e); const k = new T.Mesh(new T.CylinderGeometry(.010, .014, .07, 10), gold); const nx = Math.sin(ry), nz = Math.cos(ry), q = s * l * .38; k.rotation.set(nz ? Math.PI / 2 : 0, 0, nx ? Math.PI / 2 : 0); k.position.set(x + Math.cos(ry) * q + Math.sign(x) * Math.abs(nx) * .035, .93, z - Math.sin(ry) * q + Math.sign(z) * Math.abs(nz) * .035); g.add(k); } }; bar(0, -A + .07, 0, 1.7); bar(-A + .07, -.05, Math.PI / 2, 1.6); bar(A - .07, 0, Math.PI / 2, 1.75);
+    /* 天井：段のついた折り上げ・光る板・四隅の灯 */
+    { const C = MB(), cr = rmStd(T, { color: 0xe6dcc6, roughness: .5 }); C.quad([-A, H, -A], [A, H, -A], [A, H, A], [-A, H, A], [0, -1, 0]); [[.80, 2.600], [.70, 2.590]].forEach(([q, y]) => C.loop([[0, 2.62], [0, y], [.05, y - .004], [.05, 2.62]], 0, 0, q, q * .86, 1)); C.mesh(T, cr, g); const lt = rmTex(T, 'ev_lt', 512, 512, (x, w, h) => { const q = x.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * .62); q.addColorStop(0, '#fffaf0'); q.addColorStop(.7, '#ffeac6'); q.addColorStop(1, '#f0c88a'); x.fillStyle = q; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(170,120,50,.55)'; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; x.lineWidth = i % 2 ? 2 : 5; x.beginPath(); x.moveTo(w / 2 + Math.cos(a) * 60, h / 2 + Math.sin(a) * 60); x.lineTo(w / 2 + Math.cos(a) * 400, h / 2 + Math.sin(a) * 400); x.stroke(); } x.lineWidth = 6; for (const r of [60, 150, 236]) { x.beginPath(); x.arc(w / 2, h / 2, r, 0, 7); x.stroke(); } }); const p = new T.Mesh(new T.PlaneGeometry(1.28, 1.10), mtBasic(T, { map: lt })); p.rotation.x = Math.PI / 2; p.position.y = 2.604; g.add(p); for (const a of [-1, 1]) for (const b of [-1, 1]) { const r = new T.Mesh(new T.TorusGeometry(.05, .010, 8, 24), gold); r.rotation.x = Math.PI / 2; r.position.set(a * .92, 2.612, b * .90); g.add(r); const d = new T.Mesh(new T.CircleGeometry(.044, 20), mtBasic(T, { color: 0xfff2d8 })); d.rotation.x = Math.PI / 2; d.position.set(a * .92, 2.613, b * .90); g.add(d); } }
+    /* 前の壁：柱・まぐさ・真ちゅうの縁 */
+    { const F = MB(), K = MB(), z = A, w = EVD.w, h = EVD.h; for (const s of [-1, 1]) { F.quad([s * w, 0, z], [s * A, 0, z], [s * A, H, z], [s * w, H, z], [0, 0, -1], [[0, 0], [.4, 0], [.4, 1.3], [0, 1.3]]); K.box(s * (w + .012), h / 2, z + .06, .024, h, .16); } F.quad([-w, h, z], [w, h, z], [w, H, z], [-w, H, z], [0, 0, -1], [[0, 0], [1, 0], [1, .3], [0, .3]]); K.box(0, h + .012, z + .06, w * 2 + .048, .024, .16); F.mesh(T, wm(1, 1), g); K.mesh(T, gold, g); const sl = MB(); sl.box(0, .005, z + .06, w * 2, .010, .20); sl.mesh(T, gold, g); }
+    const doors = evDoors(T, g, A + .06, -1);
+    /* 窓：真ちゅうの枠と、ほんのり色のついたガラス */
+    { const F = MB(), x = A; [-1.05, -.35, .35, 1.05].forEach((z, i) => F.box(x, 1.44, z, .05, 2.04, i % 3 ? .022 : .05)); F.box(x, .435, 0, .06, .035, 2.14); F.box(x, 2.445, 0, .06, .035, 2.14); F.mesh(T, gold, g); const gl = new T.MeshPhysicalMaterial({ color: 0xdcecf4, transparent: true, opacity: .08, roughness: .03, metalness: .1, envMapIntensity: 1.6, side: T.DoubleSide, depthWrite: false }); gl.userData.cm = 1; const p = new T.Mesh(new T.PlaneGeometry(2.1, 2.02), gl); p.rotation.y = -Math.PI / 2; p.position.set(x + .01, 1.44, 0); p.renderOrder = 5; g.add(p); }
+    /* 左の壁：階の案内 */
+    { const t = rmTex(T, 'ev_guide', 768, 1100, (x, w, h) => { const q = x.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#16233a'); q.addColorStop(1, '#0c1424'); x.fillStyle = q; x.fillRect(0, 0, w, h); x.strokeStyle = '#d8ae58'; x.lineWidth = 6; x.strokeRect(20, 20, w - 40, h - 40); x.lineWidth = 2; x.strokeRect(32, 32, w - 64, h - 64); mtText(x, '実戦タワー', w / 2, 108, 76, '#ffe6ae', 'center', 400, '"Dela Gothic One",' + MT_JP); mtText(x, 'FLOOR GUIDE', w / 2, 172, 30, '#c8a868', 'center', 700); FLOORS.forEach((f, i) => { const y = 262 + i * 134; x.fillStyle = 'rgba(216,174,88,.35)'; x.fillRect(60, y + 62, w - 120, 2); mtText(x, f.k || f.f, 122, y, f.f.length > 2 && !f.k ? 54 : 66, '#ffd98a', 'center', 900); x.font = `800 40px ${MT_JP}`; const m = Math.min(1, 480 / x.measureText(f.name).width); mtText(x, f.name, 210, y - 14, 40 * m | 0, '#fff', 'left', 800); x.font = `600 23px ${MT_JP}`; const m2 = Math.min(1, 490 / x.measureText(f.sub).width); mtText(x, f.sub, 210, y + 28, Math.max(15, 23 * m2 | 0), '#a8b8d8', 'left', 600); }); }); mtPanel(T, g, t, .56, .80, -A + .018, 1.68, 0, Math.PI / 2, .95); const F = MB(); F.frame(WL[1], 0, 1.68, .62, .86, [[0, .004], [.006, .020], [.018, .026], [.028, .018], [.032, .012]]); F.mesh(T, gold, g); }
+    return { g, doors, gold };
+  }
+  /* ---------- 窓の外の、塔そのもの（床の断面・骨組み・地下の壁・広場） ---------- */
+  function evShaft(T, sc, day, low) {
+    const g = new T.Group(); sc.add(g); const k = .25 + .75 * day, c = (r, q, b) => new T.Color(r * k, q * k, b * k), st = mtBasic(T, { color: c(.62, .66, .70) }), dk = mtBasic(T, { color: c(.10, .11, .13) }), lt = mtBasic(T, { color: 0xffe0a4 }), S = MB(), D = MB(), L = MB();
+    [4.45, 9.20, 13.95].forEach(y => { D.box(2.2, y, 0, 1.5, .5, 16); L.box(1.44, y + .20, 0, .02, .05, 16); L.box(1.44, y - .20, 0, .02, .03, 16); }); for (let z = -6; z <= 6; z += 3) if (z) S.box(1.9, 6.9, z, .16, 14.2, .16);
+    /* 骨組み：10m ごとの輪と、ななめの柱 */
+    const seg = (a, b, w) => { const n = 1, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz), u = [dx / l, dy / l, dz / l], p = [0, -u[2], u[1]], pl = Math.hypot(...p) || 1, q = p.map(v => v / pl * w); for (const f of [-1, 1]) S.quad([a[0] + f * w, a[1], a[2]], [b[0] + f * w, b[1], b[2]], [b[0] + f * w + q[0], b[1] + q[1], b[2] + q[2]], [a[0] + f * w + q[0], a[1] + q[1], a[2] + q[2]], [f, 0, 0]); S.quad([a[0] - w, a[1], a[2]], [a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], [b[0] - w, b[1], b[2]], [0, 0, 1]); S.quad([a[0] - w, a[1] + q[1], a[2] + q[2]], [a[0] + w, a[1] + q[1], a[2] + q[2]], [b[0] + w, b[1] + q[1], b[2] + q[2]], [b[0] - w, b[1] + q[1], b[2] + q[2]], [0, 0, -1]); };
+    for (let y = 16; y < 214; y += 11) { S.box(3.4, y, 0, .30, .26, 15); L.box(3.24, y + .02, 0, .02, .05, 15); const f = (y / 11 | 0) % 2 ? 1 : -1; seg([3.4, y, -7 * f], [3.4, y + 11, 7 * f], .10); }
+    [-1.32, 1.32].forEach(z => S.box(1.42, 105, z, .06, 240, .06)); S.mesh(T, st, g); D.mesh(T, dk, g); L.mesh(T, lt, g);
+    /* 地下：コンクリートの壁と階の文字 */
+    const cw = rmTex(T, 'ev_con', 1024, 1024, (x, w, h, R) => { x.fillStyle = '#4c4e52'; x.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(${R() < .5 ? '20,20,24' : '150,150,150'},${R() * .10})`; x.beginPath(); x.ellipse(R() * w, R() * h, 30 + R() * 160, 20 + R() * 90, R() * 3, 0, 7); x.fill(); } x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 5; for (let i = 0; i <= 2; i++) { x.beginPath(); x.moveTo(0, i * h / 2); x.lineTo(w, i * h / 2); x.moveTo(i * w / 2, 0); x.lineTo(i * w / 2, h); x.stroke(); } for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = '#222428'; x.beginPath(); x.arc((i + .5) * w / 4, (j + .5) * h / 4, 11, 0, 7); x.fill(); } rmGrain(x, w, h, R, 14000, .10); }), w = new T.Mesh(new T.PlaneGeometry(9, 13), mtBasic(T, { map: rmRep(cw.clone(), 3, 4.33) })); w.material.map.needsUpdate = true; w.rotation.y = -Math.PI / 2; w.position.set(1.95, -6.75, 0); g.add(w); [['B1F', -3.2], ['B2F', -8.0]].forEach(([t, y]) => mtPanel(T, g, rmTex(T, 'ev_u' + t, 512, 256, (x, w2, h2) => { x.clearRect(0, 0, w2, h2); mtText(x, t, w2 / 2, h2 / 2, 190, '#e8b040', 'center', 900, '"Arial Black",Arial'); }), 1.5, .75, 1.94, y, .2, -Math.PI / 2, 1).material.transparent = true); const U = MB(); for (let y = -1.2; y > -13; y -= 2.4) U.box(1.90, y, 1.5, .06, .10, 1.0); U.mesh(T, lt, g);
+    /* 足もとの広場：石畳・植え込み・街灯・ベンチ */
+    const pv = rmTex(T, 'ev_pl', 1024, 1024, (x, w2, h2, R) => { x.fillStyle = '#a8a294'; x.fillRect(0, 0, w2, h2); for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const q = 140 + R() * 50 | 0; x.fillStyle = (i + j) % 4 ? `rgb(${q},${q - 5},${q - 18})` : `rgb(${q - 46},${q - 50},${q - 56})`; x.fillRect(i * 64 + 1.5, j * 64 + 1.5, 61, 61); } rmGrain(x, w2, h2, R, 9000, .07); }), pm = mtBasic(T, { map: rmRep(pv.clone(), 9, 14), color: c(.62, .62, .60) }); pm.map.needsUpdate = true; const p = new T.Mesh(new T.PlaneGeometry(36, 56), pm); p.rotation.x = -Math.PI / 2; p.position.set(20, -.05, 6); g.add(p);
+    const Q = MB(), Hg = MB(), Po = MB(); for (let i = 0; i < 4; i++) for (const x of [14, 27]) { const z = -12 + i * 13; Q.box(x, .22, z, 3.4, .5, 3.4); Hg.box(x, .55, z, 3.0, .35, 3.0); } for (let i = 0; i < 6; i++) { const z = -16 + i * 9; Po.box(9.5, 2.0, z, .10, 4.0, .10); Po.box(9.5, 4.0, z, .5, .06, .5); L; } Q.mesh(T, mtBasic(T, { color: c(.66, .62, .54) }), g); Hg.mesh(T, mtBasic(T, { color: c(.10, .24, .09) }), g); Po.mesh(T, dk, g); const lm = new T.InstancedMesh(new T.SphereGeometry(.22, 14, 10), mtBasic(T, { color: day > .6 ? 0xf4f0e4 : 0xffdf9e }), 6), O = new T.Object3D(); for (let i = 0; i < 6; i++) { O.position.set(9.5, 4.24, -16 + i * 9); O.updateMatrix(); lm.setMatrixAt(i, O.matrix); } g.add(lm);
+    try { const tm = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, color: c(1.0, 1.05, .95) }); tm.userData.cm = 1; const tr = []; for (let i = 0; i < 4; i++) for (const x of [14, 27]) tr.push([x, .6, -12 + i * 13, i * 2 + x, 1.15]); kbScatter(T, kbTreeGeo(T, 2, false), tm, tr, g, false); } catch (e) {}
+    return g;
+  }
+  /* ---------- 本体。done(行き先 id か null) ---------- */
+  function openElevator(from, done) {
+    AX(); const cur0 = floorOf(from), low = !!window.YG_LOW;
+    const ov = document.createElement('div'); ov.className = 'yg-ov'; ov.id = 'ygElev3'; ov.style.zIndex = 10200;
+    ov.innerHTML = `<canvas></canvas>
+      <div class="yg-bar"><span class="yg-ttl">🛗 エレベーター</span><span class="yg-coin" style="background:#16181c;border-color:#c9a24f;color:#ffd08a" id="yeF">${cur0.f}　${cur0.name}</span></div>
+      <div class="yg-st" id="yeS" style="bottom:calc(${innerWidth < 720 ? 152 : 126}px + env(safe-area-inset-bottom,0px))">${innerWidth < 720 ? '行き先のボタンを押してください' : '操作盤のボタン（または下のボタン・数字キー1〜3・S＝展望台）で行き先を選んでください'}</div>
+      <div class="yg-ctl" id="yeB">${FLOORS.slice().reverse().map(f => `<button class="yg-btn${f.f === cur0.f ? ' gold' : ''}" data-id="${f.id}" title="${f.sub}">${f.f} ${f.name}</button>`).join('')}<button class="yg-btn" id="yeX">降りる</button></div>
+      <div class="yg-load" id="yeL">エレベーターを呼んでいます…</div>`;
+    document.body.appendChild(ov); ov.hidden = false; SJ_EV.forEach(n => sjKeep(n).catch(() => {}));
+    const cv = ov.querySelector('canvas'), stEl = ov.querySelector('#yeS'), say = s => { stEl.textContent = s; };
+    let R = null, raf = 0, alive = true, busy = false, chosen = null, offResize = null, city = null, go = () => {}; const tex = [];
+    const finish = to => { if (!alive) return; alive = false; hum(false); cancelAnimationFrame(raf); removeEventListener('keydown', kh); if (offResize) removeEventListener('resize', offResize); try { city && city.drop(); } catch (e) {} try { R && (R.dispose(), R.forceContextLoss && R.forceContextLoss()); } catch (e) {} ov.remove(); done && done(to); };
+    const kh = e => { if (e.key === 'Escape' && !busy) finish(null); const n = /^s$/i.test(e.key) ? FLOORS[0] : FLOORS.find(q => q.f === e.key + 'F'); if (n) go(n.id); }; addEventListener('keydown', kh);
+    ov.querySelector('#yeX').onclick = () => { if (!busy) finish(null); }; ov.querySelectorAll('#yeB [data-id]').forEach(b => b.onclick = () => go(b.dataset.id));
+    Promise.all([need3D(), new Promise(r => window.HeroVRM ? HeroVRM.load(r, r) : r())]).then(() => {
+      if (!alive) return; const T = THREE; R = makeRenderer(cv); R.toneMappingExposure = 1.0; R.autoClear = false;
+      const v = skMode(), day = Math.min(1, Math.max(.0, v / 1.6)), sc = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .03, 120); sc.environment = envOf(R);
+      sc.add(linFix(new T.HemisphereLight(0xfff2de, 0x50402c, .50))); const pl = new T.PointLight(0xffecd0, .85, 6, 1.5); pl.position.set(0, 2.3, 0); sc.add(pl); const spot = new T.SpotLight(0xfff4e4, .75, 6, Math.PI / 3, .6, 1.5); spot.position.set(0, 2.5, -.2); spot.target.position.set(0, 0, .2); spot.castShadow = !low; spot.shadow.mapSize.set(1024, 1024); sc.add(spot, spot.target); if (v > .8) { const s = new T.DirectionalLight(v > 1.4 ? 0xf0f4ff : 0xffb070, .35 * Math.min(1, v)); s.position.set(5, 3, 2); sc.add(s); }
+      const car = evCar(T, sc, low), shaft = evShaft(T, sc, day, low), dial = evDial(T, sc, 0, 2.315, 1.085, Math.PI, .30, EV_H[cur0.id]);
+      /* 窓の外：新宿の街（別の場面。車内より先に描き、奥行きを消してから車内を描く） */
+      const s2 = new T.Scene(), c2 = new T.PerspectiveCamera(60, 1, .5, 14500), W2 = new T.Group(), hall = { anim: [] }; s2.add(W2); { const f = mix3(v, [.050, .050, .095], [1.0, .52, .24], [.78, .87, .94]); s2.background = new T.Color(...f); } try { city = skCity(T, W2, hall, v, { ev: 1 }); } catch (e) { console.warn('elev city', e); }
+      /* 操作盤 */
+      const btns = {}, PX = -.91, PZ = 1.1 - .012; { const P = MB(); P.box(PX, 1.32, PZ, .30, .98, .024); P.mesh(T, rmStd(T, { color: 0x0c0e13, roughness: .10, metalness: .35 }), sc); const E = MB(); E.frame({ o: [0, 0, PZ - .012], u: [-1, 0, 0], n: [0, 0, -1] }, -PX, 1.32, .315, .995, [[0, 0], [.005, .008], [.012, .006], [.015, 0]]); E.mesh(T, car.gold, sc); }
+      const dispCv = document.createElement('canvas'); dispCv.width = 256; dispCv.height = 112; const dispT = T2(dispCv), drawDisp = (f, a) => { const x = dispCv.getContext('2d'); x.fillStyle = '#050506'; x.fillRect(0, 0, 256, 112); x.shadowColor = '#ff7a10'; x.shadowBlur = 16; mtText(x, (a || '') + f, 128, 60, f.length > 4 ? 56 : 70, '#ffb050', 'center', 900); x.shadowBlur = 0; dispT.needsUpdate = true; }; drawDisp(cur0.k || cur0.f); const face = (w, h, m, x, y, z) => { const p = new T.Mesh(new T.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.y = Math.PI; sc.add(p); return p; }; face(.22, .096, mtBasic(T, { map: dispT }), PX, 1.71, PZ - .014);
+      FLOORS.slice().reverse().forEach((f, i) => { const y = 1.03 + i * .108, x = PX + .055, t = cachedT('ev_b' + f.f, () => artCanvas(128, 128, (c, w, h) => { const q = c.createRadialGradient(56, 50, 6, 64, 64, 64); q.addColorStop(0, '#ffffff'); q.addColorStop(.7, '#e4e0d6'); q.addColorStop(1, '#b8b0a0'); c.fillStyle = q; c.fillRect(0, 0, w, h); const k = f.k || f.f; mtText(c, k, 64, 68, k.length > 2 ? 44 : 60, '#1a1612', 'center', 900); })); const m = mtBasic(T, { map: t, color: 0x9a968c }), d = new T.Mesh(new T.CylinderGeometry(.034, .036, .014, 32), rmStd(T, { color: 0xb8b0a0, roughness: .3, metalness: .6 })); d.rotation.x = Math.PI / 2; d.position.set(x, y, PZ - .018); sc.add(d); const c = new T.Mesh(new T.CircleGeometry(.032, 32), m); c.rotation.y = Math.PI; c.position.set(x, y, PZ - .0256); c.userData.floor = f.id; d.userData.floor = f.id; sc.add(c); const r = new T.Mesh(new T.TorusGeometry(.040, .0045, 8, 36), car.gold); r.position.set(x, y, PZ - .015); sc.add(r); btns[f.id] = { m, r };
+        const lb = cachedT('ev_l' + f.f, () => artCanvas(256, 64, (q, w, h) => { q.clearRect(0, 0, w, h); const n = { sky: '展望台', casino: 'カジノ', hall: '将棋', lobby: 'ロビー', arena: 'デュエル', metro: '駅' }[f.id]; mtText(q, n, 8, 34, 40, '#e8d8b0', 'left', 700); })); face(.10, .025, mtBasic(T, { map: lb, transparent: true }), PX - .055, y, PZ - .0135); });
+      const lit = id => Object.keys(btns).forEach(k => btns[k].m.color.setHex(k === id ? 0xffb040 : k === cur0.id && !busy ? 0xd8d0b8 : 0x9a968c)); lit(null);
+      /* 扉の外：各階の実際の景色（写し絵） */
+      const om = mtBasic(T, { color: 0x201810 }), OD = 2.6, PW = 1.7, PT = Math.tan(37.5 * Math.PI / 180) * (OD + .96), op = new T.Mesh(new T.PlaneGeometry(PW * 2, PT * 2), om); { const a = op.geometry.attributes.uv; for (let i = 0; i < a.count; i++) a.setX(i, .5 + (a.getX(i) - .5) * PW / (PT * 1.2)); } op.position.set(0, 1.64, OD); { const b = MB(); b.quad([1.12, -1.2, 1.30], [1.76, -1.2, 1.30], [1.76, 4, 1.30], [1.12, 4, 1.30], [0, 0, -1]); b.quad([1.76, -1.2, 1.30], [1.76, -1.2, 2.9], [1.76, 4, 2.9], [1.76, 4, 1.30], [1, 0, 0]); const k = .2 + .5 * day; b.mesh(T, mtBasic(T, { color: new T.Color(k, k * .97, k * .92), side: T.DoubleSide }), sc); const d = MB(); [-1, 1].forEach(q => d.quad([q * (EVD.w + .01), 0, 1.24], [q * PW, 0, 1.24], [q * PW, 2.6, 1.24], [q * (EVD.w + .01), 2.6, 1.24], [0, 0, -1])); d.mesh(T, mtBasic(T, { color: 0x0c0a08, side: T.DoubleSide }), sc); } op.rotation.y = Math.PI; sc.add(op); const drawOut = id => new T.TextureLoader().load('assets/ev_' + id + (/^(lobby|sky)$/.test(id) ? (v => v < .6 ? '_n' : v < 1.5 ? '_e' : '')(skMode()) : '') + '.webp', t => { t.encoding = T.sRGBEncoding; tex.push(t); om.map = t; om.color.set(0xffffff); om.needsUpdate = true; }); drawOut(cur0.id);
+      let me = null; try { const a = JSON.parse(localStorage.getItem('shogi-avatar-v1') || 'null'); if (window.HeroVRM && HeroVRM.ready()) { me = HeroVRM.create(a && a.look ? a.look : { orig: true }); me.g.position.set(-.5, 0, -.15); sc.add(me.g); } } catch (e) { me = null; }
+      let doorK = 1, doorTo = 1, h = EV_H[cur0.id], ride = null, arrived = false, dispAt = 0, vw = 0, last = 0, mx = 0, my = 0; const h0 = h, S5 = t => t * t * t * (t * (t * 6 - 15) + 10), setDoor = () => car.doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * d.userData.sl * ease(doorK); });
+      const ray = new T.Raycaster(), v2 = new T.Vector2(); cv.addEventListener('pointerdown', e => { AX(); const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam); const t = ray.intersectObjects(sc.children, false).find(q => q.object.userData.floor); if (t) go(t.object.userData.floor); });
+      go = id => {
+        if (busy || !alive) return; const tgt = FLOORS.find(f => f.id === id); if (!tgt) return; if (tgt === cur0) { say('ここは ' + cur0.f + ' です。ほかの階を選ぶか「降りる」を押してください'); return; }
+        busy = true; chosen = tgt; lit(id); tick(); say(tgt.f + '「' + tgt.name + '」へ向かいます'); ov.querySelectorAll('#yeB button').forEach(b => b.disabled = true); doorTo = 0; doorSnd(false);
+        const h1 = EV_H[id], dh = Math.abs(h1 - h0), dur = dh > 50 ? 10.5 : 1.5 + Math.abs(FLOORS.indexOf(tgt) - FLOORS.indexOf(cur0)) * 1.15; setTimeout(() => { if (!alive) return; hum(true); ride = { t: 0, dur, h1, dir: h1 > h0 ? 1 : -1, at: cur0 }; }, 1050);
+      };
+      const arrive = () => { arrived = true; const d0 = ride.dir; ride = null; h = EV_H[chosen.id]; hum(false); chime(d0); drawDisp(chosen.k || chosen.f); drawOut(chosen.id); ov.querySelector('#yeF').textContent = chosen.f + '　' + chosen.name; say(chosen.f + '「' + chosen.name + '」に着きました'); setTimeout(() => announce((chosen.n ? '展望台' : chosen.f[0] === 'B' ? '地下' + chosen.f[1] + '階' : chosen.f.replace('F', '階')) + '、' + chosen.name + 'です'), 500); setTimeout(() => { if (!alive) return; doorTo = 1; doorSnd(true); }, 650); setTimeout(() => finish(chosen.id), 2700); };
+      ov.addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+      const E3 = new T.Vector3(), QY = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI);
+      function loop(now) {
+        raf = requestAnimationFrame(loop); const rdt = Math.min(.4, (now - (last || now)) / 1000), dt = Math.min(.05, rdt); last = now;
+        doorK += Math.sign(doorTo - doorK) * Math.min(Math.abs(doorTo - doorK), rdt / .95); setDoor();
+        if (ride) { ride.t += rdt; const k = Math.min(1, ride.t / ride.dur); h = h0 + (ride.h1 - h0) * S5(k); const L = FLOORS.filter(f => ride.dir > 0 ? EV_H[f.id] <= h + .6 : EV_H[f.id] >= h - .6), n = ride.dir > 0 ? L[0] : L[L.length - 1]; if (n && n !== ride.at) { ride.at = n; passTick(); ov.querySelector('#yeF').textContent = n.f + '　' + n.name; drawDisp(n.k || n.f, ride.dir > 0 ? '▲' : '▼'); } if (h > 14 && now - dispAt > 90) { dispAt = now; drawDisp(Math.round(h) + 'm', ride.dir > 0 ? '▲' : '▼'); } if (k >= 1) arrive(); }
+        dial(h); shaft.position.y = -h; shaft.visible = true;
+        const mv = ride ? 1 : 0, bob = mv ? Math.sin(now / 90) * .003 + Math.sin(now / 37) * .0012 : 0; vw += ((ride || (busy && doorK < .05 && !arrived) ? 1 : 0) - vw) * Math.min(1, dt * 1.7); const e = vw * vw * (3 - 2 * vw), dc = window.__elevCam;
+        if (dc) { cam.position.set(dc[0], dc[1], dc[2]); cam.lookAt(dc[3], dc[4], dc[5]); } else { cam.position.set(-.05 - .42 * e + mx * .10, 1.64 + bob - my * .05, -.96 + .20 * e); cam.lookAt(.05 + 3.1 * e + mx * .2, 1.48 - .34 * e * Math.min(1, Math.max(0, h) / 60) + bob, 1.2 + .5 * e); }
+        if (window.__elevH != null) { h = window.__elevH; }
+        /* 街のカメラ：かごの窓（+x）が西を向くように、半回転させて同じ動きをさせる */
+        E3.copy(cam.position).applyQuaternion(QY); c2.position.set(E3.x, E3.y + h - SJ.dk, E3.z); c2.quaternion.copy(QY).multiply(cam.quaternion); KBT.value = now / 1000 % 10000; if (me) HeroVRM.pose(me, false, 0, now / 1000);
+        R.clear(); if (h > -3.4) { if (city) city.tick(now / 1000); R.render(s2, c2); R.clearDepth(); } R.render(sc, cam);
+      }
+      const resize = () => { const w = ov.clientWidth || innerWidth, q = ov.clientHeight || innerHeight; R.setSize(w, q, false); [cam, c2].forEach(c => { c.aspect = w / q; c.fov = w / q < .9 ? 78 : 60; c.updateProjectionMatrix(); }); }; offResize = resize; addEventListener('resize', resize); resize();
+      ov.querySelector('#yeL').hidden = true; tone(1318, 0, .5, .08, 'sine'); raf = requestAnimationFrame(loop);
+    }).catch(e => { console.warn('elevator3d', e); ov.querySelector('#yeL').textContent = '3Dを読み込めませんでした。下のボタンで行き先を選べます'; go = id => { if (FLOORS.find(f => f.id === id).f !== cur0.f) finish(id); }; });
   }
 
   /* ======================================================================
@@ -13732,7 +13691,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(annWire, 1500);
     GS.on('dojo_ann', d => {
       const esc = x => String(x || '').replace(/[<>&"]/g, ''), n = esc(d.n);
-      const txt = d.kind === 'duel_wait' ? `🔫 ${n} さんが B1F 地下アリーナの「ガチデュエル」で対戦相手を待っています！` : d.kind === 'europe_wait' ? `🗺 ${n} さんが 1F アミューズメントの「ヨーロッパをコントロール」でオンライン対戦の仲間を待っています！` : d.kind === 'keiba' ? `🏇 ${n} さんが ${esc(d.race)} の ${esc(d.bt)} <b>${esc(d.k)}</b> を的中！ <b>${(Number(d.v) / 100).toFixed(1)} 倍</b>${Number(d.v) >= 10000 ? '（万馬券！）' : ''}` : d.kind === 'god' ? `🐯👑 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>TIGER GOD</b> を引いた！！！ RUSH 300G・払い出し×10` : d.kind === 'super' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR で <b>SUPER BIG</b>！！ 1500 枚＋STAR RUSH` : d.kind === 'lsrush' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR の STAR RUSH で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！` : d.kind === 'jackpot' ? `🎰 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>JACKPOT</b>！！` : `🐯 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！`;
+      const txt = d.kind === 'duel_wait' ? `🔫 ${n} さんが B1F 地下アリーナの「ガチデュエル」で対戦相手を待っています！` : d.kind === 'europe_wait' ? `🗺 ${n} さんが 1F アミューズメントの「ヨーロッパをコントロール」でオンライン対戦の仲間を待っています！` : d.kind === 'asia_wait' ? `🌏 ${n} さんが 1F アミューズメントの「アジアをコントロール」でオンライン対戦の仲間を待っています！` : d.kind === 'keiba' ? `🏇 ${n} さんが ${esc(d.race)} の ${esc(d.bt)} <b>${esc(d.k)}</b> を的中！ <b>${(Number(d.v) / 100).toFixed(1)} 倍</b>${Number(d.v) >= 10000 ? '（万馬券！）' : ''}` : d.kind === 'god' ? `🐯👑 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>TIGER GOD</b> を引いた！！！ RUSH 300G・払い出し×10` : d.kind === 'super' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR で <b>SUPER BIG</b>！！ 1500 枚＋STAR RUSH` : d.kind === 'lsrush' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR の STAR RUSH で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！` : d.kind === 'jackpot' ? `🎰 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>JACKPOT</b>！！` : `🐯 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！`;
       const b = document.createElement('div'); b.className = 'vg-ann'; b.innerHTML = `<span>${txt}</span>`; document.body.appendChild(b);
       try { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, .2, .08, 'triangle')); } catch (e) {}
       setTimeout(() => b.classList.add('out'), 7000); setTimeout(() => b.remove(), 7800);
@@ -15539,6 +15498,82 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
       side: (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ff9a3a'); g.addColorStop(.5, '#e2611c'); g.addColorStop(1, '#7a2414'); x.fillStyle = g; x.fillRect(0, 0, w, h); cabInk(x, w * .30, h * .24, w * .24, '#ff2d86', .7); cabInk(x, w * .75, h * .86, w * .30, '#ff2d86', 2.4); cabInk(x, w * .16, h * .88, w * .18, '#1fa394', 3.3); octo(x, w * .48, h * .68, w * .56, '#25b8a6', '#0f6158'); } });
   }
   { const base = ROOMB.amuse; if (base) ROOMB.amuse = function (ctx) { base(ctx); try { octoCabinet(ctx); } catch (e) { console.warn('octo', e); } }; }
+
+  /* ======================================================================
+     1F アミューズメントに足した 3 つ
+     ・アジアをコントロール（games/asia/）：ひとり、またはオンライン対戦（AI なし・2〜8 人）
+     ・急降下、雲の下へ（games/kyukoka/）：プロペラ機のひとり用 3D フライト
+     ・先島、午前五時（games/sakishima/）：ジェット機のひとり用 3D フライト（フィクション）
+     ====================================================================== */
+  const NG = { fr: null, off: null, id: '' };
+  const NGD = {
+    asia: { t: '🌏 アジアをコントロール', s: '1F アミューズメント', c: '#ffcf3a', bg: '#1b2230', net: 1 },
+    kyukoka: { t: '🛩 急降下、雲の下へ', s: 'プロペラ機のシミュレーター', c: '#ffb13d', bg: '#141d28' },
+    sakishima: { t: '✈️ 先島、午前五時', s: 'ジェット機のシミュレーター・物語はフィクションです', c: '#8fd0ff', bg: '#101a26' }
+  };
+  function openNew(id, opt) {
+    AX(); const D = NGD[id], old = document.getElementById('ygNew'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'ygNew'; ov.style.setProperty('--c', D.c); ov.style.setProperty('--b', D.bg);
+    ov.innerHTML = `<div class="bbh"><b>${D.t}</b><small>${D.s}</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">席を立つ</button></div><iframe title="${D.t}" allow="autoplay; fullscreen; pointer-lock" src="games/${id}/index.html${id === 'asia' && opt === 'online' ? '?online=1' : ''}"></iframe>`;
+    document.body.appendChild(ov); const fr = ov.querySelector('iframe'); NG.fr = fr; NG.id = id; try { window.YGEv && YGEv(id); } catch (e) {}
+    const fsb = ov.querySelector('.bbf'); if (document.fullscreenEnabled) { fsb.hidden = false; fsb.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await ov.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } } catch (e) {} fr.contentWindow && fr.contentWindow.focus(); }; }
+    fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
+    if (D.net) { const OPS = { hello: 1, lobby: 1, make: 1, join: 1, pick: 1, start: 1, leave: 1, st: 1, ev: 1, cmd: 1, chat: 1 }, onMsg = e => { if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'eu_net' || !OPS[e.data.op]) return; const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return; const m = { type: 'as_' + d.op }; if (d.op === 'lobby') m.on = d.on ? 1 : 0; if (d.op === 'hello' && d.code) m.code = String(d.code).slice(0, 4); if (d.op === 'make') m.pub = d.pub ? 1 : 0; if (d.op === 'join') m.code = String(d.code || '').slice(0, 4); if (d.op === 'pick') m.c = String(d.c || '').slice(0, 3); if (d.op === 'st' || d.op === 'ev' || d.op === 'cmd') { m.d = typeof d.d === 'string' ? d.d : ''; if (d.to) m.to = String(d.to).slice(0, 24); } if (d.op === 'chat') m.s = String(d.s || '').slice(0, 80); try { GS.send(m); } catch (err) {} }; addEventListener('message', onMsg); NG.off = () => removeEventListener('message', onMsg); }
+    ov.querySelector('.bbx').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} if (D.net) try { window.GameServer && GameServer.send({ type: 'as_leave' }); } catch (e) {} if (NG.off) NG.off(); NG.off = null; NG.fr = null; fr.src = 'about:blank'; ov.remove(); try { backToDojoOrHome(); } catch (e) {} };
+  }
+  YGGames.asia = o => openNew('asia', o); YGGames.kyukoka = () => openNew('kyukoka'); YGGames.sakishima = () => openNew('sakishima');
+  (function asWire() { const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(asWire, 1500); ['lobby', 'room', 'me', 'err', 'start', 'st', 'ev', 'cmd', 'need', 'host', 'left', 'back', 'chat'].forEach(k => GS.on('as_' + k, m => { if (NG.fr && NG.id === 'asia' && NG.fr.contentWindow) try { NG.fr.contentWindow.postMessage({ type: 'eu_net', m: Object.assign({}, m, { type: 'eu_' + k }) }, location.origin); } catch (e) {} })); })();
+  { const st = document.createElement('style'); st.textContent = '#ygNew{position:fixed;inset:0;z-index:9850;background:var(--b);display:flex;flex-direction:column}#ygNew iframe{flex:1;border:0;width:100%}#ygNew .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:var(--b);color:var(--c);font:700 15px var(--jp-ui);border-bottom:2px solid var(--c)}#ygNew .bbh b{white-space:nowrap}#ygNew .bbh small{color:#fff;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body:has(#ygNew) #xmfx{display:none!important}#ygNew .bbx,#ygNew .bbf{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid var(--c);background:rgba(255,255,255,.08);color:var(--c);cursor:pointer;white-space:nowrap}@media (max-height:500px),(max-width:700px){#ygNew .bbh{padding-top:3px;padding-bottom:3px}#ygNew .bbh small{display:none}}'; document.head.appendChild(st); }
+
+  /* ---------- 台：朱うるしと金の地図テーブル ---------- */
+  function asiaTable(ctx) {
+    const { T, g, r, box, glow } = ctx, X = 3.2, Z = -2.8, TW = 2.7, TD = 1.9, TH = .88, G = new T.Group(); G.position.set(X, 0, Z); g.add(G);
+    const red = rmStd(T, { color: 0x8a1410, roughness: .16 }), blk = rmStd(T, { color: 0x140a08, roughness: .22 }), gold = rmStd(T, { color: 0xd9ac48, roughness: .24, metalness: 1 }); red.envMapIntensity = 1.1; const A = MB(), B = MB(), K = MB();
+    /* 天板の縁：反りのある断面、金の筋。脚は内へ巻く形 */
+    A.loop([[-.10, TH - .17], [-.02, TH - .155], [.012, TH - .13], [.030, TH - .08], [.036, TH - .03], [.026, TH + .002], [0, TH + .014], [-.08, TH + .014], [-.16, TH + .006]], 0, 0, TW / 2 + .12, TD / 2 + .12, -1); B.loop([[.034, TH - .070], [.041, TH - .064], [.041, TH - .052], [.035, TH - .046]], 0, 0, TW / 2 + .12, TD / 2 + .12, -1); B.loop([[-.140, TH + .010], [-.143, TH + .019], [-.160, TH + .019], [-.164, TH + .006]], 0, 0, TW / 2 + .12, TD / 2 + .12, -1); K.box(0, TH - .20, 0, TW - .05, .10, TD - .05);
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { const cv = new T.CatmullRomCurve3([[0, .72, 0], [.08, .60, .06], [.10, .42, .08], [.02, .22, .02], [-.02, .10, -.01], [.05, .035, .05], [.10, .06, .09]].map(p => new T.Vector3(a * (TW / 2 - .16 + p[0]), p[1], b * (TD / 2 - .16 + p[2])))); const m = new T.Mesh(new T.TubeGeometry(cv, 26, .055, 12), red); m.castShadow = true; G.add(m); const q = new T.Mesh(new T.SphereGeometry(.07, 16, 12), gold); q.position.set(a * (TW / 2 - .06), .055, b * (TD / 2 - .07)); G.add(q); A.box(a * (TW / 2 - .16), .74, b * (TD / 2 - .16), .17, .12, .17); }
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const x = (i - 2) * .44; A.box(x, .665, s * (TD / 2 - .10), .36, .09, .03); B.box(x, .665, s * (TD / 2 - .083), .24, .018, .006); B.box(x, .665, s * (TD / 2 - .083), .018, .05, .006); }
+    A.mesh(T, red, G, { cast: true }); B.mesh(T, gold, G); K.mesh(T, blk, G);
+    const mm = mtBasic(T, { color: 0x17748f }), mp = new T.Mesh(new T.PlaneGeometry(TW - .10, TD - .10), mm); mp.rotation.x = -Math.PI / 2; mp.position.y = TH + .006; G.add(mp); new T.TextureLoader().load('games/asia/table.webp', t => { t.encoding = T.sRGBEncoding; t.anisotropy = 8; mm.map = t; mm.color.set(0xffffff); mm.needsUpdate = true; });
+    /* 駒：灯籠・船・塔・馬の頭に見立てた四つの形 */
+    const bob = []; const pm = c => rmStd(T, { color: c, roughness: .3 }), la = (p, m, n) => new T.Mesh(new T.LatheGeometry(p.map(q => new T.Vector2(...q)), n || 20), m), put = (o, x, z) => { o.position.set(x, TH + .010, z); o.traverse(q => { q.castShadow = true; }); G.add(o); bob.push(o); };
+    [[.72, -.40, 0xd23a2c], [-.86, -.10, 0x2a6fb8], [.16, .46, 0x1f8f78]].forEach(([x, z, c]) => { const o = new T.Group(), m = pm(c); for (let i = 0; i < 4; i++) { const s = 1 - i * .20, b = la([[.030 * s + .006, 0], [.034 * s, .03], [.030 * s, .034]], m, 4); b.position.y = .02 + i * .044; o.add(b); const f = la([[.066 * s, -.004], [.052 * s, .006], [.018 * s, .022], [.001, .026]], gold, 4); f.position.y = .054 + i * .044; o.add(f); } o.add(la([[.060, 0], [.060, .012], [.046, .020], [.001, .020]], m, 24)); const sp = la([[.004, 0], [.003, .05], [.001, .06]], gold, 8); sp.position.y = .205; o.add(sp); put(o, x, z); });
+    [[1.02, .30, 0xffcf3a], [-.30, .62, 0xe8e2d0]].forEach(([x, z, c]) => { const o = new T.Group(), h = new T.Shape(); [[-.10, .02], [-.075, -.012], [.075, -.012], [.115, .035], [.075, .02]].forEach((q, i) => h[i ? 'lineTo' : 'moveTo'](...q)); const b = new T.Mesh(new T.ExtrudeGeometry(h, { depth: .046, bevelEnabled: true, bevelSize: .004, bevelThickness: .004, bevelSegments: 2 }), rmStd(T, { color: 0x6a3a1c, roughness: .4 })); b.position.set(0, .014, -.023); o.add(b); const s = new T.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(.075, .06, .012, .135); s.lineTo(-.045, .125); s.quadraticCurveTo(-.005, .06, -.045, 0); const sl = new T.Mesh(new T.ShapeGeometry(s), new T.MeshStandardMaterial({ color: c, side: T.DoubleSide, roughness: .7 })); sl.position.set(.005, .042, 0); o.add(sl); const ms = la([[.004, 0], [.003, .15]], blk, 8); ms.position.y = .02; o.add(ms); put(o, x, z); });
+    r.anim.push(t => bob.forEach((p, i) => { p.position.y = TH + .010 + Math.max(0, Math.sin(t * 1.3 + i * 1.7)) * .028; p.rotation.y = Math.sin(t * .4 + i) * .4; }));
+    box(X, Z, TW / 2 + .2, TD / 2 + .2);
+    /* 門の形の看板 */
+    const S = new T.Group(); S.position.set(0, 0, -1.42); G.add(S); const P = MB(), Q = MB(), C = MB(); for (const s of [-1, 1]) { P.box(s * 1.28, 1.55, 0, .13, 3.1, .13); C.box(s * 1.28, .09, 0, .22, .18, .22); Q.box(s * 1.28, .20, 0, .16, .025, .16); } P.box(0, 2.96, 0, 3.0, .10, .12); C.box(0, 3.20, 0, 3.5, .06, .34); P.box(0, 3.13, 0, 3.3, .09, .20); for (const s of [-1, 1]) { C.box(s * 1.72, 3.235, 0, .18, .06, .34); C.box(s * 1.82, 3.275, 0, .10, .06, .34); } Q.box(0, 3.17, .105, 3.3, .014, .01); P.mesh(T, red, S, { cast: true }); Q.mesh(T, gold, S); C.mesh(T, blk, S);
+    const art = rmTex(T, 'ng_asia', 1024, 512, (x, w, h, R) => { x.fillStyle = '#c4301f'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,236,190,.22)'; x.lineWidth = 3; for (let j = 0; j < 9; j++) for (let i = -1; i < 14; i++) for (const q of [44, 30, 16]) { x.beginPath(); x.arc(i * 88 + (j % 2) * 44, h + 20 - j * 26, q, Math.PI, 0); x.stroke(); } const g1 = x.createLinearGradient(0, 0, 0, h); g1.addColorStop(0, 'rgba(60,4,4,.35)'); g1.addColorStop(.4, 'rgba(0,0,0,0)'); x.fillStyle = g1; x.fillRect(0, 0, w, h); x.fillStyle = '#ffcf3a'; x.beginPath(); x.arc(w / 2, 214, 178, 0, 7); x.fill(); x.lineJoin = 'round'; const t = (s, y, z, c, o) => { x.font = `900 ${z}px "Dela Gothic One","Zen Kaku Gothic New",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeStyle = o; x.lineWidth = z * .2; x.strokeText(s, w / 2, y); x.fillStyle = c; x.fillText(s, w / 2, y); }; t('アジアを', 140, 118, '#fff8e2', '#4a0a08'); t('コントロール', 272, 128, '#fff8e2', '#4a0a08'); t('3D 国盗り戦略', 392, 44, '#ffe9a0', '#4a0a08'); t('ひとりでも・オンライン対戦でも', 452, 36, '#fff', '#4a0a08'); x.strokeStyle = '#ffcf3a'; x.lineWidth = 8; x.strokeRect(12, 12, w - 24, h - 24); });
+    mtPanel(T, S, art, 2.36, 1.18, 0, 2.26, .05, 0, .95); const F = MB(); F.frame({ o: [0, 0, .035], u: [1, 0, 0], n: [0, 0, 1] }, 0, 2.26, 2.44, 1.26, [[0, 0], [.012, .03], [.03, .03], [.045, .016]]); F.mesh(T, gold, S); const bk = new T.Mesh(new T.BoxGeometry(2.40, 1.22, .05), blk); bk.position.set(0, 2.26, 0); S.add(bk);
+    for (const s of [-1, 1]) { const L = new T.Group(); L.position.set(s * 1.52, 2.62, .16); S.add(L); const b = la([[.045, -.17], [.10, -.13], [.135, -.05], [.135, .05], [.10, .13], [.045, .17]], mtBasic(T, { map: rmTex(T, 'ng_lan', 256, 256, (x, w, h) => { const q = x.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#a81c10'); q.addColorStop(.5, '#ff7a3a'); q.addColorStop(1, '#a81c10'); x.fillStyle = q; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(70,8,4,.55)'; for (let i = 1; i < 12; i++) x.fillRect(0, i * h / 12, w, 3); mtText(x, '亜', w * .25, h / 2, 92, '#2a0804', 'center', 900); mtText(x, '亜', w * .75, h / 2, 92, '#2a0804', 'center', 900); }) }), 28); L.add(b); for (const y of [-.17, .17]) { const c = la([[.05, -.014], [.05, .014]], gold, 18); c.position.y = y; L.add(c); } const ts = la([[.006, -.36], [.022, -.34], [.014, -.22], [.004, -.17]], gold, 10); L.add(ts); const cd = la([[.004, .17], [.004, .36]], blk, 6); L.add(cd); glow(X + s * 1.52, 2.62, Z - 1.26, .9, 0xff7a3a, .4); r.anim.push(t => { L.rotation.z = Math.sin(t * .9 + s) * .05; }); }
+    box(X, Z - 1.42, 1.4, .12); glow(X, TH + .25, Z, 3.2, 0xffcf6a, .13);
+  }
+  /* ---------- 飛行機のシミュレーター：丸い台・油圧の脚・機体・画面 ---------- */
+  function flightSim(ctx, o) {
+    const { T, g, r, box, glow } = ctx, low = !!window.YG_LOW, G = new T.Group(); G.position.set(o.x, 0, o.z); g.add(G); const mt = (c, ro, me) => rmStd(T, { color: c, roughness: ro, metalness: me || 0 }), dk = mt(0x16181f, .4, .5), st = mt(0xb4bac4, .25, 1), acc = mtBasic(T, { color: o.acc }), la = (p, m, n) => new T.Mesh(new T.LatheGeometry(p.map(q => new T.Vector2(...q)), n || (low ? 28 : 56)), m);
+    /* 台 */
+    G.add(la([[1.22, 0], [1.22, .10], [1.18, .14], [1.02, .16], [1.0, .20], [.30, .22]], dk)); { const t = new T.Mesh(new T.TorusGeometry(1.20, .014, 8, 80), acc); t.rotation.x = Math.PI / 2; t.position.y = .125; G.add(t); const h = MB(); for (let i = 0; i < 24; i += 2) { const a = i / 24 * 6.2832, b = (i + 1) / 24 * 6.2832, p = (q, a2, y) => [Math.sin(a2) * q, y, Math.cos(a2) * q]; h.quad(p(1.165, a, .1485), p(1.165, b, .1485), p(1.04, b, .162), p(1.04, a, .162), [0, 1, 0]); } h.mesh(T, mt(0xe0a818, .5), G); }
+    const P = new T.Group(); P.position.y = 1.18; G.add(P); const legs = []; for (let i = 0; i < 3; i++) { const a = i * 2.0944 + .5, b = [Math.sin(a) * .66, .22, Math.cos(a) * .66], L = new T.Group(); L.position.set(...b); const c1 = new T.Mesh(new T.CylinderGeometry(.055, .055, .48, 18), dk), c2 = new T.Mesh(new T.CylinderGeometry(.030, .030, .62, 14), st), j = new T.Mesh(new T.SphereGeometry(.075, 16, 12), st); c1.position.y = .24; c2.position.y = .52; L.add(c1, c2, j); G.add(L); legs.push([L, new T.Vector3(...b), new T.Vector3(Math.sin(a) * .24, -.28, Math.cos(a) * .40)]); } const bel = la([[.22, .20], [.28, .30], [.20, .36], [.27, .44], [.19, .50], [.26, .58], [.18, .64], [.24, .72], [.2, .80]], mt(0x0e0f13, .8), 28); G.add(bel);
+    /* 機体（前が +z） */
+    const sec = (L, m, n) => { const pos = [], uv = [], idx = [], N = n || (low ? 18 : 30); L.forEach(([z, rx, ry, y, e], i) => { for (let k = 0; k <= N; k++) { const a = k / N * 6.2832, c = Math.cos(a), s = Math.sin(a), p = e || 1; pos.push(Math.sign(s) * Math.pow(Math.abs(s), p) * rx, y + Math.sign(c) * Math.pow(Math.abs(c), p) * ry, z); uv.push(k / N, i / (L.length - 1)); } }); for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < N; k++) { const a = i * (N + 1) + k, b = a + N + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); } const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); ge.setIndex(idx); ge.computeVertexNormals(); const q = new T.Mesh(ge, m); q.castShadow = q.receiveShadow = true; P.add(q); return q; };
+    /* 翼：平面の形を厚みのある板に（面取りつき） */
+    const wing = (pts, th, m, f) => { const s = new T.Shape(); pts.forEach((p, i) => s[i ? 'lineTo' : 'moveTo'](p[0], p[1])); const q = new T.Mesh(new T.ExtrudeGeometry(s, { depth: th, bevelEnabled: true, bevelSize: th * .5, bevelThickness: th * .4, bevelSegments: 3, curveSegments: 10 }), m); q.castShadow = true; f(q); P.add(q); return q; };
+    const skin = (id, a, b, f) => { const m = rmStd(T, { map: rmTex(T, 'ng_sk' + id, 1024, 1024, (x, w, h, R) => { x.fillStyle = a; x.fillRect(0, 0, w, h); x.fillStyle = b; x.fillRect(w * .30, 0, w * .40, h); f && f(x, w, h); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 2; for (let i = 1; i < 12; i++) { x.beginPath(); x.moveTo(0, i * h / 12); x.lineTo(w, i * h / 12); x.stroke(); } for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(i * w / 8, 0); x.lineTo(i * w / 8, h); x.stroke(); } x.fillStyle = 'rgba(0,0,0,.30)'; for (let i = 1; i < 12; i++) for (let k = 0; k < 90; k++) x.fillRect(k * w / 90, i * h / 12 - 7, 3, 3); for (let i = 0; i < 50; i++) { x.fillStyle = `rgba(20,16,10,${R() * .10})`; x.fillRect(R() * w, R() * h, 3 + R() * 9, 40 + R() * 120); } rmGrain(x, w, h, R, 9000, .06); }), roughness: .38, metalness: .25 }); m.envMapIntensity = .8; return m; };
+    let spin = null; const gl = new T.MeshPhysicalMaterial({ color: 0xbfe0f0, transparent: true, opacity: .20, roughness: .03, metalness: .1, side: T.DoubleSide, depthWrite: false }); gl.userData.cm = 1;
+    if (o.kind === 'prop') { const sk = skin('p', '#27405c', '#c9ccc4', (x, w, h) => { x.fillStyle = '#e8a83a'; x.fillRect(0, h * .60, w, h * .05); }), wm = mt(0x27405c, .42, .2), cr = mt(0xe8dcc0, .45); sec([[-1.42, .03, .05, .10], [-1.20, .07, .11, .09], [-.80, .15, .20, .05], [-.40, .22, .27, .01], [0, .27, .31, 0], [.45, .29, .31, 0], [.80, .30, .31, 0], [.98, .29, .30, 0], [1.06, .25, .26, 0]], sk); /* エンジンの口・星形の気筒・排気管 */ const cw = la([[.25, 0], [.29, -.02], [.305, -.10], [.30, -.22]], mt(0x1c1e24, .4, .4)); cw.rotation.x = Math.PI / 2; cw.position.z = 1.08; P.add(cw); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832, c = new T.Mesh(new T.CylinderGeometry(.036, .036, .13, 12), st); c.position.set(Math.sin(a) * .15, Math.cos(a) * .15, 1.00); c.rotation.z = -a; P.add(c); } for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const c = new T.Mesh(new T.CylinderGeometry(.018, .022, .12, 10), mt(0x5a3a28, .6, .7)); c.position.set(s * .29, -.03 - i * .045, .74 - i * .01); c.rotation.set(1.2, 0, s * .5); P.add(c); }
+      spin = new T.Group(); spin.position.z = 1.13; P.add(spin); const hb = la([[.095, 0], [.090, .06], [.066, .13], [.030, .18], [.001, .195]], cr, 24); hb.rotation.x = Math.PI / 2; spin.add(hb); for (let i = 0; i < 3; i++) { const s = new T.Shape(); s.moveTo(-.022, .05); s.quadraticCurveTo(-.062, .26, -.040, .50); s.quadraticCurveTo(0, .56, .036, .50); s.quadraticCurveTo(.040, .24, .022, .05); const b = new T.Mesh(new T.ExtrudeGeometry(s, { depth: .012, bevelEnabled: true, bevelSize: .004, bevelThickness: .004, bevelSegments: 2 }), mt(0x15161a, .35, .3)), q = new T.Group(); b.rotation.y = .42; q.rotation.z = i * 2.0944; q.position.z = .04; q.add(b); const tip = new T.Mesh(new T.BoxGeometry(.074, .05, .02), mt(0xe8a83a, .5)); tip.position.set(0, .485, .004); tip.rotation.y = .42; q.add(tip); spin.add(q); }
+      for (const s of [-1, 1]) { wing([[0, .30], [.95, .20], [1.02, .12], [1.0, -.02], [.92, -.10], [0, -.22]], .022, wm, q => { q.scale.x = s; q.rotation.x = Math.PI / 2; q.position.set(s * .20, -.10, .28); q.rotation.z = 0; q.rotation.y = 0; }); wing([[0, .14], [.42, .06], [.44, -.04], [.38, -.10], [0, -.12]], .025, wm, q => { q.scale.x = s; q.rotation.x = Math.PI / 2; q.position.set(s * .06, .13, -1.20); }); const c = new T.Mesh(new T.CircleGeometry(.11, 28), mtBasic(T, { map: rmTex(T, 'ng_no', 128, 128, (x) => { x.fillStyle = '#e8dcc0'; x.fillRect(0, 0, 128, 128); mtText(x, '7', 64, 70, 104, '#27405c', 'center', 900, '"Arial Black",Arial'); }), color: new T.Color(.85, .85, .85) })); c.position.set(s * .285, .04, -.12); c.rotation.y = s * 1.45; P.add(c); } wing([[0, 0], [.10, .36], [.20, .42], [.32, .38], [.36, .10], [.36, 0]], .025, wm, q => { q.rotation.y = Math.PI / 2; q.position.set(-.012, .13, -1.08); });
+    } else { const sk = skin('j', '#7c8894', '#a8b2ba', (x, w, h) => { x.fillStyle = 'rgba(60,72,84,.55)'; for (let i = 0; i < 7; i++) { x.beginPath(); x.ellipse(w * ((i * .37) % 1), h * ((i * .23 + .1) % 1), 190, 90, i, 0, 7); x.fill(); } }), wm = mt(0x74808c, .45, .25); sec([[-1.36, .24, .13, .02, .8], [-1.0, .30, .17, .02, .8], [-.4, .33, .20, .01, .75], [.1, .31, .22, .0, .75], [.5, .24, .22, 0, .85], [.9, .17, .18, -.01, 1], [1.25, .09, .10, -.03, 1], [1.52, .012, .014, -.05, 1]], sk); for (const s of [-1, 1]) { const n = la([[.115, 0], [.118, .05], [.105, .16], [.085, .20], [.080, .16], [.02, .10]], mt(0x3a3a40, .45, .9), 28); n.rotation.x = -Math.PI / 2; n.position.set(s * .13, .02, -1.32); P.add(n); const f = new T.Mesh(new T.CircleGeometry(.082, 24), mtBasic(T, { color: 0xff8a3a })); f.rotation.y = Math.PI; f.position.set(s * .13, .02, -1.44); P.add(f); /* 吸い込み口 */ const b = MB(); b.box(s * .315, -.03, .30, .10, .22, .42); b.mesh(T, sk, P); const m2 = MB(); m2.box(s * .315, -.03, .512, .075, .19, .006); m2.mesh(T, mt(0x08090c, .8), P);
+        wing([[0, .55], [.18, .40], [.88, -.28], [.90, -.42], [.60, -.40], [0, -.52]], .020, wm, q => { q.scale.x = s; q.rotation.x = Math.PI / 2; q.position.set(s * .28, .02, -.30); }); wing([[0, .16], [.40, -.14], [.40, -.22], [0, -.24]], .022, wm, q => { q.scale.x = s; q.rotation.x = Math.PI / 2; q.position.set(s * .26, .03, -1.18); }); wing([[0, 0], [.14, .44], [.26, .46], [.42, .06], [.42, 0]], .022, wm, q => { q.rotation.set(0, Math.PI / 2, 0); q.position.set(s * .24, .12, -.86); q.rotation.z = 0; q.rotation.order = 'ZYX'; q.rotation.z = -s * .24; }); const ms = la([[.001, .34], [.020, .28], [.022, 0], [.022, -.26], [.001, -.28]], mt(0xe4e6ea, .3), 14); ms.rotation.x = Math.PI / 2; ms.position.set(s * 1.17, .02, -.58); P.add(ms); } }
+    /* 操縦席：ふち・いす・計器・操縦かん・風防 */
+    { const y = o.kind === 'prop' ? .29 : .20, z = o.kind === 'prop' ? -.02 : .32, rx = o.kind === 'prop' ? .20 : .17, lh = mt(0x3a2416, .6), rm = new T.Mesh(new T.TorusGeometry(1, .09, 8, 40), dk); rm.rotation.x = Math.PI / 2; rm.scale.set(rx, .40, .30); rm.position.set(0, y, z); P.add(rm); const fl = new T.Mesh(new T.CircleGeometry(1, 32), mt(0x0a0b0e, .9)); fl.rotation.x = -Math.PI / 2; fl.scale.set(rx, .40, 1); fl.position.set(0, y - .004, z); P.add(fl); const S = MB(); S.box(0, y + .02, z - .14, rx * 1.35, .07, .24); S.box(0, y + .16, z - .27, rx * 1.30, .30, .07); S.box(0, y + .34, z - .28, rx * .8, .10, .06); S.mesh(T, lh, P, { cast: true }); const ip = new T.Mesh(new T.BoxGeometry(rx * 1.8, .15, .05), dk); ip.position.set(0, y + .07, z + .25); ip.rotation.x = .25; P.add(ip); mtPanel(T, P, rmTex(T, 'ng_ip' + o.kind, 256, 128, (x, w, h) => { x.fillStyle = '#0a0c10'; x.fillRect(0, 0, w, h); if (o.kind === 'prop') for (let i = 0; i < 5; i++) { const X = 36 + i * 46, Y = 64, q = i === 2 ? 34 : 19; x.fillStyle = '#e8e4d4'; x.beginPath(); x.arc(X, Y, q, 0, 7); x.fill(); x.fillStyle = '#14161a'; x.beginPath(); x.arc(X, Y, q - 3, 0, 7); x.fill(); x.strokeStyle = '#ffb13d'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(i * 1.9) * q * .7, Y + Math.sin(i * 1.9) * q * .7); x.stroke(); } else for (let i = 0; i < 3; i++) { const X = 12 + i * 82; x.fillStyle = '#082a22'; x.fillRect(X, 14, 70, 100); x.strokeStyle = '#4affb0'; x.lineWidth = 2; x.strokeRect(X, 14, 70, 100); for (let k = 0; k < 3; k++) { x.beginPath(); x.arc(X + 35, 78, 12 + k * 13, Math.PI, 0); x.stroke(); } } }), rx * 1.7, .13, 0, y + .076, z + .222, Math.PI, 1); const sk2 = la([[.008, 0], [.008, .13], [.018, .14], [.020, .20], [.010, .215]], dk, 12); sk2.position.set(0, y + .02, z + .06); P.add(sk2); const wsh = new T.Mesh(new T.CylinderGeometry(rx * 1.02, rx * 1.16, .22, 20, 1, true, -1.2, 2.4), gl); wsh.position.set(0, y + .13, z + .22); wsh.renderOrder = 4; P.add(wsh); }
+    /* うしろの大きな画面：ゲームの場面 */
+    { const S = new T.Group(); S.position.set(0, 0, -1.62); G.add(S); const sm = mtBasic(T, { color: 0x10202c }), R0 = 2.0, sc = new T.Mesh(new T.CylinderGeometry(R0, R0, 1.30, 40, 1, true, Math.PI - .66, 1.32), sm); sc.scale.x = -1; sc.position.set(0, 2.22, R0 - .02); sm.side = T.DoubleSide; S.add(sc); new T.TextureLoader().load('games/' + o.id + '/cover.webp', t => { t.encoding = T.sRGBEncoding; t.anisotropy = 8; sm.map = t; sm.color.set(0xffffff); sm.needsUpdate = true; }); const F = MB(); for (const s of [-1, 1]) F.box(s * 1.24, 1.55, .44, .07, 3.1, .10); F.mesh(T, dk, S, { cast: true }); for (const y of [1.55, 2.89]) { const t = new T.Mesh(new T.TorusGeometry(R0 + .01, .030, 8, 40, 1.34), dk); t.rotation.set(Math.PI / 2, 0, -Math.PI / 2 - .67); t.position.set(0, y, R0 - .02); S.add(t); const u = new T.Mesh(new T.TorusGeometry(R0 - .035, .008, 6, 40, 1.30), acc); u.rotation.copy(t.rotation); u.rotation.z = -Math.PI / 2 - .65; u.position.copy(t.position); S.add(u); }
+      const nm = rmTex(T, 'ng_t' + o.id, 1024, 200, (x, w, h) => { x.fillStyle = '#0a0f16'; x.fillRect(0, 0, w, h); x.strokeStyle = o.css; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12); x.shadowColor = o.css; x.shadowBlur = 22; mtText(x, o.title, w / 2, 82, 92, '#fff', 'center', 400, '"Dela Gothic One",' + MT_JP); x.shadowBlur = 0; mtText(x, o.sub, w / 2, 160, 34, o.css, 'center', 700); }); mtPanel(T, S, nm, 2.3, .45, 0, 3.17, .42, 0, .95); const bk = new T.Mesh(new T.BoxGeometry(2.36, .50, .05), dk); bk.position.set(0, 3.17, .39); S.add(bk); }
+    /* ゆれ：台の上でゆっくりかたむく。脚はつながったまま伸び縮みする */
+    const v = new T.Vector3(), up = new T.Vector3(0, 1, 0); r.anim.push((t, dt) => { P.rotation.set(Math.sin(t * .7 + o.x) * .09 - .05, 0, Math.sin(t * .53 + o.x * 2) * .16); P.position.y = 1.18 + Math.sin(t * .9) * .03; if (spin) spin.rotation.z += (dt || .016) * 9; P.updateMatrix(); legs.forEach(([L, b, a]) => { v.copy(a).applyMatrix4(P.matrix).sub(b); const l = v.length(); L.quaternion.setFromUnitVectors(up, v.normalize()); L.children[1].position.y = l - .31; }); });
+    box(o.x, o.z, 1.25, 1.45); glow(o.x, .5, o.z, 3.0, o.acc, .16);
+  }
+  { const base = ROOMB.amuse; ROOMB.amuse = function (ctx) { base(ctx); [() => asiaTable(ctx), () => flightSim(ctx, { x: -1.0, z: -2.7, kind: 'prop', id: 'kyukoka', acc: 0xffb13d, css: '#ffb13d', title: '急降下、雲の下へ', sub: 'プロペラ機の 3D フライト　ひとり用' }), () => flightSim(ctx, { x: -4.9, z: -2.7, kind: 'jet', id: 'sakishima', acc: 0x5ac8ff, css: '#8fd0ff', title: '先島、午前五時', sub: 'ジェット機の 3D フライト　ひとり用' })].forEach(f => { try { f(); } catch (e) { console.warn('newgames', e); } }); }; }
 
 })();
 

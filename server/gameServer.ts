@@ -85,6 +85,13 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
     announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); }
   });
+  /* アジアをコントロールのオンライン対戦（1F アミューズメント）：しくみはヨーロッパと同じ。合図の頭だけ as_ に変える */
+  const AS0 = createEurope({
+    send: (ws, d) => sendJson(ws, { ...d, type: 'as_' + String(d.type).slice(3) }),
+    who: ws => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) } : null; },
+    announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, { ...d, kind: 'asia_wait' }); }
+  });
+  const AS = { handle: (ws: any, d: any) => AS0.handle(ws, { ...d, type: 'eu_' + String(d.type).slice(3) }), onClose: (ws: any) => AS0.onClose(ws) };
   /* iframe のゲームの「見せ合い」部屋（きいろ館の鬼ごっこ など・7F アミューズメント） */
   const PR = createPresence({ send: (ws, d) => sendJson(ws, d), who: ws => { const p = dojoPlayers.get(ws); return p ? { n: p.n, muted: PF.isMutedWs(p.ws) } : null; } });
   const xmasBoards = ['', ''];         // 2 boards
@@ -573,6 +580,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
         if (typeof d.type === 'string' && d.type.startsWith('du_')) { DU.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('eu_')) { EU.handle(ws, d); return; }
+        if (typeof d.type === 'string' && d.type.startsWith('as_')) { AS.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('pr_')) { PR.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('kb_')) {
           const p = dojoPlayers.get(ws);
@@ -939,7 +947,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', () => {
-      DU.onClose(ws); EU.onClose(ws); PR.onClose(ws);
+      DU.onClose(ws); EU.onClose(ws); AS.onClose(ws); PR.onClose(ws);
       OG.onClose(ws);
       PF.onClose(ws);
       // 1. Remove from quickQueue
