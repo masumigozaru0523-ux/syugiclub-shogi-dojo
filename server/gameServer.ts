@@ -354,6 +354,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   /* 人の出入りは次の 0.1 秒の見回りでまとめて知らせる（いっせいに入ると、人数×人数の通知でつまるため） */
   const pokeDojo = (r: DojoRoomId) => { lastSig.delete(r); };
   const okLook = (l: any) => { try { return l && typeof l === 'object' && JSON.stringify(l).length < 6000 ? l : null; } catch (e) { return null; } };
+  /* 運営のキャラ（adm）は、本当に運営の人だけ */
+  const lookOf = (ws: WebSocket, l: any) => { const o = okLook(l); if (!o) return o; const c = { ...o }; if (!PF.isAdminWs(ws)) delete c.adm; return c; };
 
   // 10Hz 定期同期 (道場のプレイヤー位置・姿勢・状態)
   const dojoTickInterval = setInterval(() => {
@@ -399,7 +401,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
           if (p) {
             if (d.name) p.n = String(d.name).slice(0, 10);
-            if (okLook(d.look)) p.look = d.look;
+            if (okLook(d.look)) p.look = lookOf(ws, d.look);
             if (d.rk != null) p.rk = String(d.rk).slice(0, 32);
             p.lastActive = Date.now();
             registerOrUpdatePlayer(K(p.token), PF.isAdminWs(ws) ? '運営' : p.n, p.rk, p.look);
@@ -416,7 +418,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             ws,
             token: d.token || Math.random().toString(36), cid: String(d.cid || '').slice(0, 24), key: '',
             n: (d.name || '名無し').slice(0, 10),
-            look: okLook(d.look),
+            look: lookOf(ws, d.look),
             rk: String(d.rk || '').slice(0, 32),
             room: toDojoRoom(d.room),
             x: typeof d.x === 'number' ? d.x : 0,
