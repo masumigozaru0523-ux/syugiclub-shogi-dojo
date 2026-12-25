@@ -45,6 +45,7 @@ export function createRoyale(o: { send: (ws: WebSocket, d: any) => void; who: (w
     adm: () => [...rooms.values()].map(r => ({ code: r.code, names: r.mem.filter(m => !m.gone).map(m => m.n), started: r.started, at: r.at, x: r.map + (r.sq > 1 ? '・3人チーム' : '') })),
     admClose(code: string) { const r = rooms.get(code); if (!r) return false; all(r, { type: 'br_err', why: '運営がこの部屋を閉じました' }); r.mem.forEach(m => m.ws && byWs.delete(m.ws)); rooms.delete(code); tellList(); return true; },
     admOut(ws: WebSocket) { quit(ws); },
+    peers(ws: WebSocket) { const r = byWs.get(ws); return r ? { id: 'br' + r.code + '-' + ((r as any).born ??= Date.now()), game: 'royale', list: r.mem.map(m => m.ws) } : null; },
     resume(ws: WebSocket, key: string) { if (byWs.has(ws)) return; for (const r of rooms.values()) { const m = r.mem.find(x => x.key === key && !x.gone); if (!m || m.ws === ws) continue; if (m.ws) byWs.delete(m.ws); m.ws = ws; m.off = 0; m.seen = Date.now(); byWs.set(ws, r); if (r.started) { o.send(ws, { type: 'br_host', i: r.host.i }); all(r, { type: 'br_back', i: m.i }, m); } else tell(r); return; } },
     handle(ws: WebSocket, d: any) {
       const me = o.who(ws); if (!me) return; const t = d.type;

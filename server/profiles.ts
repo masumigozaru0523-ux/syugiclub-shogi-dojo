@@ -24,6 +24,7 @@ export interface Profile {
 interface DM { id: number; from: string; t: number; text?: string; img?: string; gift?: { brand: string; amount: string; code: string; pin: string; note: string } }
 const FILE = path.resolve(process.cwd(), 'server', 'profiles.json');
 const MSG_FILE = path.resolve(process.cwd(), 'server', 'messages.json');
+const IDEA_FILE = path.resolve(process.cwd(), 'server', 'ideas.json');
 const TREE_FILE = path.resolve(process.cwd(), 'server', 'tree.json');
 const REPORT_FILE = path.resolve(process.cwd(), 'server', 'reports.json');
 /* 通報：押した瞬間の内容をサーバーで写して残す（あとで本人が消しても残る） */
@@ -32,7 +33,7 @@ const REASONS = ['ひどい言葉・悪口', 'しつこい・迷惑', '出会い
 /* 1F ロビーのクリスマスツリーに飾るメッセージ（来年への意気込み・だれかへのメッセージ） */
 interface TreeMsg { id: number; pid: string; name: string; icon: string; kind: 'goal' | 'to'; to: string; toPid?: string; text: string; color: number; t: number; likes: string[] }
 const TREE_NG = ['死ね', '氏ね', '殺す', 'ころす', 'ころしてやる', 'fuck', 'shit', 'きもい', 'キモい', 'きしょい', 'うざい', 'ウザい', 'ブス', 'クズ', 'ちんこ', 'まんこ', 'セックス', 'sex'];
-const treeBad = (s: string) => { const z = s.toLowerCase().replace(/[\s　・.。、,_\-ー~〜*]/g, ''); return TREE_NG.some(w => z.includes(w.toLowerCase())) || /https?:|www\.|\.com|\.jp\b/i.test(s) || /\d[\d\- ]{8,}\d/.test(s); };
+export const treeBad = (s: string) => { const z = s.toLowerCase().replace(/[\s　・.。、,_\-ー~〜*]/g, ''); return TREE_NG.some(w => z.includes(w.toLowerCase())) || /https?:|www\.|\.com|\.jp\b/i.test(s) || /\d[\d\- ]{8,}\d/.test(s); };
 const jstDay = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
 const ADMIN_NAME = '運営', ADMIN_ICON = '🛡️';
 /* 予約した名前：運営（パスワードでログインした人）しか名乗れない */
@@ -108,6 +109,14 @@ export function createProfiles(sendJson: Send) {
   const saveTree = () => { if (treeT) return; treeT = setTimeout(() => { treeT = null; try { const old = Date.now() - 150 * 864e5; tree = tree.filter(m => m.t > old).slice(-400); atomicWrite(TREE_FILE, JSON.stringify(tree)); } catch (e) { console.error('tree.json の保存に失敗:', e); } }, 1500); };
   const treePub = (m: TreeMsg, pid: string) => ({ id: m.id, name: m.name, icon: m.icon, kind: m.kind, to: m.to, text: m.text, color: m.color, t: m.t, likes: m.likes.length, liked: m.likes.includes(pid), mine: m.pid === pid, forMe: m.toPid === pid });
   const treeAll = (f: (pid: string) => any) => wsPid.forEach((pid, ws) => sendJson(ws, f(pid)));
+  /* 「作ってほしいゲーム」の投稿箱（1F アミューズメント）：新しい 300 件まで */
+  interface Idea { id: number; pid: string; name: string; icon: string; title: string; text: string; tag: string; t: number; likes: string[]; st: number; re?: string }
+  let ideas: Idea[] = [], ideaT: NodeJS.Timeout | null = null, ideaSeq = Date.now();
+  try { if (fs.existsSync(IDEA_FILE)) { const t = fs.readFileSync(IDEA_FILE, 'utf8'); if (t.trim()) ideas = JSON.parse(t); } } catch (e) { console.error('ideas.json の読み込みに失敗:', e); }
+  const saveIdeas = () => { if (ideaT) return; ideaT = setTimeout(() => { ideaT = null; try { atomicWrite(IDEA_FILE, JSON.stringify(ideas)); } catch (e) { console.error('ideas.json の保存に失敗:', e); } }, 1500); (ideaT as any).unref?.(); };
+  const ideaPub = (m: Idea, pid: string) => ({ id: m.id, pid: isAdmin(m.pid) ? '' : m.pid, name: m.name, icon: m.icon, title: m.title, text: m.text, tag: m.tag, t: m.t, likes: m.likes.length, liked: m.likes.includes(pid), mine: m.pid === pid, st: m.st, re: m.re || '' });
+  const ideaTell = (m: Idea) => { saveIdeas(); wsPid.forEach((p, w) => sendJson(w, { type: 'id_one', m: ideaPub(m, p) })); };
+  const IDEA_TAG = ['みんなで対戦', 'みんなで協力', 'アクション', '頭を使う', 'レース', 'カード・ボード', 'まったり', 'そのほか'];
   /* 通報と書き込み禁止 */
   let reports: Report[] = []; const mutes: Record<string, number> = {}; let rpSeq = Date.now();
   try { if (fs.existsSync(REPORT_FILE)) { const t = fs.readFileSync(REPORT_FILE, 'utf8'); if (t.trim()) { const j = JSON.parse(t); reports = j.reports || []; Object.assign(mutes, j.mutes || {}); } } } catch (e) { console.error('reports.json の読み込みに失敗:', e); }
@@ -120,7 +129,7 @@ export function createProfiles(sendJson: Send) {
   function noteSay(ws: WebSocket, text: string): boolean {
     const pid = wsPid.get(ws); if (!pid) return true;
     if (mutedUntil(pid)) { sendJson(ws, { type: 'pf_error', message: muteMsg(mutedUntil(pid)) }); return false; }
-    const L = sayLog.get(pid) || []; L.push({ t: Date.now(), text: String(text).slice(0, 30) }); if (L.length > 12) L.splice(0, L.length - 12); sayLog.set(pid, L); return true;
+    const L = sayLog.get(pid) || []; L.push({ t: Date.now(), text: String(text).slice(0, 60) }); if (L.length > 12) L.splice(0, L.length - 12); sayLog.set(pid, L); return true;
   }
   const openCount = () => reports.filter(r => r.status === 'open').length;
   const tellAdmins = () => admins.forEach(a => toPid(a, { type: 'rp_count', open: openCount() }));
@@ -191,7 +200,7 @@ export function createProfiles(sendJson: Send) {
   const unreadTotal = (pid: string) => dmList(pid).reduce((a, x) => a + x.unread, 0);
 
   function handle(ws: WebSocket, d: any): boolean {
-    if (typeof d?.type !== 'string' || !/^(pf_|fr_|dm_|adm_|season_|tr_|rp_)/.test(d.type)) return false;
+    if (typeof d?.type !== 'string' || !/^(pf_|fr_|dm_|adm_|season_|tr_|rp_|id_)/.test(d.type)) return false;
     if (d.type === 'pf_hello') {
       const pid = String(d.pid || ''), key = String(d.key || '');
       if (!PID_RE.test(pid) || key.length < 16 || key.length > 64) { sendJson(ws, { type: 'pf_error', message: 'プロフィールIDが正しくありません' }); return true; }
@@ -361,6 +370,28 @@ export function createProfiles(sendJson: Send) {
       }
       case 'adm_demote': { if (!isAdmin(pid)) return true; const t = String(d.pid || ''); if (t === pid || !admins.delete(t)) return true; toPid(t, { type: 'pf_admin_off' }); log(pid, '運営から外した', P.get(t)?.name || t); notifyFriends(t); return true; }
       case 'adm_matches': { if (!isAdmin(pid)) return true; const t = P.get(String(d.pid || '')); sendJson(ws, { type: 'adm_matches', pid: d.pid, name: t ? t.name : '', matches: t ? t.matches || [] : [] }); return true; }
+      case 'id_list': { sendJson(ws, { type: 'id_list', list: ideas.map(m => ideaPub(m, pid)) }); return true; }
+      case 'id_post': {
+        const er = (message: string) => { sendJson(ws, { type: 'id_err', message }); return true; };
+        const title = clip(d.title, 24).replace(/\s+/g, ' ').trim(), text = clip(d.text, 200).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), tag = IDEA_TAG.includes(d.tag) ? String(d.tag) : 'そのほか', now = Date.now();
+        if (mutedUntil(pid)) return er(muteMsg(mutedUntil(pid)));
+        if (title.length < 2) return er('ゲームの名前か、ひとことを2文字以上で書いてください');
+        if (treeBad(title) || treeBad(text)) return er('その言葉は投稿できません（悪口・URL・電話番号など）。書き直してください');
+        const mine = ideas.filter(m => m.pid === pid && jstDay(m.t) === jstDay()); if (mine.length >= 3 && !isAdmin(pid)) return er('投稿は1日3つまでです。また明日書いてください');
+        if (ideas.some(m => m.pid === pid && m.title === title && m.text === text)) return er('同じ内容をもう投稿しています');
+        const m: Idea = { id: ++ideaSeq, pid, name: isAdmin(pid) ? '運営' : me.name, icon: me.icon, title, text, tag, t: now, likes: [], st: 0 }; ideas.push(m); noteSay(ws, title + (text ? '：' + text : ''));
+        if (ideas.length > 300) { const i = ideas.findIndex(x => x.st === 3 || x.st === 4); const [x] = ideas.splice(i >= 0 ? i : 0, 1); wsPid.forEach((_, w) => sendJson(w, { type: 'id_gone', id: x.id })); }
+        ideaTell(m); sendJson(ws, { type: 'id_ok', id: m.id }); admins.forEach(a => { if (a !== pid) toPid(a, { type: 'id_new', name: m.name, title }); }); return true;
+      }
+      case 'id_like': { const m = ideas.find(x => x.id === Number(d.id)); if (!m || m.pid === pid) return true; const i = m.likes.indexOf(pid); if (i >= 0) m.likes.splice(i, 1); else m.likes.push(pid); ideaTell(m); return true; }
+      case 'id_del': { const i = ideas.findIndex(x => x.id === Number(d.id)); if (i < 0 || (ideas[i].pid !== pid && !isAdmin(pid))) return true; const [m] = ideas.splice(i, 1); if (m.pid !== pid) log(pid, 'アイデアを消した', m.title); saveIdeas(); wsPid.forEach((_, w) => sendJson(w, { type: 'id_gone', id: m.id })); return true; }
+      case 'id_set': { if (!isAdmin(pid)) return true; const m = ideas.find(x => x.id === Number(d.id)); if (!m) return true; if (d.st != null) m.st = num(d.st, 4); if (d.re != null) m.re = clip(d.re, 80).trim(); ideaTell(m); return true; }
+      /* デプロイし直すとサーバーの記録は消えるので、運営の端末の控えから戻せるようにする */
+      case 'id_restore': {
+        if (!isAdmin(pid) || !Array.isArray(d.list)) return true; let k = 0;
+        for (const x of d.list.slice(0, 300)) { const id = Number(x && x.id), title = clip(x && x.title, 24).trim(); if (!(id > 1e12 && id < Date.now() + 864e5) || title.length < 2 || ideas.some(m => m.id === id)) continue; ideas.push({ id, pid: /^[A-Z2-9]{8}$/.test(String(x.pid)) ? String(x.pid) : '', name: clip(x.name, 10) || 'ゲスト', icon: clip(x.icon, 4), title, text: clip(x.text, 200), tag: IDEA_TAG.includes(x.tag) ? x.tag : 'そのほか', t: Math.min(Date.now(), Number(x.t) || Date.now()), likes: Array.from({ length: Math.min(500, Math.max(0, Number(x.likes) | 0)) }, (_, i) => 'old' + i), st: num(x.st, 4), re: clip(x.re, 80) }); k++; }
+        ideas = ideas.sort((a, b) => a.id - b.id).slice(-300); saveIdeas(); log(pid, 'アイデアを戻した', k + ' 件'); wsPid.forEach((p, w) => sendJson(w, { type: 'id_list', list: ideas.map(m => ideaPub(m, p)) })); sendJson(ws, { type: 'adm_done', message: `${k} 件のアイデアを戻しました` }); return true;
+      }
       case 'tr_list': { const old = Date.now() - 150 * 864e5; sendJson(ws, { type: 'tr_list', list: tree.filter(m => m.t > old).slice(-300).map(m => treePub(m, pid)) }); return true; }
       case 'tr_post': {
         const text = clip(d.text, 60).replace(/\s+/g, ' ').trim(), kind = d.kind === 'to' ? 'to' : 'goal', to = kind === 'to' ? clip(d.to, 16).trim() : '';

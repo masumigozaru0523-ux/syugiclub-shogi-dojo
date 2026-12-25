@@ -1,5 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage } from 'http';
+import { createHash } from 'crypto';
 import {
   registerOrUpdatePlayer,
   recordMatchResult,
@@ -9,7 +10,8 @@ import {
 } from './rankingStore';
 process.once('SIGTERM', () => { try { flushRankings(); } catch (e) {} process.exit(0); });
 import { createOnlineGames } from './onlineGames';
-import { createProfiles, isReservedName } from './profiles';
+import { createProfiles, isReservedName, treeBad } from './profiles';
+import { createTalk } from './talk';
 import { createKeiba } from './keiba';
 import { createDuel } from './duel';
 import { createEurope } from './europe';
@@ -105,6 +107,15 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   const AS = { handle: (ws: any, d: any) => AS0.handle(ws, { ...d, type: 'eu_' + String(d.type).slice(3) }), onClose: (ws: any) => AS0.onClose(ws) };
   /* iframe のゲームの「見せ合い」部屋（きいろ館の鬼ごっこ など・7F アミューズメント） */
   const PR = createPresence({ send: (ws, d) => sendJson(ws, d), who: whoOf });
+  /* オンライン対戦中のチャット：どのゲームでも「同じ部屋の人」を見つけて届ける */
+  const TK = createTalk({
+    all: () => dojoPlayers.keys(), send: (ws, d) => sendJson(ws, d), who: whoOf, pid: ws => PF.pidOfWs(ws) || 'x' + createHash('sha1').update((whoOf(ws) || { key: '' }).key).digest('hex').slice(0, 10), bad: s => treeBad(s) || /^(お前|おまえ)?(もう)?(しね|シネ|ﾀﾋね|タヒね|しんで|シンデ|きえろ|消えろ)([よやぞカスー〜!！wｗ]*)$/.test(s.replace(/[\s　・.。、,]/g, '')), note: (ws, s) => PF.noteSay(ws, s),
+    find: ws => {
+      const e = EU.peers(ws), a = AS0.peers(ws), c = findRoomByWs(ws);
+      return OG.peers(ws) || DU.peers(ws) || BR.peers(ws) || (e ? { id: 'eu' + e.id, game: 'europe', list: e.list } : null) || (a ? { id: 'as' + a.id, game: 'asia', list: a.list } : null) || PR.peers(ws)
+        || (c && c.room.players.length > 1 ? { id: 'rm' + c.room.code + '-' + ((c.room as any).born ??= Date.now()), game: c.room.game, list: c.room.players.map(p => p.ws) } : null);
+    }
+  });
   /* ===== 運営の画面で使う：動いている部屋の一覧と、部屋を閉じる ===== */
   const T0 = Date.now();
   const closed = (L: WebSocket[], game: string) => L.forEach(w => sendJson(w, { type: 'adm_closed', game }));
@@ -632,6 +643,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           return;
         }
 
+        if (d.type === 'gc_say') { TK.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('du_')) { DU.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('br_')) { BR.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('eu_')) { EU.handle(ws, d); return; }

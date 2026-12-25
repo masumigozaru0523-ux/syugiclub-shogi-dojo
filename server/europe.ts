@@ -95,6 +95,7 @@ export function createEurope(o: { send: (ws: WebSocket, d: any) => void; who: (w
     adm: () => [...rooms.values()].map(r => ({ code: r.code, names: r.mem.map(m => m.n + (on(m) ? '' : '（切断中）')), started: r.started, x: r.pub ? '' : '番号の部屋' })),
     admClose(code: string) { const r = rooms.get(code); if (!r) return false; live(r).forEach(m => o.send(m.ws, { type: 'eu_err', why: '運営がこの部屋を閉じました' })); r.mem.forEach(m => m.ws && byWs.delete(m.ws)); rooms.delete(code); tellLobby(); return true; },
     admOut(ws: WebSocket) { quit(ws); },
+    peers(ws: WebSocket) { const r = byWs.get(ws); return r ? { id: r.code + '-' + ((r as any).born ??= Date.now()), list: r.mem.map(m => m.ws) } : null; },
     /* つなぎ直した人を、元の席にもどす（ゲームからの合図を待たない） */
     resume(ws: WebSocket, key: string) {
       if (byWs.has(ws)) return;

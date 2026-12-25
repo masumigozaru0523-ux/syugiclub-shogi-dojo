@@ -60,6 +60,7 @@ export function createDuel(o: { send: (ws: WebSocket, d: any) => void; who: (ws:
     /* 運営：対戦・待っている部屋の一覧と、閉じる */
     adm: () => { const n = (w: WebSocket) => (o.who(w) || { n: '（切断中）' }).n; return [...[...matches.values()].map(m => ({ code: m.id, names: [n(m.a), n(m.b)], started: true, at: m.at, x: '' })), ...[...rooms.values()].map(r => ({ code: r.code, names: [r.n], started: false, at: r.at, x: r.map }))]; },
     admClose(code: string) { const m = matches.get(code); if (m) { byWs.delete(m.a); byWs.delete(m.b); matches.delete(code); for (const w of [m.a, m.b]) o.send(w, { type: 'du_left', id: m.id, why: 'admin' }); tellLobby(); return true; } const r = rooms.get(code); if (r) { rooms.delete(code); tellLobby(); return true; } return false; },
+    peers(ws: WebSocket) { const m = byWs.get(ws); return m ? { id: 'du' + m.id, game: 'duel', list: [m.a, m.b] } : null; },
     admOut(ws: WebSocket) { endMatch(ws, 'leave'); leaveQueue(ws); closeRoom(ws); },
     count: () => queue.length,
     resume(ws: WebSocket, key: string) {

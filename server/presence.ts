@@ -40,6 +40,7 @@ export function createPresence(o: { send: (ws: WebSocket, d: any) => void; who: 
     adm: () => [...rooms.values()].map(r => ({ code: r.g, game: r.g.split('-')[0], names: [...r.mem.values()].map(m => (o.who(m.ws) || { n: '（切断中）' }).n), started: true, at: r.at, x: '' })),
     admClose(code: string) { const r = rooms.get(code); if (!r) return null; const L = [...r.mem.values()].map(m => m.ws); for (const m of [...r.mem.values()]) { byWs.delete(m.ws); } rooms.delete(code); return L; },
     admOut(ws: WebSocket) { leave(ws); },
+    peers(ws: WebSocket) { const r = byWs.get(ws); return r ? { id: 'pr' + r.g + '-' + r.at, game: r.g.split('-')[0], list: [...r.mem.values()].map(m => m.ws) } : null; },
     resume(ws: WebSocket, key: string) {
       if (byWs.has(ws)) return;
       for (const r of rooms.values()) for (const m of r.mem.values()) if (m.key === key && m.ws !== ws) { r.mem.delete(m.ws); byWs.delete(m.ws); m.ws = ws; m.off = 0; m.dirty = true; r.mem.set(ws, m); byWs.set(ws, r); o.send(ws, you(r, m)); return; }
