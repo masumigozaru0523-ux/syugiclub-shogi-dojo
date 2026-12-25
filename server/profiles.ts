@@ -52,11 +52,11 @@ type AdmRoom = { kind: string; code: string; game: string; names: string[]; star
 type Hooks = { rooms: () => AdmRoom[]; close: (kind: string, code: string) => boolean; sys: () => any };
 /* 停止できるゲームの名前（サーバー側でも入口を閉じる） */
 export const GAME_IDS = ['duel', 'royale', 'europe', 'asia', 'octo', 'kiiro', 'baseball', 'kyukoka', 'sakishima', 'kart', 'crane', 'pool', 'darts', 'othello', 'gomoku', 'mahjong', 'chess', 'slot', 'vegas', 'blackjack', 'poker', 'roulette', 'keiba', 'shogi'];
-const BGM_ROOMS = ['lobby', 'amuse', 'hall', 'chess', 'games', 'casino', 'slots', 'sky', 'arena', 'metro', 'turf'], BGM_IDS = ['off', 'lobby', 'xmas', 'amuse', 'shogi', 'chess', 'lounge', 'casino', 'sky', 'arena', 'metro', 'turf', 'war', 'br_wait', 'br_calm', 'br_fight', 'br_final'];
+const BGM_ROOMS = ['lobby', 'amuse', 'hall', 'chess', 'games', 'casino', 'slots', 'sky', 'arena', 'metro', 'turf'], BGM_IDS = ['off', 'lobby', 'xmas', 'newyear', 'amuse', 'shogi', 'chess', 'lounge', 'casino', 'sky', 'arena', 'metro', 'turf', 'war', 'br_wait', 'br_calm', 'br_fight', 'br_final'];
 function cleanCfg(c: any) {
   const off: Record<string, 1> = {}, bgm: Record<string, string> = {}; const o = c && c.off; (Array.isArray(o) ? o : Object.keys(o || {})).forEach((k: string) => { if (GAME_IDS.includes(k)) off[k] = 1; });
   for (const [k, v] of Object.entries((c && c.bgm) || {})) if (BGM_ROOMS.includes(k) && BGM_IDS.includes(String(v))) bgm[k] = String(v);
-  const p = c && c.pin; return { off, bgm, season: ['auto', 'xmas', 'none'].includes(c && c.season) ? String(c.season) : 'auto', maint: String((c && c.maint) || '').slice(0, 120), pin: p && p.text && p.until > Date.now() ? { text: String(p.text).slice(0, 80), until: Number(p.until) } : null };
+  const p = c && c.pin; return { off, bgm, season: ['auto', 'ny', 'xmas', 'none'].includes(c && c.season) ? String(c.season) : 'auto', maint: String((c && c.maint) || '').slice(0, 120), pin: p && p.text && p.until > Date.now() ? { text: String(p.text).slice(0, 80), until: Number(p.until) } : null };
 }
 export function createProfiles(sendJson: Send) {
   const P = new Map<string, Profile>();

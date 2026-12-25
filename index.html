@@ -272,10 +272,13 @@
   #intro{position:fixed;inset:0;z-index:9999;background:#03040a;color:#f4e9d0;font-family:var(--jp-display);overflow:hidden;transition:opacity 1.2s}
   #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#03040a}
   #intro .ishade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 40%,rgba(0,0,0,0) 40%,rgba(0,0,0,.55));transition:opacity 1s}
-  #intro .ttl{position:absolute;left:clamp(20px,7vw,110px);right:auto;top:30%;text-align:left;pointer-events:none;transition:opacity 1s,transform 1.2s;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+  #intro .ttl{position:absolute;left:clamp(20px,7vw,110px);right:auto;top:21%;text-align:left;pointer-events:none;transition:opacity 1s,transform 1.2s;text-shadow:0 2px 18px rgba(0,0,0,.85)}
   #intro .ttl b{display:block;font-weight:400;font-size:min(13vw,96px);letter-spacing:.16em;background:linear-gradient(180deg,#fff6d8 0%,#f2cf7a 45%,#b8862e 60%,#ffe9a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(0,0,0,.8))}
   #intro .ttl small{display:block;margin-top:6px;font-family:"Times New Roman",serif;font-size:min(3.6vw,19px);letter-spacing:.82em;padding-left:.2em;color:#f2d98e}
   #intro .ttl .itag{display:block;margin-top:14px;font-size:min(3.2vw,14px);letter-spacing:.25em;opacity:.85}
+  #intro .ttl{isolation:isolate}#intro .ttl::before{content:"";position:absolute;z-index:-1;left:-40vw;right:-14vw;top:-14vh;bottom:-34vh;background:radial-gradient(closest-side,rgba(20,6,20,.74),rgba(20,6,20,.42) 55%,transparent);pointer-events:none}#intro .ttl small,#intro .ttl .itag,#intro .ttl .iver{opacity:1;text-shadow:0 1px 3px #000,0 0 14px #000}#intro .ttl .itag{font-size:min(3.6vw,17px)}#intro #iNews{font-family:var(--jp-ui,sans-serif);opacity:.95;letter-spacing:.04em;text-shadow:0 1px 4px #000}
+  #intro .ttl .iny{display:inline-block;margin-top:18px;padding:7px 16px 8px 18px;font-size:min(4.4vw,21px);letter-spacing:.3em;color:#fff6e0;background:linear-gradient(180deg,#c4252b,#8f1218);border:1px solid #f0cf7a;border-radius:3px;text-shadow:0 1px 3px rgba(0,0,0,.5)}#intro .ttl .iny:empty{display:none}
+  #intro .ttl .iver{display:block;margin-top:10px;font:600 12px/1 var(--jp-ui,sans-serif);letter-spacing:.12em;opacity:.7}
   #intro .ttl.off{opacity:0;transform:translateY(12px)}
   #intro .ttl.shine b{animation:ishine 2.4s ease}@keyframes ishine{0%{filter:drop-shadow(0 0 0 rgba(255,220,140,0)) brightness(2.4)}100%{filter:drop-shadow(0 3px 10px rgba(0,0,0,.8)) brightness(1)}}
   #intro .icap{position:absolute;left:0;right:0;bottom:calc(8vh + 10px);text-align:center;font-size:min(4.2vw,20px);letter-spacing:.32em;opacity:0;transition:opacity .6s;text-shadow:0 2px 10px #000}
@@ -283,6 +286,8 @@
   #intro .ifl.on{opacity:1;transform:none}#intro .ifl i{display:block;font-style:normal;font-size:.5em;letter-spacing:.3em;color:#f2d98e;opacity:.9}
   #intro .btns{position:absolute;left:clamp(20px,7vw,110px);bottom:16%;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
   @media (max-aspect-ratio:1/1){#intro .ttl{left:0;right:0;top:auto;bottom:30%;text-align:center}#intro .btns{left:0;right:0;align-items:center;bottom:12%}}
+  @media (max-aspect-ratio:1/1){#iv{object-position:66% 50%}#intro .ttl::before{left:-10vw;right:-10vw;top:-8vh;bottom:-10vh}}
+  @media (max-height:460px){#intro .ttl{top:12%!important}#intro .ttl b{font-size:56px}#intro .ttl .itag{display:none!important}#intro .ttl .iny{margin-top:12px;font-size:16px;padding:4px 12px}#intro .ttl .iver{margin-top:6px}#intro .btns{bottom:9%!important}}
   #intro button{font-family:var(--jp-display);border:1px solid #c9a24f;background:rgba(10,8,4,.55);color:#f4e9d0;padding:12px 38px;font-size:18px;letter-spacing:.35em;border-radius:3px;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 0 24px rgba(201,162,79,.25);transition:background .3s}
   #intro button:hover{background:rgba(60,44,12,.75)}
   #intro button.sk{border:0;background:none;box-shadow:none;font-size:13px;opacity:.75;letter-spacing:.15em;position:absolute;right:14px;top:14px;padding:6px 8px;backdrop-filter:none}
@@ -358,6 +363,9 @@ window.load3D = function (cb, fail) {
 #ygLoad{position:fixed;inset:0;z-index:2147480000;background:#0a0f1e;color:#f6ead0;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
 #ygLoad[hidden]{display:none}#ygLoad.out{opacity:0;transition:opacity .35s;pointer-events:none}
 #ygLoad .sky{position:absolute;inset:0;background:linear-gradient(180deg,#0a0f1e 0%,#18233f 52%,#5a3a3c 82%,#b8713f 100%)}
+#ygLoad.ny .sky{background:radial-gradient(60vmin 60vmin at 27% 72%,#fff3c4 0 9%,#ffd27acc 11%,#ff9a4a66 32%,transparent 70%),linear-gradient(180deg,#1c2450 0%,#5a3a6e 38%,#d9604a 66%,#ffb45e 86%,#ffe0a0 100%)}#ygLoad .mk{display:none}#ygLoad.ny .mk{display:block;position:absolute;left:0;right:0;top:0;height:clamp(16px,3.4vh,30px);background:repeating-linear-gradient(90deg,#c41e26 0 64px,#fffaf0 64px 128px);box-shadow:0 3px 10px #0006;border-bottom:3px solid #d8ae58}
+#ygLoad.ny .in{background:linear-gradient(90deg,transparent 30%,#1a0c1ccc 52%,#1a0c1ccc 82%,transparent 100%)}#ygLoad.ny .tw .fl{fill:#3a1c30}#ygLoad.ny .tw text{opacity:.9}#ygLoad.ny .tw g.on .fl{fill:#ffe39a}#ygLoad.ny .no::before{content:"謹賀新年　";color:#ffb0a0}
+@media (max-aspect-ratio:1/1){#ygLoad.ny .in{background:linear-gradient(180deg,transparent 40%,#1a0c1ccc 58%,#1a0c1ccc 88%,transparent)}}
 #ygLoad .city{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%}
 #ygLoad .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(20px,6vw,90px);padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom))}
 #ygLoad .tw{height:min(74vh,560px);flex:none}#ygLoad .tw text{font:700 11px "Hiragino Sans","Noto Sans JP",sans-serif;fill:#f6ead0;opacity:.55}#ygLoad .tw .fl{fill:#26304c;stroke:#c9a24f;stroke-width:1}#ygLoad .tw g.on .fl{fill:#ffc65c}#ygLoad .tw g.on text{fill:#ffd98a;opacity:1}
@@ -372,7 +380,7 @@ window.load3D = function (cb, fail) {
 @media (max-height:460px){#ygLoad .tw{height:86vh}#ygLoad h2{margin-bottom:10px}#ygLoad .tip{margin-top:10px;padding-top:8px;min-height:0}}
 @media (prefers-reduced-motion:reduce){#ygLoad .car{transition:none}#ygLoad .car rect,#ygLoad .dot{animation:none}}
     </style>
-    <div class="sky"></div>
+    <div class="sky"></div><div class="mk"></div>
     <svg class="city" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true"><path fill="#1a2038" d="M0 240V120h50V84h44v50h36V60h52v76h40v-30h60v44h34V74h46v70h52v-34h44v40h50V90h40v56h58v-40h40v28h46V66h48v80h44v-36h56v30h40V96h46v44h34v100z"/><path fill="#0b1020" d="M0 240v-70h70v-36h40v50h64v-26h56v40h70v-60h46v56h80v-30h60v36h74v-52h48v48h66v-24h70v30h60v-50h44v44h72v-28h80v92z"/></svg>
     <div class="in">
       <svg class="tw" viewBox="0 0 190 400" aria-hidden="true">
@@ -393,10 +401,15 @@ window.load3D = function (cb, fail) {
   <script>
 /* 読み込み中の画面。起動・部屋の移動・エレベーター・ゲームを開くときに共通で使う
    動きは transform と opacity だけ（画面の処理が混んでいても、止まって見えにくい） */
+/* 季節：'ny'（正月 12/26〜1/15。2026 年だけは v2.5 からすぐ正月）・'xmas'（11/1〜12/25）・''。運営の設定が優先 */
+window.YGSeason = d => { const c = window.YGCfg && YGCfg.season; if (!d) { if (c === 'xmas' || c === 'ny') return c; if (c === 'none') return ''; } d = d || new Date(); const m = d.getMonth(), n = d.getDate(); if ((m === 11 && (n >= 26 || d.getFullYear() === 2026)) || (m === 0 && n <= 15)) return 'ny'; return m === 10 || m === 11 ? 'xmas' : ''; };
+window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() >= 10 ? 1 : 0); };
 (function () {
   const el = document.getElementById('ygLoad'), q = s => el.querySelector(s), Y = { sky: 76, casino: 222, hall: 252, lobby: 285, arena: 320, metro: 350 };
   const UP = { online: 'hall', rank: 'hall', study: 'hall', bot: 'hall', chess: 'hall', games: 'hall', slots: 'casino', amuse: 'lobby', train: 'metro', turf: 'metro', xmas: 'lobby' }, NO = { sky: '展望台', casino: '3F', hall: '2F', lobby: '1F', arena: 'B1F', metro: 'B2F' };
   const TIPS = ['左下をドラッグすると歩けます。パソコンは W A S D、Shift で走ります。', '画面の右側をドラッグすると、まわりを見わたせます。', '台や扉の前に立つと、下にボタンが出ます。パソコンは E キーでも使えます。', '服は 1F の「ブティック 遊」、銃の武器は B1F の「武器ショップ」で買えます。', '空いているいすの前に立つと、座って休めます。', '展望台には望遠鏡があります。新宿の街を近くで見てみましょう。', 'B2F から地下鉄に乗ると、競馬場へ行けます。', '重いときは、右上の「画質」を下げると軽くなります。', '通信が切れても、すぐ戻れば同じ部屋で続きを遊べます。'];
+  const ny = () => YGSeason() === 'ny'; if (ny()) TIPS.unshift('1F ロビーの大門松のまわりに、願いごとを書いた絵馬をかけられます。', '1F のおみくじは 1 日 1 回。お正月は大吉が出やすくなっています。', '書き初めは 1F ロビーで。✨ が多いものが貼り出されます。', '「ブティック 遊」は新春セール中。着物と衣装が 2 割引きです。');
+  el.classList.toggle('ny', ny());
   let open = true, tok = 0, slowT = 0, tipT = 0, onGo = null, ti = Math.random() * TIPS.length | 0, val = 0;
   const lit = f => { el.querySelectorAll('.tw g[data-f]').forEach(g => g.classList.toggle('on', g.dataset.f === f)); };
   const car = f => { q('.car').style.transform = 'translateY(' + (Y[f] || Y.lobby) + 'px)'; };
@@ -406,7 +419,7 @@ window.load3D = function (cb, fail) {
     get on() { return open; },
     /* o: { to: 部屋, from: 前の部屋, name, no, msg, go: 「このまま入る」を押したとき } */
     open(o) {
-      o = o || {}; const to = UP[o.to] || o.to || 'lobby', fr = UP[o.from] || o.from; open = true; tok++; val = 0; el.hidden = false; el.classList.remove('out'); onGo = o.go || null; q('[data-l=go]').hidden = !onGo;
+      o = o || {}; const to = UP[o.to] || o.to || 'lobby', fr = UP[o.from] || o.from; open = true; tok++; val = 0; el.classList.toggle('ny', ny()); el.hidden = false; el.classList.remove('out'); onGo = o.go || null; q('[data-l=go]').hidden = !onGo;
       q('.no').textContent = o.no != null ? o.no : NO[to] || ''; q('h2').textContent = String(o.name || '実戦タワー').replace(/^(B?\dF|展望台) (?=.)/, ''); q('.bar i').style.transition = 'none'; L.set(0, o.msg || '準備しています'); void el.offsetWidth; q('.bar i').style.transition = '';
       lit(to); const c = q('.car'); c.style.transition = 'none'; car(fr || to); void el.offsetWidth; c.style.transition = ''; if (fr && fr !== to) requestAnimationFrame(() => car(to));
       tip(); clearInterval(tipT); tipT = setInterval(tip, 6000); arm(); return tok;
@@ -425,7 +438,7 @@ window.load3D = function (cb, fail) {
   addEventListener('DOMContentLoaded', () => { L.set(.8); const t = tok; const f = () => { if (t !== tok) return; const i = document.getElementById('intro'), v = document.getElementById('iv'); const shown = document.getElementById('ykacc') || (i && i.style.display !== 'none'); if (shown) L.close(t); else setTimeout(f, 120); }; setTimeout(f, 60); });
   /* 読みこみ中の数（3D の部品と、部屋のデータ） */
   let pend = 0; Object.defineProperty(L, 'pending', { get: () => pend }); L.hook = T => { const M = T.DefaultLoadingManager; if (M.__yg) return; M.__yg = 1; const a = M.itemStart, b = M.itemEnd; M.itemStart = u => { pend++; a.call(M, u); }; M.itemEnd = u => { pend = Math.max(0, pend - 1); b.call(M, u); }; };
-  const F = window.fetch; if (F) window.fetch = function (u) { const p = F.apply(this, arguments); try { if (/assets\//.test(String(u && u.url || u))) { pend++; const e = () => { pend = Math.max(0, pend - 1); }; p.then(r => { const c = r.clone(); return c.arrayBuffer(); }).then(e, e); } } catch (e) {} return p; };
+  const F = window.__fetch0 = window.fetch; if (F) window.fetch = function (u) { const p = F.apply(this, arguments); try { if (/assets\//.test(String(u && u.url || u))) { pend++; const e = () => { pend = Math.max(0, pend - 1); }; p.then(r => { const c = r.clone(); return c.arrayBuffer(); }).then(e, e); } } catch (e) {} return p; };
   /* 3D の場面を、少しずつ GPU に渡して温める。一度に全部やると数秒固まるので、1 回ぶんを短い時間に区切る
      o: { R, sc, cam, roots, on(割合), done(), live() } */
   L.warm = o => {
@@ -452,6 +465,79 @@ window.load3D = function (cb, fail) {
 })();
   </script>
   <!--/YGLOAD-->
+  <!--YGNEWS-->
+  <div id="ygNews" hidden role="dialog" aria-modal="true" aria-label="運営からのお知らせ">
+    <style>
+#ygNews{position:fixed;inset:0;z-index:2147481000;overflow:hidden;color:#fff6e4;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:radial-gradient(70vmin 70vmin at 26% 66%,#fff0bd 0 10%,#ffd27acc 12%,#ff9a4a66 34%,transparent 72%),linear-gradient(180deg,#1c2450 0%,#5a3a6e 38%,#c9524a 68%,#f0a050 100%);-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer;transition:opacity .5s}
+#ygNews[hidden]{display:none}#ygNews.bye{opacity:0;pointer-events:none}
+#ygNews .maku{position:absolute;left:0;right:0;top:0;height:clamp(14px,3vh,28px);background:repeating-linear-gradient(90deg,#c41e26 0 64px,#fffaf0 64px 128px);border-bottom:3px solid #d8ae58;box-shadow:0 3px 10px #0006}
+#ygNews .flo{position:absolute;left:0;right:0;bottom:0;height:19%;background:linear-gradient(180deg,#5a1420,#2a0a14);border-top:3px solid #d8ae58}
+#ygNews .ch{position:absolute;left:4vw;bottom:5vh;height:min(80vh,680px);aspect-ratio:394/560;transform-origin:50% 100%;animation:ngin .7s cubic-bezier(.2,1.3,.4,1) both;filter:drop-shadow(0 12px 18px #1a060c80)}
+#ygNews .ch i{position:absolute;inset:0;background-size:600% 200%;opacity:0}#ygNews .ch i.on{opacity:1}
+#ygNews .ch.go{animation:ngout .9s ease-in both}
+@keyframes ngin{from{transform:translateY(60vh)}}@keyframes ngout{20%{transform:scale(1.06,.92)}100%{transform:translateY(-118vh) scale(.92,1.08)}}
+#ygNews .bx{position:absolute;right:max(4vw,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(56vw,680px);transition:opacity .3s}
+#ygNews .bb{position:relative;background:#fffaf0;color:#2e1218;border-radius:18px;padding:clamp(16px,2.6vw,28px) clamp(18px,3vw,34px);box-shadow:0 10px 34px #2a081055;border:3px solid #a01c26}
+#ygNews .bb::before{content:"";position:absolute;left:-26px;top:46%;border:13px solid transparent;border-right-color:#a01c26}#ygNews .bb::after{content:"";position:absolute;left:-19px;top:calc(46% + 2px);border:11px solid transparent;border-right-color:#fffaf0}
+#ygNews .nm{display:inline-block;font-weight:800;font-size:14px;color:#fff;background:#a01c26;border-radius:6px;padding:4px 12px;margin-bottom:10px}
+#ygNews .ms{font-weight:700;font-size:clamp(17px,2.5vw,25px);line-height:1.6;min-height:1.6em;margin:0;text-wrap:pretty}
+#ygNews ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:clamp(5px,1vh,10px)}#ygNews li{display:grid;grid-template-columns:1.9em 1fr;font-size:clamp(13.5px,1.75vw,17px);line-height:1.5;animation:ngli .4s both}#ygNews li b{color:#a01c26}@keyframes ngli{from{opacity:0;transform:translateX(18px)}}
+#ygNews .v3{margin:14px 0 2px;text-align:center;border-radius:12px;padding:clamp(14px,2.6vh,26px) 10px;color:#fff6e0;background:linear-gradient(160deg,#c4252b,#6e0d18);border:2px solid #f0cf7a;animation:ngpop .5s cubic-bezier(.2,1.6,.4,1) both}#ygNews .v3 span{display:block;font-size:clamp(18px,2.8vw,28px);font-weight:700}#ygNews .v3 strong{display:block;font:400 clamp(44px,8vw,86px)/1.1 "Dela Gothic One","Hiragino Sans",sans-serif;color:#ffe08a}@keyframes ngpop{from{opacity:0;transform:scale(.6)}}
+#ygNews .rq{margin:10px 0 0;font-size:clamp(13.5px,1.7vw,16.5px);line-height:1.6}
+#ygNews .nv{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}#ygNews button{font:700 15px "Hiragino Sans","Noto Sans JP",sans-serif;min-height:46px;padding:0 20px;border-radius:10px;cursor:pointer}#ygNews .nx{background:#a01c26;color:#fff;border:2px solid #f0cf7a}#ygNews .sk{background:#2a0a1499;color:#fff6e4;border:1px solid #fff6e466}#ygNews button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+#ygNews .dl{position:absolute;inset:0;display:none;place-items:center;background:#1a0a16;text-align:center;cursor:default}#ygNews.load .dl{display:grid}#ygNews.load .bx,#ygNews.load .ch{display:none}
+#ygNews .dl>div{width:min(520px,84vw)}#ygNews .dl h2{margin:0 0 4px;font:400 clamp(46px,9vw,92px)/1.1 "Dela Gothic One","Hiragino Sans",sans-serif;color:#ffe08a}#ygNews .dl p{margin:0 0 20px;font-size:16px}#ygNews .br{height:10px;border-radius:5px;background:#ffffff24;overflow:hidden}#ygNews .br i{display:block;height:100%;background:linear-gradient(90deg,#c4252b,#ffc65c);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s linear}#ygNews .pr{display:flex;justify-content:space-between;margin-top:10px;font-size:14px;font-variant-numeric:tabular-nums}#ygNews .dl button{margin-top:18px;background:transparent;color:#ffd98a;border:1px solid #ffc65c}
+@media (max-aspect-ratio:1/1){#ygNews .ch{left:50%;margin-left:calc(min(40vh,360px)*-.352);height:min(40vh,360px);bottom:3vh}#ygNews .bx{left:4vw;right:4vw;width:auto;top:max(7vh,calc(env(safe-area-inset-top) + 34px));transform:none}#ygNews .bb::before{left:50%;top:auto;bottom:-29px;margin-left:-13px;border-color:#a01c26 transparent transparent}#ygNews .bb::after{left:50%;top:auto;bottom:-22px;margin-left:-11px;border-color:#fffaf0 transparent transparent}}
+@media (max-height:460px){#ygNews .bx{width:62vw}#ygNews .bb{padding:10px 18px}#ygNews li{line-height:1.35}#ygNews ul{gap:2px;margin-top:4px}#ygNews .nm{margin-bottom:4px}#ygNews .nv{margin-top:6px}#ygNews button{min-height:40px}#ygNews .v3{padding:8px}}
+@media (prefers-reduced-motion:reduce){#ygNews *{animation:none!important}}
+    </style>
+    <div class="maku"></div><div class="flo"></div>
+    <div class="ch" aria-hidden="true"><i data-a="wave"></i><i data-a="talk"></i><i data-a="point"></i><i data-a="bow"></i></div>
+    <div class="bx"><div class="bb"><span class="nm">運営</span><p class="ms" aria-live="polite"></p><div class="ex"></div></div><div class="nv"><button class="sk">スキップ</button><button class="nx">つぎへ</button></div></div>
+    <div class="dl"><div><h2>Ver 2.5</h2><p>アップデートをダウンロードしています</p><div class="br"><i></i></div><div class="pr"><span class="mb"></span><span class="pc">0%</span></div><button hidden>このまま始める</button></div></div>
+  </div>
+  <script>
+/* アップデートのお知らせ：新しい版を初めて開いたときに 1 回だけ、運営のキャラが説明 → ダウンロード → オープニング
+   絵は assets/guide/*.webp（12 コマずつ） */
+(() => {
+  const VER = '2.5', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
+  const FILES = [["lib3/three.min.js", 603445], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/jtower.glb", 401720]];
+  let seen = null; try { seen = localStorage.getItem(KEY); } catch (e) {}
+  let tm = [], fr = 0, cur = '', i = -1, typing = null, replay = false, on = false;
+  const v3 = () => Date.now() < Date.parse('2027-01-08T00:00:00+09:00');
+  const STEPS = () => [
+    { a: 'wave', t: 'やっほー、運営です！ 実戦タワーが Ver 2.5 にアップデートしました！', w: 2600 },
+    { a: 'talk', t: '今回のアップデートで変わったことは、こちら！', w: 9500, x: '<ul>' + [['🎍', '<b>タワーがお正月に</b>　1F に大門松、2F の手すりに紅白幕'], ['⛩️', '<b>絵馬・書き初め・おみくじ</b>　新春セールと福袋も'], ['🎬', '<b>新しいオープニング</b>　初日の出と、今のタワーの全フロア'], ['💬', '<b>オンライン対戦でチャット</b>ができるように'], ['💡', '<b>作ってほしいゲーム</b>を送れるように'], ['🛠️', 'iPad で落ちにくく、カジノと遊技場の音のかぶりも修正']].map((r, k) => `<li style="animation-delay:${.9 + k * .35}s"><span>${r[0]}</span><span>${r[1]}</span></li>`).join('') + '</ul>' }
+  ].concat(v3() ? [{ a: 'point', t: 'そして、ここで告知です！', w: 5200, x: '<div class="v3" style="animation-delay:.7s"><span>1月8日</span><strong>Ver 3.0</strong><span>が来ます！</span></div>' }] : [], [
+    { a: 'talk', t: '追加してほしいゲームを、ぜひリクエストしてください！', w: 4600, x: '<p class="rq">1F アミューズメントの「💡 作ってほしいゲーム」から送れます。</p>' },
+    { a: 'bow', t: 'それでは、Ver 2.5 をお楽しみください！', w: 1500 }]);
+  const later = (f, t) => tm.push(setTimeout(f, t)), clr = () => { tm.forEach(clearTimeout); tm = []; clearInterval(typing); typing = null; };
+  const act = a => { if (a === cur) return; cur = a; fr = 0; el.querySelectorAll('.ch i').forEach(x => x.classList.toggle('on', x.dataset.a === a)); draw(); };
+  const draw = () => { const x = q('.ch i.on'); if (x) x.style.backgroundPosition = (fr % 6) * 20 + '% ' + (fr / 6 | 0) * 100 + '%'; };
+  let clock = 0; const tick = () => { if (cur === 'bow') { if (fr < 11) fr++; } else fr = (fr + 1) % 12; draw(); };
+  let S = [], full = '';
+  function step(n) {
+    clr(); i = n; const s = S[n]; if (!s) return leave(); act(s.a); q('.ex').innerHTML = s.x || ''; full = s.t; const m = q('.ms'); m.textContent = ''; let k = 0; q('.nx').textContent = n === S.length - 1 ? 'はじめる' : 'つぎへ';
+    typing = setInterval(() => { k++; m.textContent = full.slice(0, k); if (k >= full.length) { clearInterval(typing); typing = null; later(() => step(n + 1), s.w); } }, 42);
+  }
+  function next() { if (!on) return; if (typing) { clearInterval(typing); typing = null; q('.ms').textContent = full; const n = i; clr(); later(() => step(n + 1), S[n].w); } else step(i + 1); }
+  function leave() { if (!on) return; on = false; clr(); try { localStorage.setItem(KEY, VER); } catch (e) {} q('.bx').style.opacity = 0; q('.bx').style.pointerEvents = 'none'; q('.ch').classList.add('go'); setTimeout(replay ? close : load, 850); }
+  function close() { el.classList.add('bye'); clearInterval(clock); setTimeout(() => { el.hidden = true; el.className = ''; q('.ch').className = 'ch'; el.querySelectorAll('.ch i').forEach(x => { x.style.backgroundImage = ''; }); q('.bx').style.cssText = ''; }, 520); }
+  /* 本当に使うファイルを先に取りに行く（あとの読みこみが速くなる） */
+  async function load() {
+    el.classList.add('load'); const T = FILES.reduce((s, f) => s + f[1], 0) || 1, F = window.__fetch0 || window.fetch, got = {}; let end = 0; const fin = () => { if (!end) { end = 1; close(); } }, b = q('.dl button'); b.onclick = fin; setTimeout(() => { if (!end) b.hidden = false; }, 9000);
+    const show = () => { const g = FILES.reduce((s, f) => s + Math.min(f[1], got[f[0]] || 0), 0), k = g / T; q('.br i').style.transform = 'scaleX(' + k + ')'; q('.pc').textContent = Math.round(k * 100) + '%'; q('.mb').textContent = (g / 1048576).toFixed(1) + ' / ' + (T / 1048576).toFixed(1) + ' MB'; }; show();
+    const Q = FILES.slice(), t0 = Date.now(), one = async () => { while (Q.length && !end) { const f = Q.shift(); try { const r = await F.call(window, f[0]); if (r.ok && r.body && r.body.getReader) { const d = r.body.getReader(); for (;;) { const c = await d.read(); if (c.done || end) { if (end) d.cancel(); break; } got[f[0]] = (got[f[0]] || 0) + c.value.length; show(); } } else await r.blob(); } catch (e) {} got[f[0]] = f[1]; show(); } };
+    await Promise.all([one(), one(), one()]); setTimeout(fin, Math.max(350, 1500 - (Date.now() - t0)));
+  }
+  function start(r) { replay = !!r; on = true; S = STEPS(); el.className = ''; q('.ch').className = 'ch'; el.querySelectorAll('.ch i').forEach(x => { x.style.backgroundImage = 'url(assets/guide/' + x.dataset.a + '.webp)'; }); el.hidden = false; cur = ''; act('wave'); clearInterval(clock); clock = setInterval(tick, 95); setTimeout(() => on && i < 0 && step(0), 750); i = -1; }
+  el.addEventListener('click', e => { if (el.classList.contains('load')) return; if (e.target.closest('.sk')) return leave(); next(); });
+  addEventListener('keydown', e => { if (el.hidden || !on) return; if (e.key === 'Escape') leave(); else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('#ygNews button')) next(); else return; e.preventDefault(); e.stopPropagation(); }, true);
+  window.YGNews = () => start(true); window.YGNews.ver = VER;
+  if (seen !== VER) start(false);
+})();
+  </script>
+  <!--/YGNEWS-->
 
   <div class="app">
     <header class="top">
@@ -557,16 +643,17 @@ window.load3D = function (cb, fail) {
   </div>
 
   <div id="intro" style="display:none">
-    <video id="iv" playsinline muted preload="auto" poster="assets/opening/poster.jpg"><source src="assets/opening/opening.mp4" type="video/mp4"></video>
+    <video id="iv" playsinline muted preload="auto"></video><script>(()=>{const v=document.getElementById('iv'),k=YGSeason()==='ny'?'ny':'day';v.poster='assets/opening/'+k+'.jpg';v.src='assets/opening/'+k+'.mp4'})()</script>
     <div class="ishade" id="ish"></div>
     <div class="ifl" id="ifl"></div>
     <div class="icap" id="icap"></div>
-    <div class="ttl" id="ittl"><b>実戦タワー</b><small>JISSEN TOWER</small><span class="itag">地下から屋上まで、本気の勝負を。</span></div>
+    <div class="ttl" id="ittl"><b>実戦タワー</b><small>JISSEN TOWER</small><span class="itag">地下から展望台まで、本気の勝負を。</span><span class="iny"></span><span class="iver">ver 2.5</span></div>
     <div class="btns">
       <button id="iGo">入　場</button>
       <button id="iStart" hidden>は じ め る</button>
     </div>
     <button class="sk" id="iSkip">スキップ ▸▸</button>
+    <button class="sk" id="iNews" style="right:auto;left:14px" onclick="YGNews()">ver 2.5 のお知らせ</button>
   </div>
 
   <div id="dojo" hidden></div>
@@ -1989,16 +2076,16 @@ window.load3D = function (cb, fail) {
      読み込めない曲があった時だけ、上の WebAudio の和楽BGMに戻る */
   const synthBGM=window.BGM;
   /* 曲の一覧。shogi / chess 以外は、このタワーのために作曲して FluidR3（MIT）の楽器で演奏したもの。チェスの曲は録音の頭に「ポン」が入っているので最初の2秒を飛ばす */
-  const TR={};['shogi','chess','lobby','xmas','amuse','lounge','casino','sky','arena','metro','turf','war','br_wait','br_calm','br_fight','br_final'].forEach(k=>TR[k]='assets/bgm/'+k+'.mp3');
+  const TR={};['shogi','chess','lobby','xmas','newyear','amuse','lounge','casino','sky','arena','metro','turf','war','br_wait','br_calm','br_fight','br_final'].forEach(k=>TR[k]='assets/bgm/'+k+'.mp3');
   const SKIP={chess:2},GAIN={shogi:.95,chess:.95,casino:.8,arena:.85,turf:.85,lounge:.9};
   const CF=()=>window.YGCfg||{};
-  const xmasSeason=()=>{const v=CF().season;if(v==='xmas')return true;if(v==='none')return false;const n=new Date(),m=n.getMonth(),d=n.getDate();return m===11&&d<=26};
+  const xmasSeason=()=>YGSeason()==='xmas'&&(CF().season==='xmas'||new Date().getMonth()===11);
   /* 部屋ごとの曲（運営の「管理」画面からも変えられる） */
   const ROOM_TR={lobby:'lobby',amuse:'amuse',hall:'shogi',online:'shogi',rank:'shogi',study:'shogi',bot:'shogi',xmas:'xmas',chess:'chess',games:'lounge',casino:'casino',slots:null,sky:'sky',arena:'arena',metro:'metro',train:'metro',turf:'turf'};
   const ROOM_UP={online:'hall',rank:'hall',study:'hall',bot:'hall',train:'metro'};
   const MU={on:false,vol:.5,cur:null,bad:{},synth:false,deck:null,try:null,user:.7};
   try{const v=parseFloat(localStorage.getItem('yugi-bgm-vol'));if(v>=0&&v<=1)MU.user=v;if(localStorage.getItem('yugi-bgm-on')==='0')BG.on=false}catch(e){}
-  const roomTrack=r=>{const c=(CF().bgm||{})[ROOM_UP[r]||r];if(c)return c==='off'?null:c;const t=ROOM_TR[r]||null;return t==='lobby'&&xmasSeason()?'xmas':t};
+  const roomTrack=r=>{const c=(CF().bgm||{})[ROOM_UP[r]||r];if(c)return c==='off'?null:c;const t=ROOM_TR[r]||null;return t!=='lobby'?t:YGSeason()==='ny'?'newyear':xmasSeason()?'xmas':t};
   function wantTrack(){
     if(!BG.on||!MU.on)return null;
     if(MU.try)return MU.try;
@@ -2415,32 +2502,35 @@ window.load3D = function (cb, fail) {
       }
     };
   };
-  /* ============ オープニング映像：実戦タワー（assets/opening/opening.mp4）============
-     夜の街 → タワーの窓が1Fから7Fへ灯る → 玄関 → 1Fロビー → 各フロア → 屋上のネオンと題字
+  /* ============ オープニング映像：実戦タワー（assets/opening/ny.mp4・day.mp4）============
+     初日の出 → 1Fロビー → 各フロア → 展望台 → 朝日とタワー。曲は映像に入っている（1 小節 2.5 秒）
      映像には文字を入れず、題字・フロア名・字幕はこの画面の上に重ねる（くっきり見えるように） */
   const I=$('intro'),V=$('iv'),TT=$('ittl'),FL=$('ifl'),CAP=$('icap');let raf=0,done=false,started=false,ev={};
+  const NYS=YGSeason()==='ny';
   /* 映像の時刻（秒）ごとの出来事 */
-  const CAPS=[[.6,3.6,'夜の街に、ひときわ輝く塔がある'],[4.4,7.6,'地下から展望台まで、たくさんの勝負'],[21.2,24.6,'']];
-  const FLOORS=[[10.1,13.2,'1F','ロビー','LOBBY'],[13.2,14.5,'3F','カジノ','CASINO'],[14.5,15.8,'3F','スロット','SLOTS'],[15.8,17.1,'2F','チェス','CHESS CLUB'],[17.1,18.4,'2F','ゲームラウンジ','GAME LOUNGE'],[18.4,19.8,'1F','アミューズメント','AMUSEMENT']];
-  const HITS=[[.05,'t'],[4.0,'t'],[8.6,'c'],[9.65,'t'],[13.2,'c'],[14.5,'c'],[15.8,'c'],[17.1,'c'],[18.4,'c'],[21.3,'t'],[22.0,'t']];
+  const CAPS=[[.6,3.7,NYS?'新しい年の、はじまりの朝':'街が目を覚ます、はじまりの朝'],[4.1,7.3,'高さ三百メートルの塔に、朝日がのぼる']];
+  const FLOORS=[[8.2,12.5,'1F','ロビー','LOBBY'],[12.5,13.75,'2F','将棋','SHOGI'],[13.75,15,'2F','チェス','CHESS CLUB'],[15,16.25,'3F','カジノ','CASINO'],[16.25,17.5,'3F','スロット','SLOTS'],[17.5,18.75,'1F','アミューズメント','AMUSEMENT'],[18.75,20,'B1F','デュエル','ARENA'],[20,21.25,'B2F','地下鉄','METRO'],[21.25,22.5,'競馬場前','競馬場','TURF'],[22.5,24.9,'展望台','スカイデッキ','SKY DECK']];
   function frame(){
     const t=V.currentTime||0;
     const c=CAPS.find(x=>t>=x[0]&&t<x[1]);CAP.textContent=c?c[2]:'';CAP.style.opacity=c&&c[2]?1:0;
     const f=FLOORS.find(x=>t>=x[0]&&t<x[1]);if(f){const k=f.join();if(FL.dataset.k!==k){FL.dataset.k=k;FL.innerHTML=f[2]+'　'+f[3]+'<i>'+f[4]+'</i>';FL.classList.remove('on');void FL.offsetWidth;FL.classList.add('on')}}else{FL.classList.remove('on');FL.dataset.k=''}
-    HITS.forEach((h,i)=>{if(!ev[i]&&t>=h[0]){ev[i]=1;try{h[1]==='t'?__taiko():clack()}catch(e){}}});
-    if(!ev.end&&(V.ended||t>=V.duration-.05)){showTitle();return}
+    if(!ev.end&&t>=27.45)showTitle();
+    if(V.ended||t>=V.duration-.05){after();return}
     raf=requestAnimationFrame(frame)}
-  function showTitle(){ev.end=1;cancelAnimationFrame(raf);FL.classList.remove('on');CAP.style.opacity=0;TT.classList.remove('off');TT.classList.add('shine');try{__taiko()}catch(e){}
+  function after(){if(ev.bg)return;ev.bg=1;cancelAnimationFrame(raf);BGM.start(.55)}
+  function showTitle(){if(ev.end)return;ev.end=1;FL.classList.remove('on');CAP.style.opacity=0;TT.classList.remove('off');TT.classList.add('shine');
     setTimeout(()=>{$('iStart').hidden=false},700)}
-  function begin(){AC();BGM.start(.55);$('iGo').hidden=true;TT.classList.add('off');TT.classList.remove('shine');started=true;
+  function begin(){AC();$('iGo').hidden=true;TT.classList.add('off');TT.classList.remove('shine');started=true;
     try{V.currentTime=0}catch(e){}
-    const p=V.play();if(p&&p.catch)p.catch(()=>showTitle());
+    const on=BG.on;V.muted=!on;try{V.volume=Math.min(1,.9*(window.YGVol?YGVol():1))}catch(e){}
+    const p=V.play();if(p&&p.catch)p.catch(()=>{V.muted=true;const q=V.play();if(q&&q.catch)q.catch(()=>{showTitle();after()})});
     raf=requestAnimationFrame(frame)}
-  V.addEventListener('error',()=>{if(started)showTitle()},true);
-  function endIntro(){if(done)return;done=true;cancelAnimationFrame(raf);try{V.pause()}catch(e){}I.style.opacity=0;BGM.vol&&BGM.vol(.3);setTimeout(()=>I.remove(),1300)}
-  /* 入場前：最後の場面（タワーとネオン）を背景に題字を出しておく */
+  V.addEventListener('error',()=>{if(started){showTitle();after()}},true);
+  function endIntro(){if(done)return;done=true;cancelAnimationFrame(raf);try{V.pause()}catch(e){}I.style.opacity=0;after();BGM.vol&&BGM.vol(.3);setTimeout(()=>I.remove(),1300)}
+  if(NYS)TT.querySelector('.iny').textContent='謹賀新年　'+[...String(YGYear())].map(c=>'〇一二三四五六七八九'[c]).join('');
+  /* 入場前：最後の場面（朝日とタワー）を背景に題字を出しておく */
   V.addEventListener('loadedmetadata',()=>{if(!started)try{V.currentTime=Math.max(0,V.duration-.05)}catch(e){}});
-  $('iGo').onclick=begin;$('iStart').onclick=()=>{AC();clack();endIntro()};$('iSkip').onclick=()=>{if(!started){AC();BGM.start(.55)}endIntro()};
+  $('iGo').onclick=begin;$('iStart').onclick=()=>{AC();clack();endIntro()};$('iSkip').onclick=()=>{AC();endIntro()};
   })();
   </script>
 
@@ -3500,11 +3590,11 @@ const TSU = (function () {
   const gain = n => { D.pts += n; D.earned += n; };
   function sync() { const st = window.tsumeXmasState ? tsumeXmasState() : []; st.forEach((v, i) => { if (v && !D.cr[i]) { D.cr[i] = true; gain(10); } }); sv(); }
   /* 3D道場のアバターがサンタ帽をかぶるか */
-  window.xmHat = () => !!(D.own.h1 && D.hat);
+  window.xmHat = () => !!(D.own.h1 && D.hat) && YGSeason() === 'xmas';
 
   /* ---- 日付 ---- */
   const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate() }; };
-  const inSeasonNow = () => { const t = today(); return t.m === 10 || (t.m === 11 && t.d <= 26); };
+  const inSeasonNow = () => YGSeason() === 'xmas';
   const advOpen = d => { const t = today(); return t.m === 11 && t.d >= d; };
   const preOpen = () => { const t = today(); return t.m === 10 && t.d >= 20; };
   const daysToXmas = () => { const t = today(); let y = t.y; if (t.m === 11 && t.d > 25) y++; const a = new Date(t.y, t.m, t.d), b = new Date(y, 11, 25); return Math.round((b - a) / 864e5); };
@@ -3622,7 +3712,7 @@ const TSU = (function () {
   fx.innerHTML = Array.from({ length: 14 }, (_, i) => '<span style="left:' + (3 + i * 7) + '%;font-size:' + (12 + (i * 7) % 14) + 'px;opacity:' + (.45 + (i % 4) * .13) + ';animation-duration:' + (9 + (i * 3) % 8) + 's;animation-delay:-' + (i * 1.7) + 's">' + '❄❅❆'[i % 3] + '</span>').join('');
   document.body.appendChild(fx);
   function apply() {
-    document.body.classList.toggle('xm', theme); fx.hidden = !theme;
+    const on = theme && YGSeason() === 'xmas'; document.body.classList.toggle('xm', on); fx.hidden = !on; if (YGSeason() !== 'xmas') return;   /* 雪と緑の飾りはクリスマスの間だけ */
     try { localStorage.setItem(KT, theme ? '1' : '0'); } catch (e) {}
   }
   apply();
@@ -4973,7 +5063,7 @@ const TSU = (function () {
       stations: [
         { x: 9.6, z: -5.8, key: 'yg:rank', label: '🪙 コインランキング', hy: 1.5 }, { x: 9.6, z: -1.2, key: 'yg:rank', label: '♞ チェスランキング', hy: 1.5 },
         { x: 9.6, z: 3.3, key: 'yg:rank', label: '☗ 将棋ランキング', hy: 1.5 }, { x: 7.4, z: -7.3, key: 'yg:rank', label: '🌐 オンライン対戦ランキング', hy: 1.5 }, { x: -7.1, z: -2.6, key: 'yg:shop', label: '👘 ブティック「遊」（服を買う）', hy: 1.6 }
-      ].concat((() => { const n = new Date(), m = n.getMonth(), d = n.getDate(); return m === 10 || (m === 11 && d <= 26); })() ? [{ x: -2.3, z: 3.0, key: 'yg:tree', label: '🎄 ツリーにメッセージを書く（来年への意気込み・だれかへ）', hy: 1.7 }] : []).concat([{ x: -3.9, z: 6.6, key: 'yg:omikuji', label: '⛩️ おみくじを引く（1日1回）', hy: 1.5 }]).concat((() => { const n = new Date(), m = n.getMonth(), d = n.getDate(); return (m === 11 && d >= 27) || (m === 0 && d <= 15); })() ? [{ x: -6.5, z: 3.9, key: 'yg:kakizome', label: '🖌️ 書き初め（来年への意気込みを書く・見る）', hy: 1.7 }] : []),
+      ].concat(YGSeason() === 'ny' ? [{ x: -2.3, z: 3.0, key: 'yg:tree', label: '⛩️ 絵馬に願いごとを書く', hy: 1.7 }] : YGSeason() === 'xmas' ? [{ x: -2.3, z: 3.0, key: 'yg:tree', label: '🎄 ツリーにメッセージを書く（来年への意気込み・だれかへ）', hy: 1.7 }] : []).concat([{ x: -3.9, z: 6.6, key: 'yg:omikuji', label: '⛩️ おみくじを引く（1日1回）', hy: 1.5 }]).concat(YGSeason() === 'ny' ? [{ x: -6.5, z: 3.9, key: 'yg:kakizome', label: '🖌️ 書き初め（来年への意気込みを書く・見る）', hy: 1.7 }] : []),
       spawn: { x: 0, z: 6.2, ry: Math.PI }, floorY: () => 0
     },
     /* 3F カジノ・2F ゲームラウンジ・1F アミューズメント */
@@ -5659,7 +5749,7 @@ const TSU = (function () {
     const SP = (geom, mat, x, y, z, par, cast) => { const m = new T.Mesh(geom, mat); m.position.set(x, y, z); if (cast) m.castShadow = true; (par || g).add(m); return m; };
     const r = RM[id] = { def, group: g, fx, boards: [], doors: [], stations: [], anim: [], bulbs: [], solids: [], boxes: [] };
     const box = (x, z, hw, hd) => r.boxes.push({ x, z, hw, hd });
-    const X3 = window.XM3D, season = (() => { const n = new Date(), m = n.getMonth(), dd = n.getDate(); return m === 10 || (m === 11 && dd <= 26) || document.body.classList.contains('xm'); })();
+    const X3 = window.XM3D, season = YGSeason() === 'xmas';
     const dark = M(0x3a2414, { roughness: .6 }), isX = id === 'xmas', polished = M(0x2a1a0e, { roughness: .35, metalness: .05 });
     const doorZ = side => { const d = def.doors.find(x => Math.sign(x.x) === side); return d ? d.z : null; };
     const nearDoor = (side, z) => def.doors.some(x => Math.sign(x.x) === side && Math.abs(z - x.z) <= 2.2);
@@ -9449,7 +9539,7 @@ const TSU = (function () {
     place(g, 'sofa', 5.2, 0, 4.8, Math.PI, 1); box(5.2, 4.8, 1.05, .5);
     place(g, 'sofa', 8.6, 0, 4.8, Math.PI, 1); box(8.6, 4.8, 1.05, .5);
     [[-11, -8.2], [11, -8.2], [-11, 8.2], [5.2, -8.3], [-5.2, -8.3], [6.9, 4.8]].forEach(p => { place(g, 'plant', p[0], 0, p[1], Math.random() * 6, 1.25); box(p[0], p[1], .35, .35); });
-    if (window.YGBigTree && YGBigTree()) box(0, .6, 2.15, 2.15); else { lobbyFountain(T, g, r); box(0, .6, 1.62, 1.62); }
+    if (YGSeason() === 'ny' || (window.YGBigTree && YGBigTree())) box(0, .6, 2.15, 2.15); else { lobbyFountain(T, g, r); box(0, .6, 1.62, 1.62); }
     linFix(g);
   };
 
@@ -9893,7 +9983,7 @@ const TSU = (function () {
     (W.ikebana || []).forEach(([x, z]) => { place(g, 'wa_ikebana', x, y0, z, 0, 1.15); box(x, z, .2, .2); });
     (W.tsuitate || []).forEach(([x, z, ry]) => { place(g, 'wa_tsuitate', x, y0, z, ry || 0, 1.1, fix); box(x, z, .55, .2); });
     const n = new Date(), m = n.getMonth(), d = n.getDate();
-    if (m === 11 || (m === 0 && d <= 15)) (W.kado || []).forEach(([x, z]) => { place(g, 'wa_kadomatsu', x, 0, z, 0, 1); box(x, z, .4, .4); });
+    if (YGSeason() === 'ny') (W.kado || []).forEach(([x, z]) => { place(g, 'wa_kadomatsu', x, 0, z, 0, 1); box(x, z, .4, .4); });
   }
   window.YGWafu = wafuDecor;
   window.YGOnline = { lobby: ogLobby, menu: ogMenu, open: ogOpen, get session() { return OGS; } };
@@ -11606,7 +11696,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
      書いたメッセージはオーナメント（玉・手紙）になってツリーに飾られ、みんなに見える
      ====================================================================== */
   const TREE_COL = [['赤', 0xc8202a, '#c8202a'], ['金', 0xd9a83a, '#d9a83a'], ['青', 0x2a5fc8, '#2a5fc8'], ['緑', 0x1f8a4a, '#1f8a4a'], ['白', 0xf2eee6, '#f2eee6'], ['桃', 0xe87aa8, '#e87aa8']];
-  const treeSeason = () => { const n = new Date(), m = n.getMonth(), d = n.getDate(); return m === 10 || (m === 11 && d <= 26) || document.body.classList.contains('xm'); };
+  const treeSeason = () => !!YGSeason(), emaOn = () => YGSeason() === 'ny';
   const TR = { list: [], got: false, fns: new Set(), local: !GSo() };
   const trEmit = () => TR.fns.forEach(f => { try { f(); } catch (e) {} });
   const trLocalLoad = () => { try { return JSON.parse(localStorage.getItem('yg-tree-local') || '[]'); } catch (e) { return []; } };
@@ -11617,7 +11707,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     GS.on('tr_like', d => { const m = TR.list.find(x => x.id === d.id); if (m) { m.likes = d.likes; m.liked = d.liked; trEmit(); } });
     GS.on('tr_gone', d => { TR.list = TR.list.filter(x => x.id !== d.id); trEmit(); });
     GS.on('tr_error', d => { ctoast(d.message); if (TR.fail) { TR.fail(d.message); TR.fail = null; } TR.posted = null; });
-    GS.on('tr_to', d => ctoast('🎄 ' + d.from + ' さんがツリーにあなたへのメッセージを飾りました'));
+    GS.on('tr_to', d => ctoast((emaOn() ? '⛩️ ' : '🎄 ') + d.from + ' さんがあなたへのメッセージを飾りました'));
     GS.on('pf_me', () => GS.send({ type: 'tr_list' }));
   }
   setTimeout(trWire, 1200);
@@ -11635,19 +11725,19 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
 
   /* ---------- 書く・読む画面 ---------- */
   function openTree(done, opts) {
-    trAsk(); const KZ = !!(opts && opts.kakizome);
+    trAsk(); const KZ = !!(opts && opts.kakizome), EM = !KZ && emaOn(), GOW = new Date().getMonth() === 0 ? '今年' : '来年', GOB = KZ ? '🖌️ 貼り出す' : EM ? '⛩️ 絵馬をかける' : '🎄 ツリーに飾る';
     const el = document.createElement('div'); el.className = 'yg-ov yg-tree'; el.style.cssText = 'background:rgba(4,10,8,.86);z-index:10200;overflow:auto';
     const fr = (pfFriends || []).filter(f => !f.admin).slice(0, 8);
-    el.innerHTML = `<div style="min-height:100%;display:grid;place-items:center;padding:16px"><div class="yg-card trc">
-      <div class="trh"><span class="trs">✦</span><h3>${KZ ? '書き初め' : 'メッセージツリー'}</h3><span class="trs">✦</span></div>
-      <p class="trsub">${KZ ? '「来年への意気込み」は書き初めとしてロビーに貼り出されます（✨が多い順に8枚）。' : '書いたメッセージはオーナメントになって、1F ロビーのツリーに飾られます。みんなが読めます。'}</p>
+    el.innerHTML = `<div style="min-height:100%;display:grid;place-items:center;padding:16px"><div class="yg-card trc"${EM ? ' style="background:linear-gradient(180deg,#6a1218,#33080e)"' : ''}>
+      <div class="trh"><span class="trs">✦</span><h3>${KZ ? '書き初め' : EM ? '絵馬' : 'メッセージツリー'}</h3><span class="trs">✦</span></div>
+      <p class="trsub">${KZ ? '「来年への意気込み」は書き初めとしてロビーに貼り出されます（✨が多い順に8枚）。' : EM ? '書いた願いごとは絵馬になって、1F ロビーの大門松のまわりにかけられます。' : '書いたメッセージはオーナメントになって、1F ロビーのツリーに飾られます。みんなが読めます。'}</p>
       <div class="yg-row trtab"><button class="yg-btn gold" data-tab="w">✍️ 書く</button><button class="yg-btn" data-tab="r">📜 みんなのメッセージ <b class="trn"></b></button></div>
       <div class="trw">
-        <div class="trk"><label><input type="radio" name="trk" value="goal" checked><span>🎍 来年への意気込み</span></label><label><input type="radio" name="trk" value="to"><span>💌 だれかへのメッセージ</span></label></div>
+        <div class="trk"><label><input type="radio" name="trk" value="goal" checked><span>🎍 ${GOW}の願いごと・意気込み</span></label><label><input type="radio" name="trk" value="to"><span>💌 だれかへのメッセージ</span></label></div>
         <div class="trto" hidden><input id="trTo" maxlength="16" placeholder="だれへ？（名前 または @ユーザー名）">${fr.length ? '<div class="trfr">' + fr.map(f => `<button data-to="${esc(f.uid ? '@' + f.uid : f.name)}">${esc(f.icon || '🙂')} ${esc(f.name)}</button>`).join('') + '</div>' : ''}<small>@ユーザー名 かフレンドの名前を書くと、その人に「ツリーにメッセージがあるよ」と届きます</small></div>
-        <div class="trcard"><textarea id="trTx" maxlength="60" rows="3" placeholder="例：来年は初段になる！ ／ いつも対局ありがとう！"></textarea><span class="trcnt">0/60</span></div>
-        <div class="trcol">オーナメントの色：${TREE_COL.map((c, i) => `<button data-c="${i}" style="--c:${c[2]}" title="${c[0]}"${i === 0 ? ' class="on"' : ''}></button>`).join('')}</div>
-        <div class="yg-row"><button class="yg-btn gold" id="trGo">🎄 ツリーに飾る</button></div>
+        <div class="trcard"><textarea id="trTx" maxlength="60" rows="3" placeholder="例：初段になれますように ／ いつも対局ありがとう！"></textarea><span class="trcnt">0/60</span></div>
+        <div class="trcol">${EM ? 'ひもの色' : 'オーナメントの色'}：${TREE_COL.map((c, i) => `<button data-c="${i}" style="--c:${c[2]}" title="${c[0]}"${i === 0 ? ' class="on"' : ''}></button>`).join('')}</div>
+        <div class="yg-row"><button class="yg-btn gold" id="trGo">${GOB}</button></div>
         <p class="trnote">ひどい言葉・個人情報・URL は飾れません。1日5枚まで。自分のメッセージはあとから外せます。</p>
       </div>
       <div class="trr" hidden><div class="trsort"><button data-s="new" class="on">新しい順</button><button data-s="like">✨の多い順</button><button data-s="me">自分あて・自分の</button></div><div class="trl"></div></div>
@@ -11688,11 +11778,11 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
       if (kind === 'to' && !to) { ctoast('だれへのメッセージか書いてください'); return; }
       const b = q('#trGo'); b.disabled = true; b.textContent = '飾っています…';
       trPost({ kind, to: kind === 'to' ? to : '', text, color }, () => {
-        b.disabled = false; b.textContent = '🎄 ツリーに飾る'; q('#trTx').value = ''; q('#trTo').value = ''; q('.trcnt').textContent = '0/60';
+        b.disabled = false; b.textContent = GOB; q('#trTx').value = ''; q('#trTo').value = ''; q('.trcnt').textContent = '0/60';
         try { window.YGSfx && YGSfx('coin'); } catch (e) {}
-        ctoast('🎄 ツリーに飾りました！'); sort = 'new'; tab('r'); try { YGEv('tree'); } catch (e) {}
-      }, () => { b.disabled = false; b.textContent = '🎄 ツリーに飾る'; });
-      setTimeout(() => { if (b.disabled) { b.disabled = false; b.textContent = '🎄 ツリーに飾る'; } }, 6000);
+        ctoast(KZ ? '🖌️ 書き初めを出しました！' : EM ? '⛩️ 絵馬をかけました！' : '🎄 ツリーに飾りました！'); sort = 'new'; tab('r'); try { YGEv('tree'); } catch (e) {}
+      }, () => { b.disabled = false; b.textContent = GOB; });
+      setTimeout(() => { if (b.disabled) { b.disabled = false; b.textContent = GOB; } }, 6000);
     };
     q('#trX').onclick = () => { TR.fns.delete(draw); el.remove(); done && done(); };
   }
@@ -11732,6 +11822,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     /* 大きなツリー（atrium.js）の、手の届く高さの枝先に下げる */
     const slots = [];
     for (let t = 0; t < 9; t++) { const y = 1.35 + t * .27, r = 2.32 * Math.pow(1 - (y - 1.15) / 7.35, .90) + .10, n = 22 - t; for (let i = 0; i < n; i++) { const a = (i + (t % 2) * .5) / n * Math.PI * 2 + t * .7; slots.push({ x: x + Math.cos(a) * r, y, z: z + Math.sin(a) * r, a }); } }
+    if (emaOn()) { slots.length = 0; for (const [y, n] of [[1.62, 40], [1.02, 40]]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + .04, c = Math.PI / 2; if (Math.abs(Math.atan2(Math.sin(a - c), Math.cos(a - c))) < .74) continue; slots.push({ x: x + Math.cos(a) * 2.03, y, z: z + Math.sin(a) * 2.03, a }); } }
     /* 書く場所（左手前）から見える所を先に使う */
     const fx = -.71, fz = .71, score = q => ((q.x - x) * fx + (q.z - z) * fz) / Math.hypot(q.x - x, q.z - z) + (q.y > 1.4 && q.y < 2.7 ? .35 : 0);
     slots.sort((p, q) => score(q) - score(p));
@@ -11747,7 +11838,8 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
       L.forEach((m, i) => {
         const s = slots[i], k = new T.Group(); k.position.set(s.x, s.y, s.z);
         const str = new T.Mesh(strG, strM); str.position.y = -.045; k.add(str);
-        if (m.kind === 'to') { const e = new T.Mesh(envG, envM[m.color] || envM[0]); e.position.y = -.15; e.rotation.y = -s.a + Math.PI / 2; e.rotation.z = .08; k.add(e); }
+        if (emaOn()) { k.position.set(s.x, s.y, s.z); str.position.y = -.03; const e = new T.Mesh(emaG(T), emaM(T)); e.position.y = -.135; e.rotation.y = -s.a + Math.PI / 2; k.add(e); const c = new T.Mesh(capG, mats[m.color] || mats[0]); c.scale.set(1.2, 1.8, 1.2); c.position.set(Math.cos(s.a) * .012, -.075, Math.sin(s.a) * .012); k.add(c); }
+        else if (m.kind === 'to') { const e = new T.Mesh(envG, envM[m.color] || envM[0]); e.position.y = -.15; e.rotation.y = -s.a + Math.PI / 2; e.rotation.z = .08; k.add(e); }
         else { const b = new T.Mesh(ballG, mats[m.color] || mats[0]); b.position.y = -.16; const c = new T.Mesh(capG, capM); c.position.y = -.085; k.add(b, c); }
         k.scale.setScalar(1.35); k.userData.msg = m; orn.add(k);
       });
@@ -11761,12 +11853,12 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const paint = () => {
       const c = cv.getContext('2d'), w = cv.width, h = cv.height; c.clearRect(0, 0, w, h);
       const L = TR.list.slice().sort((a, b) => b.t - a.t).slice(0, 30);
-      c.fillStyle = 'rgba(12,30,22,.86)'; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 26); c.fill(); c.strokeStyle = '#c9a24f'; c.lineWidth = 4; c.stroke();
-      c.textAlign = 'center'; c.fillStyle = '#e8c35a'; c.font = '700 30px "Yuji Syuku","Hiragino Mincho ProN",serif'; c.fillText('✦ メッセージツリー ✦', w / 2, 52);
-      if (!L.length) { c.fillStyle = '#f6ecd8'; c.font = '700 34px "Yuji Syuku","Hiragino Mincho ProN",serif'; c.fillText('近づいて、来年への意気込みや', w / 2, 140); c.fillText('だれかへのメッセージを飾ろう', w / 2, 190); tx.needsUpdate = true; return; }
+      c.fillStyle = emaOn() ? 'rgba(92,16,18,.90)' : 'rgba(12,30,22,.86)'; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 26); c.fill(); c.strokeStyle = '#c9a24f'; c.lineWidth = 4; c.stroke();
+      c.textAlign = 'center'; c.fillStyle = '#e8c35a'; c.font = '700 30px "Yuji Syuku","Hiragino Mincho ProN",serif'; c.fillText(emaOn() ? '✦ みんなの絵馬 ✦' : '✦ メッセージツリー ✦', w / 2, 52);
+      if (!L.length) { c.fillStyle = '#f6ecd8'; c.font = '700 34px "Yuji Syuku","Hiragino Mincho ProN",serif'; c.fillText(emaOn() ? '近づいて、願いごとや' : '近づいて、来年への意気込みや', w / 2, 140); c.fillText('だれかへのメッセージを飾ろう', w / 2, 190); tx.needsUpdate = true; return; }
       const m = L[idx++ % L.length], col = (TREE_COL[m.color] || TREE_COL[0])[2];
       c.fillStyle = col; c.beginPath(); c.arc(60, 108, 14, 0, 7); c.fill();
-      c.textAlign = 'left'; c.fillStyle = '#ffe9a8'; c.font = '700 28px sans-serif'; c.fillText((m.icon || '') + ' ' + m.name + (m.kind === 'to' ? '  →  ' + m.to + ' へ' : '  🎍 来年への意気込み'), 86, 118);
+      c.textAlign = 'left'; c.fillStyle = '#ffe9a8'; c.font = '700 28px sans-serif'; c.fillText((m.icon || '') + ' ' + m.name + (m.kind === 'to' ? '  →  ' + m.to + ' へ' : emaOn() ? '  🎍 願いごと' : '  🎍 来年への意気込み'), 86, 118);
       c.fillStyle = '#fffaf0'; c.font = '700 36px "Yuji Syuku","Hiragino Mincho ProN",serif';
       const chars = [...m.text], lines = []; let cur = '';
       chars.forEach(ch => { if (c.measureText(cur + ch).width > w - 120) { lines.push(cur); cur = ch; } else cur += ch; }); if (cur) lines.push(cur);
@@ -11916,8 +12008,8 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   const pad2 = n => String(n).padStart(2, '0');
   const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   const weekKey = (d = new Date()) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return 'w' + dayKey(x); };   // 月曜はじまり
-  const newYear = (d = new Date()) => d.getMonth() === 0 && d.getDate() <= 7;
-  const kakizomeSeason = (d = new Date()) => (d.getMonth() === 11 && d.getDate() >= 27) || (d.getMonth() === 0 && d.getDate() <= 15);
+  const newYear = (d = new Date()) => YGSeason() === 'ny' && (d.getMonth() !== 0 || d.getDate() <= 7);
+  const kakizomeSeason = () => YGSeason() === 'ny';
   const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const rngOf = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const FLOOR_OF_ROOM = { lobby: 1, hall: 2, online: 2, rank: 2, study: 2, bot: 2, chess: 3, slots: 4, casino: 5, games: 6, amuse: 7 };
@@ -12918,10 +13010,10 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
      1F ロビー ⇔ 2F 広間の吹き抜け：まん中をまるく抜き、1F の床から 2F の天窓まで届く大きなクリスマスツリーを立てる
      ・上の階・下の階で「見える所」は、それぞれの部屋を写した絵（assets/at_*.webp）を実寸の面に張って軽くする
      ・ツリー・手すり・床の断面は、どちらの階でも本物の立体
-     ・ツリーは 11/1〜1/7（YGBigTree が決める）。それ以外の時期は噴水が戻る
+     ・ツリーは 11/1〜12/25、正月（12/26〜1/15）は大門松（newyear.js）。それ以外の時期は噴水が戻る
      ====================================================================== */
   const AT = { x: 0, z: .6, R: 3.7, FL: 4.75 };
-  const bigTreeOn = () => { if (window.__treeOn != null) return !!window.__treeOn; const n = new Date(), m = n.getMonth(), d = n.getDate(); return m >= 10 || (m === 0 && d <= 7) || document.body.classList.contains('xm'); };
+  const bigTreeOn = () => window.__treeOn != null ? !!window.__treeOn : YGSeason() === 'xmas';
   window.YGBigTree = bigTreeOn;
   const atRad = y => 2.32 * Math.pow(Math.max(0, 1 - (y - 1.15) / 7.35), .90) + .06;      // 高さ y での枝の先までの半径
   /* 部品をまとめて 1 つの形にする：[[形, 位置, 回転, 大きさ]…] */
@@ -12999,6 +13091,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     /* 手すり：柱 24 本・ガラス・木の笠木 */
     const RR = R + .16, gl = new T.MeshPhysicalMaterial({ color: 0xd8ecf4, transparent: true, opacity: .13, roughness: .04, metalness: .1, side: T.DoubleSide, depthWrite: false }); gl.userData.cm = 1; const gc = new T.Mesh(new T.CylinderGeometry(RR, RR, .72, low ? 72 : 120, 1, true), gl); gc.position.y = .55; gc.renderOrder = 5; G.add(gc); to(RR, 1.03, .036, rmStd(T, { color: 0x7a4422, roughness: .3 })); to(RR, .95, .012, gold); to(RR, .16, .014, gold);
     { const p = new T.LatheGeometry([[.001, 0], [.055, 0], [.055, .03], [.036, .05], [.028, .08], [.020, .14], [.024, .30], [.034, .40], [.024, .50], [.019, .62], [.019, .86], [.030, .90], [.036, .94], [.030, .98], [.030, 1.02]].map(q => new T.Vector2(...q)), low ? 8 : 14), m = new T.InstancedMesh(p, gold, 24), D = new T.Object3D(); for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * 6.2832; D.position.set(Math.sin(a) * RR, .06, Math.cos(a) * RR); D.updateMatrix(); m.setMatrixAt(i, D.matrix); } m.castShadow = true; G.add(m); }
+    if (YGSeason() === 'ny') nyRing(T, G, r, R);
     /* 手すりの外側に、もみの葉のつなと赤いリボン、小さな灯（ツリーの時期だけ） */
     if (bigTreeOn()) { const m = rmStd(T, { map: atBough(T), alphaTest: .4, roughness: .85, side: T.DoubleSide }); m.envMapIntensity = .35; const n = low ? 150 : 330, c = new T.InstancedMesh(new T.PlaneGeometry(.30, .30), m, n), D = new T.Object3D(), Q = seedR('gar'), P = [], C = [], hy = a => .90 - .26 * Math.pow(Math.abs(Math.sin(a * 6)), 1.3); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, s = Q(); D.position.set(Math.sin(a) * (RR - .045), hy(a) + (s - .5) * .05, Math.cos(a) * (RR - .045)); D.rotation.set((Q() - .5) * 1.4, a + (Q() - .5) * 1.4, Q() * 6.28); D.scale.setScalar(.75 + Q() * .5); D.updateMatrix(); c.setMatrixAt(i, D.matrix); if (i % 3 === 0) { const y = hy(a) + (Q() - .5) * .10; P.push(Math.sin(a) * (RR - .12), y, Math.cos(a) * (RR - .12)); C.push(1, .76, .38); } } G.add(c);
       const lp = new T.TorusGeometry(.5, .17, 6, 16), bw = atMerge(T, [[lp, [-.5, .1, 0], [0, .5, .25], [1, .62, .7]], [lp, [.5, .1, 0], [0, -.5, -.25], [1, .62, .7]], [new T.SphereGeometry(.22, 10, 8), [0, 0, 0], 0, 1], [new T.BoxGeometry(.24, 1.3, .05), [-.28, -.72, 0], [0, 0, -.3]], [new T.BoxGeometry(.24, 1.3, .05), [.28, -.72, 0], [0, 0, .3]]]), bm = new T.InstancedMesh(bw, rmStd(T, { color: 0xb0101c, roughness: .55, side: T.DoubleSide }), 24); let k = 0; for (let i = 0; i < 12; i++) for (const o of [-.12, .10]) { const a = i / 12 * 6.2832; D.position.set(Math.sin(a) * (RR + o), .90, Math.cos(a) * (RR + o)); D.rotation.set(0, a, 0); D.scale.setScalar(.15); D.updateMatrix(); bm.setMatrixAt(k++, D.matrix); } G.add(bm);
@@ -13019,6 +13112,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     atCut(T, g, AT.R + .02, 3.6, 4.6, o => !o.isSprite); atRing(T, g, r, F); atSky(T, g, F + 4.2);
     atPhoto(T, g, [['h_c', 24, 18, [0, F + 4.17, 0], 0, Math.PI / 2], ['h_n', 24, 4.2, [0, F + 2.1, -8.9], 0], ['h_s', 24, 4.2, [0, F + 2.1, 8.9], Math.PI], ['h_e', 18, 4.2, [11.9, F + 2.1, 0], -Math.PI / 2], ['h_w', 18, 4.2, [-11.9, F + 2.1, 0], Math.PI / 2]]);
     if (on) { atTree(T, g, r, 0); atBase(T, g, r, 0); const l = new T.PointLight(0xffc27a, .9, 9, 1.6); l.position.set(0, 3.4, 3.6); l.userData.cm = 1; g.add(l); }
+    else if (YGSeason() === 'ny') nyCenter(T, g, r, 0);
     /* 天窓からの明かり */
     if (!window.YG_LOW) { const s = new T.SpotLight(0xfff0d8, .55, 16, .62, .7, 1.1); s.position.set(1.6, F + 4.0, 2.2); s.target.position.set(0, 1.5, .6); s.userData.cm = 1; g.add(s, s.target); }
   }
@@ -13027,13 +13121,110 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const { T, g, r, box } = ctx, F = AT.FL, on = bigTreeOn();
     atCut(T, g, AT.R + .05, -1, .35); atCut(T, g, AT.R + .02, 3.4, 4.6); atRing(T, g, r, .06); atSky(T, g, 4.2);
     atPhoto(T, g, [['l_f', 24, 18, [0, -F, 0], 0, -Math.PI / 2], ['l_n', 24, 4, [0, -F + 2, -8.95], 0], ['l_s', 24, 4, [0, -F + 2, 8.95], Math.PI], ['l_e', 18, 4, [11.95, -F + 2, 0], -Math.PI / 2], ['l_w', 18, 4, [-11.95, -F + 2, 0], Math.PI / 2]]);
-    if (on) { atTree(T, g, r, -F); atBase(T, g, r, -F); } else { const K = { anim: r.anim }; const q = new T.Group(); q.position.y = -F; g.add(q); lobbyFountain(T, q, K); }
+    if (on) { atTree(T, g, r, -F); atBase(T, g, r, -F); } else if (YGSeason() === 'ny') nyCenter(T, g, r, -F); else { const K = { anim: r.anim }; const q = new T.Group(); q.position.y = -F; g.add(q); lobbyFountain(T, q, K); }
     [[2.6, -1.4, 3.2, 1.0], [-1.6, 2.7, 3.0, .75]].forEach(q => { const l = new T.PointLight(0xffd8a0, q[3], 11, 1.5); l.position.set(q[0], q[1], q[2]); l.userData.cm = 1; g.add(l); });
     /* 落ちないように、まるく囲う */
     const R = AT.R + .40, n = 9; for (let i = 0; i < n; i++) { const a = -R + (i + .5) * 2 * R / n, h = Math.sqrt(Math.max(0, R * R - a * a)); box(AT.x + a, AT.z, R / n, h); }
   }
   { const lb = ROOMB.lobby; ROOMB.lobby = function (ctx) { lb(ctx); try { atLobby(ctx); } catch (e) { console.warn('atrium', e); } }; }
   window.YGRoomPost = (id, ctx) => { if (id === 'hall') atHall(ctx); };
+
+  /* ======================================================================
+     正月の飾り（12/26〜1/15、YGSeason()==='ny'）：吹き抜けのまん中に大門松、2F の手すりに しめ縄と紅白幕
+     どれもコードで作った形（読み込むファイルは増えない）
+     ====================================================================== */
+  const NYF = '"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif';
+  /* 斜めに切った竹：節のふくらみ・切り口・中の空洞まで 1 つの形 */
+  function nyBamboo(T, rad, h, seg) {
+    const P = [], C = [], I = [], col = (r, g, b) => C.push(r, g, b), rows = [], n = seg, ring = (y, R, c, sl) => { const s = P.length / 3; for (let i = 0; i <= n; i++) { const a = i / n * 6.2832, k = Math.sin(a), sh = .90 + .10 * Math.sin(a * 3 + y); P.push(Math.cos(a) * R, y + (sl ? -k * rad * 2.0 : 0), Math.sin(a) * R); col(c[0] * sh, c[1] * sh, c[2] * sh); } rows.push(s); }, G = [.16, .36, .10], D = [.07, .17, .05], W = [.52, .60, .36];
+    const kn = rad * 4.6; ring(0, rad, D); for (let y = kn * .7; y < h - rad * 2.6; y += kn) { ring(y - .10 * kn, rad * .985, G); ring(y - .026, rad * .99, W); ring(y - .012, rad * 1.05, D); ring(y + .004, rad * 1.05, D); ring(y + .02, rad * .99, G); }
+    ring(h, rad, [.24, .46, .14], 1); const o = rows.length; const cut = [.82, .72, .42]; ring(h, rad, cut, 1); ring(h, rad * .80, cut, 1); ring(h, rad * .80, [.60, .50, .26], 1); ring(h - rad * 2.4, rad * .78, [.20, .15, .07], 1); ring(h - rad * 2.4, .001, [.20, .15, .07], 1);
+    for (let j = 0; j < rows.length - 1; j++) { if (j === o - 1) continue; for (let i = 0; i < n; i++) { const a = rows[j] + i, b = rows[j + 1] + i; I.push(a, b, a + 1, a + 1, b, b + 1); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+  }
+  const nyRope = T => rmTex(T, 'ny_rope', 128, 64, (x, w, h, R) => { x.fillStyle = '#c9a860'; x.fillRect(0, 0, w, h); for (let i = -2; i < 6; i++) { const g = x.createLinearGradient(i * 32, 0, i * 32 + 32, 0); g.addColorStop(0, '#6d4f1e'); g.addColorStop(.25, '#c8a55a'); g.addColorStop(.6, '#ecd494'); g.addColorStop(1, '#7a5a26'); x.save(); x.transform(1, 0, -.5, 1, 32, 0); x.fillStyle = g; x.fillRect(i * 32, 0, 32, h); x.restore(); } x.globalAlpha = .4; for (let i = 0; i < 260; i++) { x.strokeStyle = R() < .5 ? '#f6e4b0' : '#5a4016'; x.beginPath(); const X = R() * w, Y = R() * h; x.moveTo(X, Y); x.lineTo(X - 6, Y + 11); x.stroke(); } x.globalAlpha = 1; });
+  /* 紙垂（しで）：折れ曲がって下がる白い紙 */
+  const nyShide = T => { const L = [], b = new T.BoxGeometry(1, 1, 1), W = .075; for (let i = 0; i < 4; i++) L.push([b, [(i % 2 ? .5 : -.5) * W * .7 + i * .012, -.05 - i * .082, i % 2 ? .006 : -.006], [0, i % 2 ? .28 : -.28, .10], [W, .092, .003]]); return atMerge(T, L); };
+  /* 梅の花（5 枚の花びら） */
+  const nyUme = T => { const L = [], p = new T.SphereGeometry(.5, 8, 6); for (let k = 0; k < 5; k++) { const a = k * 1.2566; L.push([p, [Math.cos(a) * .52, Math.sin(a) * .52, .06], [Math.sin(a) * -.35, Math.cos(a) * .35, 0], [.92, .92, .22]]); } return atMerge(T, L); };
+  /* 折り鶴 */
+  const nyCrane = T => { const t = [[[0, .02, .16], [-.62, .20, -.06], [0, .04, -.16]], [[0, .02, .16], [0, .04, -.16], [.62, .20, -.06]], [[0, -.10, .02], [0, .02, .16], [-.09, .05, 0]], [[0, -.10, .02], [.09, .05, 0], [0, .02, .16]], [[0, -.10, .02], [-.09, .05, 0], [0, .04, -.16]], [[0, -.10, .02], [0, .04, -.16], [.09, .05, 0]], [[-.03, 0, .12], [.03, 0, .12], [0, .30, .36]], [[0, .30, .36], [-.018, .285, .335], [0, .24, .47]], [[0, .30, .36], [0, .24, .47], [.018, .285, .335]], [[-.03, 0, -.12], [0, .27, -.46], [.03, 0, -.12]]], P = []; t.forEach(q => q.forEach(p => P.push(...p))); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g; };
+  /* 絵馬：屋根の形をした木の札 */
+  let _emaG = null; const emaG = T => { if (_emaG) return _emaG; const p = [[-.105, -.075], [.105, -.075], [.105, .035], [0, .078], [-.105, .035]], P = [], U = [], q = (a, b, c, z, f) => { (f ? [a, c, b] : [a, b, c]).forEach(k => { P.push(p[k][0], p[k][1], z); U.push(.5 + (f ? -1 : 1) * p[k][0] / .21, .5 + (p[k][1] + 0) / .156); }); }; [[.005, 0], [-.005, 1]].forEach(([z, f]) => { q(0, 1, 2, z, f); q(0, 2, 3, z, f); q(0, 3, 4, z, f); }); for (let i = 0; i < 5; i++) { const a = p[i], b = p[(i + 1) % 5]; P.push(...a, -.005, ...b, -.005, ...b, .005, ...a, -.005, ...b, .005, ...a, .005); for (let k = 0; k < 6; k++) U.push(.02, .02); } _emaG = new T.BufferGeometry(); _emaG.setAttribute('position', new T.Float32BufferAttribute(P, 3)); _emaG.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); _emaG.computeVertexNormals(); return _emaG; };
+  const nySheep = (x, X, Y, s) => { x.save(); x.translate(X, Y); x.scale(s, s); x.fillStyle = '#3a2a20'; [[-15, 20], [-6, 23], [8, 23], [16, 20]].forEach(p => x.fillRect(p[0] - 2, p[1] - 6, 5, 16)); x.fillStyle = '#fffdf6'; x.strokeStyle = '#8a6a4a'; x.lineWidth = 1.6; x.beginPath(); for (let i = 0; i <= 11; i++) { const a = i / 11 * 6.2832; x.arc(Math.cos(a) * 17, Math.sin(a) * 11 + 3, 8, a - 1.2, a + 1.2); } x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#4a352a'; x.beginPath(); x.ellipse(-24, -4, 8, 11, .2, 0, 7); x.fill(); x.strokeStyle = '#d9a83c'; x.lineWidth = 4; x.beginPath(); x.arc(-18, -11, 7, 2.6, 7.2); x.stroke(); x.restore(); };
+  let _emaM = null; const emaM = T => _emaM && ART.ny_ema ? _emaM : (() => { const tx = cachedT('ny_ema', () => artCanvas(256, 192, (x, w, h) => { const R = seedR('ema'); x.fillStyle = '#d9b27a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { x.strokeStyle = `rgba(120,76,34,${.05 + R() * .14})`; x.lineWidth = 1 + R() * 2; const Y = R() * h; x.beginPath(); x.moveTo(0, Y); x.bezierCurveTo(w * .3, Y + 6 * R(), w * .6, Y - 6 * R(), w, Y + 3); x.stroke(); } x.strokeStyle = '#a5251c'; x.lineWidth = 9; x.beginPath(); x.moveTo(0, 54); x.lineTo(w / 2, 4); x.lineTo(w, 54); x.stroke(); x.fillStyle = '#cc2a20'; x.beginPath(); x.arc(186, 82, 30, 0, 7); x.fill(); nySheep(x, 100, 112, 1.9); x.fillStyle = '#7a1c12'; x.font = '700 30px ' + NYF; x.textAlign = 'center'; x.fillText('願', 214, 162); })); return _emaM = new T.MeshStandardMaterial({ map: tx, roughness: .75, side: T.DoubleSide }); })();
+
+  function nyCenter(T, g, r, y0) {
+    const low = !!window.YG_LOW, G = new T.Group(); G.position.set(AT.x, y0, AT.z); G.userData.atTree = 1; g.add(G); const R = seedR('ny27'), D = new T.Object3D(), col = new T.Color(), up = new T.Vector3(0, 1, 0);
+    const gold = rmStd(T, { color: 0xdcae46, roughness: .22, metalness: 1 }), lac = rmStd(T, { color: 0xa3161a, roughness: .16 }), blk = rmStd(T, { color: 0x15100f, roughness: .18 }), wood = rmStd(T, { color: 0xd8b483, roughness: .6 }), white = rmStd(T, { color: 0xfaf7ee, roughness: .7, side: T.DoubleSide });
+    const add = (ge, m, x = 0, y = 0, z = 0, p = G) => { const q = new T.Mesh(ge, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; p.add(q); return q; }, la = (p, m) => add(new T.LatheGeometry(p.map(a => new T.Vector2(...a)), low ? 40 : 80), m), tor = (a, y, q, m) => { const t = add(new T.TorusGeometry(a, q, 8, low ? 48 : 90), m, 0, y, 0); t.rotation.x = Math.PI / 2; return t; };
+    const inst = (ge, m, L) => { const q = new T.InstancedMesh(ge, m, L.length); L.forEach((a, i) => { D.position.set(...a.p); D.rotation.set(0, 0, 0); if (a.d) D.quaternion.setFromUnitVectors(a.f || up, a.d); else if (a.r) D.rotation.set(...a.r); const s = a.s || 1; typeof s === 'object' ? D.scale.set(...s) : D.scale.setScalar(s); D.updateMatrix(); q.setMatrixAt(i, D.matrix); if (a.c != null) q.setColorAt(i, col.set(a.c)); }); q.frustumCulled = false; G.add(q); return q; };
+    /* 台：黒塗りと朱塗りの二段、金の縁、市松の帯 */
+    la([[1.78, 0], [1.78, .09], [1.74, .12], [.4, .12]], blk); la([[1.60, .12], [1.60, .24], [1.56, .27], [.4, .27]], lac); tor(1.782, .10, .012, gold); tor(1.602, .25, .012, gold);
+    { const t = rmTex(T, 'ny_ichi', 128, 32, (x, w, h) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#e3bd5a' : '#7c0f14'; x.fillRect(i * 16, j * 16, 16, 16); } }); add(new T.CylinderGeometry(1.606, 1.606, .07, low ? 40 : 80, 1, true), rmStd(T, { map: rmRep(t, 14, 1), roughness: .3 }), 0, .185, 0); }
+    /* こも巻き（わらの筒）と三段の縄 */
+    { const t = rmTex(T, 'ny_komo', 512, 256, (x, w, h, Q) => { x.fillStyle = '#c6a258'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const X = Q() * w; x.strokeStyle = `rgba(${Q() < .5 ? '92,62,20' : '250,226,160'},${.12 + Q() * .3})`; x.lineWidth = .8 + Q() * 1.6; x.beginPath(); x.moveTo(X, 0); x.lineTo(X + Q() * 5 - 2.5, h); x.stroke(); } for (let y = 26; y < h; y += 50) { x.fillStyle = 'rgba(70,44,12,.5)'; x.fillRect(0, y, w, 3); x.fillStyle = 'rgba(255,238,180,.35)'; x.fillRect(0, y - 2, w, 2); } });
+      la([[.94, .27], [.98, .40], [.96, .95], [1.0, 1.42], [1.06, 1.62], [1.02, 1.66], [.4, 1.52]], rmStd(T, { map: rmRep(t, 5, 1), roughness: .95 }));
+      const fr = []; for (let i = 0; i < (low ? 110 : 240); i++) { const a = i / (low ? 110 : 240) * 6.2832; fr.push({ p: [Math.sin(a) * .99, .34, Math.cos(a) * .99], r: [-.28 * Math.cos(a), 0, .28 * Math.sin(a)], s: [.012, .22 + R() * .10, .012] }); } inst(new T.CylinderGeometry(1, 1.4, 1, 4), rmStd(T, { color: 0xcfae66, roughness: 1 }), fr);
+      const rp = q => rmStd(T, { map: rmRep(nyRope(T).clone(), q, 1), roughness: .9 }); [[1.0, .62, .034, 40], [.99, .92, .034, 40], [1.02, 1.26, .075, 22]].forEach(([a, y, q, k]) => { const m = rp(k); m.map.needsUpdate = true; tor(a, y, q, m); }); }
+    const V = a => new T.Vector3(...a);
+    /* 紙垂：太い縄から 10 枚 */
+    { const L = []; for (let i = 0; i < 10; i++) { const a = (i + .5) / 10 * 6.2832; L.push({ p: [Math.sin(a) * 1.10, 1.20, Math.cos(a) * 1.10], r: [0, a, 0], s: 1.05 }); } inst(nyShide(T), white, L); }
+    /* 竹：まん中の長い 3 本と、まわりの 9 本。2 階の手すりの上まで届く */
+    { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .34, side: T.DoubleSide }); m.envMapIntensity = .8; const s = low ? 14 : 26; [[0, .16, .185, 7.35], [-.34, -.10, .175, 6.55], [.34, -.10, .175, 5.85]].forEach(([x, z, q, h]) => { const b = add(nyBamboo(T, q, h - .9, s), m, x, .9, z); b.rotation.y = 0; });
+      for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 + .35, h = 2.4 + (i % 3) * .42, b = add(nyBamboo(T, .105, h, low ? 10 : 18), m, Math.sin(a) * .66, .9, Math.cos(a) * .66); b.rotation.set(Math.cos(a) * .09, 0, -Math.sin(a) * .09); }
+      /* 竹を束ねる紅白の縄 */
+      [[2.55, 0xf6f0e4], [2.63, 0xb3141c], [2.71, 0xf6f0e4], [4.20, 0xb3141c], [4.28, 0xe2b64c], [4.36, 0xb3141c]].forEach(([y, c]) => { const pts = []; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; pts.push(new T.Vector3(Math.sin(a) * .545, 0, .02 + Math.cos(a) * .36)); } const q = add(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), low ? 36 : 72, .038, 6, true), rmStd(T, { color: c, roughness: .6, metalness: c === 0xe2b64c ? .7 : 0 }), 0, y, 0); q.rotation.y = 0; }); }
+    /* 松の枝 */
+    { const m = rmStd(T, { map: atBough(T), alphaTest: .4, roughness: .85, side: T.DoubleSide }); m.envMapIntensity = .4; const pg = new T.PlaneGeometry(1, 1.2); pg.translate(0, .55, 0); const L = [], n = low ? 46 : 104; for (let i = 0; i < n; i++) { const a = i * 2.39996, t = i / n, e = .25 + t * 1.05 + R() * .15, d = V([Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)]); L.push({ p: [Math.sin(a) * (.80 - t * .36), 1.72 + t * .75, Math.cos(a) * (.80 - t * .36)], d, s: [(.60 + R() * .2) * (1 - t * .1), .86 + R() * .4, 1] }); } inst(pg, m, L); }
+    /* 南天の実・葉牡丹 */
+    { const L = [], n = low ? 12 : 22; for (let i = 0; i < n; i++) { const a = i * 2.39996 + .5, b = [Math.sin(a) * (1.10 + R() * .22), 1.78 + R() * .5, Math.cos(a) * (1.10 + R() * .22)]; for (let k = 0; k < (low ? 9 : 18); k++) L.push({ p: [b[0] + (R() - .5) * .16, b[1] - R() * .20, b[2] + (R() - .5) * .16], s: .021 + R() * .008, c: R() < .8 ? 0xc8141c : 0xe8482a }); } inst(new T.SphereGeometry(1, 8, 6), rmStd(T, { color: 0xffffff, roughness: .22 }), L);
+      const pt = new T.SphereGeometry(1, 7, 5), ro = []; [[9, .15, .35, .11], [8, .105, .75, .095], [6, .06, 1.1, .075], [4, .028, 1.3, .05]].forEach(([c, q, e, s], k) => { for (let i = 0; i < c; i++) { const a = (i + k * .5) / c * 6.2832; ro.push([pt, [Math.sin(a) * q, .05 + k * .022, Math.cos(a) * q], [-(1.57 - e) * -.0 + e * -.6, a, 0], [s * .82, s * .16, s]]); } }); const rg = atMerge(T, ro), HB = []; for (let i = 0; i < 20; i++) { const a = (i + .5) / 20 * 6.2832; if (Math.abs(Math.sin(a)) < .62) continue; HB.push({ p: [Math.sin(a) * 1.30, .28, Math.cos(a) * 1.30], r: [0, a, 0], s: 1.0, c: i % 2 ? 0xc98ad0 : 0xf2efd2 }); } inst(rg, rmStd(T, { color: 0xffffff, roughness: .7 }), HB); const gr = []; HB.forEach(h => { for (let k = 0; k < 7; k++) { const a = k * .8976; gr.push({ p: [h.p[0] + Math.sin(a) * .15, .30, h.p[2] + Math.cos(a) * .15], r: [-.3, a, 0], s: [.07, .014, .09] }); } }); inst(pt, rmStd(T, { color: 0x3c6b38, roughness: .8 }), gr); }
+    /* 紅梅・白梅 */
+    { const TB = [], L = [], YM = []; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.2832 + .22, o = [Math.sin(a), Math.cos(a)], p = []; let q = [o[0] * .7, 1.7, o[1] * .7]; for (let k = 0; k < 6; k++) { p.push(V(q)); q = [q[0] + o[0] * (.10 + R() * .13) + (R() - .5) * .16, q[1] + .30 + R() * .14, q[2] + o[1] * (.10 + R() * .13) + (R() - .5) * .16]; } const c = new T.CatmullRomCurve3(p); TB.push([new T.TubeGeometry(c, 14, .022, 5), [0, 0, 0]]); const tw = [c]; for (let k = 0; k < 3; k++) { const s = c.getPoint(.35 + k * .2), e = s.clone().add(V([(R() - .3) * .5 * o[0] + (R() - .5) * .4, .35 + R() * .2, (R() - .3) * .5 * o[1] + (R() - .5) * .4])), u = new T.CatmullRomCurve3([s, s.clone().lerp(e, .5).add(V([0, -.05, 0])), e]); TB.push([new T.TubeGeometry(u, 6, .011, 4), [0, 0, 0]]); tw.push(u); }
+        tw.forEach((u, j) => { const n = j ? (low ? 4 : 7) : (low ? 5 : 9); for (let k = 0; k < n; k++) { const b = u.getPoint(.25 + .75 * k / n), d = V([R() - .5 + o[0] * .8, R() * .7, R() - .5 + o[1] * .8]).normalize(), s = .036 + R() * .014; b.addScaledVector(d, .02); L.push({ p: [b.x, b.y, b.z], d, f: V([0, 0, 1]), s, c: i % 2 ? 0xfff6f2 : 0xd8365a }); YM.push({ p: [b.x + d.x * .012, b.y + d.y * .012, b.z + d.z * .012], s: s * .24 }); } }); }
+      add(atMerge(T, TB), rmStd(T, { color: 0x3a281e, roughness: .95 })); inst(nyUme(T), rmStd(T, { color: 0xffffff, roughness: .6 }), L); inst(new T.SphereGeometry(1, 6, 5), rmStd(T, { color: 0xf0c040, roughness: .6 }), YM); }
+    /* 餅花：柳の枝がふんわり垂れて、紅白の小さな餅がつく（2 階からもよく見える） */
+    { const n = low ? 14 : 26, TB = [], L = [], cs = [0xfff8f0, 0xf59ab0, 0xfff8f0, 0xf6d66a, 0xf59ab0, 0xb8dca0]; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + R() * .12, q = 1.55 + (i % 3) * .42, y = 6.0 + (i % 2) * .25, dn = 3.1 + (i % 4) * .34, o = [Math.sin(a), Math.cos(a)], c = new T.CatmullRomCurve3([V([o[0] * .12, y - .5, o[1] * .12]), V([o[0] * q * .36, y + .62, o[1] * q * .36]), V([o[0] * q * .74, y + .30, o[1] * q * .74]), V([o[0] * q * .96, y - .9, o[1] * q * .96]), V([o[0] * q * 1.02, dn, o[1] * q * 1.02])]); TB.push([new T.TubeGeometry(c, low ? 14 : 26, .009, 4), [0, 0, 0]]); const m = low ? 13 : 20; for (let k = 0; k < m; k++) { const b = c.getPoint(.16 + .84 * k / (m - 1)); L.push({ p: [b.x, b.y, b.z], s: [.046 + R() * .02, .042 + R() * .012, .046 + R() * .02], c: cs[(i + k) % 6] }); } }
+      add(atMerge(T, TB), rmStd(T, { color: 0x6a5230, roughness: .9 })); inst(new T.SphereGeometry(1, 10, 8), rmStd(T, { color: 0xffffff, roughness: .55 }), L); }
+    /* 前とうしろの正面：金の扇・三方にのせた鏡餅・ことしの干支（未）の土鈴 */
+    const fan = rmTex(T, 'ny_fan', 1024, 512, (x, w, h, Q) => { x.clearRect(0, 0, w, h); x.save(); x.beginPath(); x.arc(512, 500, 490, Math.PI * 1.0, 0); x.arc(512, 500, 170, 0, Math.PI, true); x.closePath(); x.clip(); const gr = x.createRadialGradient(512, 500, 150, 512, 500, 500); gr.addColorStop(0, '#b98524'); gr.addColorStop(.6, '#f0cf72'); gr.addColorStop(1, '#d9a63c'); x.fillStyle = gr; x.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,240,180,${Q() * .3})`; x.fillRect(Q() * w, Q() * h, 10 + Q() * 26, 8 + Q() * 20); } x.fillStyle = '#c4201c'; x.beginPath(); x.arc(760, 220, 105, 0, 7); x.fill(); x.strokeStyle = 'rgba(160,30,28,.9)'; x.lineWidth = 5; for (let c = 0; c < 9; c++) for (let k = 1; k < 4; k++) { x.beginPath(); x.arc(200 + c * 78, 500 - (c > 2 && c < 6 ? 180 : 60), k * 13, Math.PI, 0); x.stroke(); } for (let i = 0; i <= 24; i++) { const a = Math.PI + i / 24 * Math.PI; x.strokeStyle = i % 2 ? 'rgba(80,48,8,.45)' : 'rgba(255,246,200,.55)'; x.lineWidth = 5; x.beginPath(); x.moveTo(512, 500); x.lineTo(512 + Math.cos(a) * 500, 500 + Math.sin(a) * 500); x.stroke(); } x.fillStyle = '#5a0d10'; x.font = '700 170px ' + NYF; x.textAlign = 'center'; x.fillText('迎春', 500, 250); x.restore(); x.strokeStyle = '#3a1a10'; x.lineWidth = 12; for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; x.beginPath(); x.moveTo(512, 500); x.lineTo(512 + Math.cos(a) * 172, 500 + Math.sin(a) * 172); x.stroke(); } });
+    const fm = rmStd(T, { map: fan, alphaTest: .5, roughness: .32, metalness: .35, side: T.DoubleSide });
+    const mochi = q => { const p = []; for (let i = 0; i <= 12; i++) { const a = -Math.PI / 2 + i / 12 * Math.PI; p.push(new T.Vector2(Math.max(.001, Math.cos(a) * q * (1 - .1 * Math.sin(a))), Math.sin(a) * q * .40 + q * .40)); } return new T.LatheGeometry(p, low ? 24 : 44); }, mM = rmStd(T, { color: 0xfffaf0, roughness: .42 }), sm = rmTex(T, 'ny_sanbo', 256, 128, (x, w, h, Q) => { x.fillStyle = '#e0bd8a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(130,84,36,${Q() * .12})`; x.fillRect(0, Q() * h, w, 1 + Q() * 3); } x.fillStyle = '#4a2c12'; x.beginPath(); x.arc(128, 54, 20, 0, 7); x.fill(); x.fillRect(120, 60, 16, 34); }), sM = rmStd(T, { map: sm, roughness: .6 });
+    [0, Math.PI].forEach(ry => { const Q = new T.Group(); Q.rotation.y = ry; G.add(Q); const f = add(new T.PlaneGeometry(1.6, .80), fm, 0, 1.25, 1.19, Q); f.rotation.x = -.06; f.castShadow = false;
+      const S = new T.Group(); S.position.set(0, .27, 1.33); S.scale.setScalar(1.12); Q.add(S); add(new T.BoxGeometry(.34, .20, .30), sM, 0, .10, 0, S); add(new T.BoxGeometry(.52, .025, .42), wood, 0, .21, 0, S); [[0, .205, .52, .02], [0, -.205, .52, .02]].forEach(([x, z, w, d]) => add(new T.BoxGeometry(w, .075, d), wood, x, .25, z, S)); [-.255, .255].forEach(x => add(new T.BoxGeometry(.02, .075, .42), wood, x, .25, 0, S));
+      const pp = add(new T.PlaneGeometry(.40, .40), white, 0, .292, 0, S); pp.rotation.set(-Math.PI / 2, 0, Math.PI / 4); const pr = add(new T.PlaneGeometry(.28, .28), rmStd(T, { color: 0xc4201c, roughness: .8, side: T.DoubleSide }), 0, .27, .219, S); pr.rotation.z = Math.PI / 4; pr.scale.set(.6, .6, 1);
+      for (const s of [-1, 1]) { const lf = add(new T.PlaneGeometry(.24, .36), rmStd(T, { map: atBough(T), alphaTest: .4, color: 0xa8e08a, roughness: .8, side: T.DoubleSide }), s * .19, .315, .06, S); lf.rotation.set(-1.45, 0, -s * 1.9); }
+      add(mochi(.185), mM, 0, .295, 0, S); add(mochi(.135), mM, 0, .425, 0, S); add(new T.SphereGeometry(.062, 20, 14), rmStd(T, { color: 0xf08a1c, roughness: .5 }), 0, .585, 0, S); add(new T.CylinderGeometry(.006, .008, .03, 6), rmStd(T, { color: 0x3c5a24 }), 0, .652, 0, S); const l1 = add(new T.SphereGeometry(.05, 10, 6), rmStd(T, { color: 0x2f7a34, roughness: .4 }), .05, .652, 0, S); l1.scale.set(1, .12, .5); l1.rotation.z = .3;
+      const sd = nyShide(T); [-.10, .10].forEach(x => { const m = add(sd, white, x, .43, .165, S); m.scale.setScalar(.62); });
+      /* 未の土鈴 2 つ */
+      [-1, 1].forEach(s => { const K = new T.Group(); K.position.set(s * .62, .27, 1.20); K.rotation.y = s * .42; K.scale.setScalar(1.1); Q.add(K); const zb = add(new T.CylinderGeometry(.19, .20, .05, 24), rmStd(T, { color: s < 0 ? 0xb3141c : 0x2c3f8a, roughness: .7 }), 0, .025, 0, K); zb.receiveShadow = true; const wl = [], w = new T.SphereGeometry(1, 9, 7); for (let i = 0; i < 40; i++) { const y = 1 - (i + .5) / 40 * 1.75, q = Math.sqrt(1 - Math.min(1, y * y)), a = i * 2.39996; wl.push([w, [Math.sin(a) * q * .128, .19 + y * .112, Math.cos(a) * q * .128], 0, .040]); } wl.push([w, [0, .19, 0], 0, [.135, .125, .135]]); add(atMerge(T, wl), mM, 0, 0, 0, K);
+        const fc = add(new T.SphereGeometry(.066, 20, 14), rmStd(T, { color: 0xf0c9a4, roughness: .6 }), 0, .27, .125, K); fc.scale.set(.92, 1.05, .8); const tf = []; for (let i = 0; i < 7; i++) tf.push([w, [(i - 3) * .021, .335 - Math.abs(i - 3) * .005, .125], 0, .025]); add(atMerge(T, tf), mM, 0, 0, 0, K); [-1, 1].forEach(e => { const cv = []; for (let i = 0; i < 15; i++) { const a = i / 14 * 4.9, q = .050 * (1 - i / 14 * .62); cv.push(new T.Vector3(e * (.108 + Math.sin(a) * q * .5 + i * .0008), .295 + Math.cos(a) * q, .09 - Math.sin(a) * q)); } add(new T.TubeGeometry(new T.CatmullRomCurve3(cv), 22, .013, 7), gold, 0, 0, 0, K); add(new T.SphereGeometry(.0085, 8, 6), blk, e * .026, .278, .178, K); const ck = add(new T.SphereGeometry(.013, 8, 6), rmStd(T, { color: 0xe88a7a, roughness: .8 }), e * .040, .255, .167, K); ck.scale.z = .3; const ea = add(new T.SphereGeometry(.03, 8, 6), rmStd(T, { color: 0xe8b890, roughness: .7 }), e * .082, .262, .122, K); ea.scale.set(1, .45, .5); ea.rotation.z = -e * .5; }); const n1 = add(new T.TorusGeometry(.0085, .003, 5, 10, 3.14), blk, 0, .250, .178, K); n1.rotation.z = Math.PI; add(new T.SphereGeometry(.022, 12, 8), gold, 0, .175, .142, K); const rb = add(new T.TorusGeometry(.085, .010, 6, 22), rmStd(T, { color: 0xc4201c, roughness: .5 }), 0, .200, .055, K); rb.rotation.x = 1.15; }); });
+    /* 絵馬掛け：朱塗りの丸い棚（正面とうしろは開ける）。書いた願いごとは lobbyTree がここにかける */
+    { const RR = 1.99, gap = .66, arc = Math.PI - gap * 2; [0, Math.PI].forEach(o => { [1.66, 1.06].forEach(y => { const m = add(new T.TorusGeometry(RR, .020, 8, low ? 24 : 48, arc), lac, 0, y, 0); m.rotation.set(Math.PI / 2, 0, o - Math.PI / 2 + gap, 'XYZ'); });
+        const rf = add(new T.CylinderGeometry(RR + .10, RR + .16, .05, low ? 24 : 48, 1, true, o + gap, arc), rmStd(T, { color: 0x2c2420, roughness: .5, side: T.DoubleSide }), 0, 1.80, 0); const gt = add(new T.TorusGeometry(RR + .16, .011, 6, low ? 24 : 48, arc), gold, 0, 1.775, 0); gt.rotation.set(Math.PI / 2, 0, o - Math.PI / 2 + gap);
+        for (let i = 0; i < 5; i++) { const a = o + gap + i / 4 * arc, p = add(new T.CylinderGeometry(.028, .032, 1.80, 12), lac, Math.sin(a) * RR, .90, Math.cos(a) * RR); add(new T.CylinderGeometry(.034, .036, .10, 12), blk, Math.sin(a) * RR, .05, Math.cos(a) * RR); add(new T.SphereGeometry(.036, 12, 8), gold, Math.sin(a) * RR, 1.83, Math.cos(a) * RR); } });
+      const L = [], ty = [1.66, 1.06]; for (let i = 0; i < (low ? 36 : 64); i++) { const o = i % 2 ? Math.PI : 0, k = (i >> 1) / (low ? 18 : 32), a = o + gap + .06 + k * (arc - .12); L.push({ p: [Math.sin(a) * (RR - .035), ty[(i >> 1) % 2] - .13 - R() * .02, Math.cos(a) * (RR - .035)], r: [0, a, (R() - .5) * .12], s: 1.12 }); } inst(emaG(T), emaM(T), L); }
+    /* 吹き抜けを舞う折り鶴 */
+    { const n = low ? 9 : 16, m = new T.InstancedMesh(nyCrane(T), new T.MeshStandardMaterial({ roughness: .5, side: T.DoubleSide, flatShading: true }), n), cs = [0xd9242c, 0xf6f0e2, 0xe6b740, 0xf08aa4, 0x2f55a4, 0x3f9a6a]; for (let i = 0; i < n; i++) m.setColorAt(i, col.set(cs[i % 6])); m.frustumCulled = false; G.add(m); const f = t => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + t * .11, q = 2.62 + .32 * Math.sin(i * 2.1); D.position.set(Math.sin(a) * q, 5.9 + (i % 4) * .52 + Math.sin(t * .9 + i * 1.7) * .13, Math.cos(a) * q); D.rotation.set(Math.sin(t * .9 + i) * .10, a + Math.PI / 2, -.16 + Math.sin(t * 1.3 + i) * .10); D.scale.setScalar(.62); D.updateMatrix(); m.setMatrixAt(i, D.matrix); } m.instanceMatrix.needsUpdate = true; }; f(0); r.anim.push(f); }
+    /* あたたかい明かり */
+    const l = new T.PointLight(0xffd9a0, 1.0, 9, 1.5); l.position.set(0, 2.9, 3.5); l.userData.cm = 1; G.add(l);
+    return G;
+  }
+  /* 手すり：紅白幕・しめ縄・紙垂・小さな扇 */
+  function nyRing(T, G, r, R) {
+    const low = !!window.YG_LOW, D = new T.Object3D(), n = 12;
+    const t = rmTex(T, 'ny_maku', 1024, 256, (x, w, h) => { x.clearRect(0, 0, w, h); const c = 8, s = w / c; for (let i = 0; i < c; i++) { const g = x.createLinearGradient(i * s, 0, i * s + s, 0), a = i % 2 ? ['#d2ccc0', '#fffdf7', '#cfc8ba'] : ['#8c0f16', '#cf1f28', '#86101a']; g.addColorStop(0, a[0]); g.addColorStop(.5, a[1]); g.addColorStop(1, a[2]); x.fillStyle = g; x.fillRect(i * s, 0, s + 1, h); } x.fillStyle = 'rgba(0,0,0,.20)'; x.fillRect(0, 0, w, 10); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= 64; i++) x.lineTo(i / 64 * w, h - 14 - 58 * Math.pow(Math.abs(Math.sin(i / 64 * Math.PI)), .8) * .0 - 40 * Math.abs(Math.cos(i / 64 * Math.PI * 1))); x.lineTo(w, h); x.fill(); x.globalCompositeOperation = 'source-over'; });
+    const mk = new T.Mesh(new T.CylinderGeometry(R - .065, R - .10, .60, low ? 72 : 144, 1, true), rmStd(T, { map: rmRep(t, 6, 1), alphaTest: .5, roughness: .8, side: T.DoubleSide })); mk.position.y = -.42; G.add(mk);
+    const RR = R + .16 - .07, pts = [], N = 96; for (let i = 0; i < N; i++) { const a = i / N * 6.2832; pts.push(new T.Vector3(Math.sin(a) * RR, .90 - .20 * Math.pow(Math.abs(Math.sin(a * n / 2)), 1.4), Math.cos(a) * RR)); }
+    const rt = nyRope(T).clone(); rt.needsUpdate = true; G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), low ? 144 : 288, .034, 7, true), rmStd(T, { map: rmRep(rt, 90, 1), roughness: .9 })));
+    const put = (ge, m, c, f) => { const q = new T.InstancedMesh(ge, m, c); for (let i = 0; i < c; i++) { f(i); D.updateMatrix(); q.setMatrixAt(i, D.matrix); } G.add(q); return q; }, W = rmStd(T, { color: 0xfaf7ee, roughness: .7, side: T.DoubleSide });
+    put(nyShide(T), W, n, i => { const a = (i + .5) / n * 6.2832; D.position.set(Math.sin(a) * (RR - .03), .69, Math.cos(a) * (RR - .03)); D.rotation.set(0, a + Math.PI, 0); D.scale.setScalar(1); });
+    const lp = new T.TorusGeometry(.5, .09, 6, 20), mz = atMerge(T, [[lp, [-.46, .06, 0], [0, .3, .3], [1, .55, .8]], [lp, [.46, .06, 0], [0, -.3, -.3], [1, .55, .8]], [new T.SphereGeometry(.16, 10, 8), [0, 0, 0], 0, 1], [new T.CylinderGeometry(.05, .02, 1.1, 6), [-.25, -.55, 0], [0, 0, -.35], 1], [new T.CylinderGeometry(.05, .02, 1.1, 6), [.25, -.55, 0], [0, 0, .35], 1]]);
+    [[0xb8141c, 0, .15], [0xe2b64c, .035, .11]].forEach(([c, dy, s]) => put(mz, rmStd(T, { color: c, roughness: .35, metalness: c === 0xe2b64c ? .8 : 0 }), n, i => { const a = i / n * 6.2832; D.position.set(Math.sin(a) * (RR - .05 - dy), .90, Math.cos(a) * (RR - .05 - dy)); D.rotation.set(0, a + Math.PI, 0); D.scale.setScalar(s); }));
+  }
+  /* ロビーに入ったとき、1 日 1 回だけ新年のあいさつ */
+  { const lb = ROOMB.lobby; let said = 0; ROOMB.lobby = function (ctx) { lb(ctx); if (said || YGSeason() !== 'ny') return; said = 1; try { const k = new Date().toDateString(); if (localStorage.getItem('yugi-ny-hello') === k) return; localStorage.setItem('yugi-ny-hello', k); } catch (e) {} setTimeout(() => { try { ctoast(new Date().getMonth() === 0 ? '🎍 あけましておめでとうございます！ おみくじ・書き初め・絵馬でお楽しみください' : '🎍 タワーがお正月の飾りになりました！ おみくじ・書き初め・絵馬でお楽しみください'); } catch (e) {} }, 6000); }; }
 
   /* ======================================================================
      エレベーター：くるみ材と真ちゅうのかご・大理石の床・半円の針の階数表示・片側は大きなガラス窓
@@ -13153,7 +13344,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
         const lb = cachedT('ev_l' + f.f, () => artCanvas(256, 64, (q, w, h) => { q.clearRect(0, 0, w, h); const n = { sky: '展望台', casino: 'カジノ', hall: '将棋', lobby: 'ロビー', arena: 'デュエル', metro: '駅' }[f.id]; mtText(q, n, 8, 34, 40, '#e8d8b0', 'left', 700); })); face(.10, .025, mtBasic(T, { map: lb, transparent: true }), PX - .055, y, PZ - .0135); });
       const lit = id => Object.keys(btns).forEach(k => btns[k].m.color.setHex(k === id ? 0xffb040 : k === cur0.id && !busy ? 0xd8d0b8 : 0x9a968c)); lit(null);
       /* 扉の外：各階の実際の景色（写し絵） */
-      const om = mtBasic(T, { color: 0x201810 }), OD = 2.6, PW = 1.7, PT = Math.tan(37.5 * Math.PI / 180) * (OD + .96), op = new T.Mesh(new T.PlaneGeometry(PW * 2, PT * 2), om); { const a = op.geometry.attributes.uv; for (let i = 0; i < a.count; i++) a.setX(i, .5 + (a.getX(i) - .5) * PW / (PT * 1.2)); } op.position.set(0, 1.64, OD); { const b = MB(); b.quad([1.12, -1.2, 1.30], [1.76, -1.2, 1.30], [1.76, 4, 1.30], [1.12, 4, 1.30], [0, 0, -1]); b.quad([1.76, -1.2, 1.30], [1.76, -1.2, 2.9], [1.76, 4, 2.9], [1.76, 4, 1.30], [1, 0, 0]); const k = .2 + .5 * day; b.mesh(T, mtBasic(T, { color: new T.Color(k, k * .97, k * .92), side: T.DoubleSide }), sc); const d = MB(); [-1, 1].forEach(q => d.quad([q * (EVD.w + .01), 0, 1.24], [q * PW, 0, 1.24], [q * PW, 2.6, 1.24], [q * (EVD.w + .01), 2.6, 1.24], [0, 0, -1])); d.mesh(T, mtBasic(T, { color: 0x0c0a08, side: T.DoubleSide }), sc); } op.rotation.y = Math.PI; sc.add(op); const drawOut = id => new T.TextureLoader().load('assets/ev_' + id + (/^(lobby|sky)$/.test(id) ? (v => v < .6 ? '_n' : v < 1.5 ? '_e' : '')(skMode()) : '') + '.webp', t => { t.encoding = T.sRGBEncoding; tex.push(t); om.map = t; om.color.set(0xffffff); om.needsUpdate = true; }); drawOut(cur0.id);
+      const om = mtBasic(T, { color: 0x201810 }), OD = 2.6, PW = 1.7, PT = Math.tan(37.5 * Math.PI / 180) * (OD + .96), op = new T.Mesh(new T.PlaneGeometry(PW * 2, PT * 2), om); { const a = op.geometry.attributes.uv; for (let i = 0; i < a.count; i++) a.setX(i, .5 + (a.getX(i) - .5) * PW / (PT * 1.2)); } op.position.set(0, 1.64, OD); { const b = MB(); b.quad([1.12, -1.2, 1.30], [1.76, -1.2, 1.30], [1.76, 4, 1.30], [1.12, 4, 1.30], [0, 0, -1]); b.quad([1.76, -1.2, 1.30], [1.76, -1.2, 2.9], [1.76, 4, 2.9], [1.76, 4, 1.30], [1, 0, 0]); const k = .2 + .5 * day; b.mesh(T, mtBasic(T, { color: new T.Color(k, k * .97, k * .92), side: T.DoubleSide }), sc); const d = MB(); [-1, 1].forEach(q => d.quad([q * (EVD.w + .01), 0, 1.24], [q * PW, 0, 1.24], [q * PW, 2.6, 1.24], [q * (EVD.w + .01), 2.6, 1.24], [0, 0, -1])); d.mesh(T, mtBasic(T, { color: 0x0c0a08, side: T.DoubleSide }), sc); } op.rotation.y = Math.PI; sc.add(op); const drawOut = id => new T.TextureLoader().load('assets/ev_' + id + (id === 'lobby' && YGSeason() === 'ny' ? '_ny' : '') + (/^(lobby|sky)$/.test(id) ? (v => v < .6 ? '_n' : v < 1.5 ? '_e' : '')(skMode()) : '') + '.webp', t => { t.encoding = T.sRGBEncoding; tex.push(t); om.map = t; om.color.set(0xffffff); om.needsUpdate = true; }); drawOut(cur0.id);
       let me = null; try { const a = JSON.parse(localStorage.getItem('shogi-avatar-v1') || 'null'); if (window.HeroVRM && HeroVRM.ready()) { me = HeroVRM.create(a && a.look ? a.look : { orig: true }); me.g.position.set(-.5, 0, -.15); sc.add(me.g); } } catch (e) { me = null; }
       let doorK = 1, doorTo = 1, h = EV_H[cur0.id], ride = null, arrived = false, dispAt = 0, vw = 0, last = 0, mx = 0, my = 0; const h0 = h, S5 = t => t * t * t * (t * (t * 6 - 15) + 10), setDoor = () => car.doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * d.userData.sl * ease(doorK); });
       const ray = new T.Raycaster(), v2 = new T.Vector2(); cv.addEventListener('pointerdown', e => { AX(); const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam); const t = ray.intersectObjects(sc.children, false).find(q => q.object.userData.floor); if (t) go(t.object.userData.floor); });
@@ -16091,7 +16282,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   const DSH = { t: 'now', d: null, tr: '' };
   const DG = { duel: 'ガチデュエル', royale: 'バトロワ', octo: 'オクトパスラン', kiiro: 'きいろ館', europe: 'ヨーロッパ', asia: 'アジア', baseball: '野球', kyukoka: '急降下', sakishima: '先島', kart: '虎カート', crane: 'クレーン', pool: 'ビリヤード', darts: 'ダーツ', othello: 'オセロ', gomoku: '五目並べ', mahjong: '麻雀ソリティア', chess: 'チェス', shogi: '将棋（オンライン）', slot: 'LUCKY STAR', vegas: 'VEGAS TIGER', blackjack: 'ブラックジャック', poker: 'ポーカー', roulette: 'ルーレット', keiba: '馬券' };
   const DB_ROOM = [['lobby', '1F ロビー'], ['amuse', '1F アミューズメント'], ['hall', '2F 将棋'], ['chess', '2F チェス'], ['games', '2F ゲームラウンジ'], ['casino', '3F カジノ'], ['slots', '3F スロット'], ['sky', '展望台'], ['arena', 'B1F ガチデュエル'], ['metro', 'B2F 駅・地下鉄'], ['turf', '競馬場']];
-  const DB_SONG = [['', '標準'], ['off', '鳴らさない'], ['lobby', 'ロビー（ボサノバ）'], ['xmas', 'クリスマス'], ['amuse', '遊園地ポップ'], ['shogi', '将棋'], ['chess', 'チェス'], ['lounge', 'ゆったりラウンジ'], ['casino', 'ビッグバンド'], ['sky', '夜景'], ['arena', 'ロック'], ['metro', 'シティポップ'], ['turf', 'ブラスマーチ'], ['war', '重々しいオーケストラ'], ['br_wait', 'バトロワ 待合室'], ['br_calm', 'バトロワ 島歩き'], ['br_fight', 'バトロワ 戦闘'], ['br_final', 'バトロワ 最終決戦']];
+  const DB_SONG = [['', '標準'], ['off', '鳴らさない'], ['lobby', 'ロビー（ボサノバ）'], ['xmas', 'クリスマス'], ['newyear', 'お正月'], ['amuse', '遊園地ポップ'], ['shogi', '将棋'], ['chess', 'チェス'], ['lounge', 'ゆったりラウンジ'], ['casino', 'ビッグバンド'], ['sky', '夜景'], ['arena', 'ロック'], ['metro', 'シティポップ'], ['turf', 'ブラスマーチ'], ['war', '重々しいオーケストラ'], ['br_wait', 'バトロワ 待合室'], ['br_calm', 'バトロワ 島歩き'], ['br_fight', 'バトロワ 戦闘'], ['br_final', 'バトロワ 最終決戦']];
   const CFGD = () => window.YGCfg || { off: [], bgm: {}, season: 'auto', maint: '', pin: null };
   const dAgo = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + '分' : Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : ''); };
   function dashHTML() {
@@ -16107,7 +16298,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     else if (DSH.t === 'game') b = `<p class="pb" style="font-size:12px;opacity:.75;margin:0 0 6px">押すと、そのゲームに新しく入れなくなります（いま遊んでいる人はそのまま。運営は試すために入れます）。</p><div class="row" style="flex-wrap:wrap;gap:6px">${Object.keys(DG).map(k => { const f = C.off.includes(k); return `<button data-a="d:off" data-k="${k}" style="padding:8px 11px;${f ? 'background:#8e2f26;color:#fff' : ''}">${f ? '⏸' : '▶'} ${DG[k]}${f ? '（停止中）' : ''}</button>`; }).join('')}</div>${C.off.length ? '<div class="row" style="margin-top:10px"><button class="g" data-a="d:offclr">すべて再開する</button></div>' : ''}`;
     else if (DSH.t === 'bgm') b = `<h4 style="margin:0 0 4px">🎆 演出（ビルにいる全員の画面に出る）</h4><div class="row" style="flex-wrap:wrap"><input id="dFx" maxlength="40" placeholder="いっしょに出す言葉（なくてもよい）" style="flex:1 1 100%">${[['hanabi', '🎆 花火'], ['confetti', '🎊 紙ふぶき'], ['sakura', '🌸 桜'], ['snow', '❄️ 雪'], ['coin', '🪙 コインの雨']].map(([k, l]) => `<button data-a="d:fx" data-k="${k}">${l}</button>`).join('')}</div>
       <h4 style="margin:14px 0 4px">🎵 場所ごとのBGM</h4>${DB_ROOM.map(([k, l]) => `<div class="fr" style="padding:4px 8px"><div class="fx"><b style="font-size:13px">${l}</b></div><select data-bgm="${k}" style="width:46%;flex:none;min-width:0">${DB_SONG.map(([v, n]) => `<option value="${v}" ${(C.bgm[k] || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select><button data-a="d:try" data-k="${k}" style="flex:none;white-space:nowrap;min-width:52px">${DSH.tr === k ? '■' : '試聴'}</button></div>`).join('')}
-      <h4 style="margin:10px 0 4px">🎄 ロビーのクリスマス曲</h4><div class="row" style="flex-wrap:wrap">${[['auto', '自動（12/1〜26）'], ['xmas', 'いつも流す'], ['none', '流さない']].map(([k, l]) => `<button data-a="d:season" data-k="${k}" class="${C.season === k ? 'g' : ''}">${l}</button>`).join('')}</div>
+      <h4 style="margin:10px 0 4px">🎏 季節のかざりと曲（変えると、次に入った部屋から変わります）</h4><div class="row" style="flex-wrap:wrap">${[['auto', '自動'], ['ny', '🎍 正月'], ['xmas', '🎄 クリスマス'], ['none', 'かざりなし']].map(([k, l]) => `<button data-a="d:season" data-k="${k}" class="${C.season === k ? 'g' : ''}">${l}</button>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="g" data-a="d:bgmsave">BGMを保存して全員に反映</button><button data-a="d:bgmclr">標準にもどす</button></div>`;
     else if (DSH.t === 'set') b = `<h4 style="margin:0 0 4px">🪙 みんなにコインを配る</h4><div class="row" style="flex-wrap:wrap"><input id="dCn" type="number" min="1" max="1000000" placeholder="枚数" style="flex:1 1 90px;min-width:0"><input id="dCw" maxlength="40" placeholder="ひとこと（例：メリークリスマス！）" style="flex:2 1 170px;min-width:0"></div><div class="row" style="margin-top:4px;flex-wrap:wrap"><button class="g" data-a="d:coin" data-k="on">いまいる人に配る（${D.on}人）</button><button data-a="d:coin" data-k="all">登録者全員に配る（${D.total}人）</button></div>
       <h4 style="margin:14px 0 4px">📌 画面の上に出しつづけるお知らせ</h4>${C.pin ? `<p class="pb" style="margin:0 0 4px">いま：<b>${esc(C.pin.text)}</b>（あと ${dAgo(2 * Date.now() - C.pin.until)}）</p>` : ''}<div class="row" style="flex-wrap:wrap"><input id="dPin" maxlength="80" placeholder="例：20時からバトロワ大会！" style="flex:1 1 100%"><select id="dPinM" style="width:auto;flex:none">${[[30, '30分'], [60, '1時間'], [180, '3時間'], [720, '12時間'], [1440, '1日'], [10080, '1週間']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select><button class="g" data-a="d:pin">出す</button>${C.pin ? '<button data-a="d:pinoff">消す</button>' : ''}</div>
