@@ -5313,7 +5313,7 @@ const TSU = (function () {
     myCard.innerHTML =
       '<div>' +
         '<span>👤 あなたの番付：<b>' + esc(myName) + '</b> <span style="color:#ffd98a;border:1px solid rgba(201,162,79,.6);padding:2px 8px;border-radius:12px;font-size:11px">[' + esc(myRk) + ']</span></span>' +
-        '<span style="margin-left:12px;color:#c9a24f">順位：<b>' + (myIdx >= 0 ? ('第' + (myIdx + 1) + '位') : '番付外（対局で掲載）') + '</b></span>' +
+        '<span style="margin-left:12px;color:#c9a24f">順位：<b>' + (me && me.pos && curRankTab !== 'streak' && curRankTab !== 'dan' ? ('第' + me.pos + '位') : me && me.pos && myIdx >= 100 ? '100位より下' : myIdx >= 0 ? ('第' + (myIdx + 1) + '位') : '番付外（対局で掲載）') + '</b></span>' +
       '</div>' +
       '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
         '<span>R <b style="color:#ffd98a;font-family:monospace;font-size:16px">' + myRate + '</b></span>' +

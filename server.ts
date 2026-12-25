@@ -16,7 +16,7 @@ const server = createServer(app);
 /* 大きいメッセージ（対戦の状態など）だけ圧縮して送る。1 通は 2MB まで */
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2 * 1024 * 1024, perMessageDeflate: { threshold: 3000, serverNoContextTakeover: true, clientNoContextTakeover: true, concurrencyLimit: 8, zlibDeflateOptions: { level: 3, memLevel: 7 } } });
 /* 1 か所の思わぬエラーで、対戦中の全員が切れないようにする */
-process.on('uncaughtException', e => console.error('uncaughtException', e));
+process.on('uncaughtException', e => { console.error('uncaughtException', e); if ((e as any).syscall === 'listen') process.exit(1); });
 process.on('unhandledRejection', e => console.error('unhandledRejection', e));
 setupGameWebSocket(wss);
 

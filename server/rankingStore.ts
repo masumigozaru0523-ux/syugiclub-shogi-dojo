@@ -66,16 +66,31 @@ function loadFromDisk(): Map<string, RankedPlayer> {
   return map;
 }
 
+/* 書き込みは 3 秒に 1 回にまとめる（人が入るたびに全員ぶんを書くと、人数が増えたとき止まる） */
+let saveTimer: NodeJS.Timeout | null = null;
 function saveToDisk(map: Map<string, RankedPlayer>) {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => { saveTimer = null; writeNow(map); }, 3000);
+}
+function writeNow(map: Map<string, RankedPlayer>) {
   try {
-    const list = Array.from(map.values());
+    trim(map);
     /* 書きかけのファイルを読まないように、一時ファイルに書いてから置きかえる */
     const tmp = RANKING_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(list, null, 2), 'utf8');
+    fs.writeFileSync(tmp, JSON.stringify(Array.from(map.values())), 'utf8');
     fs.renameSync(tmp, RANKING_FILE);
   } catch (err) {
     console.error('Failed to write ranking.json:', err);
   }
+}
+export function flushRankings() { if (saveTimer && cachedRankings) { clearTimeout(saveTimer); saveTimer = null; writeNow(cachedRankings); } }
+/* 名前が残りすぎないように：2000 人をこえたら、記録のない人から古い順に消す */
+const MAX_PLAYERS = 2000;
+function trim(map: Map<string, RankedPlayer>) {
+  if (map.size <= MAX_PLAYERS) return;
+  const made = (p: RankedPlayer) => (p.wins || p.losses || p.chessWins || p.ogPlays ? 1 : 0);
+  [...map.values()].sort((a, b) => made(a) - made(b) || a.lastActive - b.lastActive).slice(0, map.size - MAX_PLAYERS)
+    .forEach((p) => { if (Date.now() - p.lastActive > 600000) map.delete(p.token); });
 }
 
 export function getRankingsMap(): Map<string, RankedPlayer> {
@@ -135,7 +150,7 @@ export function registerOrUpdatePlayer(
       player.rank = cleanRank;
       changed = true;
     }
-    if (look) {
+    if (look && JSON.stringify(look) !== JSON.stringify(player.look)) {
       player.look = look;
       changed = true;
     }
@@ -194,6 +209,7 @@ export function recordMatchResult(
   return { winner, loser };
 }
 
+const TOP = 100;
 export function getRankingsList(
   onlineTokens: Set<string> = new Set(),
   onlineLocations: Map<string, string> = new Map(),
@@ -207,7 +223,12 @@ export function getRankingsList(
 
   // Sort primarily by rating descending, then wins descending
   list.sort((a, b) => b.rating - a.rating || b.wins - a.wins);
-  return list;
+  if (list.length <= TOP) return list;
+  /* 全員ぶんは送らない：それぞれの番付の上位と、いま館内にいる人だけ（pos は全体での順位） */
+  const pick = new Set(list.slice(0, TOP));
+  for (const k of ['streak', 'coins', 'chessPts', 'ogWins', 'lv', 'wins'] as const) [...list].sort((a, b) => (b[k] || 0) - (a[k] || 0)).slice(0, 40).forEach((p) => p[k] && pick.add(p));
+  list.forEach((p, i) => { (p as any).pos = i + 1; if (p.isOnline) pick.add(p); });
+  return list.filter((p) => pick.has(p));
 }
 
 /* コイン・チェスの成績を記録する（書き込みはまとめて間引く） */
@@ -236,7 +257,7 @@ export function updatePlayerStats(
   if (name) player.name = String(name).trim().slice(0, 10) || player.name;
   player.lastActive = Date.now();
   if (!statsSaveTimer) {
-    statsSaveTimer = setTimeout(() => { statsSaveTimer = null; saveToDisk(map); }, 5000);
+    statsSaveTimer = setTimeout(() => { statsSaveTimer = null; saveToDisk(map); }, 2000);
   }
   return player;
 }

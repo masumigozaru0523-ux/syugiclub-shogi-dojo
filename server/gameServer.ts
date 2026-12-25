@@ -5,7 +5,9 @@ import {
   recordMatchResult,
   getRankingsList,
   updatePlayerStats,
+  flushRankings,
 } from './rankingStore';
+process.once('SIGTERM', () => { try { flushRankings(); } catch (e) {} process.exit(0); });
 import { createOnlineGames } from './onlineGames';
 import { createProfiles, isReservedName } from './profiles';
 import { createKeiba } from './keiba';
@@ -329,13 +331,18 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     return getRankingsList(onlineTokens, onlineLocations);
   }
 
+  /* ランキングは大きいので、2 秒に 1 回だけまとめて送る。つまっている人・遊んでいる最中の人には次の回に */
+  let rankT: any = null, rankAt = 0, rankS = '';
+  function rankText() { if (!rankS || Date.now() - rankAt > 1500) { rankS = JSON.stringify({ type: 'ranking_data', list: getCurrentRankings() }); rankAt = Date.now(); } return rankS; }
+  function sendRanking(ws: WebSocket) { try { if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 400000) ws.send(rankText()); } catch (e) {} }
   function broadcastRanking() {
-    const list = getCurrentRankings();
-    const payload = { type: 'ranking_data', list };
-    for (const ws of dojoPlayers.keys()) {
-      sendJson(ws, payload);
-    }
+    if (rankT) return;
+    rankT = setTimeout(() => { rankT = null; rankS = ''; try { for (const [ws, p] of dojoPlayers) if (!p.busy) sendRanking(ws); } catch (e) { console.error('ranking', e); } }, 2000);
+    rankT.unref?.();
   }
+  /* 人の出入りは次の 0.1 秒の見回りでまとめて知らせる（いっせいに入ると、人数×人数の通知でつまるため） */
+  const pokeDojo = (r: DojoRoomId) => { lastSig.delete(r); };
+  const okLook = (l: any) => { try { return l && typeof l === 'object' && JSON.stringify(l).length < 6000 ? l : null; } catch (e) { return null; } };
 
   // 10Hz 定期同期 (道場のプレイヤー位置・姿勢・状態)
   const dojoTickInterval = setInterval(() => {
@@ -345,7 +352,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   const beat = setInterval(() => { for (const c of wss.clients as Set<any>) { if (c.readyState !== WebSocket.OPEN) continue; if ((c.miss = (c.miss || 0) + 1) > 3) { try { c.terminate(); } catch (e) {} continue; } try { c.ping(); } catch (e) {} } }, 8000);
 
   wss.on('close', () => {
-    clearInterval(dojoTickInterval); clearInterval(beat);
+    clearInterval(dojoTickInterval); clearInterval(beat); clearTimeout(rankT); flushRankings();
     KB.stop();
   });
 
@@ -361,7 +368,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           sendJson(ws, { type: 'pong' });
           return;
         }
-        if (d.type === 'dojo_busy') { const p = dojoPlayers.get(ws); if (p) p.busy = !!d.on; return; }   // ゲーム中：道場の様子は 2 秒に 1 回でよい
+        if (d.type === 'dojo_busy') { const p = dojoPlayers.get(ws); if (p) { const was = p.busy; p.busy = !!d.on; if (was && !p.busy) sendRanking(ws); } return; }   // ゲーム中：道場の様子は 2 秒に 1 回でよい
 
         /* ================== 全ゲーム共通のオンライン対戦 ================== */
         /* 予約した名前（麻清）は運営だけ。利用停止の人は何もできない */
@@ -381,13 +388,13 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
           if (p) {
             if (d.name) p.n = String(d.name).slice(0, 10);
-            if (d.look) p.look = d.look;
+            if (okLook(d.look)) p.look = d.look;
             if (d.rk != null) p.rk = String(d.rk).slice(0, 32);
             p.lastActive = Date.now();
             registerOrUpdatePlayer(K(p.token), PF.isAdminWs(ws) ? '運営' : p.n, p.rk, p.look);
             sendJson(ws, { type: 'dojo_welcome', id: p.id }); resumeAll(ws);
-            sendJson(ws, { type: 'ranking_data', list: getCurrentRankings() });
-            broadcastDojoState(p.room);
+            sendRanking(ws);
+            p.busyAt = 0; pokeDojo(p.room);
             broadcastRanking();
             return;
           }
@@ -398,7 +405,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             ws,
             token: d.token || Math.random().toString(36), cid: String(d.cid || '').slice(0, 24), key: '',
             n: (d.name || '名無し').slice(0, 10),
-            look: d.look || null,
+            look: okLook(d.look),
             rk: String(d.rk || '').slice(0, 32),
             room: toDojoRoom(d.room),
             x: typeof d.x === 'number' ? d.x : 0,
@@ -412,8 +419,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           newP.key = [...dojoPlayers.values()].some(q => q.token === newP.token) ? newP.token + '/' + newP.cid : newP.token;
           dojoPlayers.set(ws, newP);
           sendJson(ws, { type: 'dojo_welcome', id }); resumeAll(ws);
-          sendJson(ws, { type: 'ranking_data', list: getCurrentRankings() });
-          broadcastDojoState(newP.room);
+          sendRanking(ws);
+          pokeDojo(newP.room);
           broadcastRanking();
           return;
         }
@@ -433,7 +440,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         }
 
         if (d.type === 'get_ranking') {
-          sendJson(ws, { type: 'ranking_data', list: getCurrentRankings() });
+          sendRanking(ws);
           return;
         }
 
@@ -1025,7 +1032,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           }
           const roomName = dojoP.room;
           dojoPlayers.delete(ws);
-          broadcastDojoState(roomName);
+          pokeDojo(roomName);
           broadcastRanking();
         }
       }
