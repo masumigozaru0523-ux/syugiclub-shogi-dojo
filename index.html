@@ -337,7 +337,7 @@ window.load3D = function (cb, fail) {
   if (window.THREE) return cb && cb();
   if (window.__no3d) return fail && fail();
   const q = window.__q3 || (window.__q3 = []); q.push([cb, fail]); if (q.length > 1) return;
-  const src = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js', 'https://unpkg.com/three@0.128.0/build/three.min.js'];
+  const src = ['lib3/three.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js', 'https://unpkg.com/three@0.128.0/build/three.min.js'];
   const done = ok => { const l = window.__q3.splice(0); if (!ok) window.__no3d = true; l.forEach(x => { try { ok ? x[0] && x[0]() : x[1] && x[1](); } catch (e) { console.error(e); } }); };
   const next = i => {
     if (i >= src.length) return done(false);
@@ -351,6 +351,106 @@ window.load3D = function (cb, fail) {
 </script>
 </head>
 <body>
+  <!--YGLOAD-->
+  <div id="ygLoad" role="status" aria-live="polite">
+    <style>
+#ygLoad{position:fixed;inset:0;z-index:2147480000;background:#0a0f1e;color:#f6ead0;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#ygLoad[hidden]{display:none}#ygLoad.out{opacity:0;transition:opacity .35s;pointer-events:none}
+#ygLoad .sky{position:absolute;inset:0;background:linear-gradient(180deg,#0a0f1e 0%,#18233f 52%,#5a3a3c 82%,#b8713f 100%)}
+#ygLoad .city{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%}
+#ygLoad .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(20px,6vw,90px);padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom))}
+#ygLoad .tw{height:min(74vh,560px);flex:none}#ygLoad .tw text{font:700 11px "Hiragino Sans","Noto Sans JP",sans-serif;fill:#f6ead0;opacity:.55}#ygLoad .tw .fl{fill:#26304c;stroke:#c9a24f;stroke-width:1}#ygLoad .tw g.on .fl{fill:#ffc65c}#ygLoad .tw g.on text{fill:#ffd98a;opacity:1}
+#ygLoad .car{transition:transform 1.6s cubic-bezier(.45,.05,.3,1)}#ygLoad .car rect{animation:ygcar 1.1s ease-in-out infinite alternate}@keyframes ygcar{from{opacity:.55}to{opacity:1}}
+#ygLoad .tx{width:min(420px,56vw)}#ygLoad .no{font-size:clamp(15px,2.4vw,20px);color:#ffd98a}#ygLoad h2{font-weight:600;font-size:clamp(25px,5vw,46px);line-height:1.25;margin:4px 0 22px;color:#fff6e0;text-wrap:balance}
+#ygLoad .bar{height:6px;border-radius:3px;background:#ffffff24;overflow:hidden}#ygLoad .bar i{display:block;height:100%;width:100%;background:#ffc65c;transform:scaleX(0);transform-origin:0 50%;transition:transform .25s linear}
+#ygLoad .st{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font:500 14px/1.5 "Hiragino Sans","Noto Sans JP",sans-serif;min-height:22px}#ygLoad .pc{font-variant-numeric:tabular-nums;color:#ffd98a}
+#ygLoad .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffc65c;margin-right:9px;animation:ygdot .8s ease-in-out infinite alternate}@keyframes ygdot{from{transform:scale(.55);opacity:.5}to{transform:scale(1);opacity:1}}
+#ygLoad .tip{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff22;font:500 14px/1.75 "Hiragino Sans","Noto Sans JP",sans-serif;color:#e6dcc6;min-height:66px}
+#ygLoad .slow{margin-top:14px;font:500 13px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif}#ygLoad .slow[hidden]{display:none}#ygLoad .slow button{font:700 14px "Hiragino Sans","Noto Sans JP",sans-serif;padding:11px 18px;margin:8px 8px 0 0;border-radius:8px;border:1px solid #ffc65c;background:transparent;color:#ffd98a;cursor:pointer}#ygLoad .slow button.m{background:#ffc65c;color:#241804}
+@media (max-aspect-ratio:1/1){#ygLoad .in{flex-direction:column;gap:18px}#ygLoad .tw{height:44vh}#ygLoad .tx{width:min(420px,86vw)}#ygLoad h2{margin-bottom:14px}#ygLoad .tip{margin-top:14px}}
+@media (max-height:460px){#ygLoad .tw{height:86vh}#ygLoad h2{margin-bottom:10px}#ygLoad .tip{margin-top:10px;padding-top:8px;min-height:0}}
+@media (prefers-reduced-motion:reduce){#ygLoad .car{transition:none}#ygLoad .car rect,#ygLoad .dot{animation:none}}
+    </style>
+    <div class="sky"></div>
+    <svg class="city" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true"><path fill="#1a2038" d="M0 240V120h50V84h44v50h36V60h52v76h40v-30h60v44h34V74h46v70h52v-34h44v40h50V90h40v56h58v-40h40v28h46V66h48v80h44v-36h56v30h40V96h46v44h34v100z"/><path fill="#0b1020" d="M0 240v-70h70v-36h40v50h64v-26h56v40h70v-60h46v56h80v-30h60v36h74v-52h48v48h66v-24h70v30h60v-50h44v44h72v-28h80v92z"/></svg>
+    <div class="in">
+      <svg class="tw" viewBox="0 0 190 400" aria-hidden="true">
+        <g fill="none" stroke="#c9a24f" stroke-width="1.4"><path d="M95 6V44M89 44h12M78 208L88 92M112 208L102 92M80 190L107 150L84 140L105 110L88 92M110 190L83 150L106 140L85 110L102 92" opacity=".85"/></g>
+        <g data-f="sky"><path class="fl" d="M68 62h54l-7 28H75z"/><text x="130" y="80">展望台</text></g>
+        <g data-f="casino"><rect class="fl" x="62" y="208" width="66" height="28"/><text x="136" y="226">3F</text></g>
+        <g data-f="hall"><rect class="fl" x="56" y="238" width="78" height="28"/><text x="142" y="256">2F</text></g>
+        <g data-f="lobby"><rect class="fl" x="48" y="268" width="94" height="34"/><text x="150" y="289">1F</text></g>
+        <path d="M4 303H186" stroke="#f6ead0" stroke-width="1.5" opacity=".6"/>
+        <g data-f="arena"><rect class="fl" x="56" y="306" width="78" height="28"/><text x="142" y="324">B1F</text></g>
+        <g data-f="metro"><rect class="fl" x="40" y="336" width="110" height="28"/><text x="156" y="354">B2F</text></g>
+        <g class="car"><rect x="87" y="-10" width="16" height="20" rx="2" fill="#fff6e0" stroke="#7a4a10"/></g>
+      </svg>
+      <div class="tx"><div class="no"></div><h2>実戦タワー</h2><div class="bar"><i></i></div><div class="st"><span><span class="dot"></span><span class="ms">準備しています</span></span><span class="pc">0%</span></div><div class="tip"></div>
+        <div class="slow" hidden>読み込みに時間がかかっています。<br><button class="m" data-l="re">もう一度読み込む</button><button data-l="go">このまま入る</button></div></div>
+    </div>
+  </div>
+  <script>
+/* 読み込み中の画面。起動・部屋の移動・エレベーター・ゲームを開くときに共通で使う
+   動きは transform と opacity だけ（画面の処理が混んでいても、止まって見えにくい） */
+(function () {
+  const el = document.getElementById('ygLoad'), q = s => el.querySelector(s), Y = { sky: 76, casino: 222, hall: 252, lobby: 285, arena: 320, metro: 350 };
+  const UP = { online: 'hall', rank: 'hall', study: 'hall', bot: 'hall', chess: 'hall', games: 'hall', slots: 'casino', amuse: 'lobby', train: 'metro', turf: 'metro', xmas: 'lobby' }, NO = { sky: '展望台', casino: '3F', hall: '2F', lobby: '1F', arena: 'B1F', metro: 'B2F' };
+  const TIPS = ['左下をドラッグすると歩けます。パソコンは W A S D、Shift で走ります。', '画面の右側をドラッグすると、まわりを見わたせます。', '台や扉の前に立つと、下にボタンが出ます。パソコンは E キーでも使えます。', '服は 1F の「ブティック 遊」、銃の武器は B1F の「武器ショップ」で買えます。', '空いているいすの前に立つと、座って休めます。', '展望台には望遠鏡があります。新宿の街を近くで見てみましょう。', 'B2F から地下鉄に乗ると、競馬場へ行けます。', '重いときは、右上の「画質」を下げると軽くなります。', '通信が切れても、すぐ戻れば同じ部屋で続きを遊べます。'];
+  let open = true, tok = 0, slowT = 0, tipT = 0, onGo = null, ti = Math.random() * TIPS.length | 0, val = 0;
+  const lit = f => { el.querySelectorAll('.tw g[data-f]').forEach(g => g.classList.toggle('on', g.dataset.f === f)); };
+  const car = f => { q('.car').style.transform = 'translateY(' + (Y[f] || Y.lobby) + 'px)'; };
+  const tip = () => { q('.tip').textContent = TIPS[ti++ % TIPS.length]; };
+  const arm = () => { clearTimeout(slowT); q('.slow').hidden = true; slowT = setTimeout(() => { if (open) q('.slow').hidden = false; }, 20000); };
+  const L = window.YGLoad = {
+    get on() { return open; },
+    /* o: { to: 部屋, from: 前の部屋, name, no, msg, go: 「このまま入る」を押したとき } */
+    open(o) {
+      o = o || {}; const to = UP[o.to] || o.to || 'lobby', fr = UP[o.from] || o.from; open = true; tok++; val = 0; el.hidden = false; el.classList.remove('out'); onGo = o.go || null; q('[data-l=go]').hidden = !onGo;
+      q('.no').textContent = o.no != null ? o.no : NO[to] || ''; q('h2').textContent = String(o.name || '実戦タワー').replace(/^(B?\dF|展望台) (?=.)/, ''); q('.bar i').style.transition = 'none'; L.set(0, o.msg || '準備しています'); void el.offsetWidth; q('.bar i').style.transition = '';
+      lit(to); const c = q('.car'); c.style.transition = 'none'; car(fr || to); void el.offsetWidth; c.style.transition = ''; if (fr && fr !== to) requestAnimationFrame(() => car(to));
+      tip(); clearInterval(tipT); tipT = setInterval(tip, 6000); arm(); return tok;
+    },
+    set(v, m) { if (v != null) { val = Math.max(val, Math.min(1, v)); q('.bar i').style.transform = 'scaleX(' + val + ')'; q('.pc').textContent = Math.round(val * 100) + '%'; } if (m) q('.ms').textContent = m; },
+    close(t) { if (!open || (t && t !== tok)) return; open = false; L.set(1); clearTimeout(slowT); clearInterval(tipT); el.classList.add('out'); const k = tok; setTimeout(() => { if (!open && k === tok) el.hidden = true; }, 380); },
+    /* 終わるまで読みこみ画面を待たせる */
+    hold(p) { pend++; const e = () => { pend = Math.max(0, pend - 1); }; p.then(e, e); return p; },
+    /* 画面に出てから重い処理を始める（裏のタブでも止まらないように時間でも進める） */
+    paint(f) { let d = 0; const g = () => { if (!d) { d = 1; f(); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(g, 0))); setTimeout(g, 400); },
+    next(f) { let d = 0; const g = () => { if (!d) { d = 1; f(); } }; requestAnimationFrame(g); setTimeout(g, 250); }
+  };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; if (b.dataset.l === 're') location.reload(); else if (onGo) { const g = onGo; onGo = null; g(); } });
+  lit('lobby'); car('lobby'); tip(); arm(); tipT = setInterval(tip, 6000); L.set(.1, 'タワーを開けています');
+  /* 起動：受付（オープニング・ログイン）か館内の用意ができたら閉じる */
+  addEventListener('DOMContentLoaded', () => { L.set(.8); const t = tok; const f = () => { if (t !== tok) return; const i = document.getElementById('intro'), v = document.getElementById('iv'); const shown = document.getElementById('ykacc') || (i && i.style.display !== 'none'); if (shown) L.close(t); else setTimeout(f, 120); }; setTimeout(f, 60); });
+  /* 読みこみ中の数（3D の部品と、部屋のデータ） */
+  let pend = 0; Object.defineProperty(L, 'pending', { get: () => pend }); L.hook = T => { const M = T.DefaultLoadingManager; if (M.__yg) return; M.__yg = 1; const a = M.itemStart, b = M.itemEnd; M.itemStart = u => { pend++; a.call(M, u); }; M.itemEnd = u => { pend = Math.max(0, pend - 1); b.call(M, u); }; };
+  const F = window.fetch; if (F) window.fetch = function (u) { const p = F.apply(this, arguments); try { if (/assets\//.test(String(u && u.url || u))) { pend++; const e = () => { pend = Math.max(0, pend - 1); }; p.then(r => { const c = r.clone(); return c.arrayBuffer(); }).then(e, e); } } catch (e) {} return p; };
+  /* 3D の場面を、少しずつ GPU に渡して温める。一度に全部やると数秒固まるので、1 回ぶんを短い時間に区切る
+     o: { R, sc, cam, roots, on(割合), done(), live() } */
+  L.warm = o => {
+    const { R, sc, cam, roots } = o, T = window.THREE, H = 2147483648 | 0, seen = new Map(), held = new Map(); L.hook(T);
+    const sig = m => [].concat(m.material || []).map(x => x.uuid + ':' + x.version + ':' + (x.map ? x.map.uuid : '')).join('|'); let Q = [], done = 0, n = 3, quiet = 0, t0 = performance.now(), dead = 0;
+    const scan = () => { for (const r of roots()) r && r.traverse(m => { if (!(m.isMesh || m.isSprite || m.isPoints || m.isLine)) return; if (!held.has(m)) { held.set(m, m.layers.mask); m.layers.mask = H; } const s = sig(m), p = seen.get(m); if (p && (p.s === s || p.n >= 3)) return; seen.set(m, { s, n: p ? p.n + 1 : 1 }); Q.push(m); }); };
+    const end = () => { if (dead) return; dead = 1; held.forEach((k, m) => { m.layers.mask = k; }); try { R.setScissorTest(false); } catch (e) {} try { if ((R.info.programs || []).length < 300) R.info.programs.forEach(p => { if (!p.__k) { p.__k = 1; p.usedTimes++; } }); } catch (e) {} o.done(); };
+    const step = () => {
+      if (dead) return; if (o.live && !o.live()) return end();
+      try {
+        if (!Q.length) scan();
+        if (Q.length) {
+          quiet = 0; const B = Q.splice(0, n), fc = B.map(m => m.frustumCulled), a = performance.now(); B.forEach(m => { m.layers.mask = held.get(m); m.frustumCulled = false; });
+          try { R.setScissor(0, 0, 2, 2); R.setScissorTest(true); R.render(sc, cam); } finally { B.forEach((m, i) => { m.layers.mask = H; m.frustumCulled = fc[i]; }); R.setScissorTest(false); }
+          const d = performance.now() - a; n = d > 70 ? Math.max(1, n >> 1) : d < 22 ? Math.min(60, n * 2) : n; done += B.length; o.on && o.on(done / (done + Q.length));
+        } else if (pend > 0 && performance.now() - t0 < 15000) { quiet = 0; o.wait && o.wait(); } else if (++quiet > 8) return end();
+      } catch (e) { console.warn('warm', e); return end(); }
+      L.next(step);
+    };
+    step(); return end;
+  };
+  /* タワーの中でゲームを開くとき：ゲームの画面が出るまで */
+  addEventListener('DOMContentLoaded', () => { try { new MutationObserver(ms => { for (const m of ms) for (const a of m.addedNodes) { if (a.nodeType !== 1 || a.id === 'ygLoad') continue; const f = a.querySelector && a.querySelector('iframe[src]'); if (!f || f.title === '' || f.__ygl) continue; f.__ygl = 1; const go = () => L.close(t), t = L.open({ to: (window.YGDojoState && YGDojoState().room) || 'lobby', name: f.title, no: 'ゲーム', msg: 'ゲームを読み込んでいます', go }); let v = .1; const iv = setInterval(() => { if (!open || tok !== t || !f.isConnected) { clearInterval(iv); L.close(t); return; } v += (.92 - v) * .12; L.set(v); }, 300); f.addEventListener('load', () => { L.set(1, 'まもなく始まります'); setTimeout(go, 250); }, { once: true }); } }).observe(document.body, { childList: true }); } catch (e) {} });
+})();
+  </script>
+  <!--/YGLOAD-->
 
   <div class="app">
     <header class="top">
@@ -4217,7 +4317,8 @@ const TSU = (function () {
   /* 着替え用のまるごと衣装（VRoid で作った VRM）。着た人がいる時だけ読み込む */
   const OUTFITS = { qipao: 'assets/outfits/qipao.vrm', dress: 'assets/outfits/dress.vrm', seifuku: 'assets/outfits/seifuku.vrm', yukata1: 'assets/outfits/yukata1.vrm', yukata2: 'assets/outfits/yukata2.vrm', yukataM: 'assets/outfits/yukata_m.vrm', suitM: 'assets/outfits/suit_m.vrm', sweaterM: 'assets/outfits/sweater_m.vrm' };
   let TPL = null, PR = null; const TPLS = {}, OPR = {}, WAIT = {};
-  const ld = s => new Promise((r, j) => { const e = document.createElement('script'); e.src = s; e.onload = r; e.onerror = () => j(new Error(s)); document.head.appendChild(e); });
+  /* 部品は本体に入れてあるものを先に使い、だめなら外のサイトから。12 秒で次へ（待ち続けて止まらないように） */
+  const ld = s => { const f = s.split('/').pop(), T = ['lib3/' + f, s, s.replace('cdn.jsdelivr.net/npm', 'unpkg.com')], one = u => new Promise((r, j) => { const e = document.createElement('script'); const t = setTimeout(() => { e.onload = e.onerror = null; j(new Error('timeout ' + u)); }, 12000); e.src = u; e.onload = () => { clearTimeout(t); r(); }; e.onerror = () => { clearTimeout(t); j(new Error(u)); }; document.head.appendChild(e); }); return T.reduce((p, u) => p.catch(() => one(u)), Promise.reject()); };
   const BN = ['hips', 'spine', 'chest', 'head', 'leftUpperLeg', 'rightUpperLeg', 'leftLowerLeg', 'rightLowerLeg', 'leftFoot', 'rightFoot', 'leftUpperArm', 'rightUpperArm', 'leftLowerArm', 'rightLowerArm'];
   const pathOf = (o, r) => { const a = []; while (o !== r) { a.unshift(o.parent.children.indexOf(o)); o = o.parent; } return a; };
   const at = (r, a) => { let o = r; a.forEach(i => o = o.children[i]); return o; };
@@ -6062,10 +6163,26 @@ const TSU = (function () {
     });
   }
   /* ---------- 部屋の移動 ---------- */
-  window.__dojoRoom = to => changeRoom(to);   /* 動作確認用：部屋を直接移動 */
+  /* 部屋に入る：初めての部屋は読み込み画面を出し、作る → 少しずつ温める → できたら見せる */
+  function enterRoom(to, fn) {
+    if (D.ldg || D.seat >= 0 || !ROOMS[to]) return;
+    if (!window.YGLoad || (RM[to] && RM[to].warm)) { fn(); return; }
+    D.ldg = 1; D.keys = {}; D.joyV = { x: 0, y: 0 }; const t0 = performance.now(), tk = YGLoad.open({ to, from: D.room, name: ROOMS[to].name, msg: '部屋を組み立てています', go: () => fin && fin() }); let fin = null;
+    YGLoad.paint(() => { YGLoad.set(.12); try { fn(); } catch (e) { console.error('room', to, e); } fin = warmRoom(tk, t0); });
+  }
+  function warmRoom(tk, t0) {
+    const r = cur(), id = D.room; D.ldg = 1; YGLoad.set(.25, '家具と明かりを置いています');
+    return YGLoad.warm({ R, sc, cam, roots: () => [r.group, myAv && myAv.g], on: k => YGLoad.set(.25 + k * .65), wait: () => YGLoad.set(.92, '仕上げをしています'), done: () => {
+      r.warm = D.room === id; D.ldg = 0; const ms = performance.now() - t0; window.dispatchEvent(new CustomEvent('yg-room', { detail: { room: id, ms } }));
+      last = performance.now(); if (D.mode === 'dojo') { cancelAnimationFrame(D.raf); D.raf = requestAnimationFrame(tick); }
+      YGLoad.set(1, 'どうぞお入りください'); YGLoad.paint(() => { (r.elevs || []).forEach(e => { if (e.t) e.t = performance.now(); }); YGLoad.close(tk); });
+    } });
+  }
+  window.__dojoRoom = to => enterRoom(to, () => changeRoom(to));   /* 動作確認用：部屋を直接移動 */
   window.__dojoBoxes = id => (RM[id] || {}).boxes;   /* 動作確認用：部屋の当たり判定 */
   /* エレベーターで別の階へ：着いた階のエレベーターの前に立ち、扉が開く */
-  function elevTo(to) {
+  function elevTo(to) { enterRoom(to, () => elevTo2(to)); }
+  function elevTo2(to) {
     if (!ROOMS[to]) return;
     changeRoom(to);
     const r = cur(), e = (r.def.elev || [])[0];
@@ -6123,7 +6240,7 @@ const TSU = (function () {
     return null;
   }
   function doAct() {
-    const a = nearAct(); if (!a) return;
+    if (D.ldg) return; const a = nearAct(); if (!a) return;
     if (a.k === 'sit') {
       if (D.online) { D.sitAt = performance.now(); GS.send({ type: 'dojo_sit', seat: a.i }); }
       else { D.seat = a.i; D.seatOcc[a.i] = 'me'; const s = seatPos(a.i); D.x = s.x; D.z = s.z; D.ry = s.ry; updateBoards(); }
@@ -6132,7 +6249,7 @@ const TSU = (function () {
       else { const was = D.seat; D.seatOcc[was] = null; D.seat = -1; const s = seatPos(was); D.z = s.z + (was & 1 ? -.9 : .9); updateBoards(); }
     } else if (a.k === 'chair') { D.chair = a.c; D.x = a.c.x; D.z = a.c.z; D.ry = a.c.ry; D.yaw = a.c.ry; D.pitch = .22;
     } else if (a.k === 'rise') { D.x += Math.sin(D.ry) * .6; D.z += Math.cos(D.ry) * .6; D.chair = null;
-    } else if (a.k === 'door') changeRoom(a.d.to);
+    } else if (a.k === 'door') enterRoom(a.d.to, () => changeRoom(a.d.to));
     else if (a.k === 'station') {
       if (a.s.key === 'ranking') openRankingModal();
       else launch(a.s.key);
@@ -6266,7 +6383,7 @@ const TSU = (function () {
 
   /* ---------- メインループ ---------- */
   function tick(now) {
-    if (!D.active || D.mode !== 'dojo') return; D.raf = requestAnimationFrame(tick);
+    if (!D.active || D.mode !== 'dojo') return; D.raf = requestAnimationFrame(tick); if (D.ldg) { last = now; return; }
     /* 軽量化：ガンゲー・スロット・野球・カートなど、画面いっぱいの別ゲームを開いている間は、後ろのビルを描かない（スマホで2つ同時に3D を動かすと重くて落ちる） */
     if (now - (tick.cT || 0) > 400) { tick.cT = now; tick.cov = ['ygDuel', 'ygEuro', 'ygKiiro', 'ygOcto', 'ygNew', 'ygSlot', 'ygVegas', 'ygBase', 'ygKart'].some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; }); }
     if (tick.cov !== tick.bz) { tick.bz = tick.cov; if (GS && D.online) GS.send({ type: 'dojo_busy', on: tick.cov ? 1 : 0 }); }
@@ -6338,7 +6455,7 @@ const TSU = (function () {
     const r = ensureRoom(D.room); r.group.visible = true; roomLook(D.room);
     D.seat = -1; D.x = r.def.spawn.x + (Math.random() - .5) * 3; D.z = r.def.spawn.z; D.ry = r.def.spawn.ry; D.yaw = r.def.spawn.ry + Math.PI; D.pitch = .36; D.tx = D.tz = D.cd = D.pe = null;
     const rn = $('dj3rn'); if (rn) rn.textContent = '— ' + r.def.name;
-    updateBoards(); resume();
+    updateBoards(); D.ldg = window.YGLoad && !r.warm ? 1 : 0; resume(); if (D.ldg) D.ldFin = warmRoom(D.ldTk, D.ldT0 || performance.now());
     try { if (window.BGM) BGM.start(.3); } catch (e) {}
     if (GS) join();
   }
@@ -6346,10 +6463,14 @@ const TSU = (function () {
   window.openDojo3D = function () {
     if (D.active && D.mode === 'dojo') return;
     if (D.built && D.active) { resume(); return; }
-    load(() => {
-      if (!AV) openCreator(ok => { if (ok) start(); else if (origHome) origHome(); });
-      else start();
-    }, () => { if (origHome) origHome(); });
+    if (D.ldWait) return; D.ldWait = 1; D.ldFin = null;
+    const Y = window.YGLoad, ask = () => { D.ldT0 = performance.now(); if (Y) D.ldTk = Y.open({ to: D.room, name: (ROOMS[D.room] || {}).name, msg: '3Dの部品を読み込んでいます', go: () => D.ldFin && D.ldFin() }); };
+    const go = () => { if (!Y) return start(); Y.set(.12, '部屋を組み立てています'); Y.paint(() => { try { start(); } catch (e) { console.error('start', e); D.ldg = 0; Y.close(); } }); };
+    ask(); if (Y) Y.set(.04);
+    load(() => { D.ldWait = 0; if (window.THREE && Y) Y.hook(THREE);
+      if (!AV) { if (Y) Y.close(); openCreator(ok => { if (ok) { ask(); go(); } else if (origHome) origHome(); }); }
+      else go();
+    }, () => { D.ldWait = 0; if (Y) Y.close(); if (origHome) origHome(); });
   };
   /* ======================================================================
      将棋の3D対局画面（盤・駒・駒台・駒箱・座布団は Blender：assets/props8.glb）
@@ -7397,7 +7518,8 @@ const TSU = (function () {
   const $ = id => document.getElementById(id);
   const CDN = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
   const loaded = {};
-  const ld = src => loaded[src] || (loaded[src] = new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; ng(new Error(src)); }; document.head.appendChild(s); }));
+  const ld1 = u => new Promise((ok, ng) => { const s = document.createElement('script'), t = setTimeout(() => { s.onload = s.onerror = null; ng(new Error('timeout ' + u)); }, 12000); s.src = u; s.onload = () => { clearTimeout(t); ok(); }; s.onerror = () => { clearTimeout(t); ng(new Error(u)); }; document.head.appendChild(s); });
+  const ld = src => loaded[src] || (loaded[src] = (/(GLTFLoader|RoomEnvironment)\.js$/.test(src) ? ld1('lib3/' + src.split('/').pop()) : Promise.reject()).catch(() => ld1(src)).catch(() => ld1(src.replace('cdn.jsdelivr.net/npm', 'unpkg.com'))).catch(e => { delete loaded[src]; throw e; }));
   const need3D = () => new Promise((ok, ng) => window.load3D ? window.load3D(ok, () => ng(new Error('three'))) : (window.THREE ? ok() : ng(new Error('three'))))
     .then(() => THREE.GLTFLoader ? 0 : ld(CDN + 'loaders/GLTFLoader.js'))
     .then(() => THREE.RoomEnvironment ? 0 : ld(CDN + 'environments/RoomEnvironment.js').catch(() => 0));
@@ -12398,8 +12520,8 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
      ====================================================================== */
   const SJ = { tx: 426, tz: 367, dk: 223 };
   const SJL = [['新宿駅', 48, 140, 95], ['東京都庁', -772, -112, 300], ['コクーンタワー', -290, 122, 245], ['新宿住友ビル', -700, 111, 248], ['新宿三井ビル', -558, 145, 262], ['新宿センタービル', -429, 126, 277], ['新宿パークタワー', -842, -557, 275], ['ドコモタワー', 256, -680, 310], ['東急歌舞伎町タワー', 31, 599, 262], ['東京オペラシティ', -1212, -847, 275], ['新宿御苑', 876, -560, 60], ['明治神宮', -90, -1570, 65], ['代々木公園', -430, -2090, 60], ['国立競技場', 1285, -1400, 85], ['渋谷スクランブルスクエア', 150, -3569, 250], ['サンシャイン60', 1616, 4332, 275], ['東京ミッドタウン', 2803, -2710, 280], ['六本木ヒルズ', 2623, -3352, 270], ['麻布台ヒルズ', 3649, -3300, 350]];
-  const sjBuf0 = async n => { const q = await fetch('assets/' + n); if (!q.ok) throw Error(n + ' ' + q.status); const b = await q.arrayBuffer(), h = new Uint8Array(b, 0, 2); return h[0] === 31 && h[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
-  const sjTex = (T, n, an) => new Promise((ok, ng) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.flipY = false; t.anisotropy = an; t.minFilter = T.LinearMipmapLinearFilter; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; t.onUpdate = () => { t.image = { width: i.width, height: i.height }; t.onUpdate = null; }; ok(t); }; i.onerror = () => ng(Error(n)); i.src = 'assets/' + n; });
+  const sjBuf0 = n => { const p = sjBufR(n); return window.YGLoad ? YGLoad.hold(p) : p; }, sjBufR = async n => { const q = await fetch('assets/' + n); if (!q.ok) throw Error(n + ' ' + q.status); const b = await q.arrayBuffer(), h = new Uint8Array(b, 0, 2); return h[0] === 31 && h[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
+  const sjTex = (T, n, an) => { const p = sjTexR(T, n, an); return window.YGLoad ? YGLoad.hold(p) : p; }, sjTexR = (T, n, an) => new Promise((ok, ng) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.flipY = false; t.anisotropy = an; t.minFilter = T.LinearMipmapLinearFilter; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; t.onUpdate = () => { t.image = { width: i.width, height: i.height }; t.onUpdate = null; }; ok(t); }; i.onerror = () => ng(Error(n)); i.src = 'assets/' + n; });
   const sjWait = () => new Promise(q => setTimeout(q, 0));
   /* 空のもや（空と街の果てで同じ色になるように、1 つの式を使う） */
   const SJ_HZ = 'uniform vec3 hor, sun, sc; vec3 haze(vec3 d){ float s2 = max(0., dot(normalize(vec3(d.x, 0., d.z)), normalize(vec3(sun.x, 0., sun.z)))), sd = max(0., dot(d, sun)); return mix(hor, hor * .65, (1. - s2) * .45) + sc * pow(sd, 6.) * .20; }\n';
@@ -12520,6 +12642,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   const MTD = { open: 0 };
   function mtBoard(done) { if (MTD.open < .9) { ctoast('電車が来るまで、少し待ってください'); return done(null); } rideStart(1); if (window.__dojoD) __dojoD.spawnAt = { x: 0, z: .4, ry: Math.PI }; done('train'); }
   function mtHome(done) { rideStart(-1); if (window.__dojoD) __dojoD.spawnAt = { x: 0, z: .4, ry: Math.PI }; done('train'); }
+  addEventListener('yg-room', e => { if (e.detail.room === 'train') RIDE.t0 = performance.now() / 1000 + 2.4; });   /* 読み込みが終わってから発車 */
   function rideOff() { const D = window.__dojoD; if (!D || D.room !== 'train') return; RIDE.arr = 0; D.chair = null; D.spawnAt = RIDE.dir > 0 ? { x: -61.5, z: 5.2, ry: Math.PI / 2 } : { x: 0, z: -1.2, ry: 0 }; if (RIDE.dir < 0) RIDE.home = 1; window.__dojoRoom(RIDE.dir > 0 ? 'turf' : 'metro'); }
 
   /* ======================================================================
@@ -12931,8 +13054,9 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const finish = to => { if (!alive) return; alive = false; hum(false); cancelAnimationFrame(raf); removeEventListener('keydown', kh); if (offResize) removeEventListener('resize', offResize); try { city && city.drop(); } catch (e) {} try { R && (R.dispose(), R.forceContextLoss && R.forceContextLoss()); } catch (e) {} ov.remove(); done && done(to); };
     const kh = e => { if (e.key === 'Escape' && !busy) finish(null); const n = /^s$/i.test(e.key) ? FLOORS[0] : FLOORS.find(q => q.f === e.key + 'F'); if (n) go(n.id); }; addEventListener('keydown', kh);
     ov.querySelector('#yeX').onclick = () => { if (!busy) finish(null); }; ov.querySelectorAll('#yeB [data-id]').forEach(b => b.onclick = () => go(b.dataset.id));
-    Promise.all([need3D(), new Promise(r => window.HeroVRM ? HeroVRM.load(r, r) : r())]).then(() => {
-      if (!alive) return; const T = THREE; R = makeRenderer(cv); R.toneMappingExposure = 1.0; R.autoClear = false;
+    const Y = window.YGLoad; let skip = null; const ytk = Y ? Y.open({ to: from, no: '', name: 'エレベーター', msg: 'エレベーターを呼んでいます', go: () => skip && skip() }) : 0, painted = new Promise(r => Y ? Y.paint(r) : r());
+    Promise.all([need3D(), painted, new Promise(r => window.HeroVRM ? HeroVRM.load(r, r) : r())]).then(() => {
+      if (!alive) return; if (Y) Y.set(.15); const T = THREE; R = makeRenderer(cv); R.toneMappingExposure = 1.0; R.autoClear = false;
       const v = skMode(), day = Math.min(1, Math.max(.0, v / 1.6)), sc = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .03, 120); sc.environment = envOf(R);
       sc.add(linFix(new T.HemisphereLight(0xfff2de, 0x50402c, .50))); const pl = new T.PointLight(0xffecd0, .85, 6, 1.5); pl.position.set(0, 2.3, 0); sc.add(pl); const spot = new T.SpotLight(0xfff4e4, .75, 6, Math.PI / 3, .6, 1.5); spot.position.set(0, 2.5, -.2); spot.target.position.set(0, 0, .2); spot.castShadow = !low; spot.shadow.mapSize.set(1024, 1024); sc.add(spot, spot.target); if (v > .8) { const s = new T.DirectionalLight(v > 1.4 ? 0xf0f4ff : 0xffb070, .35 * Math.min(1, v)); s.position.set(5, 3, 2); sc.add(s); }
       const car = evCar(T, sc, low), shaft = evShaft(T, sc, day, low), dial = evDial(T, sc, 0, 2.315, 1.085, Math.PI, .30, EV_H[cur0.id]);
@@ -12970,8 +13094,10 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
         R.clear(); if (h > -3.4) { if (city) city.tick(now / 1000); R.render(s2, c2); R.clearDepth(); } R.render(sc, cam);
       }
       const resize = () => { const w = ov.clientWidth || innerWidth, q = ov.clientHeight || innerHeight; R.setSize(w, q, false); [cam, c2].forEach(c => { c.aspect = w / q; c.fov = w / q < .9 ? 78 : 60; c.updateProjectionMatrix(); }); }; offResize = resize; addEventListener('resize', resize); resize();
-      ov.querySelector('#yeL').hidden = true; tone(1318, 0, .5, .08, 'sine'); raf = requestAnimationFrame(loop);
-    }).catch(e => { console.warn('elevator3d', e); ov.querySelector('#yeL').textContent = '3Dを読み込めませんでした。下のボタンで行き先を選べます'; go = id => { if (FLOORS.find(f => f.id === id).f !== cur0.f) finish(id); }; });
+      const begin = () => { if (!alive) return; ov.querySelector('#yeL').hidden = true; tone(1318, 0, .5, .08, 'sine'); raf = requestAnimationFrame(loop); if (Y) { Y.set(1); Y.paint(() => Y.close(ytk)); } };
+      if (!Y) return begin(); const live = () => alive;
+      skip = Y.warm({ R, sc, cam, roots: () => [sc], live, on: k => Y.set(.2 + k * .4), done: () => { skip = Y.warm({ R, sc: s2, cam: c2, roots: () => [s2], live, on: k => Y.set(.6 + k * .35, '窓の外の景色を用意しています'), done: begin }); } });
+    }).catch(e => { if (Y) Y.close(ytk); console.warn('elevator3d', e); ov.querySelector('#yeL').textContent = '3Dを読み込めませんでした。下のボタンで行き先を選べます'; go = id => { if (FLOORS.find(f => f.id === id).f !== cur0.f) finish(id); }; });
   }
 
   /* ======================================================================
@@ -15047,12 +15173,12 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   YGGames.duel = openLobby;
   /* ===== 武器ショップ（タワーのコインで買う。装備はゲームのメニューで） ===== */
   const DU_INFO = { lmg: ['ライトマシンガン', 'メイン', '60発で撃ち続ける。重くて足がおそい', [55, 85, 75]], dmr: ['マークスマン', 'メイン', '1発ずつ重い。2発で頭、3発でたおせる', [80, 40, 90]], deagle: ['ハンドキャノン', 'サブ', '拳銃なのに1発が大きい（7発）', [85, 30, 65]], mpistol: ['マシンピストル', 'サブ', '押しっぱなしで連射できる拳銃', [35, 100, 35]], axe: ['オノ', '近接', '重い一撃。右クリックで飛びこみ斬り', [85, 40, 10]], stim: ['スティム', '道具', 'HPを40回復（2本）', [0, 45, 0]] };
-  function openShop() {
+  function openGunShop() {
     AX(); let el = document.getElementById('ygDuShop'); if (el) el.remove();
     el = document.createElement('div'); el.id = 'ygDuShop'; document.body.appendChild(el);
     const draw = () => {
       const own = duOwned(), c = Coins.get();
-      el.innerHTML = `<div class="lw"><div class="lh"><b>🛒 WEAPON SHOP</b><small>ガチデュエルの武器</small><span style="flex:1"></span><span class="yg-coin" data-yg-coin="1"></span><button class="lx">✕ 閉じる</button></div>
+      el.innerHTML = `<div class="lw"><div class="lh"><b>🔫 武器ショップ</b><small>ガチデュエルで使う武器</small><span style="flex:1"></span><span class="yg-coin" data-yg-coin="1"></span><button class="lx">✕ 閉じる</button></div>
         <div class="sg">${Object.keys(DU_PRICE).map(id => { const [n, sl, note, st] = DU_INFO[id], has = own.has(id), p = DU_PRICE[id];
           return `<div class="si${has ? ' own' : ''}"><img alt="" src="games/duel/assets/icon_${id}.webp"><div class="sn"><small>${sl}</small><b>${n}</b><p>${note}</p><div class="st">${['威力', '連射', '射程'].map((k, i) => `<span>${k}<i style="--v:${st[i]}%"></i></span>`).join('')}</div></div>${has ? '<button class="sb own" disabled>購入ずみ</button>' : `<button class="sb${c < p ? ' no' : ''}" data-buy="${id}">🪙 ${p.toLocaleString()}</button>`}</div>`; }).join('')}</div>
         <p class="ln" style="padding:0 16px 14px">買った武器は、ガチデュエルのメニュー（武器の組み合わせ）で装備できます。</p></div>`;
@@ -15068,7 +15194,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     };
     draw();
   }
-  YGGames.duelshop = openShop;
+  YGGames.duelshop = openGunShop;
   /* ===== B1F にいる間の画面（PLAY ボタン・武器・ショップ・自分の成績） ===== */
   setInterval(() => {
     let st = null; try { st = window.YGDojoState && YGDojoState(); } catch (e) {}
@@ -15078,8 +15204,8 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     let wins = 0; try { wins = (JSON.parse(localStorage.getItem('yugi-duel-v1') || '{}').wins) | 0; } catch (e) {}
     const own = duOwned().size, I = ARENA.info || { queue: [], playing: 0 };
     const html = `<div class="dh-st"><b>🔫 ガチデュエル</b><div><span>🏆 通算</span><em>${wins} 勝</em></div><div><span>🎒 武器</span><em>${12 + own} / 18</em></div><div><span>🌐 待っている人</span><em>${I.queue.length}</em></div><div><span>⚔️ 対戦中</span><em>${I.playing}</em></div></div>
-      <div class="dh-bar"><button data-d="load">🎒<small>武器</small></button><button class="dh-play" data-d="play">PLAY</button><button data-d="shop">🛒<small>ショップ</small></button></div>`;
-    if (!h) { h = document.createElement('div'); h.id = 'ygDuHud'; document.body.appendChild(h); h.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset.d; if (d === 'play') openLobby(); else if (d === 'shop') openShop(); else if (d === 'load') openDuel(); }; }
+      <div class="dh-bar"><button data-d="load">🎒<small>装備</small></button><button class="dh-play" data-d="play">PLAY</button><button data-d="shop">🔫<small>武器屋</small></button></div>`;
+    if (!h) { h = document.createElement('div'); h.id = 'ygDuHud'; document.body.appendChild(h); h.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset.d; if (d === 'play') openLobby(); else if (d === 'shop') openGunShop(); else if (d === 'load') openDuel(); }; }
     if (h._html !== html) { h._html = html; h.innerHTML = html; }
   }, 600);
   YGGames.duelplay = openDuel;
@@ -15106,7 +15232,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
 #ygDuLob .lbig{background:#1e2230;border-radius:14px;padding:16px;text-align:center;font-size:15px;line-height:1.6}#ygDuLob .lbig b{color:#ffd42a;font-size:30px}#ygDuLob .lq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}#ygDuLob .lq span{background:#14161f;border-radius:8px;padding:4px 10px;font-size:13px}#ygDuLob .lq small{opacity:.6;margin-left:6px}
 #ygDuLob .ln{font-size:12px;opacity:.7;margin:8px 0 0;line-height:1.6}
 #ygDuLob .lcode{display:flex;gap:8px;align-items:stretch}#ygDuLob .lcode input{flex:1;min-width:0;background:#0c0e14;border:2px solid #2f3546;border-radius:12px;color:#ffd42a;font:900 28px/1 ui-monospace,monospace;letter-spacing:.3em;text-align:center;padding:8px}#ygDuLob .lcode .lgo{width:auto;margin:0;padding:0 22px}
-#ygDuShop{position:fixed;inset:0;z-index:9840;background:rgba(8,9,14,.72);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;font-family:var(--jp-ui);color:#fff}#ygDuShop .lw{width:min(920px,100%);max-height:100%;overflow:auto;background:#14161f;border:2px solid #ffd42a;border-radius:18px}#ygDuShop .lh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #2a2e3a;position:sticky;top:0;background:#14161f;z-index:2}#ygDuShop .lh b{color:#ffd42a;font-size:18px}#ygDuShop .lh small{opacity:.6}#ygDuShop .lx{background:#2a2e3a;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:700 14px var(--jp-ui);cursor:pointer}#ygDuShop .ln{font-size:12px;opacity:.7}
+#ygDuShop{position:fixed;inset:0;z-index:9840;background:rgba(8,9,14,.94);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;font-family:var(--jp-ui);color:#fff}#ygDuShop .lw{width:min(920px,100%);max-height:100%;overflow:auto;background:#14161f;border:2px solid #ffd42a;border-radius:18px}#ygDuShop .lh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #2a2e3a;position:sticky;top:0;background:#14161f;z-index:2}#ygDuShop .lh b{color:#ffd42a;font-size:18px}#ygDuShop .lh small{opacity:.6}#ygDuShop .lx{background:#2a2e3a;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:700 14px var(--jp-ui);cursor:pointer}#ygDuShop .ln{font-size:12px;opacity:.7}
 #ygDuShop .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:14px 16px}#ygDuShop .si{display:grid;grid-template-columns:110px 1fr;grid-template-rows:auto auto;gap:4px 10px;background:#1e2230;border-radius:14px;padding:10px;border:2px solid transparent}#ygDuShop .si.own{border-color:#2f6a3a}#ygDuShop .si img{width:110px;height:62px;object-fit:contain;grid-row:1}#ygDuShop .sn small{color:#a64dff;font-weight:900;font-size:11px}#ygDuShop .sn b{display:block;font-size:16px}#ygDuShop .sn p{margin:2px 0 4px;font-size:12px;opacity:.75}#ygDuShop .st{display:grid;gap:2px}#ygDuShop .st span{display:grid;grid-template-columns:36px 1fr;align-items:center;font-size:10px;opacity:.8}#ygDuShop .st i{height:5px;background:#2a2e3a;border-radius:3px;position:relative;overflow:hidden}#ygDuShop .st i::after{content:'';position:absolute;inset:0;width:var(--v);background:#ffd42a}#ygDuShop .sb{grid-column:1/-1;background:#2bd94a;color:#fff;border:0;border-radius:10px;padding:10px;font:900 16px var(--jp-ui);cursor:pointer;box-shadow:0 3px 0 #178a2c}#ygDuShop .sb.no{background:#5a5f6e;box-shadow:0 3px 0 #333}#ygDuShop .sb.own{background:#2a3a2a;color:#8f8;box-shadow:none}
 #ygDuHud{position:fixed;inset:0;pointer-events:none;z-index:9300;font-family:var(--jp-ui)}#ygDuHud .dh-st{position:absolute;left:12px;top:50%;transform:translateY(-50%);background:rgba(16,17,26,.82);border:2px solid #a64dff;border-radius:14px;padding:10px 12px;color:#fff;min-width:170px;box-shadow:0 0 18px #a64dff55}#ygDuHud .dh-st b{display:block;color:#ffd42a;font-size:14px;margin-bottom:6px}#ygDuHud .dh-st div{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;border-top:1px solid #ffffff14}#ygDuHud .dh-st em{font-style:normal;font-weight:900;color:#38e1ff}
 #ygDuHud .dh-bar{position:absolute;left:50%;bottom:calc(58px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:12px;align-items:flex-end;pointer-events:auto}#ygDuHud .dh-bar button{background:rgba(16,17,26,.85);border:2px solid #ffffff30;color:#fff;border-radius:14px;width:68px;height:62px;font:900 24px/1 var(--jp-ui);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#ygDuHud .dh-bar button small{font-size:11px}#ygDuHud .dh-bar .dh-play{width:190px;height:68px;background:linear-gradient(#4ef06a,#22b43c);border:3px solid #eaffea;font:italic 900 34px/1 'Arial Black',Impact,sans-serif;letter-spacing:.04em;text-shadow:0 3px 0 #127a26;box-shadow:0 5px 0 #127a26,0 0 26px #4ef06a88;animation:dhp 1.6s ease-in-out infinite}@keyframes dhp{50%{transform:scale(1.05)}}@media(max-width:640px){#ygDuHud .dh-st{top:auto;bottom:140px;transform:none;min-width:140px;padding:8px 10px}#ygDuHud .dh-bar .dh-play{width:150px;height:58px;font-size:28px}#ygDuHud .dh-bar button{width:58px;height:54px}}
