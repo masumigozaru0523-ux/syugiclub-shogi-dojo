@@ -234,5 +234,8 @@ export function createOnlineGames(sendJson: Send, metaOf: Meta = () => null, onM
   }
   /* 古い部屋の片づけ（6時間） */
   setInterval(() => { const now = Date.now(); rooms.forEach(r => { if (now - r.created > 6 * 3600e3) destroy(r); }); }, 600e3).unref?.();
-  return { handle, onClose };
+  /* 運営：部屋の一覧と、閉じる（成績には数えない） */
+  const adm = () => [...rooms.values()].map(r => ({ code: r.code, game: r.game, names: r.players.map(p => p.name + (p.bot ? '🤖' : p.connected ? '' : '（切断中）')), started: r.started, at: r.created, x: r.watchers && r.watchers.size ? '観戦 ' + r.watchers.size : '' }));
+  const admClose = (code: string) => { const r = rooms.get('og' + code); if (!r) return null; const L = humans(r).map(p => p.ws).filter(Boolean) as WebSocket[]; r.finalized = true; r.players.forEach(p => toP(p, { type: 'og_error', message: '運営がこの部屋を閉じました' })); destroy(r); return L; };
+  return { handle, onClose, adm, admClose, admOut: (ws: WebSocket) => leave(ws) };
 }

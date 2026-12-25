@@ -41,6 +41,10 @@ export function createRoyale(o: { send: (ws: WebSocket, d: any) => void; who: (w
   /* 位置の知らせは、人ごとに 90ms ぶんを 1 通にまとめて送る（30 人いても 1 人あたり 1 秒 11 通）。受け手がつまっている時は古い分を捨てる */
   const flush = setInterval(() => { for (const r of rooms.values()) if (r.started) for (const m of r.mem) { if (!m.box.length) continue; if (on(m) && (m.ws as any).bufferedAmount < 90000) o.send(m.ws, { type: 'br_m', L: m.box.map(b => [b[0], b[1]]), h: r.host.i }); m.box = []; } }, 90); (flush as any).unref?.();
   return {
+    /* 運営：部屋の一覧と、閉じる */
+    adm: () => [...rooms.values()].map(r => ({ code: r.code, names: r.mem.filter(m => !m.gone).map(m => m.n), started: r.started, at: r.at, x: r.map + (r.sq > 1 ? '・3人チーム' : '') })),
+    admClose(code: string) { const r = rooms.get(code); if (!r) return false; all(r, { type: 'br_err', why: '運営がこの部屋を閉じました' }); r.mem.forEach(m => m.ws && byWs.delete(m.ws)); rooms.delete(code); tellList(); return true; },
+    admOut(ws: WebSocket) { quit(ws); },
     resume(ws: WebSocket, key: string) { if (byWs.has(ws)) return; for (const r of rooms.values()) { const m = r.mem.find(x => x.key === key && !x.gone); if (!m || m.ws === ws) continue; if (m.ws) byWs.delete(m.ws); m.ws = ws; m.off = 0; m.seen = Date.now(); byWs.set(ws, r); if (r.started) { o.send(ws, { type: 'br_host', i: r.host.i }); all(r, { type: 'br_back', i: m.i }, m); } else tell(r); return; } },
     handle(ws: WebSocket, d: any) {
       const me = o.who(ws); if (!me) return; const t = d.type;

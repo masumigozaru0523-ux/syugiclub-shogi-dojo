@@ -559,3 +559,19 @@ B1F のロビー → **🪂 バトロワ**。「オンラインで参加する�
 - 操作：E 拾う・開ける・起こす／1〜5 持ち物／Q 近接／H 回復を自動で選んで使う／G 捨てる／M 地図。弓は「押して引く・はなして撃つ」
 - 調整する所：道具とレア度＝`items.js` の先頭、リングの時間と人数＝`royale.js` の `RING`・`LAND`・`SUPT` と `main.js` の `total`、出やすさ＝`royale.js` の `GUNS`・`RP`・`POOL`
 - 通信：`server/royale.ts`。自分の体は自分の画面、ボットはホストの画面が動かします。位置は 90 ミリ秒ごとに 1 通へまとめて送り、切れても 20 秒以内なら続きから。ホストが抜けると自動で交代します
+
+## BGM・効果音（2026-12-25 作り直し）
+- **曲（public/assets/bgm/）**：lobby・xmas・amuse・lounge・casino・sky・metro・arena・turf・war・br_wait・br_calm・br_fight・br_final・br_win・br_lose の 16 曲。このタワーのために作曲（楽譜は `tools/bgm/songs.py`、演奏は `tools/bgm/eng.py`）。xmas だけは昔からある曲（ジングルベル 1857 年・ひいらぎかざろう）の編曲。shogi・chess は前からの曲。
+- 演奏に使った楽器の音：**FluidR3 / FluidR3Mono GM SoundFont**（MIT ライセンス。Copyright (c) 2000-2002, 2008 Frank Wen、Mono version Copyright (c) 2014-16 Michael Cowgill、Temple Blocks Copyright (c) 2002 Ethan Winer、Drumline Percussion Copyright (c) 2016 Michael Schorsch）。
+- **効果音（public/assets/sfx/）**：Kenney（www.kenney.nl）の Interface Sounds と Starter Kit の音（CC0）。銃・足音・宝箱・ポーション・弓・風・エンジンなどは、その場で合成（`duel/js/audio.js`）。
+- `public/games/bgm.js`：曲のかけかえ。`<audio>` 2 台を使い回し、音量は WebAudio で変える（iPhone・iPad は `<audio>` の音量が変えられないため）。
+- 部屋ごとの曲は index.html の `ROOM_TR`。運営は画面からも変えられる。各自の音量・ON/OFF は「メニュー」（`yugi-bgm-vol`・`yugi-bgm-on` に保存）。
+- バトロワ：待合室とバス → 島歩き → 戦闘（撃った・撃たれた・近くの撃ち合いから 6〜9 秒）→ のこり 3 組で最終決戦 → 結果、と切り替わる。
+
+## 運営の「📊 館内」タブ（2026-12-25 追加）
+- **ようす**：いまいる人・来た人の数・サーバーの状態・利用停止中の人。**部屋**：動いている対戦の一覧と「閉じる」。**ゲーム**：ゲームごとの停止・再開（サーバーでも入口を閉じる）。
+- **BGM・演出**：場所ごとの曲（試聴つき）、ロビーのクリスマス曲、花火・紙ふぶき・桜・雪・コインの雨を全員の画面に。
+- **設定**：全員にコイン、出しつづけるお知らせ、館内整備中、運営アカウントを外す。**記録**：運営の操作の新しい 300 件（画面には 60 件）。
+- 「🛠️ プレイヤー」タブに、期限つきの利用停止・ロビーへ戻す・名前の変更・運営メモを追加。
+- 運営パスワードは 5 回まちがえると 10 分ほど受け付けない。できるかどうかはすべて `server/profiles.ts` の `isAdmin` で確かめる。
+- 設定と記録は `server/profiles.json` に入る。**Cloud Run は作り直す（再デプロイする）とこのファイルが消える**ので、停止や BGM の設定も標準にもどる。

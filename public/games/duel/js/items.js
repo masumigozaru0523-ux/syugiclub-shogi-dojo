@@ -6,7 +6,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2
 export const RAR = [['ノーマル', '#b8c2d0', 1, 1], ['グッド', '#4fd06a', 1.05, .96], ['レア', '#3fa0ff', 1.1, .92], ['エピック', '#b45cff', 1.16, .86], ['レジェンド', '#ffb02a', 1.24, .78]];
 // ---------- 道具。use：使うのにかかる秒、hp / sh：回復量、cap：そこまでしか回復しない、st：1 枠に持てる数
 const X = {
-  bow: { slot: 0, name: '弓', note: '引きしぼるほど速く・強く飛ぶ', type: 'bow', auto: 0, dmg: 76, head: 1.9, rate: 1.6, spread: .2, move: .3, bloom: 0, max: 1, ads: 0, fov: 46, vel: 78, kick: [1, .1], snd: 'swing', speed: 1.02, stat: [80, 30, 80] },
+  bow: { slot: 0, name: '弓', note: '引きしぼるほど速く・強く飛ぶ', type: 'bow', auto: 0, dmg: 76, head: 1.9, rate: 1.6, spread: .2, move: .3, bloom: 0, max: 1, ads: 0, fov: 46, vel: 78, kick: [1, .1], snd: 'bow', speed: 1.02, stat: [80, 30, 80] },
   mini: { slot: 3, name: 'ミニシールドポーション', type: 'use', use: 1.7, hp: 0, sh: 25, cap: 50, st: 6, rate: 1, stat: [0, 0, 0] },
   pot: { slot: 3, name: 'シールドポーション', type: 'use', use: 3.6, hp: 0, sh: 50, cap: 100, st: 3, rate: 1, stat: [0, 0, 0] },
   bandage: { slot: 3, name: '包帯', type: 'use', use: 2.4, hp: 20, sh: 0, cap: 80, st: 9, rate: 1, stat: [0, 0, 0] },

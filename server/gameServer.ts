@@ -103,6 +103,30 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   const AS = { handle: (ws: any, d: any) => AS0.handle(ws, { ...d, type: 'eu_' + String(d.type).slice(3) }), onClose: (ws: any) => AS0.onClose(ws) };
   /* iframe のゲームの「見せ合い」部屋（きいろ館の鬼ごっこ など・7F アミューズメント） */
   const PR = createPresence({ send: (ws, d) => sendJson(ws, d), who: whoOf });
+  /* ===== 運営の画面で使う：動いている部屋の一覧と、部屋を閉じる ===== */
+  const T0 = Date.now();
+  const closed = (L: WebSocket[], game: string) => L.forEach(w => sendJson(w, { type: 'adm_closed', game }));
+  PF.setHooks({
+    rooms: () => [
+      ...Array.from(rooms.values()).map(r => ({ kind: 'dojo', code: r.code, game: r.game, names: r.players.map(p => { const q = dojoPlayers.get(p.ws); return (q ? q.n : '？') + (p.connected ? '' : '（切断中）'); }), started: r.players.length > 1, x: r.moves.length + ' 手', can: true })),
+      ...OG.adm().map(r => ({ kind: 'og', can: true, ...r })), ...DU.adm().map(r => ({ kind: 'du', game: 'duel', can: true, ...r })), ...BR.adm().map(r => ({ kind: 'br', game: 'royale', can: true, ...r })),
+      ...EU.adm().map(r => ({ kind: 'eu', game: 'europe', can: true, ...r })), ...AS0.adm().map(r => ({ kind: 'as', game: 'asia', can: true, ...r })), ...PR.adm().map(r => ({ kind: 'pr', can: true, ...r }))
+    ],
+    close: (k, c) => {
+      if (k === 'pid') { for (const p of dojoPlayers.values()) if (PF.pidOfWs(p.ws) === c) { if (p.seat >= 0) vacateSeat(p); for (const m of [DU, BR, EU, AS0, PR, OG]) try { m.admOut(p.ws); } catch (e) { console.error('admOut', e); } } return true; }
+      if (k === 'dojo') { const r = rooms.get(c); if (!r) return false; for (const p of r.players) if (p.connected) sendJson(p.ws, { type: 'opponent_left', final: true, code: r.code }); closed(r.players.map(p => p.ws), r.game); destroyRoom(r, '運営がこの部屋を閉じました'); return true; }
+      if (k === 'og' || k === 'pr') { const L = k === 'og' ? OG.admClose(c) : PR.admClose(c); if (!L) return false; closed(L, k); return true; }
+      return k === 'du' ? DU.admClose(c) : k === 'br' ? BR.admClose(c) : k === 'eu' ? EU.admClose(c) : k === 'as' ? AS0.admClose(c) : false;
+    },
+    sys: () => ({ up: Math.round((Date.now() - T0) / 1000), ws: wss.clients.size, mem: Math.round(process.memoryUsage().rss / 1048576) })
+  });
+  /* 止めているゲームには、新しく入れない（運営は試すために入れる） */
+  const gate = (ws: WebSocket, d: any): boolean => {
+    const t = String(d.type); let id = '';
+    if (/^du_(queue|room_make|room_join)$/.test(t)) id = 'duel'; else if (/^br_(quick|make|join)$/.test(t)) id = 'royale'; else if (/^eu_(make|join)$/.test(t)) id = 'europe'; else if (/^as_(make|join)$/.test(t)) id = 'asia';
+    else if (t === 'pr_join') id = String(d.g || '').split('-')[0]; else if (/^og_/.test(t) && d.game) id = String(d.game);
+    if (!id || !PF.isOff(id) || PF.isAdminWs(ws)) return false; sendJson(ws, { type: 'adm_off', game: id }); return true;
+  };
   const xmasBoards = ['', ''];         // 2 boards
   const boardGameMap = new Map<string, { room: 'online' | 'xmas'; boardIndex: number }>();
 
@@ -343,6 +367,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         /* 予約した名前（麻清）は運営だけ。利用停止の人は何もできない */
         if (d && typeof d.name === 'string' && isReservedName(d.name) && !PF.isAdminWs(ws)) d.name = 'ゲスト';
         if (PF.isBannedWs(ws) && !/^pf_/.test(String(d.type))) return;
+        if (PF.maint() && !PF.isAdminWs(ws) && !/^pf_/.test(String(d.type))) return;   // 館内整備中：運営だけが動ける
+        if (gate(ws, d)) return;
         if (OG.handle(ws, d)) return;
         if (PF.handle(ws, d)) return;
 

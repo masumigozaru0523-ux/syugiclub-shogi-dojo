@@ -14,7 +14,7 @@ export interface Profile {
   lv: number; xp: number; playSec: number; coins: number; rank: string;
   ogWins: number; ogPlays: number; games: Record<string, { p: number; w: number }>;
   friends: string[]; created: number; lastSeen: number;
-  qcoin?: number;                                 // 運営が送ったコインで、まだ届けていない分（オフラインだった時）
+  qcoin?: number; qname?: string;                                 // 運営が送ったコインで、まだ届けていない分（オフラインだった時）
   uid?: string;                                   // ユーザー名（@で始まる・あとから変えられない・サーバー全体で1人だけ）
   title?: string;                                 // 飾っている称号（実績で手に入る）
   ach?: string[];                                 // 達成した実績のID
@@ -47,6 +47,16 @@ const clip = (v: any, n: number) => String(v ?? '').replace(/[<>]/g, '').slice(0
 const num = (v: any, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ICON_RE = /^[\p{Extended_Pictographic}‍️]{1,8}$/u;
 
+type AdmRoom = { kind: string; code: string; game: string; names: string[]; started: boolean; at?: number; x?: string; can: boolean };
+type Hooks = { rooms: () => AdmRoom[]; close: (kind: string, code: string) => boolean; sys: () => any };
+/* 停止できるゲームの名前（サーバー側でも入口を閉じる） */
+export const GAME_IDS = ['duel', 'royale', 'europe', 'asia', 'octo', 'kiiro', 'baseball', 'kyukoka', 'sakishima', 'kart', 'crane', 'pool', 'darts', 'othello', 'gomoku', 'mahjong', 'chess', 'slot', 'vegas', 'blackjack', 'poker', 'roulette', 'keiba', 'shogi'];
+const BGM_ROOMS = ['lobby', 'amuse', 'hall', 'chess', 'games', 'casino', 'slots', 'sky', 'arena', 'metro', 'turf'], BGM_IDS = ['off', 'lobby', 'xmas', 'amuse', 'shogi', 'chess', 'lounge', 'casino', 'sky', 'arena', 'metro', 'turf', 'war', 'br_wait', 'br_calm', 'br_fight', 'br_final'];
+function cleanCfg(c: any) {
+  const off: Record<string, 1> = {}, bgm: Record<string, string> = {}; const o = c && c.off; (Array.isArray(o) ? o : Object.keys(o || {})).forEach((k: string) => { if (GAME_IDS.includes(k)) off[k] = 1; });
+  for (const [k, v] of Object.entries((c && c.bgm) || {})) if (BGM_ROOMS.includes(k) && BGM_IDS.includes(String(v))) bgm[k] = String(v);
+  const p = c && c.pin; return { off, bgm, season: ['auto', 'xmas', 'none'].includes(c && c.season) ? String(c.season) : 'auto', maint: String((c && c.maint) || '').slice(0, 120), pin: p && p.text && p.until > Date.now() ? { text: String(p.text).slice(0, 80), until: Number(p.until) } : null };
+}
 export function createProfiles(sendJson: Send) {
   const P = new Map<string, Profile>();
   const pending = new Map<string, Set<string>>();       // 申請を受けた人 → 申請した人
@@ -59,15 +69,22 @@ export function createProfiles(sendJson: Send) {
   const seasons: Record<string, Record<string, { w: number; p: number }>> = {};   // 月 → pid → 勝ち・対戦数（人どうしの対戦だけ）
   const rewarded: Record<string, string[]> = {};            // 月 → 報酬を送った pid
   let note = '';
-  const bans: Record<string, { t: number; by: string }> = {};   // 運営が止めたプロフィールID
+  const bans: Record<string, { t: number; by: string; until?: number }> = {};   // 運営が止めたプロフィールID
   let boost = { mult: 1, until: 0 };                              // コイン○倍イベント
+  /* ===== 運営が決めるビルの設定（全員に配る） ===== */
+  type Cfg = { off: Record<string, 1>; bgm: Record<string, string>; season: string; maint: string; pin: { text: string; until: number } | null };
+  const cfg: Cfg = { off: {}, bgm: {}, season: 'auto', maint: '', pin: null };
+  const logs: { t: number; by: string; a: string; x: string }[] = [];   // 運営がした操作の記録（新しい 300 件）
+  const memos: Record<string, string> = {};                             // プレイヤーごとの運営メモ（運営だけが見る）
+  const tries = new Map<string, { n: number; t: number }>();
+  let hooks: Hooks = { rooms: () => [], close: () => false, sys: () => ({}) };
   const uidOwner = new Map<string, string>();               // ユーザー名 → pid（同じ端末の別アカウントは同じ pid を使う）                                            // ランキングに出す「今月の報酬」
   try {
-    if (fs.existsSync(FILE)) { const t = fs.readFileSync(FILE, 'utf8'); if (t.trim()) { const j = JSON.parse(t); const list: Profile[] = Array.isArray(j) ? j : j.profiles || []; list.forEach(p => { if (p && PID_RE.test(p.pid)) P.set(p.pid, p); }); if (!Array.isArray(j)) { (j.admins || []).forEach((a: string) => admins.add(a)); Object.assign(seasons, j.seasons || {}); Object.assign(rewarded, j.rewarded || {}); note = j.note || ''; Object.assign(bans, j.bans || {}); if (j.boost && j.boost.until > Date.now()) boost = { mult: Math.max(1, Math.min(10, Number(j.boost.mult) || 1)), until: Number(j.boost.until) }; } } }
+    if (fs.existsSync(FILE)) { const t = fs.readFileSync(FILE, 'utf8'); if (t.trim()) { const j = JSON.parse(t); const list: Profile[] = Array.isArray(j) ? j : j.profiles || []; list.forEach(p => { if (p && PID_RE.test(p.pid)) P.set(p.pid, p); }); if (!Array.isArray(j)) { (j.admins || []).forEach((a: string) => admins.add(a)); Object.assign(seasons, j.seasons || {}); Object.assign(rewarded, j.rewarded || {}); note = j.note || ''; Object.assign(bans, j.bans || {}); if (j.cfg) Object.assign(cfg, cleanCfg(j.cfg)); (j.logs || []).slice(-300).forEach((l: any) => logs.push(l)); Object.assign(memos, j.memos || {}); if (j.boost && j.boost.until > Date.now()) boost = { mult: Math.max(1, Math.min(10, Number(j.boost.mult) || 1)), until: Number(j.boost.until) }; } } }
   } catch (e) { console.error('profiles.json の読み込みに失敗:', e); }
   P.forEach(p => { if (p.uid && UID_RE.test(p.uid) && !uidOwner.has(p.uid)) uidOwner.set(p.uid, p.pid); });
   let saveT: NodeJS.Timeout | null = null;
-  const save = () => { if (saveT) return; saveT = setTimeout(() => { saveT = null; try { atomicWrite(FILE, JSON.stringify({ profiles: [...P.values()], admins: [...admins], seasons, rewarded, note, bans, boost })); } catch (e) { console.error('profiles.json の保存に失敗:', e); } }, 3000); };
+  const save = () => { if (saveT) return; saveT = setTimeout(() => { saveT = null; try { atomicWrite(FILE, JSON.stringify({ profiles: [...P.values()], admins: [...admins], seasons, rewarded, note, bans, boost, cfg, logs, memos })); } catch (e) { console.error('profiles.json の保存に失敗:', e); } }, 3000); };
   /* 個別チャット：2人ごとの会話（新しい100通まで） */
   const convs = new Map<string, { msgs: DM[]; read: Record<string, number> }>();
   let dmSeq = Date.now();
@@ -76,7 +93,10 @@ export function createProfiles(sendJson: Send) {
   const saveMsgs = () => { if (msgT) return; msgT = setTimeout(() => { msgT = null; try { atomicWrite(MSG_FILE, JSON.stringify(Object.fromEntries(convs))); } catch (e) { console.error('messages.json の保存に失敗:', e); } }, 2000); };
   const ckey = (a: string, b: string) => (a < b ? a + '|' + b : b + '|' + a);
   const isAdmin = (pid: string) => admins.has(pid);
-  const isBanned = (pid: string) => !!bans[pid] && !admins.has(pid);
+  const isBanned = (pid: string) => { const b = bans[pid]; if (!b || admins.has(pid)) return false; if (b.until && b.until < Date.now()) { delete bans[pid]; return false; } return true; };
+  const banMsg = (pid: string) => ({ type: 'pf_banned', until: (bans[pid] && bans[pid].until) || 0 });
+  const cfgPub = () => ({ type: 'adm_cfg', off: Object.keys(cfg.off), bgm: cfg.bgm, season: cfg.season, maint: cfg.maint, pin: cfg.pin && cfg.pin.until > Date.now() ? cfg.pin : null });
+  const log = (by: string, a: string, x = '') => { const p = P.get(by); logs.push({ t: Date.now(), by: p ? p.name : '?', a, x: clip(x, 160) }); if (logs.length > 300) logs.splice(0, logs.length - 300); save(); };
   const boostNow = () => (boost.until > Date.now() ? boost : { mult: 1, until: 0 });
   const toAll = (d: any) => wsPid.forEach((_, w) => sendJson(w, d));
   /* 名前：予約した名前は運営だけ。ほかの人は前の名前のまま（はじめてなら「ゲスト」） */
@@ -196,8 +216,8 @@ export function createProfiles(sendJson: Send) {
       if (typeof d.where === 'string') where.set(pid, clip(d.where, 30));
       p.lastSeen = Date.now(); save();
       sendJson(ws, { type: 'pf_me', profile: Object.assign(pub(p, true), isAdmin(pid) ? { admin: true, realName: p.name } : {}), friends: friendList(p), pending: pendList(pid), unread: unreadTotal(pid), muted: mutedUntil(pid), reports: isAdmin(pid) ? openCount() : undefined });
-      if (isBanned(pid)) { sendJson(ws, { type: 'pf_banned' }); return true; }
-      sendJson(ws, seasonData(pid));
+      if (isBanned(pid)) { sendJson(ws, banMsg(pid)); return true; }
+      sendJson(ws, seasonData(pid)); sendJson(ws, cfgPub()); if (p.qname) { sendJson(ws, { type: 'adm_name', name: p.qname }); p.name = p.qname; p.qname = undefined; }
       const b = boostNow(); if (b.mult > 1) sendJson(ws, { type: 'adm_boost', mult: b.mult, until: b.until });
       if (p.qcoin) { sendJson(ws, { type: 'adm_coin', n: p.qcoin }); p.qcoin = 0; save(); }
       notifyFriends(pid);
@@ -210,7 +230,7 @@ export function createProfiles(sendJson: Send) {
       sendJson(ws, { type: 'pf_uidcheck', uid: u, ok: UID_RE.test(u), free: UID_RE.test(u) && (!own || own === mine) }); return true;
     }
     if (!pid || !me) { sendJson(ws, { type: 'pf_need_hello' }); return true; }
-    if (isBanned(pid)) { sendJson(ws, { type: 'pf_banned' }); return true; }
+    if (isBanned(pid)) { sendJson(ws, banMsg(pid)); return true; }
     switch (d.type) {
       case 'pf_update': { applyFields(me, nameCheck(me, d, ws)); if (typeof d.where === 'string') where.set(pid, clip(d.where, 30)); me.lastSeen = Date.now(); save(); notifyFriends(pid); return true; }
       case 'pf_where': { where.set(pid, clip(d.where, 30)); notifyFriends(pid); return true; }
@@ -253,8 +273,9 @@ export function createProfiles(sendJson: Send) {
       case 'pf_admin': {
         const pw = process.env.YUGI_ADMIN_PASSWORD || '';
         if (!pw) { sendJson(ws, { type: 'pf_error', message: 'サーバーに YUGI_ADMIN_PASSWORD が設定されていません' }); return true; }
-        if (String(d.password || '') !== pw) { sendJson(ws, { type: 'pf_error', message: 'パスワードが違います' }); return true; }
-        admins.add(pid); save(); sendJson(ws, { type: 'pf_admin_ok' }); notifyFriends(pid); return true;
+        /* 総当たり対策：5 回まちがえたら 10 分は受け付けない */ const now = Date.now(), f = tries.get(pid) || { n: 0, t: 0 }; if (now - f.t > 600e3) f.n = 0; if (f.n >= 5 || (ws as any).pwNg >= 5) { sendJson(ws, { type: 'pf_error', message: 'まちがいが続いたため、10 分ほど受け付けを止めています' }); return true; }
+        if (String(d.password || '') !== pw) { f.n++; f.t = now; tries.set(pid, f); (ws as any).pwNg = ((ws as any).pwNg || 0) + 1; sendJson(ws, { type: 'pf_error', message: 'パスワードが違います' }); return true; }
+        tries.delete(pid); (ws as any).pwNg = 0; admins.add(pid); log(pid, '運営ログイン'); sendJson(ws, { type: 'pf_admin_ok' }); notifyFriends(pid); return true;
       }
       case 'adm_logout': { admins.delete(pid); save(); sendJson(ws, { type: 'pf_admin_off' }); return true; }
       case 'adm_note': { if (!isAdmin(pid)) return true; note = clip(d.text, 80); save(); broadcastSeason(); return true; }
@@ -265,14 +286,14 @@ export function createProfiles(sendJson: Send) {
         const q = clip(d.q, 20).trim().toLowerCase(), qc = q.toUpperCase().replace(/[^A-Z2-9]/g, '');
         const all = [...P.values()].filter(p => !q || p.name.toLowerCase().includes(q) || (qc.length >= 4 && p.pid.includes(qc)) || (p.uid && ('@' + p.uid).includes(q)));
         all.sort((a, b) => (online(b.pid) ? 1 : 0) - (online(a.pid) ? 1 : 0) || b.lastSeen - a.lastSeen);
-        sendJson(ws, { type: 'adm_found', q, list: all.slice(0, 40).map(p => ({ pid: p.pid, name: p.name, uid: p.uid || '', icon: p.icon, lv: p.lv, coins: p.coins, online: online(p.pid), where: where.get(p.pid) || '', lastSeen: p.lastSeen, admin: isAdmin(p.pid), banned: !!bans[p.pid], muted: mutedUntil(p.pid) })) });
+        sendJson(ws, { type: 'adm_found', q, list: all.slice(0, 40).map(p => ({ pid: p.pid, name: p.name, uid: p.uid || '', icon: p.icon, lv: p.lv, coins: p.coins, online: online(p.pid), where: where.get(p.pid) || '', lastSeen: p.lastSeen, admin: isAdmin(p.pid), banned: isBanned(p.pid), banUntil: (bans[p.pid] && bans[p.pid].until) || 0, muted: mutedUntil(p.pid), memo: memos[p.pid] || '' })) });
         return true;
       }
       case 'adm_coin': {
         if (!isAdmin(pid)) return true;
         const t = P.get(String(d.pid || '')); const n = typeof d.n === 'number' && Number.isFinite(d.n) ? Math.max(-1e8, Math.min(1e8, Math.round(d.n))) : 0;
         if (!t || !n) return true;
-        if (online(t.pid)) toPid(t.pid, { type: 'adm_coin', n }); else { t.qcoin = (t.qcoin || 0) + n; save(); }
+        if (online(t.pid)) toPid(t.pid, { type: 'adm_coin', n }); else { t.qcoin = (t.qcoin || 0) + n; save(); } log(pid, 'コイン', `${t.name} ${n > 0 ? '+' : ''}${n}`);
         sendJson(ws, { type: 'adm_done', message: `${t.name} さんに ${n > 0 ? '+' : ''}${n.toLocaleString('ja-JP')} コイン${online(t.pid) ? '' : '（次に来た時に届きます）'}` }); return true;
       }
       case 'adm_slot': {
@@ -280,7 +301,7 @@ export function createProfiles(sendJson: Send) {
         const t = P.get(String(d.pid || '')), what = String(d.what || '');
         if (!t || !/^(ls:(REG|BIG|SUPER)|vt:(BONUS|FREEZE|GOD))$/.test(what)) return true;
         if (!online(t.pid)) { sendJson(ws, { type: 'adm_done', message: `${t.name} さんはオフラインです` }); return true; }
-        toPid(t.pid, { type: 'adm_slot', what });
+        toPid(t.pid, { type: 'adm_slot', what }); log(pid, 'スロット', `${t.name} ${what}`);
         const nm: Record<string, string> = { 'ls:REG': 'LUCKY STAR の REG', 'ls:BIG': 'LUCKY STAR の BIG', 'ls:SUPER': 'LUCKY STAR の SUPER BIG', 'vt:BONUS': 'VEGAS TIGER のボーナス', 'vt:FREEZE': 'VEGAS TIGER のフリーズ', 'vt:GOD': 'VEGAS TIGER の TIGER GOD' };
         sendJson(ws, { type: 'adm_done', message: `${t.name} さんの台に ${nm[what]} を仕込みました（次のレバーで当たります）` }); return true;
       }
@@ -289,27 +310,56 @@ export function createProfiles(sendJson: Send) {
         const t = String(d.pid || ''); if (!P.has(t) || isAdmin(t)) return true;
         const days = Math.max(0, Math.min(365, Number(d.days) || 0));
         if (days) mutes[t] = Date.now() + days * 864e5; else delete mutes[t];
-        saveRp(); toPid(t, { type: 'rp_muted', until: days ? mutes[t] : 0 });
+        saveRp(); toPid(t, { type: 'rp_muted', until: days ? mutes[t] : 0 }); log(pid, days ? '書き込み禁止' : '書き込み禁止の解除', `${P.get(t)!.name}${days ? ' ' + days + '日' : ''}`);
         sendJson(ws, { type: 'adm_done', message: days ? `${P.get(t)!.name} さんを ${days} 日 書き込み禁止にしました` : '書き込み禁止を解除しました' }); return true;
       }
       case 'adm_ban': {
         if (!isAdmin(pid)) return true;
         const t = String(d.pid || ''); if (!P.has(t) || isAdmin(t)) return true;
-        if (d.on) { bans[t] = { t: Date.now(), by: pid }; toPid(t, { type: 'pf_banned' }); } else delete bans[t];
-        save(); sendJson(ws, { type: 'adm_done', message: `${P.get(t)!.name} さんを${d.on ? '利用停止にしました' : '利用停止から戻しました'}` }); return true;
+        const min = Math.max(0, Math.min(525600, Math.round(Number(d.min) || 0))); if (d.on) { bans[t] = { t: Date.now(), by: pid, ...(min ? { until: Date.now() + min * 60e3 } : {}) }; toPid(t, banMsg(t)); hooks.close('pid', t); } else { delete bans[t]; toPid(t, { type: 'pf_unban' }); } log(pid, d.on ? '利用停止' : '利用停止の解除', P.get(t)!.name + (d.on && min ? ' ' + min + '分' : ''));
+        save(); sendJson(ws, { type: 'adm_done', message: `${P.get(t)!.name} さんを${d.on ? (min ? min + ' 分のあいだ利用停止にしました' : '利用停止にしました') : '利用停止から戻しました'}` }); return true;
       }
       case 'adm_ann': {
         if (!isAdmin(pid)) return true;
         const text = clip(d.text, 120).trim(); if (!text) return true;
-        toAll({ type: 'adm_ann', text, from: me.name }); return true;
+        toAll({ type: 'adm_ann', text, from: me.name }); log(pid, 'お知らせ', text); return true;
       }
       case 'adm_boost': {
         if (!isAdmin(pid)) return true;
         const mult = Math.max(1, Math.min(10, Math.round(Number(d.mult) || 1))), min = Math.max(0, Math.min(1440, Number(d.min) || 0));
         boost = mult > 1 && min > 0 ? { mult, until: Date.now() + min * 60e3 } : { mult: 1, until: 0 };
-        save(); toAll({ type: 'adm_boost', mult: boost.mult, until: boost.until }); return true;
+        log(pid, 'コイン倍率', boost.mult > 1 ? `${boost.mult}倍 ${min}分` : '終了'); toAll({ type: 'adm_boost', mult: boost.mult, until: boost.until }); return true;
       }
       case 'adm_state': { if (!isAdmin(pid)) return true; const b = boostNow(); sendJson(ws, { type: 'adm_state', mult: b.mult, until: b.until, bans: Object.keys(bans).length }); return true; }
+      /* ===== 館内のようす・部屋・ゲームの停止・BGM・演出・全員へのコイン・記録 ===== */
+      case 'adm_dash': {
+        if (!isAdmin(pid)) return true; const now = Date.now(), all = [...P.values()], on = all.filter(p => online(p.pid));
+        sendJson(ws, { type: 'adm_dash', on: on.length, total: all.length, day: all.filter(p => now - p.lastSeen < 864e5).length, week: all.filter(p => now - p.lastSeen < 7 * 864e5).length, fresh: all.filter(p => now - p.created < 864e5).length, coins: all.reduce((a, p) => a + (p.coins || 0), 0),
+          who: on.slice(0, 80).map(p => ({ pid: p.pid, name: p.name, icon: p.icon, where: where.get(p.pid) || '', admin: isAdmin(p.pid) })), rooms: hooks.rooms().slice(0, 80), sys: hooks.sys(), cfg: cfgPub(), logs: logs.slice(-60).reverse(), admins: [...admins].map(a => ({ pid: a, name: P.get(a)?.name || '?', me: a === pid, online: online(a) })), bans: Object.keys(bans).filter(isBanned).map(k => ({ pid: k, name: P.get(k)?.name || '?', until: bans[k].until || 0 })) });
+        return true;
+      }
+      case 'adm_close': { if (!isAdmin(pid)) return true; const k = String(d.kind || ''), c = clip(d.code, 40); if (k !== 'pid' && hooks.close(k, c)) { log(pid, '部屋を閉じた', k + ' ' + c); sendJson(ws, { type: 'adm_done', message: '部屋を閉じました' }); } else sendJson(ws, { type: 'adm_done', message: 'その部屋はもうありません' }); return true; }
+      case 'adm_kick': {   // いまのゲームから出して、ロビーへ戻ってもらう（利用停止ではない）
+        if (!isAdmin(pid)) return true; const t = P.get(String(d.pid || '')); if (!t || isAdmin(t.pid)) return true;
+        hooks.close('pid', t.pid); toPid(t.pid, { type: 'adm_kick', text: clip(d.text, 80) }); log(pid, '退出させた', t.name); sendJson(ws, { type: 'adm_done', message: `${t.name} さんをロビーへ戻しました` }); return true;
+      }
+      case 'adm_rename': {
+        if (!isAdmin(pid)) return true; const t = P.get(String(d.pid || '')); if (!t || isAdmin(t.pid)) return true; const nm = clip(d.name, 10).trim() || 'ゲスト'; if (isReservedName(nm)) return true; const was = t.name;
+        t.name = nm; if (d.bio) t.bio = ''; if (online(t.pid)) toPid(t.pid, { type: 'adm_name', name: nm, bio: d.bio ? 1 : 0 }); else t.qname = nm; save(); log(pid, '名前を変更', `${was} → ${nm}`); sendJson(ws, { type: 'adm_done', message: `「${was}」を「${nm}」に変えました` }); return true;
+      }
+      case 'adm_memo': { if (!isAdmin(pid)) return true; const t = String(d.pid || ''); if (!P.has(t)) return true; const x = clip(d.text, 200).trim(); if (x) memos[t] = x; else delete memos[t]; save(); sendJson(ws, { type: 'adm_done', message: 'メモを保存しました' }); return true; }
+      case 'adm_coinall': {
+        if (!isAdmin(pid)) return true; const n = Math.round(Number(d.n) || 0); if (!(n > 0 && n <= 1e6)) return true; const why = clip(d.why, 40), who = d.all ? [...P.values()] : [...P.values()].filter(p => online(p.pid)); let k = 0;
+        for (const p of who) { if (isBanned(p.pid)) continue; k++; if (online(p.pid)) toPid(p.pid, { type: 'adm_coin', n, why }); else p.qcoin = (p.qcoin || 0) + n; }
+        log(pid, '全員にコイン', `${n} × ${k}人 ${why}`); sendJson(ws, { type: 'adm_done', message: `${k} 人に ${n.toLocaleString('ja-JP')} コインずつ配りました${d.all ? '（いない人には次に来た時に届きます）' : ''}` }); return true;
+      }
+      case 'adm_fx': { if (!isAdmin(pid)) return true; const k = String(d.kind || ''); if (!/^(hanabi|confetti|snow|sakura|coin)$/.test(k)) return true; toAll({ type: 'adm_fx', kind: k, text: clip(d.text, 40) }); log(pid, '演出', k); return true; }
+      case 'adm_cfg': {
+        if (!isAdmin(pid)) return true; const c = cleanCfg({ ...cfg, ...(d.cfg || {}) }); if (d.pinMin != null) { const t = clip(d.pinText, 80).trim(), m = Math.max(0, Math.min(10080, Number(d.pinMin) || 0)); c.pin = t && m ? { text: t, until: Date.now() + m * 60e3 } : null; }
+        const ch = (Object.keys(c) as (keyof Cfg)[]).filter(k => JSON.stringify(c[k]) !== JSON.stringify(cfg[k])); Object.assign(cfg, c); toAll(cfgPub());
+        const nm: Record<string, string> = { off: 'ゲームの停止', bgm: 'BGM', season: '季節', maint: 'メンテナンス', pin: '帯のお知らせ' }; if (ch.length) log(pid, '設定', ch.map(k => nm[k] + '：' + (k === 'off' ? Object.keys(cfg.off).join('・') || 'なし' : k === 'pin' ? cfg.pin?.text || '消した' : k === 'bgm' ? Object.entries(cfg.bgm).map(e => e.join('=')).join(' ') || '標準' : String(cfg[k]) || 'なし')).join(' / ')); return true;
+      }
+      case 'adm_demote': { if (!isAdmin(pid)) return true; const t = String(d.pid || ''); if (t === pid || !admins.delete(t)) return true; toPid(t, { type: 'pf_admin_off' }); log(pid, '運営から外した', P.get(t)?.name || t); notifyFriends(t); return true; }
       case 'adm_matches': { if (!isAdmin(pid)) return true; const t = P.get(String(d.pid || '')); sendJson(ws, { type: 'adm_matches', pid: d.pid, name: t ? t.name : '', matches: t ? t.matches || [] : [] }); return true; }
       case 'tr_list': { const old = Date.now() - 150 * 864e5; sendJson(ws, { type: 'tr_list', list: tree.filter(m => m.t > old).slice(-300).map(m => treePub(m, pid)) }); return true; }
       case 'tr_post': {
@@ -425,5 +475,5 @@ export function createProfiles(sendJson: Send) {
   }
   /* 対戦の部屋に入るとき：見た目・アイコン・レベルを添える */
   const metaOf = (ws: WebSocket) => { const pid = wsPid.get(ws); const p = pid ? P.get(pid) : undefined; return p ? { pid: p.pid, icon: isAdmin(p.pid) ? ADMIN_ICON : p.icon, lv: isAdmin(p.pid) ? 0 : p.lv, look: p.look, admin: isAdmin(p.pid) || undefined } : null; };
-  return { handle, onClose, metaOf, recordMatch, noteSay, isMutedWs: (ws: WebSocket) => { const p = wsPid.get(ws); return !!p && !!mutedUntil(p); }, isAdminWs: (ws: WebSocket) => { const p = wsPid.get(ws); return !!p && isAdmin(p); }, isBannedWs: (ws: WebSocket) => { const p = wsPid.get(ws); return !!p && isBanned(p); }, pidOfToken: (t: string) => tokenPid.get(t), pidOfWs: (ws: WebSocket) => wsPid.get(ws) };
+  return { setHooks: (h: Hooks) => { hooks = h; }, isOff: (id: string) => !!cfg.off[id], maint: () => !!cfg.maint, handle, onClose, metaOf, recordMatch, noteSay, isMutedWs: (ws: WebSocket) => { const p = wsPid.get(ws); return !!p && !!mutedUntil(p); }, isAdminWs: (ws: WebSocket) => { const p = wsPid.get(ws); return !!p && isAdmin(p); }, isBannedWs: (ws: WebSocket) => { const p = wsPid.get(ws); return !!p && isBanned(p); }, pidOfToken: (t: string) => tokenPid.get(t), pidOfWs: (ws: WebSocket) => wsPid.get(ws) };
 }

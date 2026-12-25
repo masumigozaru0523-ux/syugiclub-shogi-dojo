@@ -36,6 +36,10 @@ export function createPresence(o: { send: (ws: WebSocket, d: any) => void; who: 
   }, 50);
   (timer as any).unref?.();
   return {
+    /* 運営：部屋の一覧（中身は読まないので、名前は接続から引く） */
+    adm: () => [...rooms.values()].map(r => ({ code: r.g, game: r.g.split('-')[0], names: [...r.mem.values()].map(m => (o.who(m.ws) || { n: '（切断中）' }).n), started: true, at: r.at, x: '' })),
+    admClose(code: string) { const r = rooms.get(code); if (!r) return null; const L = [...r.mem.values()].map(m => m.ws); for (const m of [...r.mem.values()]) { byWs.delete(m.ws); } rooms.delete(code); return L; },
+    admOut(ws: WebSocket) { leave(ws); },
     resume(ws: WebSocket, key: string) {
       if (byWs.has(ws)) return;
       for (const r of rooms.values()) for (const m of r.mem.values()) if (m.key === key && m.ws !== ws) { r.mem.delete(m.ws); byWs.delete(m.ws); m.ws = ws; m.off = 0; m.dirty = true; r.mem.set(ws, m); byWs.set(ws, r); o.send(ws, you(r, m)); return; }

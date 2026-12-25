@@ -8,7 +8,7 @@ import { Rig, paint } from './rig.js';
 import { Sim, Actor } from './sim.js';
 import { Bot } from './bot.js';
 import { View } from './view.js';
-import { initAudio, play, setVol, setListener, setIntensity } from './audio.js';
+import { initAudio, play, setVol, setListener, setIntensity, setMusic, ambOff } from './audio.js';
 import { NET } from './net.js';
 import { Royale } from './royale.js';
 import { buildBR, BR_DEF } from './brmap.js';
@@ -169,7 +169,7 @@ function stage() { // live hero shot behind the menu
   menuRig = { r, show: cfg.load[tab], a: { pos: V(x, y, z), vel: V(), yaw: yaw + Math.PI, pitch: 0, grounded: true, reloadT: 0, flash: 0, w: W[cfg.load[tab]] }, yaw, t: 0 }; rigs = [r];
 }
 function clearActors() { for (const r of rigs) scene.remove(r.root); rigs = []; menuRig = null; for (const s of shells.values()) scene.remove(s); shells.clear(); }
-function show(s) { state = s; $('#menu').classList.toggle('hide', s !== 'menu'); $('#hud').classList.toggle('hide', !['play', 'pause', 'end'].includes(s)); $('#brw').classList.toggle('hide', s !== 'brw'); $('#pause').classList.toggle('hide', s !== 'pause'); $('#end').classList.toggle('hide', s !== 'end'); document.body.classList.toggle('play', s === 'play'); setIntensity(s === 'play' ? 1 : 0); }
+function show(s) { state = s; $('#menu').classList.toggle('hide', s !== 'menu'); $('#hud').classList.toggle('hide', !['play', 'pause', 'end'].includes(s)); $('#brw').classList.toggle('hide', s !== 'brw'); $('#pause').classList.toggle('hide', s !== 'pause'); $('#end').classList.toggle('hide', s !== 'end'); document.body.classList.toggle('play', s === 'play'); setIntensity(s === 'play' ? 1 : 0); if (s === 'menu') { ambOff(); setMusic('menu'); } else if (s === 'brw') setMusic('wait'); }
 function toMenu() { if (match?.br || state === 'brw') { brLeave(); loadMap(cfg.map).then(() => { quality(); toMenu2(); }); return; } toMenu2(); }
 function toMenu2() { document.exitPointerLock?.(); if (NET.on) NET.leave(); R = null; match = null; me = null; if (view) view = null; show('menu'); menu(); stage(); }
 
@@ -200,7 +200,7 @@ let kbT, deathCam = null, hurtT = 0, slow = 0;
 function respawnDummy(b) { const r = env.world.reach; let n; for (let i = 0; i < 40; i++) { n = pick(r); if (Math.hypot(n.x - me.pos.x, n.z - me.pos.z) > 7) break; } b.spawn(V(n.x, n.y, n.z), Math.random() * 6); b.inv0 = 0; b.rig.root.visible = true; b.home = V(n.x, n.y, n.z); b.ph = Math.random() * 6; }
 async function start() {
   const M = MODES[cfg.mode], online = M.id === 'online'; if (online && !NET.on) return findMatch();
-  initAudio(); play('big'); lock(); show('play'); const mapId = online ? NET.map : cfg.map; if (env?.id !== mapId) await loadMap(mapId); clearActors(); fx.clear(); env.world.smokes.length = 0; fx.debris.length = 0;
+  initAudio(); play('big'); setMusic(MODES[cfg.mode]?.id === 'range' ? 'range' : 'duel'); lock(); show('play'); const mapId = online ? NET.map : cfg.map; if (env?.id !== mapId) await loadMap(mapId); clearActors(); fx.clear(); env.world.smokes.length = 0; fx.debris.length = 0;
   sim = new Sim(env.world, fx, ev); const names = BOT_NAMES.slice().sort(() => Math.random() - .5), df = DIFF[cfg.diff];
   me = new Actor({ name: MYNAME, team: 0, isPlayer: true, load: cfg.load }); sim.actors.push(me); match = { range: M.id === 'range', online, score: [0, 0], round: 0, phase: 'intro', t: 0, team: M.team, time: 0, hits: 0 }; R = null; rbuf.length = 0;
   const add = (team, i) => { const a = new Actor({ name: names.pop(), team, load: botLoad() }); if (match.range) { a.dummy = true; a.name = '練習用ロボ'; } else new Bot(a, sim, team ? df : DIFF[Math.max(1, cfg.diff)]); sim.actors.push(a); };

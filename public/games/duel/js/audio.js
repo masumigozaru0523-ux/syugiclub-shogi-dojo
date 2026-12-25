@@ -1,19 +1,20 @@
-// All sound is synthesised: no samples. Buses: master <- sfx, music (slider value squared).
+// 音：銃・足音などはその場で合成。一部は Kenney の効果音(CC0)。曲は assets/bgm の mp3。master <- sfx, music（つまみの 2 乗）
+let deck = null, synth = false, want = null;
 let ac, master, sfx, music, noise, listener = { x: 0, z: 0, yaw: 0 }, vol = { sfx: .8, music: .45 };
 export function initAudio() {
-  if (ac) { ac.resume?.(); return; }
+  if (ac) { ac.resume?.(); deck?.unlock(); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
   const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .15;
   master = ac.createGain(); master.gain.value = .75; master.connect(lim).connect(ac.destination);
   sfx = ac.createGain(); sfx.connect(master); music = ac.createGain(); music.connect(master);
   noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  setVol(vol.sfx, vol.music); startMusic();
+  setVol(vol.sfx, vol.music); loadSamples(); if (window.YGDeck) { deck = window.YGDeck({ ctx: () => ac, out: () => music, bad: () => { if (!synth) { synth = true; startMusic(); } } }); deck.unlock(); const w = want; want = undefined; w && setMusic(w[0], w[1]); } else { synth = true; startMusic(); }
 }
 export function setVol(s, m) { vol = { sfx: s, music: m }; if (!ac) return; sfx.gain.value = s * s; music.gain.value = m * m * .55; }
 export function setListener(x, z, yaw) { listener = { x, z, yaw }; }
 /* 距離で音を小さく・こもらせる。kind：'gun'（遠くまで聞こえる）・'step'（足音：近くでよく聞こえ、遠いと消える）・その他 */
 const GUNS = new Set(['ar', 'smg', 'shotgun', 'sniper', 'rocket', 'pistol', 'revolver', 'lmg', 'dmr', 'deagle', 'mpistol', 'boom']);
-const STEPS = new Set(['step', 'land', 'jump', 'slide', 'magout', 'magin', 'empty']);
+const STEPS = new Set(['gulp', 'cloth', 'zip', 'draw', 'splash', 'step', 'land', 'jump', 'slide', 'magout', 'magin', 'empty']);
 function out(pos, g = 1, kind = '') {
   const G = ac.createGain(); let v = g, pan = 0, cut = 0, d = 0;
   if (pos) {
@@ -79,13 +80,55 @@ const S = {
   win: (o, t) => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => T(o, t + i * .1, .32, f, f, .22, 'triangle')); },
   lose: (o, t) => { [440, 392, 330, 262].forEach((f, i) => T(o, t + i * .16, .36, f, f * .98, .2, 'triangle')); },
 };
+/* ===== Kenney の効果音（CC0）。読み込めなかった時は、合成の音で鳴らす ===== */
+const SMP = {}, SM = { ui: ['click', .5], swap: ['weapon', .42], pin: ['pick', .7], crack: ['glass', .8], chest: ['latch', .7], crate: ['crate', .7], legend: ['ok', .6] };
+function loadSamples() { for (const f of new Set(Object.values(SM).map(q => q[0]))) fetch('../../assets/sfx/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((y, n) => ac.decodeAudioData(b, y, n))).then(b => { SMP[f] = b; }).catch(() => { }); }
+function smp(o, t, n) { const q = SM[n], b = q && SMP[q[0]]; if (!b) return false; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = q[1]; s.connect(g).connect(o); s.start(t); return true; }
+/* ===== バトロワ専用の音 ===== */
+Object.assign(S, {
+  chest: (o, t) => { smp(o, t, 'chest'); N(o, t, .32, 420, 1100, .26, 'bandpass', 5); T(o, t + .02, .3, 190, 300, .12, 'sawtooth'); [784, 988, 1175, 1568, 1976].forEach((f, i) => { T(o, t + .22 + i * .06, .5, f, f, .13, 'triangle'); T(o, t + .22 + i * .06, .35, f * 2, f * 2, .04); }); },
+  supply: (o, t) => { smp(o, t, 'crate'); [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => T(o, t + .12 + i * .07, .6, f, f, .16, 'triangle')); N(o, t + .5, .7, 5000, 9000, .06, 'bandpass', 2); },
+  plane: (o, t) => { for (const [f, g] of [[92, .3], [138, .18], [185, .1]]) { const a = ac.createOscillator(), e = ac.createGain(), l = ac.createBiquadFilter(); a.type = 'sawtooth'; a.frequency.setValueAtTime(f * 1.12, t); a.frequency.linearRampToValueAtTime(f * .84, t + 3); l.type = 'lowpass'; l.frequency.value = 700; e.gain.setValueAtTime(.001, t); e.gain.linearRampToValueAtTime(g, t + 1.3); e.gain.linearRampToValueAtTime(.001, t + 3); a.connect(l).connect(e).connect(o); a.start(t); a.stop(t + 3.05); } [880, 1174].forEach((f, i) => T(o, t + .2 + i * .22, .4, f, f, .14, 'triangle')); },
+  gulp: (o, t) => { N(o, t, .05, 3000, 1500, .3, 'bandpass', 3); for (let i = 0; i < 4; i++) { const u = t + .22 + i * .27; T(o, u, .11, 210 + i * 18, 460 + i * 30, .3); N(o, u, .08, 700, 1500, .12, 'bandpass', 4); } },
+  cloth: (o, t) => { for (let i = 0; i < 5; i++) N(o, t + i * .24, .17, 1700 + (i % 2) * 900, 2800, .2, 'bandpass', 1.1); },
+  zip: (o, t) => { smp(o, t, 'chest'); N(o, t + .1, .32, 1500, 6000, .22, 'bandpass', 4); for (let i = 0; i < 4; i++) N(o, t + .6 + i * .5, .16, 1500, 2500, .16, 'bandpass', 1.2); },
+  shield: (o, t) => { [392, 587, 784, 1175].forEach((f, i) => { T(o, t + i * .07, .5, f, f * 1.01, .15); T(o, t + i * .07, .4, f * 1.005, f, .1, 'triangle'); }); N(o, t, .5, 1200, 7000, .1, 'bandpass', 2); },
+  zoom: (o, t) => { T(o, t, .4, 220, 1320, .2, 'sawtooth'); N(o, t, .45, 700, 6000, .24, 'bandpass', 1.4); },
+  crack: (o, t) => { if (!smp(o, t, 'crack')) for (let i = 0; i < 6; i++) T(o, t + i * .022, .16, 2600 + Math.random() * 3000, 1800, .1, 'triangle'); N(o, t, .22, 8000, 2600, .4, 'highpass'); T(o, t, .2, 880, 330, .16, 'triangle'); },
+  draw: (o, t) => { for (let i = 0; i < 7; i++) N(o, t + i * .075 + Math.random() * .02, .035, 900 + i * 130, 700, .14 + i * .012, 'bandpass', 6); T(o, t, .6, 95, 150, .06, 'sawtooth'); },
+  bow: (o, t) => { T(o, t, .34, 178, 122, .5, 'triangle'); T(o, t, .16, 356, 250, .22, 'triangle'); N(o, t, .05, 2600, 900, .4, 'bandpass', 1.5); N(o, t + .02, .3, 3200, 900, .16, 'bandpass', 2); },
+  stick: (o, t) => { N(o, t, .05, 2200, 700, .5, 'bandpass', 2); T(o, t, .1, 330, 170, .35, 'triangle'); T(o, t + .03, .22, 118, 112, .14, 'square'); },
+  pulse: (o, t) => { T(o, t, .5, 60, 300, .8); T(o, t, .34, 900, 120, .28, 'triangle'); N(o, t, .5, 300, 3800, .5, 'bandpass', .8); T(o, t + .08, .5, 1400, 500, .07); },
+  brolly: (o, t) => { N(o, t, .1, 500, 2400, .55, 'bandpass', .9); T(o, t + .03, .16, 150, 70, .5); N(o, t + .1, .5, 1400, 500, .18, 'bandpass', .8); T(o, t + .12, .4, 1318, 1318, .06, 'triangle'); },
+  spring: (o, t) => { T(o, t, .34, 160, 720, .4, 'triangle'); T(o, t + .05, .3, 240, 1080, .16); N(o, t, .22, 500, 3000, .24, 'bandpass', 1); },
+  ring: (o, t) => { for (let i = 0; i < 2; i++) { T(o, t + i * .62, .5, 370, 740, .22, 'sawtooth'); T(o, t + i * .62, .5, 372, 744, .16, 'square'); } T(o, t, 1.3, 70, 46, .5); },
+  zap: (o, t) => { for (let i = 0; i < 4; i++) N(o, t + i * .035, .04, 5200 - i * 800, 1800, .34, 'bandpass', 3); T(o, t, .16, 120, 70, .4, 'sawtooth'); },
+  streak: (o, t) => { [659, 880, 1109, 1318].forEach((f, i) => { T(o, t + i * .065, .42, f, f, .2, 'triangle'); T(o, t + i * .065, .3, f * 1.5, f * 1.5, .07, 'sawtooth'); }); T(o, t, .3, 110, 55, .6); },
+  legend: (o, t) => { smp(o, t, 'legend'); [1046, 1318, 1568, 2093].forEach((f, i) => T(o, t + i * .05, .5, f, f, .07)); },
+  splash: (o, t) => { N(o, t, .3, 1800, 500, .5, 'bandpass', .7); N(o, t + .05, .45, 4800, 1500, .16, 'highpass'); },
+  down: (o, t) => { T(o, t, .7, 330, 82, .4, 'sawtooth'); N(o, t, .3, 900, 160, .5); T(o, t + .1, .5, 70, 40, .7); },
+  few: (o, t) => { T(o, t, .9, 98, 62, 1); N(o, t, .3, 900, 200, .3); [440, 660].forEach((f, i) => T(o, t + .08 + i * .14, .5, f, f, .16, 'triangle')); },
+});
+/* 鳴りっぱなしの音（風・バスのエンジン・リングの外のビリビリ）：大きさと高さだけを変える */
+const AMB = {};
+export function amb(k, v, p = 1) {
+  if (!ac || ac.state !== 'running') return; let a = AMB[k];
+  if (!a) { if (v < .01) return; const g = ac.createGain(); g.gain.value = 0; g.connect(sfx); const f = ac.createBiquadFilter(); f.connect(g); a = AMB[k] = { g, f, s: [], z: 0 };
+    if (k === 'engine') { f.type = 'lowpass'; f.frequency.value = 420; for (const [q, w] of [[54, .5], [81.5, .3], [108.7, .22]]) { const s = ac.createOscillator(), e = ac.createGain(); s.type = 'sawtooth'; s.frequency.value = q; e.gain.value = w; s.connect(e).connect(f); s.start(); a.s.push(s); } const n = ac.createBufferSource(); n.buffer = noise; n.loop = true; n.playbackRate.value = .3; const e = ac.createGain(); e.gain.value = .5; n.connect(e).connect(f); n.start(); }
+    else { const n = ac.createBufferSource(); n.buffer = noise; n.loop = true; n.playbackRate.value = k === 'wind' ? .7 : 1; f.type = 'bandpass'; f.Q.value = k === 'wind' ? .7 : 3; f.frequency.value = k === 'wind' ? 700 : 2600; n.connect(f); n.start(); } }
+  if (Math.abs(a.z - v) < .004 && a.p === p) return; a.z = v; a.p = p; a.g.gain.setTargetAtTime(v, ac.currentTime, .18); if (k === 'wind') a.f.frequency.setTargetAtTime(420 + 900 * p, ac.currentTime, .25); if (k === 'engine') a.s.forEach((s, i) => s.frequency.setTargetAtTime([54, 81.5, 108.7][i] * p, ac.currentTime, .3));
+}
+export function ambOff() { for (const k in AMB) amb(k, 0); }
+/* ===== 曲 ===== key: menu / wait / duel / calm / fight / final / win / lose / none */
+const SONG = { menu: ['arena', .8], wait: ['br_wait', .9], duel: ['br_fight', .7], range: ['arena', .5], calm: ['br_calm', .55], fight: ['br_fight', .75], final: ['br_final', .85], win: ['br_win', 1.15, 1], lose: ['br_lose', 1.05, 1] };
+export function setMusic(k, fade) { try { if (localStorage.getItem('yugi-bgm-on') === '0') k = 'none'; } catch { } if (!deck) { want = [k, fade]; return; } const q = SONG[k]; if (!q) { deck.play(null, { fade: fade ?? 1 }); return; } deck.play('../../assets/bgm/' + q[0] + '.mp3', { vol: q[1], once: !!q[2], keep: k === 'calm' || k === 'fight', fade: fade ?? (q[2] ? .25 : 1.4) }); }
 const last = {};
 export function play(n, pos, g = 1) {
   if (!ac || ac.state !== 'running') return; const t = ac.currentTime;
   const kind = GUNS.has(n) ? 'gun' : STEPS.has(n) ? 'step' : '';
   const key = pos && kind ? n + (pos.x * 7 + pos.z | 0) : n;                 /* ちがう人の音は同時に鳴らせる */
   if (t - (last[key] || 0) < .018) return; last[key] = t;
-  const o = out(pos, g, kind); S[n]?.(o, t);
+  const o = out(pos, g, kind); if (!((n === 'ui' || n === 'swap' || n === 'pin') && smp(o, t, n))) S[n]?.(o, t);
   /* 遠くの銃声：少しおくれて返ってくる響き（どこで撃っているかわかるように） */
   if (kind === 'gun' && pos && o.dist > 12) { const e = out(pos, g * Math.min(.5, o.dist / 60), 'gun'); N(e, t + .09 + o.dist * .002, .55, 900, 140, .3); }
 }
@@ -110,3 +153,6 @@ function startMusic() {
     }
   }, 90);
 }
+
+/* どこをさわっても音の準備をする（自動再生が止められている iPad・iPhone のため） */
+for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => initAudio(), { capture: true });

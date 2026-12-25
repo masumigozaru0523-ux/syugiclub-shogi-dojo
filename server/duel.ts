@@ -57,6 +57,10 @@ export function createDuel(o: { send: (ws: WebSocket, d: any) => void; who: (ws:
   }
   const swp = setInterval(() => { const now = Date.now(); for (const m of [...matches.values()]) if (m.off && now - m.off > GRACE) endMatch(m.a.readyState === 1 ? m.b : m.a, 'disconnect'); }, 1500); (swp as any).unref?.();
   return {
+    /* 運営：対戦・待っている部屋の一覧と、閉じる */
+    adm: () => { const n = (w: WebSocket) => (o.who(w) || { n: '（切断中）' }).n; return [...[...matches.values()].map(m => ({ code: m.id, names: [n(m.a), n(m.b)], started: true, at: m.at, x: '' })), ...[...rooms.values()].map(r => ({ code: r.code, names: [r.n], started: false, at: r.at, x: r.map }))]; },
+    admClose(code: string) { const m = matches.get(code); if (m) { byWs.delete(m.a); byWs.delete(m.b); matches.delete(code); for (const w of [m.a, m.b]) o.send(w, { type: 'du_left', id: m.id, why: 'admin' }); tellLobby(); return true; } const r = rooms.get(code); if (r) { rooms.delete(code); tellLobby(); return true; } return false; },
+    admOut(ws: WebSocket) { endMatch(ws, 'leave'); leaveQueue(ws); closeRoom(ws); },
     count: () => queue.length,
     resume(ws: WebSocket, key: string) {
       if (!key || byWs.has(ws)) return;

@@ -470,6 +470,7 @@ window.load3D = function (cb, fail) {
 
   <div id="dojo" hidden></div>
 
+  <script src="games/bgm.js"></script>
   <script id="lowpower">
 /* ======================================================================
    iPad・iPhone など記憶（メモリ）の少ない端末で、重くて止まったり落ちたりしないようにする
@@ -1886,60 +1887,56 @@ window.load3D = function (cb, fail) {
   /* ============ BGM（mp3）：部屋・遊んでいるものに合わせて曲を切り替える（フェードでつなぐ）============
      読み込めない曲があった時だけ、上の WebAudio の和楽BGMに戻る */
   const synthBGM=window.BGM;
-  /* 曲は将棋とチェスだけ（ほかの階・ゲームでは鳴らさない）。チェスの曲は録音の頭に「ポン」が入っているので最初の2秒を飛ばす */
-  const TR={shogi:'assets/bgm/shogi.mp3',chess:'assets/bgm/chess.mp3'};
-  const SKIP={chess:2};
-  const xmasSeason=()=>{const n=new Date(),m=n.getMonth(),d=n.getDate();return m===10||(m===11&&d<=26)||document.body.classList.contains('xm')};
-  /* 部屋ごとの曲（ここを書きかえると曲の割り当てを変えられます） */
-  const ROOM_TR={lobby:()=>xmasSeason()?'xmas':'lobby',hall:'shogi',online:'shogi',rank:'shogi',study:'shogi',bot:'shogi',xmas:'xmas',chess:'chess',slots:'slots_room',casino:'lobby',games:'games',amuse:'amuse'};
-  const MU={on:false,vol:.5,cur:null,el:null,old:[],bigUntil:0,bad:{},synth:false};
+  /* 曲の一覧。shogi / chess 以外は、このタワーのために作曲して FluidR3（MIT）の楽器で演奏したもの。チェスの曲は録音の頭に「ポン」が入っているので最初の2秒を飛ばす */
+  const TR={};['shogi','chess','lobby','xmas','amuse','lounge','casino','sky','arena','metro','turf','war','br_wait','br_calm','br_fight','br_final'].forEach(k=>TR[k]='assets/bgm/'+k+'.mp3');
+  const SKIP={chess:2},GAIN={shogi:.95,chess:.95,casino:.8,arena:.85,turf:.85,lounge:.9};
+  const CF=()=>window.YGCfg||{};
+  const xmasSeason=()=>{const v=CF().season;if(v==='xmas')return true;if(v==='none')return false;const n=new Date(),m=n.getMonth(),d=n.getDate();return m===11&&d<=26};
+  /* 部屋ごとの曲（運営の「管理」画面からも変えられる） */
+  const ROOM_TR={lobby:'lobby',amuse:'amuse',hall:'shogi',online:'shogi',rank:'shogi',study:'shogi',bot:'shogi',xmas:'xmas',chess:'chess',games:'lounge',casino:'casino',slots:'casino',sky:'sky',arena:'arena',metro:'metro',train:'metro',turf:'turf'};
+  const ROOM_UP={online:'hall',rank:'hall',study:'hall',bot:'hall',train:'metro'};
+  const MU={on:false,vol:.5,cur:null,bad:{},synth:false,deck:null,try:null,user:.7};
+  try{const v=parseFloat(localStorage.getItem('yugi-bgm-vol'));if(v>=0&&v<=1)MU.user=v;if(localStorage.getItem('yugi-bgm-on')==='0')BG.on=false}catch(e){}
+  const roomTrack=r=>{const c=(CF().bgm||{})[ROOM_UP[r]||r];if(c)return c==='off'?null:c;const t=ROOM_TR[r]||null;return t==='lobby'&&xmasSeason()?'xmas':t};
   function wantTrack(){
     if(!BG.on||!MU.on)return null;
-    const SH={hall:1,online:1,rank:1,study:1,bot:1};
-    const st=window.YGDojoState&&YGDojoState();
-    const chessOpen=(()=>{const c=document.getElementById('ygChess');return !!(c&&!c.hidden)})();
-    try{const og=window.YGOnline&&YGOnline.session;if(og&&!og.ended&&og.game==='chess')return'chess'}catch(e){}
-    if(chessOpen)return'chess';
-    if(st&&st.active&&st.mode!=='off')return SH[st.room]?'shogi':st.room==='chess'?'chess':null;
+    if(MU.try)return MU.try;
+    if(window.YGSong&&!window.YGSong.paused)return null;                       // 大当たりの曲が鳴っている
+    const st=window.YGDojoState&&YGDojoState(),shown=e=>e&&!e.hidden&&e.offsetWidth>0;
+    if([...document.querySelectorAll('iframe')].some(f=>f.offsetWidth>40&&f.src&&!/about:blank/.test(f.src)))return null;   // 中のゲームが自分の曲を鳴らす
+    try{const og=window.YGOnline&&YGOnline.session;if(og&&!og.ended)return og.game==='chess'?'chess':og.game==='shogi'?'shogi':og.game==='kart'?null:'lounge'}catch(e){}
+    if(shown(document.getElementById('ygChess')))return'chess';
+    if([...document.querySelectorAll('.yg-ov')].some(e=>shown(e)&&/^(ygSlot|ygKart|ygVegas)/.test(e.id)))return null;
+    if([...document.querySelectorAll('.yg-ov')].some(e=>shown(e)&&/^yg_/.test(e.id)))return st&&st.room==='casino'?roomTrack('casino'):'lounge';
     if(document.getElementById('intro'))return null;
-    if([...document.querySelectorAll('.yg-ov')].some(e=>!e.hidden&&/^(yg_|ygChess|ygSlot|ygKart)/.test(e.id)))return null;
-    try{const og=window.YGOnline&&YGOnline.session;if(og&&!og.ended&&og.game!=='shogi')return null}catch(e){}
+    if(st&&st.active&&st.mode!=='off')return st.mode==='game'?'shogi':roomTrack(st.room);
     return'shogi'}
-  const lvl=()=>Math.min(1,MU.vol*1.45);
-  function fade(el,to,ms,done){const from=el.volume,t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k<1)setTimeout(f,40);else done&&done()})()}
+  const lvl=()=>Math.min(1,MU.vol*1.9)*MU.user*MU.user*1.5;
+  function deck(){if(MU.deck||!window.YGDeck)return MU.deck;AC();MU.out=ac.createGain();MU.out.gain.value=lvl();MU.out.connect(ac.destination);
+    MU.deck=YGDeck({ctx:()=>{if(ac&&ac.state==='suspended')ac.resume();return ac},out:()=>MU.out,bad:u=>{for(const k in TR)if(TR[k]===u)MU.bad[k]=1;MU.cur=null}});return MU.deck}
+  const setLvl=sec=>{if(!MU.out)return;const g=MU.out.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(lvl(),n+(sec||.5))};
   function muTick(){
     const w0=wantTrack();let w=w0;if(w&&MU.bad[w])w=null;
-    /* 将棋の曲が読み込めない時だけ、和楽BGM（合成）で */
-    const useSynth=MU.on&&BG.on&&!!w0&&!!MU.bad[w0];
+    /* 曲が読み込めない時だけ、和楽BGM（合成）で */
+    const useSynth=MU.on&&BG.on&&w0==='shogi'&&!!MU.bad[w0];
     if(useSynth&&!MU.synth){MU.synth=true;synthBGM.start(MU.vol)}else if(!useSynth&&MU.synth){MU.synth=false;synthBGM.stop()}
-    if(w===MU.cur)return;
-    const prev=MU.el;MU.cur=w;MU.el=null;
-    if(prev){MU.old.push(prev);fade(prev,0,900,()=>{prev.pause();MU.old=MU.old.filter(x=>x!==prev)})}
-    if(!w)return;
-    const el=new Audio(TR[w]);el.volume=0;el.preload='auto';MU.el=el;const sk=SKIP[w]||0;
-    el.loop=!sk;
-    el.addEventListener('error',()=>{MU.bad[w]=1;if(MU.cur===w){MU.cur=null;MU.el=null}},{once:true});
-    const go=()=>{const p=el.play();if(p&&p.catch)p.catch(()=>{if(MU.el===el){MU.cur=null;MU.el=null}});fade(el,lvl(),1200)};
-    if(sk){/* 頭の2秒を飛ばしてから鳴らし、終わったら2秒目に戻ってくり返す */
-      el.addEventListener('ended',()=>{if(MU.el===el){el.currentTime=sk;el.play().catch(()=>{})}});
-      if(el.readyState>=1){el.currentTime=sk;go()}else el.addEventListener('loadedmetadata',()=>{if(MU.el!==el)return;try{el.currentTime=sk}catch(e){}go()},{once:true});
-    }else go()}
+    if(w===MU.cur)return;if(!w&&!MU.deck){MU.cur=w;return}
+    const d=deck();if(!d)return;MU.cur=w;d.play(w?TR[w]:null,{skip:SKIP[w]||0,vol:GAIN[w]||1,keep:true,fade:1.3})}
   setInterval(muTick,400);
-  /* 自動再生が止められていたら、次に画面に触れた時に鳴らす */
-  addEventListener('pointerdown',()=>{if(MU.on&&!MU.el)muTick()},true);
-  document.addEventListener('visibilitychange',()=>{const e=MU.el;if(!e)return;if(document.hidden)e.pause();else if(MU.on&&BG.on)e.play().catch(()=>{})});
-  window.BGM={start(v){if(!BG.on)return;AC();MU.on=true;MU.vol=v==null?.5:v;if(MU.el)MU.el.volume=lvl();muTick()},
+  window.BGM={start(v){if(!BG.on)return;AC();MU.on=true;MU.vol=v==null?.5:v;setLvl();muTick()},
     stop(){MU.on=false;muTick();synthBGM.stop()},
-    vol(v){MU.vol=v;if(MU.el)fade(MU.el,lvl(),500);if(MU.synth)synthBGM.vol(v)}};
+    vol(v){MU.vol=v;setLvl();if(MU.synth)synthBGM.vol(v)}};
   /* 効果音（mp3）：スロットの停止ボタンなど */
-  const SFX={stop1:'assets/bgm/stop1.mp3',stop2:'assets/bgm/stop2.mp3',stop3:'assets/bgm/stop3.mp3',jlever:'assets/bgm/juggler_lever.mp3',jbutton:'assets/bgm/juggler_button.mp3',jlamp:'assets/bgm/juggler_lamp.mp3',jchance:'assets/bgm/juggler_chance.mp3',jdopa:'assets/bgm/juggler_dopamine.mp3'},SFXC={};
+  const SFX={stop1:'assets/bgm/stop1.mp3',stop2:'assets/bgm/stop2.mp3',stop3:'assets/bgm/stop3.mp3',jlever:'assets/bgm/juggler_lever.mp3',jbutton:'assets/bgm/juggler_button.mp3',jlamp:'assets/bgm/juggler_lamp.mp3',jchance:'assets/bgm/juggler_chance.mp3',jdopa:'assets/bgm/juggler_dopamine.mp3',coin:'assets/sfx/coin.mp3'},SFXC={};
   window.YGSoundOn=()=>!!S.sound;
   window.YGSfx=function(k,v){if(!S.sound||!SFX[k])return false;try{const base=SFXC[k]||(SFXC[k]=new Audio(SFX[k]));const a=base.cloneNode();a.volume=v==null?.9:Math.max(0,Math.min(1,v));a.play().catch(()=>{});return true}catch(e){return false}};
-  window.YGMusic={big(ms){MU.bigUntil=Date.now()+(ms||125000);muTick()},bigEnd(){MU.bigUntil=0;muTick()},now:()=>MU.cur,pos:()=>MU.el?MU.el.currentTime:null,tick:muTick};
+  /* 画面の操作音（Kenney・CC0）：短いので 1 度だけ読み込んで WebAudio で鳴らす。読み込み前・失敗した時は false */
+  const UIB={};window.YGUi=function(k,v){if(!S.sound)return true;try{AC();const b=UIB[k];if(b===undefined){UIB[k]=null;fetch('assets/sfx/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((y,n)=>ac.decodeAudioData(x,y,n))).then(x=>{UIB[k]=x}).catch(()=>{UIB[k]=0});return false}if(!b||ac.state!=='running')return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=v==null?.4:v;s.connect(g);g.connect(ac.destination);s.start();return true}catch(e){return false}};
+  window.YGMusic={big(){},bigEnd(){},now:()=>MU.cur,pos:()=>MU.deck&&MU.deck.el?MU.deck.el.currentTime:null,tick:muTick,try(k){MU.try=k&&TR[k]?k:null;if(k&&!MU.on)MU.on=true;muTick()},get user(){return MU.user},set user(v){MU.user=Math.max(0,Math.min(1,v));try{localStorage.setItem('yugi-bgm-vol',MU.user)}catch(e){}setLvl()},get blocked(){return !!(MU.deck&&MU.deck.blocked)}};
   /* ============ 盤面連携 ============ */
   const _r=render;let lastSel='';window.render=function(){const k=S.sel?JSON.stringify(S.sel):'';if(k&&k!==lastSel)tick();lastSel=k;return _r.apply(this,arguments)};
-  const sb=$('bSound'),bb=sb.cloneNode();bb.id='bBgm';bb.textContent='BGM ON';sb.after(bb);
-  bb.onclick=()=>{BG.on=!BG.on;bb.textContent=BG.on?'BGM ON':'BGM OFF';BG.on?BGM.start(.3):BGM.stop()};
+  const sb=$('bSound'),bb=sb.cloneNode();bb.id='bBgm';bb.textContent=BG.on?'BGM ON':'BGM OFF';sb.after(bb);
+  bb.onclick=()=>{BG.on=!BG.on;try{localStorage.setItem('yugi-bgm-on',BG.on?'1':'0')}catch(e){}bb.textContent=BG.on?'BGM ON':'BGM OFF';BG.on?BGM.start(.3):BGM.stop()};
   /* ============ サーバー経由オンライン対戦 (WebSocket) ============ */
   window.GameServer = (function(){
     let ws = null, handlers = {}, room = null, oppSeen = 0, queue = [], retry = 0, rt = null, rejoining = false, lostAt = 0, lastRx = Date.now();
@@ -6251,9 +6248,10 @@ const TSU = (function () {
       <button data-m="elev">🛗 エレベーター（ほかの階へ）</button>
       <button data-m="snd">🔊 効果音：${snd && /OFF/.test(snd.textContent) ? 'OFF' : 'ON'}</button>
       <button data-m="bgm">🎵 BGM：${bgm && /OFF/.test(bgm.textContent) ? 'OFF' : 'ON'}</button>
+      <label class="mv">🎚 BGMの大きさ<input type="range" id="djBgmV" min="0" max="1" step=".05" value="${window.YGMusic ? YGMusic.user : .7}"></label>
       <button data-m="help">❓ 操作のしかた</button>
       <details><summary>🏢 フロア案内</summary><div class="fl">${FL.map(f => `<div><b>${f.f}</b> ${f.name}${f.sub ? `<small>${f.sub}</small>` : ''}</div>`).join('')}</div></details></div>`;
-    document.body.appendChild(m);
+    document.body.appendChild(m); { const v = m.querySelector('#djBgmV'); if (v) v.oninput = () => { if (window.YGMusic) YGMusic.user = +v.value; }; }
     m.onclick = e => {
       if (e.target === m) { m.remove(); return; }
       const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m;
@@ -6264,7 +6262,7 @@ const TSU = (function () {
       else if (k === 'help') toast('移動：WASD／矢印（Shift で走る）・スマホは左下のスティック ／ 視点：ドラッグ ／ ズーム：ホイール・2本指 ／ 台の前で E かボタンで遊ぶ');
     };
   }
-  { const st = document.createElement('style'); st.textContent = '#dj3menu{position:fixed;inset:0;z-index:9400;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(56px + env(safe-area-inset-top,0px)) 12px 12px}#dj3menu .mw{width:min(330px,100%);max-height:100%;overflow:auto;background:#17140f;border:1px solid #c9a24a;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;font-family:var(--jp-ui);color:#f6e9c8;box-shadow:0 14px 40px #000a}#dj3menu .mh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px}#dj3menu .mh button{background:none;border:0;color:#f6e9c8;font-size:20px;cursor:pointer;min-width:44px;min-height:44px}#dj3menu .mw>button{min-height:46px;text-align:left;padding:8px 14px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15;color:#f6e9c8;font:700 15px var(--jp-ui);cursor:pointer}#dj3menu summary{cursor:pointer;padding:10px 14px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15;font-weight:700}#dj3menu .fl{display:flex;flex-direction:column;gap:6px;padding:8px 6px;font-size:13px}#dj3menu .fl b{display:inline-block;min-width:34px;color:#ffd77a}#dj3menu .fl small{display:block;opacity:.7;margin-left:38px}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '#dj3menu .mv{display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:700;font-size:14px}#dj3menu .mv input{flex:1;min-width:0;height:28px;accent-color:#ffd24a}#dj3menu{position:fixed;inset:0;z-index:9400;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(56px + env(safe-area-inset-top,0px)) 12px 12px}#dj3menu .mw{width:min(330px,100%);max-height:100%;overflow:auto;background:#17140f;border:1px solid #c9a24a;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;font-family:var(--jp-ui);color:#f6e9c8;box-shadow:0 14px 40px #000a}#dj3menu .mh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px}#dj3menu .mh button{background:none;border:0;color:#f6e9c8;font-size:20px;cursor:pointer;min-width:44px;min-height:44px}#dj3menu .mw>button{min-height:46px;text-align:left;padding:8px 14px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15;color:#f6e9c8;font:700 15px var(--jp-ui);cursor:pointer}#dj3menu summary{cursor:pointer;padding:10px 14px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15;font-weight:700}#dj3menu .fl{display:flex;flex-direction:column;gap:6px;padding:8px 6px;font-size:13px}#dj3menu .fl b{display:inline-block;min-width:34px;color:#ffd77a}#dj3menu .fl small{display:block;opacity:.7;margin-left:38px}'; document.head.appendChild(st); }
 
   /* ---------- メインループ ---------- */
   function tick(now) {
@@ -7446,7 +7444,7 @@ const TSU = (function () {
   function knock(v) { const a = AX(); if (!a) return; const n = a.sampleRate * .09 | 0, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 9); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 2.5; g.gain.value = v || .7; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); }
   function tone(fr, t0, d, v, type) { const a = AX(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = type || 'triangle'; o.frequency.value = fr; g.gain.setValueAtTime(0, a.currentTime + t0); g.gain.linearRampToValueAtTime(v || .18, a.currentTime + t0 + .01); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t0 + d); o.connect(g); g.connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + d + .05); }
   const jingle = big => { const n = big ? [523, 659, 784, 1047, 1319, 1568] : [784, 988, 1175]; n.forEach((f, i) => tone(f, i * .09, .35, .16)); };
-  const tick = () => tone(1800, 0, .03, .05, 'square');
+  const tick = () => { if (!(window.YGUi && YGUi('click', .32))) tone(1800, 0, .03, .05, 'square'); };
 
   /* ---------- コイン ---------- */
   const CK = 'yugi-coins-v1';
@@ -7460,7 +7458,7 @@ const TSU = (function () {
   const Coins = {
     get: () => W.c,
     can: n => W.c >= n,
-    add(n, why, raw) { n = Math.round(n); const B = window.YGBoost; if (n > 0 && !raw && B && B.mult > 1 && B.until > Date.now()) { n *= B.mult; if (why) why += '（' + B.mult + '倍）'; } W.c = Math.max(0, W.c + n); if (n > 0) W.total += n; W.best = Math.max(W.best, W.c); save(); refresh(); if (why) ctoast('🪙 ' + (n > 0 ? '+' : '') + fmt(n) + '　' + why); if (n > 0) try { window.YGEv && YGEv('coins', n, why || ''); } catch (e) {} },
+    add(n, why, raw) { n = Math.round(n); const B = window.YGBoost; if (n > 0 && !raw && B && B.mult > 1 && B.until > Date.now()) { n *= B.mult; if (why) why += '（' + B.mult + '倍）'; } W.c = Math.max(0, W.c + n); if (n > 0) W.total += n; W.best = Math.max(W.best, W.c); save(); refresh(); if (n > 0 && why) try { window.YGUi && YGUi('coin', .3); } catch (e) {} if (why) ctoast('🪙 ' + (n > 0 ? '+' : '') + fmt(n) + '　' + why); if (n > 0) try { window.YGEv && YGEv('coins', n, why || ''); } catch (e) {} },
     total: () => W.total,
     spend(n) { if (W.c < n) return false; W.c -= n; save(); refresh(); return true; },
     pill() { const s = document.createElement('span'); s.className = 'yg-coin'; s.dataset.ygCoin = '1'; s.innerHTML = '<i>🪙</i>' + fmt(W.c); return s; }
@@ -9737,7 +9735,7 @@ const TSU = (function () {
   }
   { const f = () => { const GS = GSo(); if (!GS || !GS.on) return setTimeout(f, 1500); GS.on('_reopen', () => { if (pfHelloed) pfHello(); }); }; f(); }
   window.YGPfHello = () => { try { if (pfHelloed || (GSo() && GSo().isOpen && GSo().isOpen())) pfHello(); } catch (e) {} };
-  window.YGProfile = { get: () => PF, lv: pfLv, xp: pfXP, rankOf, record: pfRecord };
+  window.YGProfile = { open: t => openProfile(t), get: () => PF, lv: pfLv, xp: pfXP, rankOf, record: pfRecord };
   /* プレイ時間：画面が見えている間だけ数える */
   let pfTick = 0;
   setInterval(() => {
@@ -9871,19 +9869,20 @@ const TSU = (function () {
         <div class="row" style="margin-top:8px"><button data-a="dm">💬 メッセージ</button>${PF_ADMIN ? '' : '<button data-a="ask">🛡️ 運営に問い合わせ</button>'}</div>`;
       else if (t === 'adm') body = adminHTML();
       else if (t === 'mng') body = manageHTML();
+      else if (t === 'dsh') body = dashHTML();
       else if (t === 'rep') body = reportsHTML();
       else if (t === 'edit') body = `<h4 style="margin:4px 0 6px">アイコン</h4><div class="ic">${ICONS.map(i => `<button data-ic="${i}" class="${i === PF.icon ? 'on' : ''}">${i}</button>`).join('')}</div>
         <h4 style="margin:12px 0 6px">ひとこと</h4><div class="row"><input id="pfBio" maxlength="40" value="${esc(PF.bio)}" placeholder="例：チェスが好きです！" style="flex:1"><button class="g" data-a="bio">保存</button></div>
         <p class="pb" style="opacity:.75;font-size:12px;margin-top:10px">名前と見た目は、ビルの「アバター」で変えられます</p>
         ${PF_ADMIN ? '' : '<div class="row" style="margin-top:14px;justify-content:flex-end"><button data-a="admin" style="font-size:12px;opacity:.7">🛡️ 運営ログイン</button></div>'}`;
       else body = friendsHTML();
-      el.innerHTML = `<div class="pc">${headHTML(p)}<div class="tabs"><button data-t="me" class="${t === 'me' ? 'on' : ''}">👤 プロフィール</button><button data-t="fr" class="${t === 'fr' ? 'on' : ''}" style="position:relative">👥 フレンド${pend ? `<span class="pf-badge">${pend}</span>` : ''}</button><button data-t="edit" class="${t === 'edit' ? 'on' : ''}">✏️ 編集</button>${PF_ADMIN ? `<button data-t="adm" class="${t === 'adm' ? 'on' : ''}">🛡️ 運営</button><button data-t="mng" class="${t === 'mng' ? 'on' : ''}">🛠️ 管理</button><button data-t="rep" class="${t === 'rep' ? 'on' : ''}" style="position:relative">🚩 通報箱${RP.open ? `<span class="pf-badge">${RP.open}</span>` : ''}</button>` : ''}</div>${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button data-a="x">閉じる</button></div></div>`;
+      el.innerHTML = `<div class="pc">${headHTML(p)}<div class="tabs"><button data-t="me" class="${t === 'me' ? 'on' : ''}">👤 プロフィール</button><button data-t="fr" class="${t === 'fr' ? 'on' : ''}" style="position:relative">👥 フレンド${pend ? `<span class="pf-badge">${pend}</span>` : ''}</button><button data-t="edit" class="${t === 'edit' ? 'on' : ''}">✏️ 編集</button>${PF_ADMIN ? `<button data-t="adm" class="${t === 'adm' ? 'on' : ''}">🛡️ 運営</button><button data-t="dsh" class="${t === 'dsh' ? 'on' : ''}">📊 館内</button><button data-t="mng" class="${t === 'mng' ? 'on' : ''}">🛠️ プレイヤー</button><button data-t="rep" class="${t === 'rep' ? 'on' : ''}" style="position:relative">🚩 通報箱${RP.open ? `<span class="pf-badge">${RP.open}</span>` : ''}</button>` : ''}</div>${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button data-a="x">閉じる</button></div></div>`;
       paintAvatar(el, p.look); el._tab = t;
     };
     el.onclick = e => {
       if (e.target === el) { close(); return; }
       const b = e.target.closest('button'); if (!b) return; tick();
-      if (b.dataset.t) { t = b.dataset.t; const GS = GSo(); if (t === 'fr' && GS) GS.send({ type: 'fr_list' }); if (t === 'adm' && GS) GS.send({ type: 'season_get' }); if (t === 'rep' && GS) GS.send({ type: 'rp_list' }); if (t === 'mng' && GS) { GS.send({ type: 'adm_find', q: MNG.q }); GS.send({ type: 'adm_state' }); } draw(); return; }
+      if (b.dataset.t) { t = b.dataset.t; const GS = GSo(); if (t === 'fr' && GS) GS.send({ type: 'fr_list' }); if (t === 'adm' && GS) GS.send({ type: 'season_get' }); if (t === 'rep' && GS) GS.send({ type: 'rp_list' }); if (t === 'dsh' && GS) GS.send({ type: 'adm_dash' }); if (t === 'mng' && GS) { GS.send({ type: 'adm_find', q: MNG.q }); GS.send({ type: 'adm_state' }); } draw(); return; }
       if (b.dataset.ic) { PF.icon = b.dataset.ic; pfSave(); pfPush(); reportSoon(); draw(); return; }
       const a = b.dataset.a, pid = b.dataset.p;
       if (a === 'x') close();
@@ -9897,6 +9896,7 @@ const TSU = (function () {
       else if (a === 'log') { const GS = GSo(); if (GS) GS.send({ type: 'adm_matches', pid }); }
       else if (a && a.startsWith('rp:')) reportAct(b);
       else if (a && a.startsWith('m:')) manageAct(a.slice(2), b, el);
+      else if (a && a.startsWith('d:')) dashAct(a.slice(2), b, el, x => { t = x; draw(); });
       else if (a === 'achv') pickTitle(b.dataset.id);
       else if (a === 'admout') { if (confirm('運営からログアウトしますか？')) { const GS = GSo(); if (GS) GS.send({ type: 'adm_logout' }); close(); } }
       else frAction(a, pid, b);
@@ -10164,7 +10164,7 @@ const TSU = (function () {
   function manageHTML() {
     const L = MNG.list, sel = MNG.sel && L && L.find(x => x.pid === MNG.sel);
     const left = MNG.until > Date.now() ? Math.ceil((MNG.until - Date.now()) / 60000) : 0;
-    const rows = !L ? '<p class="pb">読み込み中…</p>' : L.length ? L.map(u => `<div class="fr" style="${u.pid === MNG.sel ? 'outline:2px solid #ffd24a;border-radius:10px' : ''}"><span class="fi">${esc(u.icon)}</span><div class="fx"><b>${esc(u.name)}</b> <small style="display:inline">Lv${u.lv}${u.uid ? '　@' + esc(u.uid) : ''}</small><small><span class="dot ${u.online ? 'on' : ''}"></span>${u.online ? 'オンライン' : tfmt(u.lastSeen)}　🪙${fmt(u.coins || 0)}${u.admin ? '　🛡️運営' : ''}${u.banned ? '　⛔停止中' : ''}${u.muted ? '　🔇書き込み禁止' : ''}</small></div><button data-a="m:sel" data-p="${u.pid}">${u.pid === MNG.sel ? '選択中' : '選ぶ'}</button></div>`).join('') : '<p class="pb">見つかりませんでした</p>';
+    const rows = !L ? '<p class="pb">読み込み中…</p>' : L.length ? L.map(u => `<div class="fr" style="${u.pid === MNG.sel ? 'outline:2px solid #ffd24a;border-radius:10px' : ''}"><span class="fi">${esc(u.icon)}</span><div class="fx"><b>${esc(u.name)}</b> <small style="display:inline">Lv${u.lv}${u.uid ? '　@' + esc(u.uid) : ''}</small><small><span class="dot ${u.online ? 'on' : ''}"></span>${u.online ? 'オンライン' : tfmt(u.lastSeen)}　🪙${fmt(u.coins || 0)}${u.admin ? '　🛡️運営' : ''}${u.banned ? '　⛔停止中' : ''}${u.muted ? '　🔇書き込み禁止' : ''}${u.memo ? '　📝' + esc(u.memo.slice(0, 20)) : ''}</small></div><button data-a="m:sel" data-p="${u.pid}">${u.pid === MNG.sel ? '選択中' : '選ぶ'}</button></div>`).join('') : '<p class="pb">見つかりませんでした</p>';
     const ops = sel ? `<div class="st" style="margin-top:10px;border-color:#ffd24a"><small>操作するプレイヤー</small><b>${esc(sel.icon)} ${esc(sel.name)}　<span style="font-size:12px;opacity:.7">${sel.pid}</span></b></div>
       <h4 style="margin:10px 0 4px">🎰 スロットをチャンスにする（次のレバーで当たる）</h4><p class="pb" style="font-size:12px;opacity:.75;margin:0 0 4px">${sel.online ? 'いま：' + esc(sel.where || 'オンライン') : 'オフラインです（オンラインの人だけ）'}</p>
       ${sel.online ? `<div class="row" style="flex-wrap:wrap"><b style="font-size:12px;width:100%">LUCKY STAR</b><button data-a="m:slot" data-w="ls:REG">REG</button><button data-a="m:slot" data-w="ls:BIG">BIG（ペカ）</button><button data-a="m:slot" data-w="ls:SUPER">SUPER BIG</button></div>
@@ -10172,7 +10172,10 @@ const TSU = (function () {
       <h4 style="margin:10px 0 4px">🪙 コインを配る・減らす</h4><div class="row" style="flex-wrap:wrap">${[100, 1000, 10000, 100000].map(n => `<button data-a="m:coin" data-n="${n}">+${fmt(n)}</button>`).join('')}${[-1000, -10000].map(n => `<button data-a="m:coin" data-n="${n}">${fmt(n)}</button>`).join('')}</div>
       <div class="row" style="margin-top:4px"><input id="mngN" type="number" placeholder="枚数（マイナスで減らす）" style="flex:1"><button class="g" data-a="m:coinx">送る</button></div>
       ${sel.admin ? '<p class="pb" style="font-size:12px;opacity:.75">運営アカウントは止められません</p>' : `<h4 style="margin:10px 0 4px">🔇 書き込み禁止（ツリー・あいさつ・メッセージ）</h4><div class="row" style="flex-wrap:wrap">${[1, 3, 7, 30].map(dd => `<button data-a="m:mute" data-n="${dd}">${dd}日</button>`).join('')}<button data-a="m:mute" data-n="0">解除</button></div>
-      <h4 style="margin:10px 0 4px">⛔ 利用停止（BAN）</h4><div class="row">${sel.banned ? '<button class="g" data-a="m:ban" data-n="0">停止を解除する</button>' : '<button data-a="m:ban" data-n="1" style="background:#c0392b;color:#fff">利用停止にする</button>'}</div>`}` : '<p class="pb" style="font-size:12px;opacity:.75;margin-top:8px">上の一覧から「選ぶ」と、コイン・書き込み禁止・利用停止の操作が出ます</p>';
+      <h4 style="margin:10px 0 4px">⛔ 利用停止</h4><div class="row" style="flex-wrap:wrap">${sel.banned ? `<button class="g" data-a="m:ban" data-n="0">停止を解除する${sel.banUntil ? '（あと ' + Math.max(1, Math.ceil((sel.banUntil - Date.now()) / 60000)) + ' 分）' : ''}</button>` : [[10, '10分'], [60, '1時間'], [1440, '1日'], [10080, '1週間'], [0, 'ずっと']].map(([m, l]) => `<button data-a="m:ban" data-n="1" data-min="${m}" style="background:#8e2f26;color:#fff">${l}</button>`).join('')}</div>
+      <h4 style="margin:10px 0 4px">🚪 ロビーへ戻す（ゲームから出す・利用停止にはならない）</h4><div class="row"><button data-a="m:kick">いますぐ戻す</button></div>
+      <h4 style="margin:10px 0 4px">✏️ 名前を変える（不適切な名前のとき）</h4><div class="row"><input id="mngNm" maxlength="10" placeholder="新しい名前（空欄なら「ゲスト」）" style="flex:1"><button data-a="m:name">変える</button></div>`}
+      <h4 style="margin:10px 0 4px">📝 運営メモ（運営だけに見える）</h4><div class="row"><input id="mngMemo" maxlength="200" value="${esc(sel.memo || '')}" placeholder="例：〇月〇日に注意した" style="flex:1"><button data-a="m:memo">保存</button></div>` : '<p class="pb" style="font-size:12px;opacity:.75;margin-top:8px">上の一覧から「選ぶ」と、コイン・書き込み禁止・利用停止の操作が出ます</p>';
     return `<h4 style="margin:4px 0 4px">🔎 プレイヤーを探す（名前・@ユーザー名・フレンドコード）</h4><div class="row"><input id="mngQ" maxlength="20" value="${esc(MNG.q)}" placeholder="空欄なら最近来た人" style="flex:1"><button class="g" data-a="m:find">検索</button></div>
       <div style="max-height:260px;overflow:auto;margin-top:6px">${rows}</div>${ops}
       <h4 style="margin:14px 0 4px">📣 ビル全体にお知らせ</h4><div class="row"><input id="mngAnn" maxlength="120" placeholder="例：今から1時間 コイン10倍！" style="flex:1"><button class="g" data-a="m:ann">流す</button></div>
@@ -10188,7 +10191,10 @@ const TSU = (function () {
     else if (a === 'coin' || a === 'coinx') { const v = a === 'coin' ? n : Math.round(Number(el.querySelector('#mngN').value) || 0); if (!v || !sel) return; if (Math.abs(v) >= 100000 && !confirm(`${who ? who.name : ''} さんに ${v > 0 ? '+' : ''}${fmt(v)} コインを送りますか？`)) return; GS.send({ type: 'adm_coin', pid: sel, n: v }); }
     else if (a === 'slot') { if (sel) GS.send({ type: 'adm_slot', pid: sel, what: b.dataset.w }); }
     else if (a === 'mute') { if (sel) GS.send({ type: 'adm_mute', pid: sel, days: n }); }
-    else if (a === 'ban') { if (!sel) return; if (n && !confirm(`${who ? who.name : ''} さんを利用停止にしますか？（ビルのすべての機能が使えなくなります）`)) return; GS.send({ type: 'adm_ban', pid: sel, on: !!n }); }
+    else if (a === 'ban') { if (!sel) return; if (n && !confirm(`${who ? who.name : ''} さんを利用停止（${b.textContent}）にしますか？（ビルのすべての機能が使えなくなります）`)) return; GS.send({ type: 'adm_ban', pid: sel, on: !!n, min: Number(b.dataset.min) || 0 }); }
+    else if (a === 'kick') { if (sel && confirm(`${who ? who.name : ''} さんをロビーへ戻しますか？（遊んでいるゲームは途中で終わります）`)) GS.send({ type: 'adm_kick', pid: sel }); }
+    else if (a === 'name') { const v = el.querySelector('#mngNm').value.trim() || 'ゲスト'; if (sel && confirm(`${who ? who.name : ''} さんの名前を「${v}」に変えますか？`)) { MNG.q = v; GS.send({ type: 'adm_rename', pid: sel, name: v }); } }
+    else if (a === 'memo') { if (sel) GS.send({ type: 'adm_memo', pid: sel, text: el.querySelector('#mngMemo').value }); }
     else if (a === 'ann') { const t = el.querySelector('#mngAnn').value.trim(); if (!t) return; GS.send({ type: 'adm_ann', text: t }); el.querySelector('#mngAnn').value = ''; ctoast('お知らせを流しました'); }
     else if (a === 'boost') { const m = +el.querySelector('#mngMult').value, mi = +el.querySelector('#mngMin').value; if (confirm(`獲得コイン ${m}倍 を ${mi >= 60 ? mi / 60 + '時間' : mi + '分'} 開始しますか？`)) GS.send({ type: 'adm_boost', mult: m, min: mi }); }
     else if (a === 'boostoff') GS.send({ type: 'adm_boost', mult: 1, min: 0 });
@@ -10206,22 +10212,22 @@ const TSU = (function () {
     e.innerHTML = `<div style="font-size:12px;color:#ffd24a;margin-bottom:4px">📣 運営からのお知らせ</div>${esc(text)}`; e.onclick = () => e.remove();
     document.body.appendChild(e); setTimeout(() => e.remove(), 12000);
   }
-  function banScreen() {
+  function banScreen(until) {
     if (document.getElementById('ygBan')) return;
     const e = document.createElement('div'); e.id = 'ygBan'; e.style.cssText = 'position:fixed;inset:0;z-index:20000;background:#0b0d18;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 18px/1.7 system-ui;text-align:center;padding:24px';
-    e.innerHTML = '<div style="font-size:54px">⛔</div><div>このアカウントは運営によって利用停止になっています</div><div style="font-size:13px;opacity:.7;font-weight:400">心当たりがない場合は、運営までお問い合わせください</div>';
+    e.innerHTML = '<div style="font-size:54px">⛔</div><div>このアカウントは運営によって利用停止になっています</div>' + (until ? '<div style="font-size:15px;color:#ffd24a">' + new Date(until).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' に解除されます</div>' : '') + '<div style="font-size:13px;opacity:.7;font-weight:400">心当たりがない場合は、運営までお問い合わせください</div>';
     document.body.appendChild(e);
   }
   function admWire() {
     const GS = GSo(); if (!GS) return setTimeout(admWire, 1500); if (admWire.done) return; admWire.done = true;
-    GS.on('adm_coin', d => { const n = Math.round(Number(d.n) || 0); if (!n) return; Coins.add(n, '運営から', true); showBig('🪙', '運営から', (n > 0 ? '+' : '') + fmt(n) + ' コイン', n > 0 ? 'コインが届きました！' : 'コインが減らされました'); });
+    GS.on('adm_coin', d => { const n = Math.round(Number(d.n) || 0); if (!n) return; Coins.add(n, '運営から', true); showBig('🪙', d.why ? String(d.why).slice(0, 40) : '運営から', (n > 0 ? '+' : '') + fmt(n) + ' コイン', n > 0 ? 'コインが届きました！' : 'コインが減らされました'); });
     GS.on('adm_ann', d => admAnn(String(d.text || ''), d.from));
     GS.on('adm_slot', d => { const m = /^(ls|vt):(\w+)$/.exec(String(d.what || '')); if (!m) return; const F = window.YGForce || (window.YGForce = {}); F[m[1]] = m[2]; });
     GS.on('adm_boost', d => { const was = window.YGBoost && window.YGBoost.until > Date.now(); window.YGBoost = { mult: +d.mult || 1, until: +d.until || 0 }; MNG.mult = window.YGBoost.mult; MNG.until = window.YGBoost.until; boostPill(); if (window.YGBoost.mult > 1 && window.YGBoost.until > Date.now()) { if (!was) showBig('🔥', '運営からのイベント', '獲得コイン ' + window.YGBoost.mult + '倍！', 'ゲームで増えるコインが ' + window.YGBoost.mult + '倍 になります'); } else if (was) ctoast('コイン○倍イベントが終わりました'); if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
     GS.on('adm_state', d => { MNG.mult = +d.mult || 1; MNG.until = +d.until || 0; if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
     GS.on('adm_found', d => { MNG.list = d.list || []; if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
     GS.on('adm_done', d => { ctoast('✅ ' + (d.message || '完了')); GS.send({ type: 'adm_find', q: MNG.q }); });
-    GS.on('pf_banned', () => banScreen());
+    GS.on('pf_banned', d => banScreen(+d.until || 0)); GS.on('pf_unban', () => location.reload());
     GS.on('pf_name_reserved', () => ctoast('「麻清」は運営だけが使える名前です'));
   }
   setTimeout(admWire, 1000);
@@ -11691,7 +11697,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     };
   }
   YGGames.baseball = openBaseball;
-  window.YGPlay = name => { const f = YGGames[name]; if (f) f(); else { ctoast('準備中です'); backToDojoOrHome(); } };
+  window.YGPlay = name => { if (window.YGOff && YGOff(name)) { backToDojoOrHome(); return; } const f = YGGames[name]; if (f) f(); else { ctoast('準備中です'); backToDojoOrHome(); } };
   /* ======================================================================
      毎日来たくなるしくみ：ミッション・称号と実績・おみくじ・お正月・通報・観戦の入口
      ====================================================================== */
@@ -11725,7 +11731,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   function showBig(icon, top, big, sub) {
     const el = document.createElement('div'); el.className = 'yg-big';
     el.innerHTML = `<div class="ybc"><div class="ybi">${icon}</div><small>${esc(top)}</small><b>${esc(big)}</b><p>${esc(sub || '')}</p><button class="yg-btn gold">OK</button></div>`;
-    document.body.appendChild(el); el.querySelector('button').onclick = () => el.remove(); setTimeout(() => el.remove(), 7000);
+    document.body.appendChild(el); try { window.YGUi && YGUi('big', .4); } catch (e) {} el.querySelector('button').onclick = () => el.remove(); setTimeout(() => el.remove(), 7000);
   }
 
   /* ======================================================================
@@ -15697,6 +15703,102 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     box(o.x, o.z, 1.25, 1.45); glow(o.x, .5, o.z, 3.0, o.acc, .16);
   }
   { const base = ROOMB.amuse; ROOMB.amuse = function (ctx) { base(ctx); [() => asiaTable(ctx), () => flightSim(ctx, { x: 1.5, z: -9.0, kind: 'prop', id: 'kyukoka', acc: 0xffb13d, css: '#ffb13d', title: '急降下、雲の下へ', sub: 'プロペラ機の 3D フライト　ひとり用' }), () => flightSim(ctx, { x: -4.1, z: -9.0, kind: 'jet', id: 'sakishima', acc: 0x5ac8ff, css: '#8fd0ff', title: '先島、午前五時', sub: 'ジェット機の 3D フライト　ひとり用' })].forEach(f => { try { f(); } catch (e) { console.warn('newgames', e); } }); }; }
+
+  /* ======================================================================
+     運営の「館内」タブ：いまの様子・部屋・ゲームの停止・BGM と演出・設定・記録
+     （できるかどうかは、すべてサーバーが確かめる。画面を書きかえても運営にはなれない）
+     ====================================================================== */
+  const DSH = { t: 'now', d: null, tr: '' };
+  const DG = { duel: 'ガチデュエル', royale: 'バトロワ', octo: 'オクトパスラン', kiiro: 'きいろ館', europe: 'ヨーロッパ', asia: 'アジア', baseball: '野球', kyukoka: '急降下', sakishima: '先島', kart: '虎カート', crane: 'クレーン', pool: 'ビリヤード', darts: 'ダーツ', othello: 'オセロ', gomoku: '五目並べ', mahjong: '麻雀ソリティア', chess: 'チェス', shogi: '将棋（オンライン）', slot: 'LUCKY STAR', vegas: 'VEGAS TIGER', blackjack: 'ブラックジャック', poker: 'ポーカー', roulette: 'ルーレット', keiba: '馬券' };
+  const DB_ROOM = [['lobby', '1F ロビー'], ['amuse', '1F アミューズメント'], ['hall', '2F 将棋'], ['chess', '2F チェス'], ['games', '2F ゲームラウンジ'], ['casino', '3F カジノ'], ['slots', '3F スロット'], ['sky', '展望台'], ['arena', 'B1F ガチデュエル'], ['metro', 'B2F 駅・地下鉄'], ['turf', '競馬場']];
+  const DB_SONG = [['', '標準'], ['off', '鳴らさない'], ['lobby', 'ロビー（ボサノバ）'], ['xmas', 'クリスマス'], ['amuse', '遊園地ポップ'], ['shogi', '将棋'], ['chess', 'チェス'], ['lounge', 'ゆったりラウンジ'], ['casino', 'ビッグバンド'], ['sky', '夜景'], ['arena', 'ロック'], ['metro', 'シティポップ'], ['turf', 'ブラスマーチ'], ['war', '重々しいオーケストラ'], ['br_wait', 'バトロワ 待合室'], ['br_calm', 'バトロワ 島歩き'], ['br_fight', 'バトロワ 戦闘'], ['br_final', 'バトロワ 最終決戦']];
+  const CFGD = () => window.YGCfg || { off: [], bgm: {}, season: 'auto', maint: '', pin: null };
+  const dAgo = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + '分' : Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : ''); };
+  function dashHTML() {
+    const D = DSH.d, C = CFGD(), tb = [['now', '👀 ようす'], ['room', `🎮 部屋${D ? ' ' + D.rooms.length : ''}`], ['game', '⏸ ゲーム'], ['bgm', '🎵 BGM・演出'], ['set', '📌 設定'], ['log', '📜 記録']];
+    const nav = `<div class="row" style="flex-wrap:wrap;gap:4px;margin-bottom:8px">${tb.map(([k, l]) => `<button data-a="d:tab" data-k="${k}" class="${DSH.t === k ? 'g' : ''}" style="padding:6px 10px;font-size:13px">${l}</button>`).join('')}</div>`;
+    if (!D) return nav + '<p class="pb">読み込み中…</p>';
+    let b = ''; const st = (l, v, s) => `<div class="st" style="flex:1 1 28%;min-width:92px"><small>${l}</small><b style="font-size:18px">${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+    if (DSH.t === 'now') b = `<div class="row" style="flex-wrap:wrap">${st('いまいる人', D.on)}${st('24時間に来た人', D.day)}${st('7日に来た人', D.week)}${st('きょうの新しい人', D.fresh)}${st('登録', D.total)}${st('みんなのコイン', fmt(D.coins))}</div>
+      <p class="pb" style="font-size:12px;opacity:.7;margin:6px 0">サーバー：動きはじめて ${dAgo(Date.now() - (D.sys.up || 0) * 1000)}・接続 ${D.sys.ws || 0}・メモリ ${D.sys.mem || 0}MB</p>
+      <h4 style="margin:10px 0 4px">いまいる人</h4>${D.who.map(u => `<div class="fr"><span class="fi">${esc(u.icon)}</span><div class="fx"><b>${esc(u.name)}</b>${u.admin ? '<span class="yg-staff">運営</span>' : ''}<small>${esc(u.where || '—')}</small></div>${u.admin ? '' : `<button data-a="d:pick" data-p="${u.pid}" data-n="${esc(u.name)}">操作</button>`}</div>`).join('') || '<p class="pb">だれもいません</p>'}
+      ${D.bans.length ? `<h4 style="margin:12px 0 4px">⛔ 利用停止中</h4>${D.bans.map(u => `<div class="fr"><div class="fx"><b>${esc(u.name)}</b><small>${u.until ? new Date(u.until).toLocaleString('ja-JP') + ' まで' : '期限なし'}</small></div><button data-a="d:unban" data-p="${u.pid}">解除</button></div>`).join('')}` : ''}`;
+    else if (DSH.t === 'room') b = `<p class="pb" style="font-size:12px;opacity:.75;margin:0 0 6px">動かなくなった部屋を閉じられます。中の人には「運営が閉じました」と出ます。</p>${D.rooms.map(r => `<div class="fr"><div class="fx"><b>${esc(DG[r.game] || r.game)}</b> <small style="display:inline">${r.started ? '対戦中' : '待っている'}${r.at ? '・' + dAgo(r.at) : ''}${r.x ? '・' + esc(r.x) : ''}</small><small>${esc(r.names.slice(0, 12).join('、'))}${r.names.length > 12 ? ' ほか ' + (r.names.length - 12) + ' 人' : ''}</small></div><button data-a="d:close" data-k="${r.kind}" data-c="${esc(r.code)}">閉じる</button></div>`).join('') || '<p class="pb">いま開いている部屋はありません</p>'}`;
+    else if (DSH.t === 'game') b = `<p class="pb" style="font-size:12px;opacity:.75;margin:0 0 6px">押すと、そのゲームに新しく入れなくなります（いま遊んでいる人はそのまま。運営は試すために入れます）。</p><div class="row" style="flex-wrap:wrap;gap:6px">${Object.keys(DG).map(k => { const f = C.off.includes(k); return `<button data-a="d:off" data-k="${k}" style="padding:8px 11px;${f ? 'background:#8e2f26;color:#fff' : ''}">${f ? '⏸' : '▶'} ${DG[k]}${f ? '（停止中）' : ''}</button>`; }).join('')}</div>${C.off.length ? '<div class="row" style="margin-top:10px"><button class="g" data-a="d:offclr">すべて再開する</button></div>' : ''}`;
+    else if (DSH.t === 'bgm') b = `<h4 style="margin:0 0 4px">🎆 演出（ビルにいる全員の画面に出る）</h4><div class="row" style="flex-wrap:wrap"><input id="dFx" maxlength="40" placeholder="いっしょに出す言葉（なくてもよい）" style="flex:1 1 100%">${[['hanabi', '🎆 花火'], ['confetti', '🎊 紙ふぶき'], ['sakura', '🌸 桜'], ['snow', '❄️ 雪'], ['coin', '🪙 コインの雨']].map(([k, l]) => `<button data-a="d:fx" data-k="${k}">${l}</button>`).join('')}</div>
+      <h4 style="margin:14px 0 4px">🎵 場所ごとのBGM</h4>${DB_ROOM.map(([k, l]) => `<div class="fr" style="padding:4px 8px"><div class="fx"><b style="font-size:13px">${l}</b></div><select data-bgm="${k}" style="width:46%;flex:none;min-width:0">${DB_SONG.map(([v, n]) => `<option value="${v}" ${(C.bgm[k] || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select><button data-a="d:try" data-k="${k}" style="flex:none;white-space:nowrap;min-width:52px">${DSH.tr === k ? '■' : '試聴'}</button></div>`).join('')}
+      <h4 style="margin:10px 0 4px">🎄 ロビーのクリスマス曲</h4><div class="row" style="flex-wrap:wrap">${[['auto', '自動（12/1〜26）'], ['xmas', 'いつも流す'], ['none', '流さない']].map(([k, l]) => `<button data-a="d:season" data-k="${k}" class="${C.season === k ? 'g' : ''}">${l}</button>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="g" data-a="d:bgmsave">BGMを保存して全員に反映</button><button data-a="d:bgmclr">標準にもどす</button></div>`;
+    else if (DSH.t === 'set') b = `<h4 style="margin:0 0 4px">🪙 みんなにコインを配る</h4><div class="row" style="flex-wrap:wrap"><input id="dCn" type="number" min="1" max="1000000" placeholder="枚数" style="flex:1 1 90px;min-width:0"><input id="dCw" maxlength="40" placeholder="ひとこと（例：メリークリスマス！）" style="flex:2 1 170px;min-width:0"></div><div class="row" style="margin-top:4px;flex-wrap:wrap"><button class="g" data-a="d:coin" data-k="on">いまいる人に配る（${D.on}人）</button><button data-a="d:coin" data-k="all">登録者全員に配る（${D.total}人）</button></div>
+      <h4 style="margin:14px 0 4px">📌 画面の上に出しつづけるお知らせ</h4>${C.pin ? `<p class="pb" style="margin:0 0 4px">いま：<b>${esc(C.pin.text)}</b>（あと ${dAgo(2 * Date.now() - C.pin.until)}）</p>` : ''}<div class="row" style="flex-wrap:wrap"><input id="dPin" maxlength="80" placeholder="例：20時からバトロワ大会！" style="flex:1 1 100%"><select id="dPinM" style="width:auto;flex:none">${[[30, '30分'], [60, '1時間'], [180, '3時間'], [720, '12時間'], [1440, '1日'], [10080, '1週間']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select><button class="g" data-a="d:pin">出す</button>${C.pin ? '<button data-a="d:pinoff">消す</button>' : ''}</div>
+      <h4 style="margin:14px 0 4px">🚧 館内整備中（全体を一時的に止める）</h4><p class="pb" style="margin:0 0 4px;font-size:12px;opacity:.8">${C.maint ? '<b style="color:#ff9a8a">いま整備中です。運営だけが入れます。</b>' : '運営いがいの人の画面に「整備中」と出て、オンラインの機能が止まります。'}</p><div class="row"><input id="dMt" maxlength="120" value="${esc(C.maint)}" placeholder="例：21時ごろまでお待ちください" style="flex:1"><button data-a="d:maint" style="${C.maint ? '' : 'background:#8e2f26;color:#fff'}">${C.maint ? '再開する' : '整備中にする'}</button></div>
+      <h4 style="margin:14px 0 4px">🛡️ 運営アカウント</h4>${D.admins.map(u => `<div class="fr"><div class="fx"><b>${esc(u.name)}</b><small>${u.pid}　${u.online ? 'オンライン' : 'オフライン'}</small></div>${u.me ? '<small>あなた</small>' : `<button data-a="d:demote" data-p="${u.pid}" data-n="${esc(u.name)}">外す</button>`}</div>`).join('')}`;
+    else b = `<p class="pb" style="font-size:12px;opacity:.75;margin:0 0 6px">運営がした操作の、新しい 60 件です。</p>${D.logs.map(l => `<div class="fr" style="padding:5px 8px"><div class="fx"><b style="font-size:13px">${esc(l.a)}</b> <small style="display:inline">${new Date(l.t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}　${esc(l.by)}</small>${l.x ? `<small style="white-space:normal">${esc(l.x)}</small>` : ''}</div></div>`).join('') || '<p class="pb">まだ記録がありません</p>'}`;
+    return nav + b;
+  }
+  function dashAct(a, b, el, go) {
+    const GS = GSo(); if (!GS) { ctoast('サーバーにつながっていません'); return; } const k = b.dataset.k, p = b.dataset.p, C = CFGD(), set = c => GS.send({ type: 'adm_cfg', cfg: c }), $q = s => el.querySelector(s), again = () => GS.send({ type: 'adm_dash' });
+    if (a === 'tab') { DSH.t = k; if (k !== 'bgm' && DSH.tr) { DSH.tr = ''; window.YGMusic && YGMusic.try(null); } el._draw(); again(); }
+    else if (a === 'pick') { MNG.sel = p; MNG.q = b.dataset.n; MNG.list = null; GS.send({ type: 'adm_find', q: MNG.q }); GS.send({ type: 'adm_state' }); go('mng'); }
+    else if (a === 'unban') { GS.send({ type: 'adm_ban', pid: p, on: false }); again(); }
+    else if (a === 'close') { if (confirm('この部屋を閉じますか？ 対戦中なら途中で終わります')) { GS.send({ type: 'adm_close', kind: k, code: b.dataset.c }); again(); } }
+    else if (a === 'off') { const L = C.off.includes(k) ? C.off.filter(x => x !== k) : C.off.concat(k); set({ off: L }); }
+    else if (a === 'offclr') set({ off: [] });
+    else if (a === 'fx') GS.send({ type: 'adm_fx', kind: k, text: $q('#dFx').value.trim() });
+    else if (a === 'try') { const s = $q(`select[data-bgm="${k}"]`).value || { lobby: 'lobby', amuse: 'amuse', hall: 'shogi', chess: 'chess', games: 'lounge', casino: 'casino', slots: 'casino', sky: 'sky', arena: 'arena', metro: 'metro', turf: 'turf' }[k]; DSH.tr = DSH.tr === k || s === 'off' ? '' : k; window.YGMusic && YGMusic.try(DSH.tr ? s : null); el.querySelectorAll('[data-a="d:try"]').forEach(x => { x.textContent = x.dataset.k === DSH.tr ? '■' : '試聴'; }); }
+    else if (a === 'season') set({ season: k });
+    else if (a === 'bgmsave') { const o = {}; el.querySelectorAll('select[data-bgm]').forEach(s => { if (s.value) o[s.dataset.bgm] = s.value; }); set({ bgm: o }); ctoast('BGMを変えました'); }
+    else if (a === 'bgmclr') { set({ bgm: {} }); ctoast('標準の曲にもどしました'); }
+    else if (a === 'coin') { const n = Math.round(+$q('#dCn').value || 0), why = $q('#dCw').value.trim(); if (!(n > 0 && n <= 1000000)) { ctoast('1〜1,000,000 の枚数を入れてください'); return; } if (confirm(`${k === 'all' ? '登録者全員' : 'いまいる人'}に ${fmt(n)} コインずつ配りますか？`)) GS.send({ type: 'adm_coinall', n, why, all: k === 'all' }); }
+    else if (a === 'pin') { const t = $q('#dPin').value.trim(); if (!t) { ctoast('お知らせの文を入れてください'); return; } GS.send({ type: 'adm_cfg', cfg: {}, pinText: t, pinMin: +$q('#dPinM').value }); }
+    else if (a === 'pinoff') GS.send({ type: 'adm_cfg', cfg: {}, pinText: '', pinMin: 0 });
+    else if (a === 'maint') { const v = C.maint ? '' : $q('#dMt').value.trim() || 'しばらくお待ちください'; if (confirm(C.maint ? '館内を再開しますか？' : '館内整備中にしますか？ 運営いがいの人は遊べなくなります')) set({ maint: v }); }
+    else if (a === 'demote') { if (confirm(`${b.dataset.n} さんを運営から外しますか？`)) { GS.send({ type: 'adm_demote', pid: p }); again(); } }
+  }
+  /* 開いている間、「ようす」と「部屋」は 5 秒ごとに新しくする（ほかは入力中に消えないように、そのまま） */
+  setInterval(() => { if (PFEL && PFEL.isConnected && PFEL._tab === 'dsh' && (DSH.t === 'now' || DSH.t === 'room') && !document.hidden) { const GS = GSo(); if (GS) GS.send({ type: 'adm_dash' }); } if (DSH.tr && !(PFEL && PFEL.isConnected && PFEL._tab === 'dsh')) { DSH.tr = ''; window.YGMusic && YGMusic.try(null); } }, 5000);
+
+  /* ===== 全員の画面：設定・演出・退出・名前 ===== */
+  const OFF_OF = { duelplay: '', duel: '', c3: 'chess', sl: 'slot' };
+  window.YGOff = name => { const id = OFF_OF[name] != null ? OFF_OF[name] : name; if (!id || PF_ADMIN || !CFGD().off.includes(id)) return false; ctoast(`⏸ 「${DG[id] || id}」はいまお休み中です`); return true; };
+  /* ロビーや一覧の「はじめる」ボタン（ガチデュエル・バトロワ） */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-go]'); if (b && YGOff(/^br/.test(b.dataset.go) ? 'royale' : 'duel')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  { const w = (o, k, id) => { const f = o && o[k]; if (typeof f === 'function') o[k] = function (g) { const n = id || g; if (YGOff(n)) { backToDojoOrHome(); return; } return f.apply(this, arguments); }; }; setTimeout(() => { w(window, 'openChess3D', 'chess'); w(window, 'openSlot', 'slot'); w(window.YGOnline, 'open'); }, 0); }
+  function cfgUI() {
+    const C = CFGD(); let e = document.getElementById('ygPin'); const on = C.pin && C.pin.until > Date.now();
+    if (!on) { if (e) e.remove(); } else { if (!e) { e = document.createElement('div'); e.id = 'ygPin'; e.style.cssText = 'position:fixed;left:50%;top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9390;max-width:min(70vw,520px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(14,20,40,.9);border:1px solid #ffd24a;color:#ffeeb8;font:700 13px system-ui;padding:5px 14px;border-radius:999px;pointer-events:none'; document.body.appendChild(e); } e.textContent = '📌 ' + C.pin.text; }
+    let m = document.getElementById('ygMaint'); if (!C.maint || PF_ADMIN) { if (m) m.remove(); return; }
+    if (!m) { m = document.createElement('div'); m.id = 'ygMaint'; m.style.cssText = 'position:fixed;inset:0;z-index:19000;background:#0b0f1c;color:#fff;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font:700 19px/1.7 system-ui;text-align:center;padding:24px'; m.innerHTML = '<div style="font-size:54px">🚧</div><div>ただいま館内整備中です</div><div id="ygMtT" style="font-size:15px;color:#ffd24a"></div><div style="font-size:13px;opacity:.7;font-weight:400">再開すると、この画面は自動で消えます</div><button style="margin-top:18px;background:none;border:1px solid #ffffff44;color:#ffffffaa;border-radius:8px;padding:8px 14px;font-size:12px">🛡️ 運営ログイン</button>'; m.querySelector('button').onclick = adminLogin; document.body.appendChild(m); }
+    m.querySelector('#ygMtT').textContent = C.maint;
+  }
+  setInterval(cfgUI, 20000);
+  /* 演出：1 枚のキャンバスに描いて、終わったら消す（iPad でも軽いように粒の数をおさえる） */
+  function admFx(kind, text) {
+    const old = document.getElementById('ygFx'); if (old) old.remove(); const c = document.createElement('canvas'), low = !!window.YG_LOW, W = c.width = Math.min(innerWidth, low ? 800 : 1400), H = c.height = Math.round(W * innerHeight / innerWidth), x = c.getContext('2d'), P = [], R = Math.random, T = kind === 'hanabi' ? 9 : 8; c.id = 'ygFx'; c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:10440;pointer-events:none'; document.body.appendChild(c);
+    if (text) { const d = document.createElement('div'); d.textContent = text; d.style.cssText = 'position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);z-index:10441;pointer-events:none;color:#fff;font:900 clamp(26px,6vw,60px) var(--jp-ui,system-ui);text-align:center;text-shadow:0 3px 0 #b8860b,0 0 24px #000;width:90vw;transition:opacity .8s'; document.body.appendChild(d); setTimeout(() => { d.style.opacity = 0; }, 6500); setTimeout(() => d.remove(), 7400); }
+    const col = ['#ff5a5a', '#ffd24a', '#5ae08a', '#5ab8ff', '#e07aff', '#ffffff']; let t0 = performance.now(), last = t0, shot = 0; try { window.YGUi && YGUi('big', .5); } catch (e) {}
+    const boom = () => { const px = W * (.15 + R() * .7), py = H * (.15 + R() * .35), a = col[R() * 5 | 0], b = col[R() * 6 | 0], n = low ? 46 : 90; for (let i = 0; i < n; i++) { const g = i / n * 6.283, v = H * (.16 + .16 * Math.sqrt(R())); P.push({ x: px, y: py, vx: Math.cos(g) * v, vy: Math.sin(g) * v, l: 1.5 + R() * .7, t: 0, c: i % 3 ? a : b, s: W / 420, k: 1 }); } try { tone(70, 0, .5, .3, 'sine'); knock(.5); } catch (e) {} };
+    if (kind !== 'hanabi') for (let i = 0; i < (low ? 70 : 150); i++) P.push({ x: R() * W, y: -R() * H * 1.2, vx: (R() - .5) * 40, vy: H * (kind === 'snow' ? .13 : kind === 'sakura' ? .17 : kind === 'coin' ? .6 : .3) * (.7 + R() * .6), r: R() * 6, w: (R() - .5) * 6, c: kind === 'snow' ? '#fff' : kind === 'sakura' ? ['#ffc4d8', '#ffe0ea', '#ff9ec0'][i % 3] : kind === 'coin' ? '#ffd24a' : col[i % 6], s: W / (kind === 'snow' ? 260 : 130) * (.6 + R() * .7) });
+    (function f() {
+      const n = performance.now(), dt = Math.min(.05, (n - last) / 1000), t = (n - t0) / 1000; last = n; if (!c.isConnected) return; if (t > T) { c.remove(); return; } x.clearRect(0, 0, W, H); x.globalAlpha = 1;
+      if (kind === 'hanabi' && t < T - 2.2 && t > shot) { boom(); shot = t + .45 + R() * .5; }
+      for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; if (p.k) { p.t += dt; if (p.t > p.l) { P.splice(i, 1); continue; } p.vx *= 1 - 1.5 * dt; p.vy = p.vy * (1 - 1.5 * dt) + H * .1 * dt; p.x += p.vx * dt; p.y += p.vy * dt; x.globalAlpha = 1 - p.t / p.l; x.fillStyle = p.c; x.fillRect(p.x, p.y, p.s, p.s); } else { p.x += (p.vx + Math.sin(t * 1.5 + p.r) * 30) * dt; p.y += p.vy * dt; p.r += p.w * dt; if (p.y > H + 20 && t < T - 3) p.y = -20; x.globalAlpha = Math.min(1, (T - t) / 1.2); x.fillStyle = p.c; if (kind === 'snow') { x.beginPath(); x.arc(p.x, p.y, p.s / 2, 0, 7); x.fill(); } else { x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.scale(1, Math.abs(Math.cos(p.r * 1.3)) * .8 + .2); if (kind === 'coin' || kind === 'sakura') { x.beginPath(); x.ellipse(0, 0, p.s * .5, p.s * (kind === 'coin' ? .5 : .3), 0, 0, 7); x.fill(); if (kind === 'coin') { x.strokeStyle = '#b8860b'; x.lineWidth = p.s * .1; x.stroke(); } } else x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); x.restore(); } } }
+      requestAnimationFrame(f);
+    })();
+  }
+  (function admWire2() {
+    const GS = GSo(); if (!GS || !GS.on) return setTimeout(admWire2, 1200); const redraw = () => { if (PFEL && PFEL.isConnected && PFEL._tab === 'dsh') { const pc = PFEL.querySelector('.pc'), y = pc ? pc.scrollTop : 0, keep = [...PFEL.querySelectorAll('input[id],select[id],select[data-bgm]')].map(e => [e.id ? '#' + e.id : `select[data-bgm="${e.dataset.bgm}"]`, e.value]), fo = document.activeElement && document.activeElement.id; PFEL._draw(); if (DSH.t !== 'bgm' || !redraw.bgm) keep.forEach(([q, v]) => { const e = PFEL.querySelector(q); if (e && q !== '#dMt') e.value = v; }); redraw.bgm = 0; const q2 = PFEL.querySelector('.pc'); if (q2) q2.scrollTop = y; if (fo) { const e = document.getElementById(fo); e && e.focus(); } } };
+    GS.on('adm_dash', d => { DSH.d = d; redraw(); });
+    GS.on('adm_cfg', d => { const was = JSON.stringify(CFGD().bgm); window.YGCfg = { off: d.off || [], bgm: d.bgm || {}, season: d.season || 'auto', maint: d.maint || '', pin: d.pin || null }; redraw.bgm = was !== JSON.stringify(window.YGCfg.bgm); cfgUI(); window.YGMusic && YGMusic.tick(); redraw(); });
+    GS.on('pf_me', () => setTimeout(cfgUI, 0)); GS.on('pf_admin_ok', () => setTimeout(cfgUI, 0)); GS.on('pf_admin_off', () => setTimeout(cfgUI, 0));
+    GS.on('adm_done', () => { if (PFEL && PFEL.isConnected && PFEL._tab === 'dsh') GS.send({ type: 'adm_dash' }); });
+    GS.on('adm_fx', d => admFx(String(d.kind || ''), String(d.text || '').slice(0, 40)));
+    GS.on('adm_off', d => ctoast(`⏸ 「${DG[d.game] || d.game}」はいまお休み中です`));
+    const shut = () => { let n = 0; document.querySelectorAll('.bbx').forEach(b => { if (b.offsetWidth > 0) { b.click(); n++; } }); return n; };
+    GS.on('adm_closed', () => { ctoast('🛡️ 運営がこの部屋を閉じました'); if (shut()) return; try { const s = window.YGOnline && YGOnline.session; if (s && !s.ended && s.forfeit) s.forfeit(); } catch (e) {} });
+    GS.on('adm_kick', d => { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:18000;background:rgba(8,10,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 18px/1.7 system-ui;text-align:center;padding:24px'; e.innerHTML = `<div style="font-size:46px">🚪</div><div>運営がロビーへ戻しました</div>${d.text ? `<div style="font-size:15px;color:#ffd24a">${esc(d.text)}</div>` : ''}<div style="font-size:13px;opacity:.7">まもなく開き直します…</div>`; document.body.appendChild(e); setTimeout(() => location.reload(), 3500); });
+    GS.on('adm_name', d => { const nm = String(d.name || 'ゲスト').slice(0, 10); try { const av = loadAV() || {}; av.n = nm; saveAVx(av); } catch (e) {} if (d.bio) { PF.bio = ''; pfSave(); } ctoast(`🛡️ 運営が名前を「${nm}」に変えました`); try { pfPush(); GS.send({ type: 'dojo_join', name: nm, look: (loadAV() || {}).look, token: GS.token, rk: '' }); } catch (e) {} });
+  })();
 
 })();
 
