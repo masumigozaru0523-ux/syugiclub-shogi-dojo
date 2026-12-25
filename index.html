@@ -2053,7 +2053,7 @@ window.load3D = function (cb, fail) {
       if (ws && ws.readyState === WebSocket.OPEN) { raw(msg); return; }
       if (!ever) { connect(() => raw(msg)); return; }
       /* 切れている間：流れ続ける物（位置・状態）は捨て、操作だけためておく（古い順に 60 個まで） */
-      if (!/^(dojo_move|dojo_join|dojo_busy|ping|pr_set|du_rel|br_s|(eu|as)_(st|ev|hello)|kb_)/.test(msg.type)) { pend.push(msg); if (pend.length > 60) pend.shift(); }
+      if (!/^(dojo_move|dojo_join|dojo_busy|ping|pr_set|du_rel|(eu|as)_(st|ev|hello)|kb_)/.test(msg.type) && !(msg.type === 'br_m' && msg.s)) { pend.push(msg); if (pend.length > 60) pend.shift(); }
       again(true);
     }
     /* 心拍：アイドル切断を防ぎ、無応答の接続は張り直す */
@@ -13729,7 +13729,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(annWire, 1500);
     GS.on('dojo_ann', d => {
       const esc = x => String(x || '').replace(/[<>&"]/g, ''), n = esc(d.n);
-      const txt = d.kind === 'duel_wait' ? `🔫 ${n} さんが B1F 地下アリーナの「ガチデュエル」で対戦相手を待っています！` : d.kind === 'europe_wait' ? `🗺 ${n} さんが 1F アミューズメントの「ヨーロッパをコントロール」でオンライン対戦の仲間を待っています！` : d.kind === 'asia_wait' ? `🌏 ${n} さんが 1F アミューズメントの「アジアをコントロール」でオンライン対戦の仲間を待っています！` : d.kind === 'keiba' ? `🏇 ${n} さんが ${esc(d.race)} の ${esc(d.bt)} <b>${esc(d.k)}</b> を的中！ <b>${(Number(d.v) / 100).toFixed(1)} 倍</b>${Number(d.v) >= 10000 ? '（万馬券！）' : ''}` : d.kind === 'god' ? `🐯👑 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>TIGER GOD</b> を引いた！！！ RUSH 300G・払い出し×10` : d.kind === 'super' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR で <b>SUPER BIG</b>！！ 1500 枚＋STAR RUSH` : d.kind === 'lsrush' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR の STAR RUSH で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！` : d.kind === 'jackpot' ? `🎰 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>JACKPOT</b>！！` : `🐯 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！`;
+      const txt = d.kind === 'duel_wait' ? `🔫 ${n} さんが B1F 地下アリーナの「ガチデュエル」で対戦相手を待っています！` : d.kind === 'royale_wait' ? `🪂 ${n} さんが B1F 地下アリーナの「ガチデュエル バトロワ」で参加者を待っています！（20 秒で始まります）` : d.kind === 'europe_wait' ? `🗺 ${n} さんが 1F アミューズメントの「ヨーロッパをコントロール」でオンライン対戦の仲間を待っています！` : d.kind === 'asia_wait' ? `🌏 ${n} さんが 1F アミューズメントの「アジアをコントロール」でオンライン対戦の仲間を待っています！` : d.kind === 'keiba' ? `🏇 ${n} さんが ${esc(d.race)} の ${esc(d.bt)} <b>${esc(d.k)}</b> を的中！ <b>${(Number(d.v) / 100).toFixed(1)} 倍</b>${Number(d.v) >= 10000 ? '（万馬券！）' : ''}` : d.kind === 'god' ? `🐯👑 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>TIGER GOD</b> を引いた！！！ RUSH 300G・払い出し×10` : d.kind === 'super' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR で <b>SUPER BIG</b>！！ 1500 枚＋STAR RUSH` : d.kind === 'lsrush' ? `⭐ ${n} さんが ${d.floor || ''} LUCKY STAR の STAR RUSH で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！` : d.kind === 'jackpot' ? `🎰 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>JACKPOT</b>！！` : `🐯 ${n} さんが ${d.floor || ''} VEGAS TIGER で <b>${Number(d.v).toLocaleString()} 枚</b> 獲得！`;
       const b = document.createElement('div'); b.className = 'vg-ann'; b.innerHTML = `<span>${txt}</span>`; document.body.appendChild(b);
       try { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, .2, .08, 'triangle')); } catch (e) {}
       setTimeout(() => b.classList.add('out'), 7000); setTimeout(() => b.remove(), 7800);
@@ -14935,7 +14935,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
       /* オンライン対戦：ゲームからの頼みをタワーの通信で送る */
       if (e.data.type === 'duel_net') {
         const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return;
-        const m = d.op === 'queue' ? { type: 'du_queue', map: String(d.map || '') } : d.op === 'cancel' ? { type: 'du_cancel' } : d.op === 'peek' ? { type: 'du_peek' } : d.op === 'leave' ? { type: 'du_leave' } : d.op === 'rel' ? { type: 'du_rel', id: String(d.id || ''), d: d.d } : d.op === 'room_make' ? { type: 'du_room_make', map: String(d.map || ''), pub: d.pub ? 1 : 0 } : d.op === 'room_join' ? { type: 'du_room_join', code: String(d.code || '').slice(0, 4) } : null;
+        const m = d.op === 'queue' ? { type: 'du_queue', map: String(d.map || '') } : d.op === 'cancel' ? { type: 'du_cancel' } : d.op === 'peek' ? { type: 'du_peek' } : d.op === 'leave' ? { type: 'du_leave' } : d.op === 'rel' ? { type: 'du_rel', id: String(d.id || ''), d: d.d } : d.op === 'room_make' ? { type: 'du_room_make', map: String(d.map || ''), pub: d.pub ? 1 : 0 } : d.op === 'room_join' ? { type: 'du_room_join', code: String(d.code || '').slice(0, 4) } : d.op === 'br' && d.m && /^br_(quick|make|join|go|set|leave|m)$/.test(d.m.type) ? d.m : null;
         if (m) try { GS.send(m); } catch (err) {}
         return;
       }
@@ -14950,6 +14950,13 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
         Coins.add(-price, 'ガチデュエル 武器 ' + id); own.add(id); try { localStorage.setItem('yugi-duel-owned', JSON.stringify([...own])); } catch (er) {}
         return reply({ bought: id });
       }
+      /* バトロワ：順位・撃破のごほうび（短すぎる試合は払わない）と、待合室から戻る */
+      if (e.data.type === 'br_close') { leave(); return; }
+      if (e.data.type === 'br_end') {
+        const d = e.data, pl = Math.max(1, Math.min(18, d.place | 0)), k = Math.max(0, Math.min(17, d.kills | 0)), lv = Math.max(0, Math.min(3, d.lv | 0)), t = +d.t || 0; if (t < 90 || Date.now() - (DUEL.brPay || 0) < 80000) return; DUEL.brPay = Date.now();
+        const net = !!d.net, base = pl === 1 ? 400 : pl <= 3 ? 150 : pl <= 6 ? 60 : 20, add = Math.round((base + k * 20) * (net ? 1.25 : [.5, .8, 1.1, 1.5][lv])); Coins.add(add, 'ガチデュエル バトロワ ' + pl + ' 位'); try { window.YGEv && YGEv('duel_end', pl === 1 ? 1 : 0); } catch (er) {} try { ctoast(`🪂 ${pl} 位・${k} 撃破　🪙 +${add}`); } catch (er) {}
+        return;
+      }
       if (e.data.type !== 'duel_end') return;
       const d = e.data, mode = d.mode | 0, diff = Math.max(0, Math.min(3, d.diff | 0)), a = Math.max(0, Math.min(5, d.a | 0)), b = Math.max(0, Math.min(5, d.b | 0)), win = a > b && a === 5;
       if (Date.now() - DUEL.lastPay < 40000 || (a < 5 && b < 5)) return;     /* 1 試合は 40 秒以上かかる。終わっていない試合は払わない */
@@ -14959,12 +14966,14 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
       try { fr.contentWindow.postMessage({ type: 'duel_paid', add, coins: Coins.get() }, location.origin); } catch (e) {}
     };
     addEventListener('message', onMsg);
+    const leave = () => {
+      removeEventListener('message', onMsg); DUEL.fr = null; try { if (window.GameServer) for (const t of ['du_cancel', 'du_leave', 'br_leave']) GameServer.send({ type: t }); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} fr.src = 'about:blank'; ov.remove();
+      openLobby();   /* 席を立つと ロビー（B1F）にもどる */
+    };
     ov.querySelector('.bbx').onclick = () => {
       let playing = false; try { const g = fr.contentWindow.__g; playing = !!(g && (g.state === 'play' || g.state === 'pause')); } catch (e) {}
       if (playing && !confirm('試合の途中です。席を立ちますか？')) return;
-      removeEventListener('message', onMsg); DUEL.fr = null; try { window.GameServer && GameServer.send({ type: 'du_cancel' }); window.GameServer && GameServer.send({ type: 'du_leave' }); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} fr.src = 'about:blank'; ov.remove();
-      /* 席を立つと ロビー（B1F）にもどる */
-      openLobby();
+      leave();
     };
   }
   /* ======================================================================
@@ -14972,14 +14981,15 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
      サーバーから du_lobby（待っている人・公開の部屋・対戦中の数）を受け取って、そのつど表示を直す
      ====================================================================== */
   const MAPL = [['random', '🎲 ランダム'], ['rooftop', 'サンセット屋上'], ['harbor', 'コンテナ港'], ['shrine', '桜の神社'], ['alley', 'ネオン横丁'], ['yard', '雪の貨物ヤード'], ['temple', '砂漠の遺跡'], ['subway', '地下鉄ホーム'], ['forest', '森のキャンプ場'], ['moon', '月面基地'], ['mall', 'ショッピングモール'], ['factory', '廃工場（2対2）'], ['town', '住宅街（2対2）'], ['yunagi', 'ゆうなぎモール（2対2）'], ['onsen', '湯けむり温泉街'], ['yuuen', '夜の遊園地（2対2）']];
-  const LOB = { el: null, info: { queue: [], rooms: [], nRooms: 0, playing: 0 }, mode: 'bot', lv: 1, map: 'random', team: false, pub: true };
-  try { const c = JSON.parse(localStorage.getItem('yugi-duel-lobby') || '{}'); Object.assign(LOB, { lv: c.lv ?? 1, map: c.map || 'random', team: !!c.team, pub: c.pub !== false }); } catch (e) {}
-  const lobSave = () => { try { localStorage.setItem('yugi-duel-lobby', JSON.stringify({ lv: LOB.lv, map: LOB.map, team: LOB.team, pub: LOB.pub })); } catch (e) {} };
-  function closeLobby(keep) { if (!LOB.el) return; LOB.el.remove(); LOB.el = null; if (!keep) backToDojoOrHome(); }
+  const BRM = [['random', '🎲 ランダム'], ['haruka', 'ハルカ島（町・漁港・学園・農場・灯台）'], ['akane', 'アカネ渓谷（鉱山の町・橋・輸送船・通信基地）']];
+  const LOB = { el: null, info: { queue: [], rooms: [], nRooms: 0, playing: 0 }, mode: 'br', lv: 1, map: 'random', team: false, pub: true, brm: 'random', sq: 1, br: { rooms: [], playing: 0 } };
+  try { const c = JSON.parse(localStorage.getItem('yugi-duel-lobby') || '{}'); Object.assign(LOB, { lv: c.lv ?? 1, map: c.map || 'random', team: !!c.team, pub: c.pub !== false, brm: ['haruka', 'akane'].includes(c.brm) ? c.brm : 'random', sq: c.sq === 3 ? 3 : 1 }); } catch (e) {}
+  const lobSave = () => { try { localStorage.setItem('yugi-duel-lobby', JSON.stringify({ lv: LOB.lv, map: LOB.map, team: LOB.team, pub: LOB.pub, brm: LOB.brm, sq: LOB.sq })); } catch (e) {} };
+  function closeLobby(keep) { if (!LOB.el) return; LOB.el.remove(); LOB.el = null; try { window.GameServer && GameServer.send({ type: 'br_lobby', on: 0 }); } catch (e) {} if (!keep) backToDojoOrHome(); }
   function openLobby() {
     AX(); if (LOB.el) LOB.el.remove();
     const el = document.createElement('div'); el.id = 'ygDuLob'; LOB.el = el; document.body.appendChild(el);
-    try { window.GameServer && GameServer.send({ type: 'du_lobby', on: 1 }); } catch (e) {}
+    try { window.GameServer && GameServer.send({ type: 'du_lobby', on: 1 }); window.GameServer && GameServer.send({ type: 'br_lobby', on: 1 }); } catch (e) {}
     drawLobby();
   }
   function drawLobby() {
@@ -14988,7 +14998,14 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const tab = (k, t) => `<button class="lt${LOB.mode === k ? ' on' : ''}" data-m="${k}">${t}</button>`;
     const maps = MAPL.map(([k, t]) => `<button class="lo${LOB.map === k ? ' on' : ''}" data-map="${k}">${k === 'random' ? '' : `<img alt="" src="games/duel/assets/thumb_${k}.webp">`}<span>${t}</span></button>`).join('');
     let body = '';
-    if (LOB.mode === 'bot') body = `<h4>人数</h4><div class="lr"><button class="lo${!LOB.team ? ' on' : ''}" data-team="0">1 vs 1<small>5 ラウンド先取</small></button><button class="lo${LOB.team ? ' on' : ''}" data-team="1">2 vs 2<small>味方 AI と組む</small></button></div>
+    if (LOB.mode === 'br') { const q = LOB.br.rooms, n = q.reduce((a, r) => a + r.n, 0); body = `<div class="lbig">🪂 飛行船から飛び降りて、武器をひろって、最後の 1 人（1 チーム）になるまで生きのこるモードです。<br>1 辺 360m の広いマップ・16〜18 人・リングがだんだんせまくなります。${n ? `<div class="lq">${q.map(r => `<span>🪂 ${r.n} 人が待合室にいます<small>${esc((BRM.find(m => m[0] === r.map) || [, ''])[1])}・${r.sq === 3 ? '3 人チーム' : 'ソロ'}</small></span>`).join('')}</div>` : ''}</div>
+      <h4>マップ</h4><div class="lm">${BRM.map(([k, t]) => `<button class="lo${LOB.brm === k ? ' on' : ''}" data-brm="${k}">${k === 'random' ? '' : `<img alt="" src="games/duel/assets/thumb_${k}.webp">`}<span>${t}</span></button>`).join('')}</div>
+      <h4>人数</h4><div class="lr"><button class="lo${LOB.sq === 1 ? ' on' : ''}" data-sq="1">ソロ<small>16 人・自分だけがたより</small></button><button class="lo${LOB.sq === 3 ? ' on' : ''}" data-sq="3">3 人チーム<small>6 チーム・ダウンした仲間を起こせる</small></button></div>
+      <h4>ボットのつよさ</h4><div class="lr">${['かんたん', 'ふつう', 'むずかしい', '鬼'].map((t, i) => `<button class="lo${LOB.lv === i ? ' on' : ''}" data-lv="${i}">${t}<small>優勝で ${[200, 320, 440, 600][i]} 枚〜</small></button>`).join('')}</div>
+      <button class="lgo" data-go="brbot">🤖 ボットと遊ぶ（すぐ始まる）</button><button class="lgo" data-go="brquick">🌐 オンラインで参加（10 人まで・足りない分はボット）</button>
+      <div class="lcode"><button class="lgo sub" data-go="brmake">🚪 友だちと遊ぶ部屋を作る</button><input id="luBr" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button class="lgo sub" data-go="brjoin">番号で入る</button></div>
+      <p class="ln">オンラインの優勝は 500 枚＋撃破 × 25 枚。とちゅうで電波が切れても、20 秒以内につながれば続きから遊べます。いまオンラインで試合中：${LOB.br.playing} 人</p>`; }
+    else if (LOB.mode === 'bot') body = `<h4>人数</h4><div class="lr"><button class="lo${!LOB.team ? ' on' : ''}" data-team="0">1 vs 1<small>5 ラウンド先取</small></button><button class="lo${LOB.team ? ' on' : ''}" data-team="1">2 vs 2<small>味方 AI と組む</small></button></div>
       <h4>相手のつよさ</h4><div class="lr">${['かんたん', 'ふつう', 'むずかしい', '鬼'].map((t, i) => `<button class="lo${LOB.lv === i ? ' on' : ''}" data-lv="${i}">${t}<small>勝つと ${[40, 80, 150, 300][i]} 枚</small></button>`).join('')}</div>
       <h4>マップ</h4><div class="lm">${maps}</div><button class="lgo" data-go="bot">🤖 ボットとたたかう</button><button class="lgo sub" data-go="range">🎯 射撃練習（的がすぐ復活）</button>`;
     else if (LOB.mode === 'random') body = `<div class="lbig">${I.queue.length ? `<b>${I.queue.length}</b> 人が相手を待っています<div class="lq">${I.queue.slice(0, 8).map(q => `<span>🔫 ${esc(q.n)}<small>${esc(mapName(q.map))}</small></span>`).join('')}</div>` : 'いま待っている人はいません。<br>さがし始めると、ビル中にお知らせが流れます'}</div>
@@ -15000,17 +15017,20 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
         <h4>公開の部屋（${I.rooms.length}）</h4><div class="lrooms">${I.rooms.length ? I.rooms.map(r => `<div><span>🚪 <b>${esc(r.code)}</b>　${esc(r.n)}<small>${esc(mapName(r.map))}</small></span><button class="lo on" data-jc="${esc(r.code)}">入る</button></div>`).join('') : '<p class="ln">いまは公開の部屋がありません</p>'}</div></div></div>`;
     el.innerHTML = `<div class="lw"><div class="lh"><b>🔫 ガチデュエル　ロビー</b><small>B1F 地下アリーナ</small><span style="flex:1"></span><span class="yg-coin" data-yg-coin="1"></span><button class="lx">✕ 閉じる</button></div>
       <div class="lst"><span>🌐 待っている人 <b>${I.queue.length}</b></span><span>🚪 部屋 <b>${I.nRooms}</b></span><span>⚔️ 対戦中 <b>${I.playing}</b></span></div>
-      <div class="ltabs">${tab('bot', '🤖 ボット対戦')}${tab('random', '🌐 ランダムマッチ')}${tab('room', '🚪 部屋で対戦')}</div><div class="lb">${body}</div></div>`;
+      <div class="ltabs">${tab('br', '🪂 バトロワ')}${tab('bot', '🤖 ボット対戦')}${tab('random', '🌐 ランダムマッチ')}${tab('room', '🚪 部屋で対戦')}</div><div class="lb">${body}</div></div>`;
     try { Coins.add(0); } catch (e) {}
     el.querySelector('.lx').onclick = () => closeLobby();
     el.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
       if (D.m) { LOB.mode = D.m; drawLobby(); return; }
       if (D.map) { LOB.map = D.map; lobSave(); drawLobby(); return; }
+      if (D.brm) { LOB.brm = D.brm; lobSave(); drawLobby(); return; }
+      if (D.sq) { LOB.sq = +D.sq === 3 ? 3 : 1; lobSave(); drawLobby(); return; }
       if (D.team) { LOB.team = D.team === '1'; lobSave(); drawLobby(); return; }
       if (D.lv) { LOB.lv = +D.lv; lobSave(); drawLobby(); return; }
       if (D.pub) { LOB.pub = D.pub === '1'; lobSave(); drawLobby(); return; }
       if (D.jc) { openDuel({ auto: 'join', code: D.jc }); return; }
+      if (/^br/.test(D.go || '')) { const how = D.go.slice(2), c = (el.querySelector('#luBr').value || '').replace(/\D/g, ''); if (how === 'join' && c.length !== 4) { try { ctoast('部屋番号は 4 けたの数字です'); } catch (er) { alert('部屋番号は 4 けたの数字です'); } return; } openDuel({ auto: 'br', how, map: LOB.brm, sq: LOB.sq, lv: LOB.lv, code: c }); return; }
       if (D.go === 'bot') openDuel({ auto: LOB.team ? 'team' : 'bot', lv: LOB.lv, map: LOB.map });
       else if (D.go === 'range') openDuel({ auto: 'range', map: LOB.map });
       else if (D.go === 'random') openDuel({ auto: 'random', map: LOB.map === 'random' ? 'rooftop' : LOB.map });
@@ -15060,7 +15080,10 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   /* サーバーからのオンライン対戦のメッセージを、開いているゲームへ渡す */
   (function duWire() {
     const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(duWire, 1500);
-    GS.on('du_lobby', m => { LOB.info = m; if (LOB.el) { const inp = LOB.el.querySelector('#luCode'), v = inp ? inp.value : '', foc = inp && document.activeElement === inp; drawLobby(); const n = LOB.el.querySelector('#luCode'); if (n) { n.value = v; if (foc) n.focus(); } } ARENA.info = m; });
+    const redraw = () => { if (!LOB.el) return; const I = ['#luCode', '#luBr'].map(q => { const i = LOB.el.querySelector(q); return i && [q, i.value, document.activeElement === i]; }).filter(Boolean), sc = LOB.el.querySelector('.lb')?.scrollTop || 0; drawLobby(); for (const [q, v, f] of I) { const n = LOB.el.querySelector(q); if (n) { n.value = v; if (f) n.focus(); } } const l = LOB.el.querySelector('.lb'); if (l) l.scrollTop = sc; };
+    GS.on('_reopen', () => { if (LOB.el) for (const t of ['du_lobby', 'br_lobby']) GS.send({ type: t, on: 1 }); });
+    GS.on('du_lobby', m => { LOB.info = m; redraw(); ARENA.info = m; });
+    GS.on('br_list', m => { LOB.br = { rooms: Array.isArray(m.rooms) ? m.rooms : [], playing: m.playing | 0 }; if (LOB.mode === 'br') redraw(); });
     ['du_q', 'du_match', 'du_rel', 'du_left', 'du_room', 'du_room_err', 'du_wait', 'du_ok', 'br_room', 'br_err', 'br_start', 'br_m', 'br_host', 'br_left', 'br_back', 'br_list'].forEach(k => GS.on(k, m => { if (DUEL.fr && DUEL.fr.contentWindow) try { DUEL.fr.contentWindow.postMessage({ type: 'duel_net', m }, location.origin); } catch (e) {} }));
   })();
   { const st = document.createElement('style'); st.textContent = `#ygDuLob{position:fixed;inset:0;z-index:9840;background:rgba(8,9,14,.72);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;font-family:var(--jp-ui);color:#fff}

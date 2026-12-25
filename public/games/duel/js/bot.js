@@ -66,7 +66,7 @@ export class Bot {
     } else if (this.mode === 'hide') { want = this.follow(); if (!want) this.modeT = Math.min(this.modeT, .15); }
     else if (this.known) {
       if (!this.path || this.tPath <= -2.5) this.go(this.known, df.strafe > .6); want = this.follow();
-      if (!want) { const n = w.reach[Math.random() * w.reach.length | 0]; if (this.lost > .8) { this.known = V(n.x, n.y, n.z).lerp(this.tgt?.pos || V(), .6); this.go(this.known); } }
+      if (!want) { const n = w.some ? w.some(a.pos, 24) : w.reach[Math.random() * w.reach.length | 0]; if (n && this.lost > .8) { this.known = V(n.x, n.y, n.z).lerp(this.tgt?.pos || V(), .6); this.go(this.known); } }
       if (want && a.grounded && Math.random() < dt * .45 * df.strafe) this.slideT = .45;
     }
     if (this.slideT > 0) { this.slideT -= dt; i.slide = 1; }

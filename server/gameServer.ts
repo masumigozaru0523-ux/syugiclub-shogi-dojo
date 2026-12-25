@@ -11,6 +11,7 @@ import { createProfiles, isReservedName } from './profiles';
 import { createKeiba } from './keiba';
 import { createDuel } from './duel';
 import { createEurope } from './europe';
+import { createRoyale } from './royale';
 import { createPresence } from './presence';
 
 /* 3D道場の部屋（チェスクラブ・遊技場を追加） */
@@ -75,7 +76,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   const dojoPlayers = new Map<WebSocket, DojoPlayer>();
   /* その接続の人：名前と、つなぎ直しても変わらない合言葉（席を覚えるのに使う） */
   const whoOf = (ws: WebSocket) => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, key: p.key, muted: PF.isMutedWs(p.ws) } : null; };
-  const resumeAll = (ws: WebSocket) => { const p = dojoPlayers.get(ws); if (p) for (const m of [DU, EU, AS0, PR]) try { m.resume(ws, p.key); } catch (e) { console.error('resume', e); } };
+  const resumeAll = (ws: WebSocket) => { const p = dojoPlayers.get(ws); if (p) for (const m of [DU, BR, EU, AS0, PR]) try { m.resume(ws, p.key); } catch (e) { console.error('resume', e); } };
   const hallBoards = ['', '', '', '']; // 4 boards
   /* 競馬（3 分ごとにビル中のみんなで同じレース） */
   const KB = createKeiba({ all: () => Array.from(dojoPlayers.values()).filter(p => p.ws.readyState === WebSocket.OPEN).map(p => ({ ws: p.ws, n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) })), send: (ws, d) => sendJson(ws, d) });
@@ -85,6 +86,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     who: whoOf,
     announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); }
   });
+  /* ガチデュエル「バトロワ」（B1F） */
+  const BR = createRoyale({ send: (ws, d) => sendJson(ws, d), who: whoOf, announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, d); } });
   /* ヨーロッパをコントロールのオンライン対戦（7F アミューズメント） */
   const EU = createEurope({
     send: (ws, d) => sendJson(ws, d),
@@ -597,6 +600,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         }
 
         if (typeof d.type === 'string' && d.type.startsWith('du_')) { DU.handle(ws, d); return; }
+        if (typeof d.type === 'string' && d.type.startsWith('br_')) { BR.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('eu_')) { EU.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('as_')) { AS.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('pr_')) { PR.handle(ws, d); return; }
@@ -965,7 +969,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', () => {
-      for (const f of [DU, EU, AS, PR, OG, PF]) try { f.onClose(ws); } catch (e) { console.error('onClose', e); }
+      for (const f of [DU, BR, EU, AS, PR, OG, PF]) try { f.onClose(ws); } catch (e) { console.error('onClose', e); }
       // 1. Remove from quickQueue
       for (const [game, waiting] of quickQueue.entries()) {
         if (waiting.ws === ws) {

@@ -21,6 +21,8 @@ export const W = {
   axe: { slot: 2, price: 1800, name: 'オノ', note: '重い一撃。右クリックで飛びこみ斬り', type: 'melee', auto: 1, dmg: 58, rate: 1.4, range: 2.7, arc: 55, alt: 'dash', altcd: 4.2, knock: 6, snd: 'chop', speed: 1.12, stat: [85, 40, 10] },
   stim: { slot: 3, price: 1500, name: 'スティム', note: 'HPを40回復（2本）', type: 'heal', heal: 40, count: 2, rate: .9, stat: [0, 45, 0] },
 };
+/* バトロワ：銃を持っていない枠。買う物でも選ぶ物でもない */
+Object.defineProperty(W, 'none', { value: { id: 'none', slot: 9, name: '素手', note: '', type: 'none', rate: 1, stat: [0, 0, 0] }, enumerable: false });
 for (const k in W) W[k].id = k;
 export const SLOTS = ['メイン', 'サブ', '近接', 'ユーティリティ'];
 export const bySlot = i => Object.values(W).filter(w => w.slot === i);

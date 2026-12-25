@@ -11,7 +11,7 @@ export function paint(root, colors, env, k = 1) {    // give a clone its own mat
   });
   return root;
 }
-const HOLD = { lmg: [.1, -.04, -.3], dmr: [.1, -.04, -.3], deagle: [.08, .05, -.4], mpistol: [.08, .05, -.4], axe: [.2, -.14, -.33], stim: [.1, -.06, -.36], ar: [.1, -.04, -.3], smg: [.1, -.04, -.3], shotgun: [.1, -.04, -.27], sniper: [.1, -.04, -.3], rocket: [.2, .08, -.26], pistol: [.08, .05, -.4], revolver: [.08, .05, -.4], katana: [.2, -.1, -.34], hammer: [.2, -.16, -.32], grenade: [.22, .02, -.3], medkit: [.1, -.1, -.36], smoke: [.22, .02, -.3] };
+const HOLD = { none: [.1, -.04, -.3], lmg: [.1, -.04, -.3], dmr: [.1, -.04, -.3], deagle: [.08, .05, -.4], mpistol: [.08, .05, -.4], axe: [.2, -.14, -.33], stim: [.1, -.06, -.36], ar: [.1, -.04, -.3], smg: [.1, -.04, -.3], shotgun: [.1, -.04, -.27], sniper: [.1, -.04, -.3], rocket: [.2, .08, -.26], pistol: [.08, .05, -.4], revolver: [.08, .05, -.4], katana: [.2, -.1, -.34], hammer: [.2, -.16, -.32], grenade: [.22, .02, -.3], medkit: [.1, -.1, -.36], smoke: [.22, .02, -.3] };
 
 export class Rig {
   constructor(src, guns, env, color, hat, skin) {
@@ -39,7 +39,7 @@ export class Rig {
     const n = this.n, k = 1 - Math.exp(-14 * dt), sp = Math.hypot(a.vel.x, a.vel.z);
     this.root.position.copy(a.pos); this.root.rotation.y = a.yaw; this.setGun(a.w.id);
     const fx = -(Math.sin(a.yaw) * a.vel.x + Math.cos(a.yaw) * a.vel.z), sx = Math.cos(a.yaw) * a.vel.x - Math.sin(a.yaw) * a.vel.z;
-    this.slideK += ((a.sliding ? 1 : 0) - this.slideK) * k; this.air += ((a.grounded ? 0 : 1) - this.air) * k;
+    this.slideK += ((a.sliding || a.down ? 1 : 0) - this.slideK) * k; this.air += ((a.grounded ? 0 : 1) - this.air) * k;
     const run = clamp(sp / 7, 0, 1.2) * (1 - this.slideK) * (1 - this.air * .7); this.ph += dt * (5 + sp * 1.25) * (run > .05 ? 1 : 0);
     const s = Math.sin(this.ph), dir = fx < -1 ? -1 : 1, K = this.slideK, A = this.air;
     n.hips.position.y = .86 + Math.abs(Math.cos(this.ph)) * .05 * run - K * .44;

@@ -10,6 +10,10 @@ import { Bot } from './bot.js';
 import { View } from './view.js';
 import { initAudio, play, setVol, setListener, setIntensity } from './audio.js';
 import { NET } from './net.js';
+import { Royale } from './royale.js';
+import { buildBR, BR_DEF } from './brmap.js';
+import { BigWorld } from './brworld.js';
+import { buildScene } from './brscene.js';
 const $ = s => document.querySelector(s), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0];
 const TO = 5, ROUND = 90, TEAMC = ['#2f7bff', '#ff4f3e', '#35c2ff', '#ff8a2b'];
 
@@ -106,6 +110,22 @@ async function loadMap(id) {
   if (env) scene.remove(env.root); env = cache[id]; scene.add(env.root); scene.fog = env.fog; env.sun.castShadow = cfg.q > 0; return env;
 }
 
+/* ===== バトロワの広いステージ：プログラムで組み立てる（brmap / brscene / brworld） ===== */
+const BR_TH = { haruka: { name: 'ハルカ島', top: '#2f86e0', mid: '#bfe4fa', low: '#8ac4e6', glow: '#fff2cc', fog: '#b4daf2' }, akane: { name: 'アカネ渓谷', top: '#5a7ac8', mid: '#ffd2a4', low: '#d89a70', glow: '#ffdca0', fog: '#eebf98' } };
+async function loadBR(id) {
+  if (!cache[id]) {
+    for (const k in cache) if (cache[k].br && k !== id) { const c = cache[k]; c.root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (env === c) { scene.remove(c.root); env = null; } delete cache[k]; }
+    const m = buildBR(id, LOWQ), D = m.D, th = BR_TH[id], root = new THREE.Group(), world = new BigWorld(m), far = LOWQ ? 175 : 270;
+    const sky = new THREE.ShaderMaterial({ ...SKY, uniforms: THREE.UniformsUtils.clone(SKY.uniforms) }), u = sky.uniforms; u.t.value.set(th.top); u.m.value.set(th.mid); u.l.value.set(th.low); u.g.value.set(th.glow); u.s.value.set(...D.sun.dir); const dome = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), sky); dome.renderOrder = -1; root.add(dome);
+    const sun = new THREE.DirectionalLight(D.sun.color, D.sun.power), sd = V(...D.sun.dir).normalize(); sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -44; c.right = c.top = 44; c.near = 5; c.far = 170; sun.shadow.bias = -.0004; sun.shadow.normalBias = .04; root.add(sun, sun.target);
+    const es = sky.clone(); es.uniforms.m.value.lerp(new THREE.Color('#e8ecff'), .3); const ps = new THREE.Scene(); ps.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), es)); const fl = new THREE.Mesh(new THREE.CircleGeometry(40, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: D.warm ? '#a87858' : '#7a9a70' })); fl.position.y = -6; ps.add(fl); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; const pm = new THREE.PMREMGenerator(renderer), et = pm.fromScene(ps, .03).texture; renderer.toneMapping = tm;
+    const scn = await buildScene(m, { low: LOWQ, kitMaterial, kt, et, world, far }); root.add(scn.root);
+    cache[id] = { id, br: 1, root, sun, env: et, world, m, scn, sd, dome, d: { half: m.half, sun: D.sun, spawnA: m.spawnA }, fog: new THREE.Fog(th.fog, far * .34, far * 1.02) };
+  }
+  if (env) scene.remove(env.root); env = cache[id]; scene.add(env.root); scene.fog = env.fog; env.sun.castShadow = cfg.q > 0; env.scn.shadowR = cfg.q > 0 ? 42 : 0; return env;
+}
+/* 広いステージ：影は見ている所のまわりだけ。空はカメラについてくる */
+function brView() { const c = camera.position, e = env; if (cfg.q > 0) { const f = camera.getWorldDirection(V()).setY(0).normalize().multiplyScalar(18), x = Math.round((c.x + f.x) / 2) * 2, z = Math.round((c.z + f.z) / 2) * 2, y = e.world.ground(x, z); e.sun.target.position.set(x, y, z); e.sun.position.set(x, y, z).addScaledVector(e.sd, 90); e.sun.target.updateMatrixWorld(); } else e.sun.position.copy(e.sd).multiplyScalar(90); e.dome.position.copy(c); e.scn.update(camera, T); }
 // ---------- menu
 const opt = (cls, html, on, f) => { const b = document.createElement('button'); b.className = cls + (on ? ' on' : ''); b.innerHTML = html; b.onclick = () => { initAudio(); play('ui'); f(); }; return b; };
 let tab = 0;
@@ -143,22 +163,25 @@ function stage() { // live hero shot behind the menu
   menuRig = { r, show: cfg.load[tab], a: { pos: V(x, y, z), vel: V(), yaw: yaw + Math.PI, pitch: 0, grounded: true, reloadT: 0, flash: 0, w: W[cfg.load[tab]] }, yaw, t: 0 }; rigs = [r];
 }
 function clearActors() { for (const r of rigs) scene.remove(r.root); rigs = []; menuRig = null; for (const s of shells.values()) scene.remove(s); shells.clear(); }
-function show(s) { state = s; $('#menu').classList.toggle('hide', s !== 'menu'); $('#hud').classList.toggle('hide', !['play', 'pause', 'end'].includes(s)); $('#pause').classList.toggle('hide', s !== 'pause'); $('#end').classList.toggle('hide', s !== 'end'); document.body.classList.toggle('play', s === 'play'); setIntensity(s === 'play' ? 1 : 0); }
-function toMenu() { document.exitPointerLock?.(); if (NET.on) NET.leave(); R = null; match = null; me = null; if (view) view = null; show('menu'); menu(); stage(); }
+function show(s) { state = s; $('#menu').classList.toggle('hide', s !== 'menu'); $('#hud').classList.toggle('hide', !['play', 'pause', 'end'].includes(s)); $('#brw').classList.toggle('hide', s !== 'brw'); $('#pause').classList.toggle('hide', s !== 'pause'); $('#end').classList.toggle('hide', s !== 'end'); document.body.classList.toggle('play', s === 'play'); setIntensity(s === 'play' ? 1 : 0); }
+function toMenu() { if (match?.br || state === 'brw') { brLeave(); loadMap(cfg.map).then(() => { quality(); toMenu2(); }); return; } toMenu2(); }
+function toMenu2() { document.exitPointerLock?.(); if (NET.on) NET.leave(); R = null; match = null; me = null; if (view) view = null; show('menu'); menu(); stage(); }
 
 // ---------- match
 const shells = new Map(), ev = {
   muzzle: () => view ? view.muzzle(camera, me) : me.eye(),
-  shot: (a, w, ends) => { if (a === me && NET.on) NET.send({ k: 'sh', w: w.id, e: (ends || []).map(v => [v.x, v.y, v.z]) }); if (a === me) { view.shot(w); if (w.kick[0] > 3) fx.shake(.22); hudAmmo(); } }, swap: a => { if (a === me) hudAmmo(); }, reload: a => { if (a === me) hudAmmo(); },
+  crack: (b, a) => match?.br?.crack(b, a), fatal: (b, a, z) => match?.br ? match.br.fatal(b, a, z) : false,
+  shot: (a, w, ends) => { if (match?.br) match.br.shot(a, w, ends); if (a === me && NET.on) NET.send({ k: 'sh', w: w.id, e: (ends || []).map(v => [v.x, v.y, v.z]) }); if (a === me) { view.shot(w); if (w.kick[0] > 3) fx.shake(.22); hudAmmo(); } }, swap: a => { if (a === me) hudAmmo(); }, reload: a => { if (a === me) hudAmmo(); },
   slam: a => { if (a === me && NET.on) NET.send({ k: 'sl' }); },
-  netDmg: (b, d, a, zone, p, push) => { if (b === R && NET.on) NET.send({ k: 'dmg', d, z: zone, p: [p.x, p.y, p.z], u: push ? [push.x, push.y, push.z] : [0, 0, 0], self: a === b ? 1 : 0 }); },
-  swing: (a, alt) => { if (a === me && NET.on) NET.send({ k: 'sw', a: alt ? 1 : 0 }); if (a === me) { view.sw = 1; view.swS = a.swingSide; } }, land: (a, v) => { if (a === me) { view.land = Math.min(1, -v / 12); } },
-  spawnShell: q => { if (q.a === me && !q.ghost && NET.on) NET.send({ k: 'pr', n: q.k, p: [q.p.x, q.p.y, q.p.z], v: [q.v.x, q.v.y, q.v.z] }); const id = q.k === 'rocket' ? 'shell' : q.k, m = paint(guns[id].clone(true), SKINS[0], env.env); m.position.copy(q.p); if (q.k === 'rocket') m.lookAt(q.p.clone().sub(q.v)); scene.add(m); shells.set(q, m); }, endShell: q => { scene.remove(shells.get(q)); shells.delete(q); },
+  netDmg: (b, d, a, zone, p, push) => { if (match?.br) { match.br.netDmg(b, d, a, zone, p, push); return; } if (b === R && NET.on) NET.send({ k: 'dmg', d, z: zone, p: [p.x, p.y, p.z], u: push ? [push.x, push.y, push.z] : [0, 0, 0], self: a === b ? 1 : 0 }); },
+  swing: (a, alt) => { if (match?.br) match.br.swing(a); if (a === me && NET.on) NET.send({ k: 'sw', a: alt ? 1 : 0 }); if (a === me) { view.sw = 1; view.swS = a.swingSide; } }, land: (a, v) => { if (a === me) { view.land = Math.min(1, -v / 12); } },
+  spawnShell: q => { if (match?.br) match.br.shell(q); if (q.a === me && !q.ghost && NET.on) NET.send({ k: 'pr', n: q.k, p: [q.p.x, q.p.y, q.p.z], v: [q.v.x, q.v.y, q.v.z] }); const id = q.k === 'rocket' ? 'shell' : q.k, m = paint(guns[id].clone(true), SKINS[0], env.env); m.position.copy(q.p); if (q.k === 'rocket') m.lookAt(q.p.clone().sub(q.v)); scene.add(m); shells.set(q, m); }, endShell: q => { scene.remove(shells.get(q)); shells.delete(q); },
   hit: (a, b, d, zone, p) => {
     if (a === me && b !== me) { hitmark(zone === 'head', b.hp <= 0); num(p, d, zone === 'head'); play(zone === 'head' ? 'head' : 'hit'); }
     if (b === me) { hurtT = 1; play('hurt'); fx.shake(clamp(d / 70, .12, .5)); if (a !== me) dirMark(a); hudHp(); }
   },
   kill: (a, b, zone) => {
+    if (match.br) return match.br.onKill(a, b, zone);
     b.rig.root.visible = false; fx.shatter(b.rig, b.vel, env.world); fx.confetti(b.chest(), ['#ffd42a', '#ffffff', TEAMC[b.team]]); play('thud', b === me ? null : b.pos, 1.2); feed(a, b, zone);
     if (a === me && b !== me) { play('kill'); fx.shake(.3); const s = $('#kb'); s.textContent = zone === 'head' ? `ヘッドショット！ ${b.name}をたおした` : `${b.name}をたおした`; s.style.opacity = 1; clearTimeout(kbT); kbT = setTimeout(() => s.style.opacity = 0, 1500); }
     if (b === me) { deathCam = { p: me.eye().clone(), k: a === me ? null : a, t: 0 }; if (NET.on) NET.send({ k: 'die', z: zone, sf: a === me ? 1 : 0 }); }
@@ -170,7 +193,7 @@ let kbT, deathCam = null, hurtT = 0, slow = 0;
 function respawnDummy(b) { const r = env.world.reach; let n; for (let i = 0; i < 40; i++) { n = pick(r); if (Math.hypot(n.x - me.pos.x, n.z - me.pos.z) > 7) break; } b.spawn(V(n.x, n.y, n.z), Math.random() * 6); b.inv0 = 0; b.rig.root.visible = true; b.home = V(n.x, n.y, n.z); b.ph = Math.random() * 6; }
 async function start() {
   const M = MODES[cfg.mode], online = M.id === 'online'; if (online && !NET.on) return findMatch();
-  initAudio(); play('big'); lock(); show('play'); const mapId = online ? NET.map : cfg.map; if (env.id !== mapId) await loadMap(mapId); clearActors(); fx.clear(); env.world.smokes.length = 0; fx.debris.length = 0;
+  initAudio(); play('big'); lock(); show('play'); const mapId = online ? NET.map : cfg.map; if (env?.id !== mapId) await loadMap(mapId); clearActors(); fx.clear(); env.world.smokes.length = 0; fx.debris.length = 0;
   sim = new Sim(env.world, fx, ev); const names = BOT_NAMES.slice().sort(() => Math.random() - .5), df = DIFF[cfg.diff];
   me = new Actor({ name: MYNAME, team: 0, isPlayer: true, load: cfg.load }); sim.actors.push(me); match = { range: M.id === 'range', online, score: [0, 0], round: 0, phase: 'intro', t: 0, team: M.team, time: 0, hits: 0 }; R = null; rbuf.length = 0;
   const add = (team, i) => { const a = new Actor({ name: names.pop(), team, load: botLoad() }); if (match.range) { a.dummy = true; a.name = '練習用ロボ'; } else new Bot(a, sim, team ? df : DIFF[Math.max(1, cfg.diff)]); sim.actors.push(a); };
@@ -270,8 +293,37 @@ $('#rjoin').onclick = () => { const c = prompt('部屋番号（4 けた）を入
 function msg(t, s = '', c = '#fff', ms = 1500) { const m = $('#msg'); m.textContent = t; if (s) { const e = document.createElement('small'); e.textContent = s; m.append(e); } m.style.color = c; m.className = ''; void m.offsetWidth; m.className = 'on pop'; clearTimeout(msg.t); msg.t = setTimeout(() => m.classList.remove('on'), ms); }
 function hudScore() { $('#sa').textContent = match.range ? match.hits : match.score[0]; $('#sb').textContent = match.range ? '' : match.score[1]; }
 function hudHp() { const h = Math.ceil(me.hp); $('#hp b').textContent = h; const i = $('#hp i'); i.style.setProperty('--h', h + '%'); i.style.setProperty('--hc', h > 55 ? '#45e07a' : h > 28 ? '#ffc02a' : '#ff4f3e'); }
-function buildSlots() { const s = $('#slots'); s.innerHTML = ''; me.inv.forEach((n, i) => { const d = document.createElement('div'); d.className = 'sl'; d.innerHTML = `<s></s><em>${i + 1}</em><img alt="" src="assets/icon_${n.d.id}.webp"><u></u>`; d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); me.in.slot = i; }); s.append(d); }); hudAmmo(); }
-function hudAmmo() { const w = me.w; $('#am p').textContent = w.name; $('#am b').textContent = w.mag ? (me.reloadT > 0 ? '…' : me.ammo) : w.count ? me.ammo : ''; $('#am span').textContent = w.mag ? ' / ' + w.mag : ''; document.querySelectorAll('.sl').forEach((e, i) => { e.classList.toggle('on', i === me.slot); e.classList.toggle('out', i === 3 && me.inv[3].ammo <= 0); e.lastChild.textContent = i === 3 ? me.inv[3].ammo : ''; }); }
+function buildSlots() { const s = $('#slots'); s.innerHTML = ''; me.inv.forEach((n, i) => { const d = document.createElement('div'); d.className = 'sl'; d.innerHTML = `<s></s><em>${i + 1}</em>${n.d.id === 'none' ? '<img alt="" style="visibility:hidden" src="assets/icon_pistol.webp">' : `<img alt="" src="assets/icon_${n.d.id}.webp">`}<u></u>`; d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); me.in.slot = i; }); s.append(d); }); hudAmmo(); }
+/* ===== バトロワ：待合室 → 試合 → 結果 ===== */
+const BRQ = { how: 'bot', map: 'haruka', sq: 1, lv: 1, code: '', room: null };
+function brLeave() { if (match?.br) { match.br.dispose(); match = null; } if (BRQ.room) { NET.br({ type: 'br_leave' }); BRQ.room = null; } clearInterval(BRQ.tm); document.querySelectorAll('.tag').forEach(e => e.remove()); }
+async function brOpen() {
+  brLeave(); clearActors(); fx.clear(); view = null; me = null; const map = BR_DEF[BRQ.map] ? BRQ.map : Math.random() < .5 ? 'haruka' : 'akane'; show('brw'); $('#brw h3').textContent = 'ステージを組み立てています…'; $('#brw_p').innerHTML = ''; $('#brw_go').classList.add('hide'); await new Promise(r => setTimeout(r, 60)); await loadBR(map); quality();
+  if (BRQ.how === 'bot' || !NET.can) return brStart({ map, sq: BRQ.sq, seed: 1 + Math.random() * 2e9 | 0, hum: [{ i: 0, n: MYNAME }], me: 0, host: 0, net: null });
+  $('#brw h3').textContent = 'つないでいます…'; NET.br(BRQ.how === 'quick' ? { type: 'br_quick', map: BR_DEF[BRQ.map] ? BRQ.map : '', sq: BRQ.sq } : BRQ.how === 'make' ? { type: 'br_make', map, sq: BRQ.sq } : { type: 'br_join', code: BRQ.code });
+}
+NET.listen('br_room', async m => {
+  const old = BRQ.room; BRQ.room = m; BRQ.t0 = performance.now(); if (state !== 'brw') return; if (env?.id !== m.map) { await loadBR(m.map); quality(); }
+  $('#brw h3').innerHTML = m.pub ? '参加する人を待っています' : `部屋番号 <b style="font-size:1.5em;letter-spacing:.12em;color:#ffd42a">${m.code}</b>`; $('#brw_p').innerHTML = `<p>${BR_TH[m.map].name}　・　${m.sq === 3 ? '3 人チーム' : 'ソロ'}　・　足りない分はボットが入ります</p><div class="bl">${m.mem.map(x => `<span class="${x.on ? '' : 'z'}">${x.i === m.host ? '👑 ' : ''}${x.n.replace(/[<>&]/g, '')}${x.i === m.me ? '（あなた）' : ''}</span>`).join('')}</div><p id="brw_t"></p>`; const h = m.host === m.me; $('#brw_go').classList.toggle('hide', !h); $('#brw_go').textContent = m.mem.length > 1 ? `${m.mem.length} 人で始める` : 'ボットとすぐ始める';
+  clearInterval(BRQ.tm); const tk = () => { const e = $('#brw_t'); if (!e || !BRQ.room) return; e.textContent = m.left >= 0 ? `あと ${Math.max(0, Math.ceil((m.left - (performance.now() - BRQ.t0)) / 1000))} 秒で始まります` : h ? 'みんながそろったら「始める」を押してください（10 人まで）' : 'ホストが始めるのを待っています'; }; tk(); BRQ.tm = setInterval(tk, 500); if (old && m.mem.length > old.mem.length) play('beep');
+});
+NET.listen('br_err', m => { if (match?.br) return; show('brw'); $('#brw h3').textContent = '参加できませんでした'; $('#brw_p').innerHTML = `<p>${String(m.why || '').replace(/[<>&]/g, '')}</p>`; $('#brw_go').classList.add('hide'); });
+NET.listen('br_start', m => { clearInterval(BRQ.tm); brStart({ map: m.map, sq: m.sq, seed: m.seed, hum: m.mem, me: m.me, host: m.host, net: (d, to, s) => NET.br({ type: 'br_m', d, to: to ?? undefined, s: s || undefined }) }); });
+const brHost = i => { const B = match?.br; if (!B || i === B.host) return; B.setHost(i); if (!B.isHost) B.say({ k: 'ask' }, i); };
+NET.listen('br_m', m => { if (m.h != null) brHost(m.h); match?.br?.recv(m.f, m.d); }); NET.listen('br_host', m => { const B = match?.br; if (B && !B.isHost && m.i === B.host) B.say({ k: 'ask' }, m.i); else brHost(m.i); }); NET.listen('br_left', m => { match?.br?.left(m.i); }); NET.listen('br_back', () => { });
+async function brStart(o) {
+  initAudio(); play('big'); if (env?.id !== o.map) await loadBR(o.map); quality(); lock(); show('play'); clearActors(); fx.clear(); env.world.smokes.length = 0; $('#feed').innerHTML = ''; $('#kb').style.opacity = 0; $('#hint').classList.add('hide'); $('#spec').classList.remove('hide'); R = null; rbuf.length = 0; sim = new Sim(env.world, fx, ev); deathCam = null;
+  match = { range: false, online: false, brNet: !!o.net, score: [0, 0], round: 1, phase: 'live', t: 0, team: o.sq, time: 99, hits: 0 }; view = new View(guns, arm, env.env, SKINS[cfg.skin], TEAMC[0], env.d.sun.color); const fs = new THREE.Sprite(fx.flashMat.clone()); fs.material.toneMapped = false; view.flash = fs; view.cam.add(fs);
+  const X = { sim, env, scene, camera, fx, cfg, get view() { return view; }, low: LOWQ, touch: () => touch, msg, hp: () => me && hudHp(), slots: () => me && buildSlots(), hurt: v => { hurtT = Math.max(hurtT, v); }, kb: t => { const s = $('#kb'); s.textContent = t; s.style.opacity = 1; clearTimeout(kbT); kbT = setTimeout(() => s.style.opacity = 0, 1800); }, feed: (a, b, z) => feed(a, b, z), evKill: (a, b, z) => ev.kill(a, b, z), evShell: q => ev.spawnShell(q), deathCam: k => { deathCam = { p: me.eye().clone(), k: k === me ? null : k, t: 0 }; }, paintGun: id => paint(guns[id].clone(true), SKINS[0], env.env), end: brEnd };
+  const B = match.br = new Royale(X, { ...o, lv: BRQ.lv, total: o.sq === 3 ? 18 : 16 }); me = B.me; let i = 0; for (const a of sim.actors) { a.rig = new Rig(fighter, guns, env.env, a.team === 0 ? TEAMC[a === me ? 0 : 2] : ['#ff4f3e', '#ff9a2b', '#e84a9a', '#a85aff', '#e8c02a', '#5ac85a', '#c8783a', '#4ac0b0'][a.team % 8], a.isPlayer ? 0 : i++ % 4, SKINS[a.skin % SKINS.length]); a.rig.root.visible = false; scene.add(a.rig.root); rigs.push(a.rig); }
+  me.yaw = Math.atan2(-B.ship.dx, -B.ship.dz); me.pitch = -.25; resize(); buildSlots(); hudHp(); if (o.net && !B.isHost) setTimeout(() => B.say({ k: 'ask' }, B.host), 1200); msg(BR_TH[o.map].name, o.sq === 3 ? '3 人チームで生きのこれ' : '最後の 1 人になろう', '#fff', 2200);
+}
+function brEnd(r) {
+  document.exitPointerLock?.(); show('end'); $('#msg').className = ''; $('#end').classList.toggle('lose', !r.win); $('#end h3').textContent = r.win ? '優勝！' : `${r.place} 位`; $('#endp').innerHTML = `<span id="br_wait">${r.win ? '最後まで生きのこりました！' : `${r.teams} チーム中`}</span>`; $('#res').innerHTML = `<div>撃破<b>${r.kills}</b></div><div>あたえたダメージ<b>${r.dmg}</b></div><div>生きのこった時間<b>${r.t / 60 | 0}:${String(r.t % 60 | 0).padStart(2, '0')}</b></div>`; $('#coin').classList.add('hide'); $('#spec').classList.toggle('hide', r.win || match.br.over);
+  if (TOWER) try { window.parent.postMessage({ type: 'br_end', place: r.place, teams: r.teams, kills: r.kills, sq: match.team, net: match.brNet ? 1 : 0, lv: BRQ.lv, t: Math.round(r.t) }, location.origin); } catch { }
+}
+$('#spec').onclick = () => { show('play'); }; $('#brw_go').onclick = () => NET.br({ type: 'br_go' }); $('#brw_x').onclick = () => { brLeave(); if (TOWER) try { window.parent.postMessage({ type: 'br_close' }, location.origin); } catch { } else toMenu(); };
+function hudAmmo() { const w = me.w; $('#am p').textContent = w.name; $('#am b').textContent = w.mag ? (me.reloadT > 0 ? '…' : me.ammo) : w.count ? me.ammo : ''; $('#am span').textContent = w.mag ? ' / ' + (me.res ? me.res[w.am] : w.mag) : ''; document.querySelectorAll('.sl').forEach((e, i) => { e.classList.toggle('on', i === me.slot); e.classList.toggle('out', i === 3 && me.inv[3].ammo <= 0); e.lastChild.textContent = i === 3 ? me.inv[3].ammo : ''; }); }
 const nums = []; function num(p, d, h) { const last = nums.find(n => performance.now() - n.b < 120 && n.p.distanceTo(p) < 1.2); if (last) { last.v += d; last.e.textContent = last.v; if (h) last.e.className = 'num h'; last.b = performance.now(); return; } const e = document.createElement('div'); e.className = 'num' + (h ? ' h' : ''); e.textContent = d; $('#nums').append(e); nums.push({ e, p: p.clone(), t: 0, v: d, b: performance.now(), x: (Math.random() - .5) * 50 }); }
 let hmT = 0; function hitmark(h, k) { hmT = k ? .32 : .16; $('#hm').style.setProperty('--hm', k ? '#ff4f3e' : h ? '#ffd42a' : '#fff'); }
 [...$('#hm').children].forEach((e, i) => e.style.transform = `rotate(${45 + i * 90}deg) translateX(15px)`);
@@ -292,7 +344,7 @@ function hud(dt) {
   const cdv = me.inv[2].d.altcd, se = $('#slots').children[2]; if (se) se.firstChild.style.transform = `scaleY(${clamp(me.altCd / cdv, 0, 1)})`;
   for (let i = nums.length - 1; i >= 0; i--) { const n = nums[i]; n.t += dt; if (n.t > .8) { n.e.remove(); nums.splice(i, 1); continue; } const p = proj(n.p); n.e.style.opacity = !p ? 0 : n.t > .5 ? (.8 - n.t) / .3 : 1; if (p) n.e.style.transform = `translate(${p[0] + 18 + n.x * Math.min(1, n.t * 3)}px,${p[1] - 20 - 60 * Math.min(1, n.t * 2)}px) scale(${1 + Math.max(0, .12 - n.t) * 5})`; }
   for (const d of dirs) { d.t -= dt; d.e.style.opacity = clamp(d.t, 0, 1); if (d.t > 0) { const a = Math.atan2(-(d.p.x - me.pos.x), -(d.p.z - me.pos.z)) - me.yaw; d.e.style.transform = `rotate(${-a}rad)`; } }
-  for (const a of sim.actors) if (a.team === 0 && a !== me) { if (!a.tag) { a.tag = document.createElement('div'); a.tag.className = 'tag'; $('#nums').append(a.tag); a.tag.textContent = a.name; } const p = a.dead ? null : proj(a.pos.clone().setY(a.pos.y + 2.25)); a.tag.style.display = p ? '' : 'none'; if (p) a.tag.style.transform = `translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`; }
+  for (const a of sim.actors) if (a.team === 0 && a !== me) { if (!a.tag) { a.tag = document.createElement('div'); a.tag.className = 'tag'; $('#nums').append(a.tag); a.tag.textContent = a.name; } const p = a.dead ? null : proj(a.pos.clone().setY(a.pos.y + 2.25)); if (a.sky === 1) { a.tag.style.display = 'none'; continue; } a.tag.style.display = p ? '' : 'none'; if (p) a.tag.style.transform = `translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`; }
 }
 
 // ---------- input
@@ -307,13 +359,13 @@ addEventListener('mousemove', e => { if (state !== 'play' || touch) return; if (
 canvas.addEventListener('mousedown', e => { if (state !== 'play' || touch) return; if (!locked && !free) { lock(); return; } mb |= e.button === 0 ? 1 : e.button === 2 ? 2 : 0; }); addEventListener('mouseup', e => { mb &= ~(e.button === 0 ? 1 : e.button === 2 ? 2 : 0); }); addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { if (state === 'play' && me) nextSlot(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 addEventListener('keydown', e => {
-  if (state === 'play') { if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyF', 'KeyS', 'KeyD', 'KeyR'].includes(e.code) && !e.metaKey) e.preventDefault(); if (e.repeat) return; key[e.code] = 1; if (/^Digit[1-4]$/.test(e.code)) me.in.slot = +e.code[5] - 1; if (e.code === 'KeyQ') me.in.slot = me.slot === 2 ? 0 : 2; if (e.code === 'KeyG' && me.inv[3].ammo > 0 && me.slot !== 3) { me.in.slot = 3; quickBack = .34; } if (e.code === 'KeyF') view.insp = 1.6; if (e.code === 'Escape' || e.code === 'KeyP') pause(); }
+  if (state === 'play') { if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyF', 'KeyS', 'KeyD', 'KeyR'].includes(e.code) && !e.metaKey) e.preventDefault(); if (e.repeat) return; key[e.code] = 1; if (/^Digit[1-4]$/.test(e.code)) me.in.slot = +e.code[5] - 1; if (match?.br) { const B = match.br; if (e.code === 'KeyE') B.eDown = B.ePress = 1; if (e.code === 'KeyH') B.heal(me, B.pickHeal(me)); if (e.code === 'KeyM') B.toggleMap(); if (/^Digit[5-8]$/.test(e.code)) B.heal(me, ['med', 'kit', 'cell', 'bat'][+e.code[5] - 5]); } if (e.code === 'KeyQ') me.in.slot = me.slot === 2 ? 0 : 2; if (e.code === 'KeyG' && me.inv[3].ammo > 0 && me.slot !== 3) { me.in.slot = 3; quickBack = .34; } if (e.code === 'KeyF') view.insp = 1.6; if (e.code === 'Escape' || e.code === 'KeyP') pause(); }
   else if (e.code === 'Escape') { const o = [...document.querySelectorAll('#sett,#keys')].find(p => !p.classList.contains('hide')); if (o) o.classList.add('hide'); else if (state === 'pause') resume(); }
 });
-addEventListener('keyup', e => { key[e.code] = 0; }); addEventListener('blur', () => { for (const k in key) key[k] = 0; mb = 0; }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
+addEventListener('keyup', e => { key[e.code] = 0; if (e.code === 'KeyE' && match?.br) match.br.eDown = 0; }); addEventListener('blur', () => { for (const k in key) key[k] = 0; mb = 0; }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 // touch controls
-const TB = { fire: ['うつ', 'right:28px;bottom:120px;width:88px;height:88px'], ads: ['のぞく', 'right:128px;bottom:150px'], jump: ['ジャンプ', 'right:30px;bottom:40px;width:72px;height:72px'], slide: ['すべる', 'right:116px;bottom:54px'], reload: ['装填', 'right:196px;bottom:84px;width:54px;height:54px'], swap: ['武器⇄', 'right:196px;bottom:150px;width:54px;height:54px;font-size:12px'], pause: ['停止', 'left:14px;top:12px;width:50px;height:50px'] }, tst = { f: 0, s: 0 };
-for (const k in TB) { const b = document.createElement('div'); b.className = 'tb' + (k === 'reload' ? ' rl' : ''); b.textContent = TB[k][0]; b.style.cssText = TB[k][1]; $('#touch').append(b); let lx, ly; b.addEventListener('pointerdown', e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); if (k === 'pause') return pause(); if (k === 'swap') { nextSlot(1); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120); return; } if (k === 'ads' && me.w.type !== 'melee') tst.ads = !tst.ads; else tst[k] = 1; b.classList.toggle('down', !!tst[k]); lx = e.clientX; ly = e.clientY; }); b.addEventListener('pointermove', e => { if (k === 'fire' && tst.fire) { mx += (e.clientX - lx) * 2.2; my += (e.clientY - ly) * 2.2; lx = e.clientX; ly = e.clientY; } }); const up = () => { if (k !== 'ads' || me?.w.type === 'melee') { tst[k] = 0; b.classList.remove('down'); } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
+const TB = { fire: ['うつ', 'right:28px;bottom:120px;width:88px;height:88px'], ads: ['のぞく', 'right:128px;bottom:150px'], jump: ['ジャンプ', 'right:30px;bottom:40px;width:72px;height:72px'], slide: ['すべる', 'right:116px;bottom:54px'], reload: ['装填', 'right:196px;bottom:84px;width:54px;height:54px'], swap: ['武器⇄', 'right:196px;bottom:150px;width:54px;height:54px;font-size:12px'], pause: ['停止', 'left:14px;top:12px;width:50px;height:50px'], use: ['拾う', 'right:262px;bottom:92px;width:62px;height:62px;background:#ffd42a;color:#12141c'], heal: ['回復', 'right:262px;bottom:164px;width:54px;height:54px;background:#2fa86acc'], nade: ['投げる', 'right:328px;bottom:100px;width:50px;height:50px;font-size:12px'] }, tst = { f: 0, s: 0 };
+for (const k in TB) { const b = document.createElement('div'); b.className = 'tb' + (k === 'reload' ? ' rl' : '') + (/^(use|heal|nade)$/.test(k) ? ' brb ' + k : ''); b.textContent = TB[k][0]; b.style.cssText = TB[k][1]; $('#touch').append(b); let lx, ly; b.addEventListener('pointerdown', e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); if (k === 'pause') return pause(); if (/^(use|heal|nade)$/.test(k)) { const B = match?.br; b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 140); if (!B) return; if (k === 'use') B.eDown = B.ePress = 1; else if (k === 'heal') B.heal(me, B.pickHeal(me)); else if (me.inv[3].ammo > 0 && me.slot !== 3) { me.in.slot = 3; quickBack = .34; } return; } if (k === 'swap') { nextSlot(1); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120); return; } if (k === 'ads' && me.w.type !== 'melee') tst.ads = !tst.ads; else tst[k] = 1; b.classList.toggle('down', !!tst[k]); lx = e.clientX; ly = e.clientY; }); b.addEventListener('pointermove', e => { if (k === 'fire' && tst.fire) { mx += (e.clientX - lx) * 2.2; my += (e.clientY - ly) * 2.2; lx = e.clientX; ly = e.clientY; } }); const up = () => { if (k === 'use' && match?.br) match.br.eDown = 0; if (k !== 'ads' || me?.w.type === 'melee') { tst[k] = 0; b.classList.remove('down'); } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
 /* 武器を順番に切り替える（弾のない投げ物はとばす） */
 function nextSlot(d) { if (state !== 'play' || !me) return; let n = me.slot; for (let k = 0; k < 4; k++) { n = (n + d + 4) % 4; if (!(n === 3 && me.inv[3].ammo <= 0)) break; } me.in.slot = n; }
 /* スマホ：画面全体を覆う操作用の層が、武器の枠（#slots）へのタップを横取りしていた → 指の下に武器の枠があれば、そちらを押したことにする */
@@ -339,55 +391,58 @@ export function frame(rdt) {
   if (state === 'menu' && menuRig) {
     const m = menuRig; m.t += rdt; m.a.w = W[m.show]; m.r.update(m.a, rdt); m.r.root.rotation.y = m.yaw + Math.sin(m.t * .5) * .35 + .3; const nar = innerWidth < 1081, c = V(Math.sin(m.yaw), 0, Math.cos(m.yaw)), D = nar ? 7.6 : 3.5; camera.fov = 42; camera.updateProjectionMatrix(); camera.position.copy(m.a.pos).addScaledVector(c, -D).add(V(0, (nar ? .9 : 1.35) + Math.sin(m.t * .4) * .04, 0)); camera.lookAt(m.a.pos.x, m.a.pos.y + (nar ? -.85 : 1), m.a.pos.z); fx.update(rdt, rdt); draw(); return;
   }
+  if (state === 'brw' && env?.br) { const a = T * .05; camera.position.set(Math.cos(a) * 118, 62 + Math.sin(T * .13) * 8, Math.sin(a) * 118); camera.fov = 52; camera.updateProjectionMatrix(); camera.lookAt(0, 6, 0); draw(); return; }
   if (!match || !sim) return;
-  if ((state === 'pause' && !match.online) || state === 'end') { draw(); return; }
+  if ((state === 'pause' && !match.online && !match.brNet) || (state === 'end' && !match.br)) { draw(); return; }
   if (slow > 0) { slow -= rdt; dt = rdt * .28; }
   const frozen = match.phase === 'intro' || match.phase === 'wait'; match.t -= rdt;
   if (match.phase === 'intro') { const c = Math.ceil(match.t); if (!match.range && c < match.cd && c > 0) { match.cd = c; play('beep'); } if (match.t <= 0) { match.phase = 'live'; if (!match.range) { play('go'); msg('ファイト！', '', '#ffd42a', 700); } } }
-  else if (match.phase === 'live' && !match.range) { match.time -= rdt; if (match.time <= 0) { const h = t => sim.actors.filter(a => a.team === t && !a.dead).reduce((s, a) => s + a.hp, 0); endRound(h(0) === h(1) ? -1 : h(0) > h(1) ? 0 : 1); } }
+  else if (match.phase === 'live' && !match.range && !match.br) { match.time -= rdt; if (match.time <= 0) { const h = t => sim.actors.filter(a => a.team === t && !a.dead).reduce((s, a) => s + a.hp, 0); endRound(h(0) === h(1) ? -1 : h(0) > h(1) ? 0 : 1); } }
   else if (match.phase === 'over' && match.t <= 0) { if (match.final) return finish(); if (!(match.online && NET.guest)) nextRound(); }
   if (!me.dead && state === 'play') input(rdt); else { mx = my = 0; if (state !== 'play') { const i = me.in; i.f = i.s = i.fire = i.alt = i.jump = i.slide = 0; } }
-  for (const a of sim.actors) { if (a.bot) a.bot.think(dt, frozen); if (a.dummy && !a.dead) { a.ph += dt; a.in.s = Math.sin(a.ph * 1.1) > 0 ? .5 : -.5; a.hp = a.dead ? 0 : a.hp; const d = me.pos; a.yaw = Math.atan2(-(d.x - a.pos.x), -(d.z - a.pos.z)); if (a.pos.distanceTo(a.home) > 2.2) { const q = a.home.clone().sub(a.pos), s = Math.sin(a.yaw), c = Math.cos(a.yaw); a.in.s = clamp(q.x * c - q.z * s, -.5, .5); a.in.f = clamp(-(q.x * s + q.z * c), -.5, .5); } else a.in.f = 0; } }
+  if (match.br) match.br.tick(dt, rdt); else for (const a of sim.actors) { if (a.bot) a.bot.think(dt, frozen); if (a.dummy && !a.dead) { a.ph += dt; a.in.s = Math.sin(a.ph * 1.1) > 0 ? .5 : -.5; a.hp = a.dead ? 0 : a.hp; const d = me.pos; a.yaw = Math.atan2(-(d.x - a.pos.x), -(d.z - a.pos.z)); if (a.pos.distanceTo(a.home) > 2.2) { const q = a.home.clone().sub(a.pos), s = Math.sin(a.yaw), c = Math.cos(a.yaw); a.in.s = clamp(q.x * c - q.z * s, -.5, .5); a.in.f = clamp(-(q.x * s + q.z * c), -.5, .5); } else a.in.f = 0; } }
   const n = Math.max(1, Math.ceil(dt * 90)); for (let i = 0; i < n; i++) sim.step(dt / n, frozen);
   if (match.online) netTick(rdt);
-  for (const a of sim.actors) if (!a.dead && a !== me) a.rig.update(a, dt);
+  if (match.br) match.br.rigs(dt); else for (const a of sim.actors) if (!a.dead && a !== me) a.rig.update(a, dt);
   for (const [q, m] of shells) { m.position.copy(q.p); if (q.k !== 'rocket') { m.rotation.x += dt * 9; m.rotation.z += dt * 5; } }
   // camera
   const z = me.w.type === 'gun' || me.w.type === 'rocket' ? me.ads : 0, sp = Math.hypot(me.vel.x, me.vel.z), bf = vfov(cfg.fov) * 180 / Math.PI, tf = bf + ((me.w.fov ? me.w.fov * bf / 63 : bf) - bf) * z * z * (3 - 2 * z) + clamp(sp - 7.5, 0, 8) * .9 * (1 - z); camera.fov += (tf - camera.fov) * (1 - Math.exp(-18 * rdt)); camera.updateProjectionMatrix();
   const sh = fx.trauma ** 2 * cfg.shake;
-  if (me.dead && deathCam) { deathCam.t += rdt; const ally = sim.actors.find(a => a.team === 0 && a !== me && !a.dead), k = ally && deathCam.t > 1.6 ? ally : null, c = k ? k.pos.clone().setY(k.pos.y + 1.5) : deathCam.p, y = k ? k.yaw : me.yaw + deathCam.t * .25, dir = V(Math.sin(y), .35, Math.cos(y)).normalize(), h = env.world.ray(c, dir, 4), want = c.clone().addScaledVector(dir, h ? Math.max(.4, h.t - .3) : 3.8); camera.position.lerp(want, 1 - Math.exp(-6 * rdt)); camera.lookAt(k ? c : deathCam.k && !deathCam.k.dead ? deathCam.k.chest() : c); }
+  if (match.br && match.br.camera(rdt)) { } else if (me.dead && deathCam) { deathCam.t += rdt; const ally = sim.actors.find(a => a.team === 0 && a !== me && !a.dead), k = ally && deathCam.t > 1.6 ? ally : null, c = k ? k.pos.clone().setY(k.pos.y + 1.5) : deathCam.p, y = k ? k.yaw : me.yaw + deathCam.t * .25, dir = V(Math.sin(y), .35, Math.cos(y)).normalize(), h = env.world.ray(c, dir, 4), want = c.clone().addScaledVector(dir, h ? Math.max(.4, h.t - .3) : 3.8); camera.position.lerp(want, 1 - Math.exp(-6 * rdt)); camera.lookAt(k ? c : deathCam.k && !deathCam.k.dead ? deathCam.k.chest() : c); }
   else { me.eye(camera.position); camera.position.y += me.stepOff; camera.rotation.set(me.pitch + me.recP + sh * .05 * Math.sin(T * 51), me.yaw + me.recY + sh * .05 * Math.sin(T * 69), (me.sliding ? -.045 : 0) + sh * .06 * Math.sin(T * 33), 'YXZ'); }
   setListener(camera.position.x, camera.position.z, camera.rotation.y);
   for (const a of sim.actors) if (a.remote && !a.dead) {           /* 通信の相手の足音（位置の動きから） */
     const lp = a._lp || (a._lp = a.pos.clone()), hs = Math.hypot(a.pos.x - lp.x, a.pos.z - lp.z) / Math.max(dt, 1e-3), dy = Math.abs(a.pos.y - lp.y); lp.copy(a.pos);
     if (hs > 2 && hs < 14 && dy < .08) { a.stepT = (a.stepT || 0) + hs * dt; if (a.stepT > 2.5) { a.stepT = 0; play('step', a.pos, 1.6); } }
-  } fx.update(dt, rdt); if (!me.dead) view.update(me, dt, vx, vy); hud(rdt); draw();
+  } fx.update(dt, rdt); if (!me.dead && !me.sky) view.update(me, dt, vx, vy); hud(rdt); draw();
 }
-function draw() { renderer.clear(); renderer.render(scene, camera); if (view && me && !me.dead && state !== 'menu') { renderer.clearDepth(); renderer.render(view.scene, view.cam); } }
+let hpS = -1;
+function draw() { if (env?.br) brView(); if (match?.br && me && hpS !== Math.ceil(me.hp)) { hpS = Math.ceil(me.hp); hudHp(); } renderer.clear(); renderer.render(scene, camera); if (view && me && !me.dead && !me.sky && !me.down && state !== 'menu' && state !== 'brw') { renderer.clearDepth(); renderer.render(view.scene, view.cam); } }
 function loop(t) { const r = Math.min(.1, (t - last) / 1000 || .016); last = t; if (!window.__manual) { frame(r); ft += (r * 1000 - ft) * .03; if (state === 'play' && ++ftN > 240) { ftN = 0; if (ft > 26 && pr > .6) { pr = Math.max(.6, pr * .82); renderer.setPixelRatio(pr); resize(); } } } }
 
 // ---------- settings
 const SET = [['sens', '感度', .2, 3, .05], ['fov', '視野角', 75, 120, 1], ['sfx', '効果音', 0, 1, .05], ['mus', '音楽', 0, 1, .05], ['shake', '画面ゆれ', 0, 1, .1], ['q', '画質', 0, 2, 1]];
 function settings() { $('#sets').innerHTML = SET.map(([k, n, a, b, s]) => `<label class="set">${n}<input id="s_${k}" type="range" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"><span></span></label>`).join(''); for (const [k] of SET) { const e = $('#s_' + k), f = () => { cfg[k] = +e.value; e.nextSibling.textContent = k === 'q' ? ['軽い', '標準', '高い'][cfg.q] : k === 'sens' ? cfg[k].toFixed(2) : k === 'fov' ? cfg[k] + '°' : Math.round(cfg[k] * 100); }; f(); e.oninput = () => { f(); if (k === 'q') cfg.qSet = 1; save(); if (k === 'q') quality(); setVol(cfg.sfx, cfg.mus); }; } }
 const open = id => () => { initAudio(); play('ui'); $(id).classList.remove('hide'); }; $('#bset').onclick = $('#pset').onclick = open('#sett'); $('#bkeys').onclick = $('#pkeys').onclick = open('#keys'); document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.pan').classList.add('hide'));
-$('#go').onclick = $('#again').onclick = start; $('#mmx').onclick = () => { NET.cancel(); clearTimeout(findMatch.t); $('#mm').classList.add('hide'); }; $('#resume').onclick = resume; $('#quit').onclick = $('#tomenu').onclick = toMenu;
+$('#go').onclick = start; $('#again').onclick = () => match?.br ? brOpen() : start(); $('#mmx').onclick = () => { NET.cancel(); clearTimeout(findMatch.t); $('#mm').classList.add('hide'); }; $('#resume').onclick = resume; $('#quit').onclick = $('#tomenu').onclick = toMenu;
 
 // ---------- boot
 try {
   renderer.setPixelRatio(1); const [wp, wp2, fg, fa, ...tx] = await Promise.all([glb(LOWQ ? 'weapons_lite' : 'weapons'), null, glb(LOWQ ? 'fighter_lite' : 'fighter'), glb('fparm'), ...TILES.map(n => tex(`tile_${n}.webp`))]);
   TILES.forEach((n, i) => { const t = tx[i]; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; tiles[n] = t; });
-  for (const o of [...wp.children]) guns[o.name] = o; if (wp2) for (const o of [...wp2.children]) guns[o.name] = o; fighter = fg.getObjectByName('fighter') || fg; arm = fa.getObjectByName('fparm') || fa; fx = new FX(scene); setVol(cfg.sfx, cfg.mus);
+  for (const o of [...wp.children]) guns[o.name] = o; if (wp2) for (const o of [...wp2.children]) guns[o.name] = o; { const n = guns.none = new THREE.Object3D(); n.name = 'none'; for (const k of ['fore', 'sight', 'muzzle']) { const e = new THREE.Object3D(); e.name = 'none_' + k; e.position.set(0, -.03, k === 'muzzle' ? -.3 : -.12); n.add(e); } } fighter = fg.getObjectByName('fighter') || fg; arm = fa.getObjectByName('fparm') || fa; fx = new FX(scene); setVol(cfg.sfx, cfg.mus);
   /* ロビー（B1F）から来た時：?auto= で、すぐに始める（bot / team / range / random / make / join） */
   const AUTO = QS.get('auto'), qm = QS.get('map');
   if (qm && MAPS[qm]) cfg.map = qm; else if (qm === 'random') cfg.map = Object.keys(MAPS)[Math.random() * Object.keys(MAPS).length | 0];
   if (QS.get('lv') != null) cfg.diff = Math.max(0, Math.min(3, +QS.get('lv') | 0));
   const mi = id => MODES.findIndex(x => x.id === id);
   if (AUTO === 'bot') cfg.mode = mi('duel'); else if (AUTO === 'team') cfg.mode = mi('team'); else if (AUTO === 'range') cfg.mode = mi('range'); else if (AUTO === 'random' || AUTO === 'make' || AUTO === 'join') cfg.mode = mi('online');
-  await loadMap(cfg.map); settings(); quality(); show('menu'); menu(); stage(); $('#load').remove();
+  if (AUTO === 'br') { Object.assign(BRQ, { how: QS.get('how') || 'bot', map: qm || 'random', sq: QS.get('sq') === '3' ? 3 : 1, lv: clamp(+(QS.get('lv') ?? 1) | 0, 0, 3), code: QS.get('code') || '' }); settings(); setTimeout(() => { $('#load').remove(); brOpen(); }, 50); }
+  else { await loadMap(cfg.map); settings(); quality(); show('menu'); menu(); stage(); $('#load').remove(); }
   if (AUTO === 'bot' || AUTO === 'team' || AUTO === 'range') setTimeout(start, 300);
   else if (AUTO === 'random') setTimeout(findMatch, 300);
   else if (AUTO === 'make') setTimeout(() => makeRoom(QS.get('pub') !== '0'), 300);
   else if (AUTO === 'join') setTimeout(() => joinRoom(QS.get('code')), 300);
-  window.__g = { get me() { return me; }, get sim() { return sim; }, get match() { return match; }, get state() { return state; }, get env() { return env; }, get view() { return view; }, frame, cfg, start, renderer, key, camera, pause, set mb(v) { mb = v; }, loadMap, toMenu, scene };
+  window.__g = { get me() { return me; }, get sim() { return sim; }, get match() { return match; }, get state() { return state; }, get env() { return env; }, get view() { return view; }, frame, cfg, start, renderer, key, camera, pause, set mb(v) { mb = v; }, loadMap, loadBR, toMenu, scene, get br() { return match?.br; }, BRQ, brOpen, set state_(v) { state = v; }, brdraw() { const d = me.dead; me.dead = true; draw(); me.dead = d; } };
   renderer.setAnimationLoop(loop);
 } catch (e) { console.error(e); $('#load span').textContent = '読み込みに失敗しました。ページを開き直してください。（' + e.message + '）'; }

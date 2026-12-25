@@ -18,21 +18,21 @@ export class Actor {
   get ammo() { return this.inv[this.slot].ammo; }
   eye(o = V()) { return o.copy(this.pos).setY(this.pos.y + this.h - .17); }
   dir(o = V(), p = this.pitch + this.recP, y = this.yaw + this.recY) { return o.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)); }
-  head() { return this.sliding ? V(this.pos.x + Math.sin(this.yaw) * .1, this.pos.y + 1.02, this.pos.z + Math.cos(this.yaw) * .1) : V(this.pos.x, this.pos.y + 1.6, this.pos.z); }
-  chest() { return V(this.pos.x, this.pos.y + (this.sliding ? .6 : 1.12), this.pos.z); }
+  head() { return this.sliding || this.down ? V(this.pos.x + Math.sin(this.yaw) * .1, this.pos.y + 1.02, this.pos.z + Math.cos(this.yaw) * .1) : V(this.pos.x, this.pos.y + 1.6, this.pos.z); }
+  chest() { return V(this.pos.x, this.pos.y + (this.sliding || this.down ? .6 : 1.12), this.pos.z); }
 }
 
 export class Sim {
   constructor(world, fx, ev) { this.world = world; this.fx = fx; this.ev = ev; this.actors = []; this.proj = []; this.time = 0; }
-  foes(a) { return this.actors.filter(b => b !== a && !b.dead && b.team !== a.team); }
+  foes(a) { return this.actors.filter(b => b !== a && !b.dead && b.team !== a.team && b.sky !== 1); }
   step(dt, frozen) {
     this.time += dt;
-    for (const a of this.actors) if (!a.dead && !a.remote) { this.move(a, dt, frozen); this.arms(a, dt, frozen); }   // 相手（オンライン）は通信で動く
+    for (const a of this.actors) if (!a.dead && !a.remote && !a.sky && !a.lod) { this.move(a, dt, frozen); this.arms(a, dt, frozen); }   // 相手（オンライン）は通信で動く
     this.projectiles(dt);
     for (let i = this.world.smokes.length - 1; i >= 0; i--) { const s = this.world.smokes[i]; s.t += dt; s.r = Math.min(s.max, s.t * 8) * (s.t > s.life ? 0 : 1); if (s.t > s.life) this.world.smokes.splice(i, 1); }
   }
   move(a, dt, frozen) {
-    const i = a.in, w = this.world, v = a.vel, hs = Math.hypot(v.x, v.z);
+    const i = a.in, w = this.world, v = a.vel, hs = Math.hypot(v.x, v.z); if (a.down) i.jump = i.slide = 0;
     let f = frozen ? 0 : i.f, s = frozen ? 0 : i.s; const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; }
     const sy = Math.sin(a.yaw), cy = Math.cos(a.yaw), wx = -sy * f + cy * s, wz = -cy * f - sy * s;
     const max = SPEED * (a.w.speed || 1) * (a.ads > .5 && a.w.type !== 'melee' ? .62 : 1) * (a.speedK || 1);
@@ -53,7 +53,7 @@ export class Sim {
     if (a.dashT > 0) a.dashT -= dt;
     if (i.jump && !a.prev.jump) a.buf = .12; a.buf = Math.max(0, (a.buf || 0) - dt);
     if (!frozen && a.buf > 0 && a.coy > 0) { v.y = JUMP; a.buf = 0; a.coy = 0; a.grounded = false; if (a.sliding) { a.sliding = false; a.slideCd = .35; } play('jump', a.isPlayer ? null : a.pos); }
-    a.h += ((a.sliding ? 1.12 : 1.78) - a.h) * (1 - Math.exp(-16 * dt));
+    a.h += ((a.down ? .95 : a.sliding ? 1.12 : 1.78) - a.h) * (1 - Math.exp(-16 * dt));
     v.y -= GRAV * dt; const top = a.sliding ? 1.05 : 1.78;
     /* 横の当たり判定は、すべっている時も立った高さ（1.78）で見る。
        低い高さで見ると、階段の裏や低い屋根の下にすべり込んで体がめり込み、立ち上がれなくなる */
@@ -102,18 +102,18 @@ export class Sim {
     a.ads = clamp(a.ads + ((i.alt && w.type !== 'melee' && w.type !== 'throw' && w.type !== 'heal' && a.reloadT <= 0 && a.swapT <= 0) ? dt / .13 : -dt / .12), 0, 1);
     a.bloom = Math.max(0, a.bloom - dt * (a.since > .12 ? 9 : 1.2)); const rk = Math.exp(-dt * (a.since > .09 ? 11 : 3.2)); a.recP *= rk; a.recY *= rk; if (a.since > .4) a.shotI = 0;
     if (a.healLeft > 0) { const h = Math.min(a.healLeft, 48 * dt); a.healLeft -= h; a.hp = Math.min(HP, a.hp + h); }
-    if (i.slot >= 0 && i.slot !== a.slot) { const n = a.inv[i.slot]; if (!(n.d.slot === 3 && n.ammo <= 0)) { a.lastSlot = a.slot; a.slot = i.slot; a.swapT = .26; a.reloadT = 0; a.ads = 0; a.bloom = 0; a.fireHeld = true; if (a.isPlayer) play('swap'); this.ev.swap?.(a); } i.slot = -1; Object.assign(a.prev, i); return; }
+    if (i.slot >= 0 && i.slot !== a.slot) { const n = a.inv[i.slot]; if (!(n.d.slot === 3 && n.ammo <= 0) && n.d.type !== 'none') { a.lastSlot = a.slot; a.slot = i.slot; a.swapT = .26; a.reloadT = 0; a.ads = 0; a.bloom = 0; a.fireHeld = true; if (a.isPlayer) play('swap'); this.ev.swap?.(a); } i.slot = -1; Object.assign(a.prev, i); return; }
     i.slot = -1;
     if (a.swapT > 0) a.swapT -= dt;
     /* リロードが終わった：弾が残っていたら（タクティカルリロード）薬室の 1 発が足される */
-    if (a.reloadT > 0 && (a.reloadT -= dt) <= 0) { it.ammo = w.mag + (a.tac && CHAMBER.has(w.id) ? 1 : 0); a.reloadT = 0; a.tac = false; }
-    if (a.swingT > 0 && (a.swingT -= dt) <= 0) this.strike(a, w.dmg, w.range, w.arc, w.knock);
-    if (a.dashHit) { for (const b of this.foes(a)) if (!a.dashHit.has(b) && b.pos.distanceTo(a.pos) < 2.1) { a.dashHit.add(b); this.damage(b, 50, a, 'body', b.chest(), V(a.vel.x, 2, a.vel.z).multiplyScalar(.4)); } if (a.dashT <= 0) a.dashHit = null; }
-    const ready = !frozen && a.swapT <= 0;
+    if (a.reloadT > 0 && (a.reloadT -= dt) <= 0) { const full = w.mag + (a.tac && CHAMBER.has(w.id) ? 1 : 0); if (a.res) { const q = Math.min(full - it.ammo, a.res[w.am] || 0); a.res[w.am] -= q; it.ammo += q; } else it.ammo = full; a.reloadT = 0; a.tac = false; }
+    if (a.swingT > 0 && (a.swingT -= dt) <= 0 && w.type === 'melee') this.strike(a, w.dmg, w.range, w.arc, w.knock);
+    if (a.dashHit) { for (const b of this.foes(a)) if (!a.dashHit.has(b) && b.pos.distanceTo(a.pos) < 2.1) { a.dashHit.add(b); this.damage(b, 50 * (a.meleeK || 1), a, 'body', b.chest(), V(a.vel.x, 2, a.vel.z).multiplyScalar(.4)); } if (a.dashT <= 0) a.dashHit = null; }
+    const ready = !frozen && a.swapT <= 0 && !a.busy && !a.down;
     if (!i.fire) a.fireHeld = false;
     if (w.type === 'gun' || w.type === 'rocket') {
       const want = i.fire && (w.auto || !a.fireHeld);
-      if (ready && a.reloadT <= 0 && ((i.reload && !p.reload && it.ammo < w.mag) || (it.ammo <= 0 && a.since > .18))) { a.tac = it.ammo > 0; a.reloadMax = a.reloadT = w.reload * (a.tac ? .82 : 1); play('magout', a.isPlayer ? null : a.pos, .7); setTimeout(() => a.reloadT > 0 && play('magin', a.isPlayer ? null : a.pos, .7), a.reloadMax * 620); this.ev.reload?.(a); }
+      if (ready && a.reloadT <= 0 && (!a.res || a.res[w.am] > 0) && ((i.reload && !p.reload && it.ammo < w.mag) || (it.ammo <= 0 && a.since > .18))) { a.tac = it.ammo > 0; a.reloadMax = a.reloadT = w.reload * (a.tac ? .82 : 1); play('magout', a.isPlayer ? null : a.pos, .7); setTimeout(() => a.reloadT > 0 && play('magin', a.isPlayer ? null : a.pos, .7), a.reloadMax * 620); this.ev.reload?.(a); }
       if (ready && want && a.reloadT <= 0) {
         // shots are scheduled on a clock, so the fire rate does not depend on the frame rate
         if (a.next < this.time - 1 / w.rate) a.next = this.time;
@@ -154,15 +154,15 @@ export class Sim {
     this.fx.flash(m, w.id === 'sniper' || w.id === 'shotgun' || w.id === 'rocket' ? .9 : .5, !a.isPlayer); play(w.snd, a.isPlayer ? null : a.pos, a.isPlayer ? .8 : 1.1); if (a.rig) a.rig.recoil = 1;
     const c = a.ads > .5 ? .72 : 1, pat = Math.sin(a.shotI * .55) * .8 + (a.shotI > 5 ? .35 * Math.sign(Math.sin(a.shotI * .21)) : 0); a.shotI++;
     a.recP += w.kick[0] * D * c * (a.isPlayer ? 1 : .5); a.recY += w.kick[1] * D * c * pat * (a.isPlayer ? 1 : .5); a.bloom = Math.min(w.max, a.bloom + w.bloom); this.ev.shot?.(a, w, this._ends);
-    for (const b of this.actors) if (b.bot && b.team !== a.team && b.pos.distanceTo(a.pos) < 32) b.bot.hear(a);
+    for (const b of this.actors) if (b.bot && b.team !== a.team && b.pos.distanceTo(a.pos) < (a.res ? 48 : 32)) b.bot.hear(a);
   }
   trace(a, o, d) {                 // nearest of world / head sphere / body capsule
     const h = this.world.ray(o, d, 160); let t = h ? h.t : 160, r = h ? { t, n: h.n } : null;
     for (const b of this.actors) {
-      if (b === a || b.dead || b.team === a.team) continue;
+      if (b === a || b.dead || b.team === a.team || b.sky === 1) continue;
       const hd = b.head(), ox = o.x - hd.x, oy = o.y - hd.y, oz = o.z - hd.z, B = ox * d.x + oy * d.y + oz * d.z, C = ox * ox + oy * oy + oz * oz - .0729, q = B * B - C;
       if (q > 0) { const k = -B - Math.sqrt(q); if (k > 0 && k < t + .12) { if (k < t) { t = k; r = { t: k, b, z: 'head' }; continue; } } }
-      const dx = o.x - b.pos.x, dz = o.z - b.pos.z, A = d.x * d.x + d.z * d.z, BB = dx * d.x + dz * d.z, rad = .36, CC = dx * dx + dz * dz - rad * rad, dd = BB * BB - A * CC, y1 = b.pos.y + (b.sliding ? .85 : 1.42);
+      const dx = o.x - b.pos.x, dz = o.z - b.pos.z, A = d.x * d.x + d.z * d.z, BB = dx * d.x + dz * d.z, rad = .36, CC = dx * dx + dz * dz - rad * rad, dd = BB * BB - A * CC, y1 = b.pos.y + (b.sliding || b.down ? .85 : 1.42);
       if (dd <= 0 || A < 1e-6) continue; let k = (-BB - Math.sqrt(dd)) / A, y = o.y + d.y * k;
       if (y > y1 && d.y < 0) { k = (y1 - o.y) / d.y; const px = dx + d.x * k, pz = dz + d.z * k; if (px * px + pz * pz > rad * rad) continue; } else if (y > y1 || y < b.pos.y) continue;
       if (k > 0 && k < t) { t = k; r = { t: k, b, z: 'body' }; }
@@ -171,10 +171,10 @@ export class Sim {
   }
   strike(a, dmg, range, arc, knock) {
     const o = a.eye(), d = a.dir(); let any = false;
-    for (const b of this.foes(a)) { const c = b.chest().sub(o), L = c.length(); if (L < range && (c.normalize().dot(d) > Math.cos(arc * D) || L < 1.1) && !this.world.ray(o, c, L - .3)) { any = true; this.damage(b, dmg, a, 'body', b.chest(), d.clone().multiplyScalar(knock).setY(3)); } }
+    for (const b of this.foes(a)) { const c = b.chest().sub(o), L = c.length(); if (L < range && (c.normalize().dot(d) > Math.cos(arc * D) || L < 1.1) && !this.world.ray(o, c, L - .3)) { any = true; this.damage(b, dmg * (a.meleeK || 1), a, 'body', b.chest(), d.clone().multiplyScalar(knock).setY(3)); } }
     if (!any) { const h = this.world.ray(o, d, range * .75); if (h) { this.fx.impact(o.addScaledVector(d, h.t), h.n); play('thud', a.isPlayer ? null : a.pos, .5); if (a.isPlayer) this.fx.shake(.15); } } else play('thud', a.isPlayer ? null : a.pos, .9);
   }
-  slam(a) { a.slam = false; this.fx.boom(a.pos.clone().setY(a.pos.y + .2), 3.6); play('boom', a.isPlayer ? null : a.pos, .6); this.fx.shake(a.isPlayer ? .5 : .2); for (const b of this.foes(a)) { const L = b.pos.distanceTo(a.pos); if (L < 4.2) this.damage(b, 55, a, 'body', b.chest(), b.pos.clone().sub(a.pos).normalize().multiplyScalar(6).setY(7)); } }
+  slam(a) { a.slam = false; this.fx.boom(a.pos.clone().setY(a.pos.y + .2), 3.6); play('boom', a.isPlayer ? null : a.pos, .6); this.fx.shake(a.isPlayer ? .5 : .2); for (const b of this.foes(a)) { const L = b.pos.distanceTo(a.pos); if (L < 4.2) this.damage(b, 55 * (a.meleeK || 1), a, 'body', b.chest(), b.pos.clone().sub(a.pos).normalize().multiplyScalar(6).setY(7)); } }
   throwIt(a, w, p, v) { this.proj.push({ k: w.id, a, w, p, v, t: 0, life: w.fuse }); this.ev.spawnShell?.(this.proj.at(-1)); }
   projectiles(dt) {
     for (let i = this.proj.length - 1; i >= 0; i--) {
@@ -209,8 +209,10 @@ export class Sim {
     if (b.dead || b.inv0 > 0 || this.over) return;
     if (b.remote) { d = Math.max(1, Math.round(d)); if (a !== b) a.dealt += d; this.fx.burst(p, zone === 'head' ? 12 : 6, 4, .06, .45, zone === 'head' ? ['#ffe14d', '#fff'] : ['#ff6b5e', '#fff'], 1.5); this.ev.hit(a, b, d, zone, p); this.ev.netDmg?.(b, d, a, zone, p, push); return; } if (a.bot && b !== a) d *= a.bot.df.dmg; d = Math.max(1, Math.round(d)); if (b.dummy && b === a) return;
     if (push && !b.dummy) { b.vel.add(push); if (push.y > 2) { b.grounded = false; b.coy = 0; } }
-    d = Math.min(d, Math.ceil(b.hp)); b.hp -= d; b.flash = .09; if (b.healLeft > 0 && b !== a) b.healLeft *= .5; if (a !== b) { a.dealt += d; b.lastHitBy = a; }
+    const d0 = d; if (b.sh > 0) { const s = Math.min(b.sh, d); b.sh -= s; d -= s; if (b.sh <= 0) this.ev.crack?.(b, a); }
+    d = Math.min(d, Math.ceil(b.hp)); b.hp -= d; if (b.res) d = d0; b.flash = .09; if (b.healLeft > 0 && b !== a) b.healLeft *= .5; if (a !== b) { a.dealt += d; b.lastHitBy = a; }
     this.fx.burst(p, zone === 'head' ? 12 : 6, 4, .06, .45, zone === 'head' ? ['#ffe14d', '#fff'] : ['#ff6b5e', '#fff'], 1.5); b.bot?.hurt(a); this.ev.hit(a, b, d, zone, p);
+    if (b.hp <= 0 && this.ev.fatal?.(b, a, zone)) return;
     if (b.hp <= 0) { b.hp = 0; b.dead = true; if (a !== b) a.kills++; this.ev.kill(a, b, zone); }
   }
 }

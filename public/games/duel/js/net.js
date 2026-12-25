@@ -9,6 +9,7 @@ export const NET = {
   joinRoom(code) { this.post('room_join', { code: String(code) }); },
   cancel() { this.post('cancel'); },
   peek() { this.post('peek'); },
+  br(m) { this.post('br', { m }); },
   leave() { if (this.on) this.post('leave'); this.on = false; },
   send(d) { if (this.on) this.post('rel', { id: this.id, d }); },
   listen(k, f) { this.ls.set(k, f); },
@@ -16,6 +17,7 @@ export const NET = {
 addEventListener('message', e => {
   if (e.source !== window.parent || !e.data || e.data.type !== 'duel_net' || !e.data.m) return;
   const m = e.data.m;
+  if (/^br_|^du_(wait|ok)$/.test(m.type)) { NET.ls.get(m.type)?.(m); return; }
   if (m.type === 'du_q') { NET.waitList = m.list || []; NET.ls.get('queue')?.(NET.waitList); }
   else if (m.type === 'du_match') { NET.on = true; NET.id = m.id; NET.host = !!m.host; NET.guest = !m.host; NET.opp = String(m.opp || '相手').slice(0, 12); NET.map = m.map; NET.ls.get('match')?.(m); }
   else if (m.type === 'du_rel' && NET.on && m.id === NET.id && m.d) NET.ls.get('rel')?.(m.d);
