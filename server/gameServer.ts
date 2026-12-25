@@ -20,9 +20,9 @@ import { createPresence } from './presence';
 
 /* 3D道場の部屋（チェスクラブ・遊技場を追加） */
 const DOJO_ROOMS = ['lobby', 'hall', 'online', 'rank', 'study', 'bot', 'xmas', 'chess', 'slots', 'casino', 'games', 'amuse', 'turf', 'arena', 'metro', 'train', 'sky'] as const;
-type DojoRoomId = typeof DOJO_ROOMS[number];
-const DOJO_ROOM_NAMES: Record<DojoRoomId, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: '2F チェスクラブ', slots: '3F 遊技場', casino: '3F カジノ', games: '2F ゲームラウンジ', amuse: '1F アミューズメント', turf: 'JISSEN 競馬場', arena: 'B1F 地下アリーナ', metro: 'B2F 実戦タワー駅', train: '地下鉄の車内', sky: '展望台' };
-const toDojoRoom = (r: unknown): DojoRoomId => (DOJO_ROOMS as readonly string[]).includes(r as string) ? (r as DojoRoomId) : 'hall';
+type DojoRoomId = typeof DOJO_ROOMS[number] | `mine:${string}`;
+const DOJO_ROOM_NAMES: Record<string, string> = { lobby: '1F ロビー', hall: '2F 広間', online: '2F 対局の間', rank: '2F 段位の間', study: '2F 稽古の間', bot: '2F ボット練習の間', xmas: 'クリスマスの間', chess: '2F チェスクラブ', slots: '3F 遊技場', casino: '3F カジノ', games: '2F ゲームラウンジ', amuse: '1F アミューズメント', turf: 'JISSEN 競馬場', arena: 'B1F 地下アリーナ', metro: 'B2F 実戦タワー駅', train: '地下鉄の車内', sky: '展望台' };
+const toDojoRoom = (r: unknown): DojoRoomId => /^mine:[A-Z2-9]{2,8}$/.test(String(r)) ? (r as DojoRoomId) : (DOJO_ROOMS as readonly string[]).includes(r as string) ? (r as DojoRoomId) : 'hall';
 
 interface Player {
   ws: WebSocket;
@@ -359,7 +359,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
   // 10Hz 定期同期 (道場のプレイヤー位置・姿勢・状態)
   const dojoTickInterval = setInterval(() => {
-    for (const r of DOJO_ROOMS) try { broadcastDojoState(r, true); } catch (e) { console.error('dojo tick', e); }
+    for (const r of new Set<DojoRoomId>([...DOJO_ROOMS, ...[...dojoPlayers.values()].map(p => p.room)])) try { broadcastDojoState(r, true); } catch (e) { console.error('dojo tick', e); }
   }, 100);
   /* 心拍：返事のない（電波が切れた・画面が閉じた）接続を 25 秒で片づける。放っておくと席がふさがったままになる */
   const beat = setInterval(() => { for (const c of wss.clients as Set<any>) { if (c.readyState !== WebSocket.OPEN) continue; if ((c.miss = (c.miss || 0) + 1) > 3) { try { c.terminate(); } catch (e) {} continue; } try { c.ping(); } catch (e) {} } }, 8000);

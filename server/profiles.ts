@@ -200,7 +200,7 @@ export function createProfiles(sendJson: Send) {
   const unreadTotal = (pid: string) => dmList(pid).reduce((a, x) => a + x.unread, 0);
 
   function handle(ws: WebSocket, d: any): boolean {
-    if (typeof d?.type !== 'string' || !/^(pf_|fr_|dm_|adm_|season_|tr_|rp_|id_)/.test(d.type)) return false;
+    if (typeof d?.type !== 'string' || !/^(pf_|fr_|dm_|adm_|season_|tr_|rp_|id_|room_(save|mine|get|list)$)/.test(d.type)) return false;
     if (d.type === 'pf_hello') {
       const pid = String(d.pid || ''), key = String(d.key || '');
       if (!PID_RE.test(pid) || key.length < 16 || key.length > 64) { sendJson(ws, { type: 'pf_error', message: 'プロフィールIDが正しくありません' }); return true; }
@@ -370,6 +370,23 @@ export function createProfiles(sendJson: Send) {
       }
       case 'adm_demote': { if (!isAdmin(pid)) return true; const t = String(d.pid || ''); if (t === pid || !admins.delete(t)) return true; toPid(t, { type: 'pf_admin_off' }); log(pid, '運営から外した', P.get(t)?.name || t); notifyFriends(t); return true; }
       case 'adm_matches': { if (!isAdmin(pid)) return true; const t = P.get(String(d.pid || '')); sendJson(ws, { type: 'adm_matches', pid: d.pid, name: t ? t.name : '', matches: t ? t.matches || [] : [] }); return true; }
+      /* 自分の部屋：保存・見に行く（open 0:自分だけ 1:友だち 2:だれでも） */
+      case 'room_save': {
+        const s = String(d.d || ''); if (s.length > 16000) return true; let o: any; try { o = JSON.parse(s); } catch (e) { return true; }
+        const it = (Array.isArray(o.it) ? o.it : []).filter((a: any) => Array.isArray(a) && /^[a-z0-9]{2,10}$/.test(a[0])).slice(0, 150).map((a: any) => { const q: any[] = [a[0], ...[1, 2, 3, 4, 5].map(i => Number.isFinite(+a[i]) ? Math.round(+a[i] * 1000) / 1000 : i === 5 ? 1 : 0), /^#[0-9a-f]{6}$/i.test(a[6]) ? a[6] : '#ffffff']; if (a[7]) { const w = clip(a[7], 24); q.push(treeBad(w) ? '' : w); } return q; });
+        const c: any = { v: 1, it }; for (const k of ['sz', 'wall', 'fl', 'ce', 'lp', 'out', 'open']) c[k] = num(o[k], 100); for (const k of ['wc', 'fc', 'lt']) c[k] = /^#[0-9a-f]{6}$/i.test(o[k]) ? o[k] : '#ffffff'; c.bgm = /^[a-z]{0,10}$/.test(o.bgm) ? o.bgm : '';
+        (me as any).room = JSON.stringify(c); (me as any).roomOpen = num(d.open, 2); save(); return true;
+      }
+      case 'room_mine': { sendJson(ws, { type: 'room_mine', d: (me as any).room || '' }); return true; }
+      case 'room_get': {
+        const p = P.get(String(d.pid)) as any; if (!p || !p.room) { sendJson(ws, { type: 'room_err', message: 'その部屋は見つかりませんでした' }); return true; }
+        if (p.pid !== pid && !isAdmin(pid) && !(p.roomOpen === 2 || (p.roomOpen === 1 && p.friends.includes(pid)))) { sendJson(ws, { type: 'room_err', message: 'この部屋は公開されていません' }); return true; }
+        sendJson(ws, { type: 'room_data', pid: p.pid, name: isAdmin(p.pid) ? ADMIN_NAME : p.name, d: p.room }); return true;
+      }
+      case 'room_list': {
+        const L = [...P.values()].filter((p: any) => p.pid !== pid && p.room && (p.roomOpen === 2 || (p.roomOpen === 1 && p.friends.includes(pid)))).map((p: any) => ({ pid: p.pid, name: isAdmin(p.pid) ? ADMIN_NAME : p.name, icon: isAdmin(p.pid) ? ADMIN_ICON : p.icon, fr: p.friends.includes(pid) ? 1 : 0, on: online(p.pid) ? 1 : 0, n: (p.room.match(/\["/g) || []).length, t: p.lastSeen }));
+        L.sort((a, b) => b.fr - a.fr || b.on - a.on || b.t - a.t); sendJson(ws, { type: 'room_list', list: L.slice(0, 40) }); return true;
+      }
       case 'id_list': { sendJson(ws, { type: 'id_list', list: ideas.map(m => ideaPub(m, pid)) }); return true; }
       case 'id_post': {
         const er = (message: string) => { sendJson(ws, { type: 'id_err', message }); return true; };
