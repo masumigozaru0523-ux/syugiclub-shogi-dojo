@@ -613,4 +613,5 @@ B1F のロビー → **🪂 バトロワ**。「オンラインで参加する�
 - 部屋 `boat`：ボートレース場。3 分半ごとに全員で同じレース（server/boat.ts・確率とオッズとコースの形は server/boatMath.js）。合図は `bt_*`。選手・大会はすべて架空。成績は server/boat.json（Git に入れない）。
 - 舟券 7 種（3連単・3連複・2連単・2連複・拡連複・単勝・複勝）、フライングは返還。買った舟券は localStorage `yugi-boat-v1`、設定は `yugi-boat-opt`。
 - 桟橋の「ボートレーサー体験」（public/games/boatrace/）：自分で操縦。1 レース・節・タイムアタック・オンライン 2〜6 人（合図 `bx_*`、europe.ts を共用）。設定は localStorage `boatrace-1`。
+- 会場はナイター（夜）開催。スタンドは客船「ジッセン号」、入口は光のアーチ、1 マークの横に観戦デッキ。水面の映り込みは、入った時に 1 回だけ景色を写し取って使う（btVenue の capture）。
 - 会場と艇の部品は tools/boat/world.js。操縦ゲーム用の stage.js は tools/boat/mkstage.py で作る。
