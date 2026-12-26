@@ -2,7 +2,7 @@
 import json,math
 from PIL import Image,ImageDraw,ImageFilter
 s=open('map-data.js').read(); M=json.loads(s[s.index('window.MAP=')+11:s.index(';\nwindow.FLAGS')]); F=M['flags']
-W,H,Q=128,96,3; n=-(-len(F)//8)*8; im=Image.new('RGB',(W*8,H*(n//8)),'#222')
+W,H,Q=192,144,3; n=-(-len(F)//8)*8; im=Image.new('RGB',(W*8,H*(n//8)),'#222')
 Y='#f0c23a';O='#fbf7ec';K='#22262c'
 # 種類: h=横帯 v=たて帯 x=ななめ q=四つわり b=ふち ; しるし
 D={'de':('h',['#22262c','#8d949b','#c4a04a'],'gear',O),'gb':('q',['#27407a','#b8364a'],'lion',Y),'fr':('v',['#2f55a0',O,'#c8404a'],'lys','#2f55a0'),'it':('v',['#2f8a4f',O,'#c8483f'],'column','#7a6a3a'),'su':('h',['#b8302a','#b8302a'],'wheat',Y),'pl':('h',[O,'#c8324a'],'eagle','#c8324a'),'es':('h',['#c8402f',Y,'#c8402f'],'tower','#7a3a24'),'pt':('v',['#2f7a4f','#c23a32'],'ship',Y),'ie':('v',['#3f9a5a',O,'#e8923a'],'clover','#2f7a4a'),'nl':('h',['#c23a32',O,'#2f55a0'],'mill','#d8782a'),'be':('v',[K,Y,'#c8382f'],'lion',K),'ch':('b',['#c8322a',O],'mount',O),'dk':('x',['#c03a42',O],'crown',Y),'no':('x',['#27508a',O],'boat',O),'se':('x',['#2f6ab0',Y],'crown',Y),'fi':('x',[O,'#2f62a8'],'pine','#2f62a8'),'ee':('h',['#3f7fc0',K,O],'sun',Y),'lv':('h',['#8a2f3f',O,'#8a2f3f'],'star','#8a2f3f'),'lt':('h',[Y,'#3f7a4f','#b8383a'],'horse',O),'hu':('h',['#c23f3f',O,'#3f8050'],'crown','#a07a2a'),'sk':('h',[O,'#3a5aa8','#c23a42'],'mount',O),'ro':('v',['#27488a',Y,'#c23a32'],'eagle',K),'yu':('h',['#2f55a0',O,'#c23a42'],'eagle','#27407a'),'bg':('h',[O,'#3f8a5a','#c83f3a'],'lion',Y),'gr':('s',['#3a78c0',O],'olive',O),'tr':('h',['#c0302a','#c0302a'],'tulip',O),
@@ -87,4 +87,4 @@ for i,f in enumerate(F):
         bg=O if lum(ec)<150 else '#2a3040'; bg=bg if k!='q' else cs[0]; d.ellipse([cx-r*1.35,cy-r*1.35,cx+r*1.35,cy+r*1.35],fill=bg,outline=ec,width=int(h*.02))
     emb(d,e,ec,cx,cy,r)
     im.paste(t.resize((W,H),Image.LANCZOS),((i%8)*W,(i//8)*H))
-im.save('flags.webp',quality=90); im.save('flags.png'); print(im.size,len(F))
+im.save('own.png'); print(im.size,len(F))

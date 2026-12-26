@@ -210,7 +210,7 @@ u=u.replace("名所","拠点")
 i=u.index("  help() {"); j=u.index("<h3>設定</h3>",i)
 u=u[:i]+"""  help() { return ['遊び方と設定', `<h3>勝ち方</h3><p>どちらかを達成すると勝ちです。<br>・${M.N}都市のうち半分（${M.WINP}都市）を支配する<br>・20ある拠点のうち${M.WINW}を手に入れる<br>勝ったあとも続けて、世界のすべてを目指せます。</p><h3>戦争の流れ</h3><p>1. 相手の都市をタップして「戦争を正当化」（10日かかります）<br>2. 準備ができたら「宣戦布告」<br>3. 自分の部隊をタップ → 敵の都市をタップで攻撃<br>4. 部隊を敵の都市に置いておくと占領が進みます<br>5. 首都をとって都市の7割ほどを占領すると、相手は降伏します</p><h3>陸の部隊</h3><p>・歩兵：安い。守りの主力<br>・機械化歩兵：速い<br>・砲兵：とりでや山にこもる敵に強い<br>・戦車：強くて速い<br>・空挺兵：空軍基地から、敵の都市へ直接おりる</p><h3>海の部隊</h3><p>・駆逐艦は潜水艦に、潜水艦は戦艦と空母に、空母は戦艦に強い<br>・空母を1つだけ選ぶと「艦載機」で空爆できます<br>・敵の港に軍艦を置くと、税収が半分になります<br>・敵の軍艦がいる海を渡ると、部隊が大きな損害を受けます</p><h3>空</h3><p>・空軍基地は3段階。近くの基地の戦闘機が、敵の飛行機を迎え撃ちます<br>・対空砲も敵の飛行機を落とします</p><h3>土地と季節</h3><p>・山岳と密林は進みにくく、守る側が有利です<br>・12〜2月は北に雪がつもり、攻めこむ軍の兵が減ります<br>・6〜9月は南アジアが雨季になり、移動が遅くなります</p><h3>史実の流れ</h3><p>はじめる時に「あり」を選ぶと、1939年からの世界の動きに合わせて、国どうしの戦争や同盟が起こります。自分の国の番になったら、従うかどうかを選べます。</p><h3>操作</h3><p>ドラッグで移動、ホイール（2本指）で拡大、右ドラッグで回転。左下の小さい地図をタップすると、そこへ移動します。<br>キーボード：スペースで一時停止、1〜3で速さ、WASDで移動、Mで音楽、Escで閉じる</p>"""+u[j:]
 i=u.index("10日ごとに、このブラウザへ"); j=u.index("</p>`] },",i)
-u=u[:i]+"10日ごとに、このブラウザへ自動でセーブします。1939年ごろの世界をもとにした架空のゲームです。国の強さ・国境・旗はゲーム用に簡単にしたもので、どの国の主張や行いを支持するものでもありません。海岸線は公開地図データ Natural Earth をもとにしています。"+u[j:]
+u=u[:i]+"10日ごとに、このブラウザへ自動でセーブします。1939年ごろの世界をもとにした架空のゲームです。国旗は1939年ごろのものをもとにしています（ドイツの旗は、まん中の印を入れていません）。国の強さ・国境はゲーム用に簡単にしたもので、どの国の主張や行いを支持するものでもありません。海岸線は公開地図データ Natural Earth をもとにしています。"+u[j:]
 open(B+'ui.js','w').write(u)
 # ================= net.js =================
 n=ships(rd('net.js')); n=re.sub(r"(?<![\w.])SH\(","M.SH(",n)
@@ -292,4 +292,8 @@ v=R(v,[("const h = Math.min(len / k * 1.12, hh, 15), w = Math.min(len, h * k * 1
 function fitName(L, x, y, an, h, r, k) { const on = (a, b) => L.some(i => inP(a, b, i)), C0 = [[x, y]]; L.slice().sort((a, b) => PV[b].a - PV[a].a).slice(0, 7).forEach(i => { const b = BB[i], c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; C0.push(c, [(c[0] + x) / 2, (c[1] + y) / 2]) }); let best = [x, y, an, h, h * k * r], bs = -1;
   for (const [a, b] of C0) for (const A of an ? [an, 0] : [0]) for (const s of [1, .82, .66, .52, .4, .3]) for (const q of [r, Math.max(1, r * .8)]) { const H1 = h * s, W1 = H1 * k * q, c = Math.cos(A), n = Math.sin(A); if (H1 < .5) continue; let ok = 0, tot = 0; for (let g = 0; g < k; g++) for (const [u, w] of [[-.32, -.3], [.32, -.3], [0, 0], [-.32, .3], [.32, .3]]) { const px = ((g + .5) / k - .5) * W1 + u * W1 / k, py = w * H1; tot++; if (on(a + px * c - py * n, b + px * n + py * c)) ok++ } const S = (ok / tot) ** 6 * Math.sqrt(H1) * (.9 + .1 * q / r); if (S > bs) { bs = S; best = [a, b, A, H1, W1] } if (ok === tot) break } return best }
 const NM = {}; function names(O) {""")])
+open(B+'view.js','w').write(v)
+# 本物の国旗（flags_real.py）用：旗の絵の大きさを決めうちにしない・四角でない旗（ネパール）の外側をすかす
+v=open(B+'view.js').read()
+for a,b in (("k % 8 * 128, (k / 8 | 0) * 96, 128, 96,","k % 8 * fim.naturalWidth / 8, (k / 8 | 0) * fim.naturalHeight / FR, fim.naturalWidth / 8, fim.naturalHeight / FR,"),("{ map: ftx, side: T.DoubleSide }","{ map: ftx, side: T.DoubleSide, alphaTest: .5 }")): assert a in v,a; v=v.replace(a,b)
 open(B+'view.js','w').write(v)

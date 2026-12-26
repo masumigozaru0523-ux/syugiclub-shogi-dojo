@@ -65,5 +65,5 @@ const mt=[];D.MT.forEach(l=>{const q=l.map(([a,b,h])=>[...XY(a,b),h]);if(q.lengt
 const wonders=D.W.map(([p,n,m,k,v,d])=>({p:idx(p),n,m,k,v,d}));
 const FORM=['eufed','nordic','balkan','arab','andes','sam','cam','seasia','eastas','africa','atlan','world'];
 const M={B:[-172,-97,172,73],countries,provs,ctx:[],mt,rv,wonders,flags:[...Object.keys(D.C),...FORM]};
-fs.writeFileSync('map-data.js','// 地形: Natural Earth (public domain)。1939 年 9 月ごろの国と都市を、ゲーム用にまとめたもの。旗はゲーム用のデザイン\nwindow.MAP='+JSON.stringify(M)+';\nwindow.FLAGS="flags.webp";\n');
+fs.writeFileSync('map-data.js','// 地形: Natural Earth (public domain)。1939 年 9 月ごろの国と都市を、ゲーム用にまとめたもの。国旗は 1939 年ごろのもの（連邦の旗はゲーム用のデザイン）\nwindow.MAP='+JSON.stringify(M)+';\nwindow.FLAGS="flags.webp";\n');
 console.log('provs',provs.length,'verts',provs.reduce((s,p)=>s+p.g.flat().reduce((t,r)=>t+r.length/2,0),0),'KB',fs.statSync('map-data.js').size>>10,'Yrange',Math.min(...P.map(p=>p.bb[1])),Math.max(...P.map(p=>p.bb[3])),'countries',Object.keys(countries).length);
