@@ -621,3 +621,9 @@ B1F のロビー → **🪂 バトロワ**。「オンラインで参加する�
 - kit.js = キャラ 6 人と空・海・花火、board.js = 島、games.js = ミニゲーム、main.js = 進行・画面・音・通信。照明の粒などは games/boatrace/stage.js を共用。
 - オンラインの合図は `pa_*`（server/europe.ts を共用）。ホストが 1 手ずつ流し、全員が同じ順で再生する。ホストが切れたら次の人が引きつぐ。設定は localStorage `party-1`。
 - dolls.bin はタワーの台に乗せる人形（kit.js のキャラを軽くして焼いたもの）。キャラ・島・曲はすべて自作。
+
+## 追加：1F アミューズメント「実戦サッカー」（public/games/soccer/）
+- 11 対 11。親善試合・タワーカップ（8 チーム）・PK 戦・観戦・オンライン 2〜6 人（対戦／協力）。天気は 夜・夕方・昼・雨。リプレイ、実況（文字＋端末の読み上げ）。
+- teams.js = 8 クラブ 88 人（**すべて架空**。実在の選手・クラブ・ロゴは使わない）、sim.js = 試合の計算（画面なし。1/60 秒ずつ）、player.js = 選手の塗りと動き、stadium.js = 芝・観客・照明・ボール、main.js = カメラ・操作・演出・モード・通信、sound.js = 音。
+- body.bin / body.json は tools/soccer/footballer.py（bpy・scikit-image が必要）で作る。動作の時刻は player.js の CL と sim.js の ACT をそろえること。
+- オンラインの合図は `sc_*`（server/europe.ts を共用）。ホストだけが試合を計算し、ほかの人は入力を送る。設定とカップ戦は localStorage `soccer-1`。

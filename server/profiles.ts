@@ -51,7 +51,7 @@ const ICON_RE = /^[\p{Extended_Pictographic}‍️]{1,8}$/u;
 type AdmRoom = { kind: string; code: string; game: string; names: string[]; started: boolean; at?: number; x?: string; can: boolean };
 type Hooks = { rooms: () => AdmRoom[]; close: (kind: string, code: string) => boolean; sys: () => any };
 /* 停止できるゲームの名前（サーバー側でも入口を閉じる） */
-export const GAME_IDS = ['duel', 'royale', 'europe', 'asia', 'octo', 'kiiro', 'baseball', 'kyukoka', 'sakishima', 'chuo', 'ww2', 'party', 'kart', 'crane', 'pool', 'darts', 'othello', 'gomoku', 'mahjong', 'chess', 'slot', 'vegas', 'blackjack', 'poker', 'roulette', 'keiba', 'boat', 'boatrace', 'shogi'];
+export const GAME_IDS = ['duel', 'royale', 'europe', 'asia', 'octo', 'kiiro', 'baseball', 'kyukoka', 'sakishima', 'chuo', 'ww2', 'soccer', 'party', 'kart', 'crane', 'pool', 'darts', 'othello', 'gomoku', 'mahjong', 'chess', 'slot', 'vegas', 'blackjack', 'poker', 'roulette', 'keiba', 'boat', 'boatrace', 'shogi'];
 const BGM_ROOMS = ['lobby', 'amuse', 'hall', 'chess', 'games', 'casino', 'slots', 'sky', 'arena', 'metro', 'turf', 'boat'], BGM_IDS = ['off', 'lobby', 'xmas', 'newyear', 'amuse', 'shogi', 'chess', 'lounge', 'casino', 'sky', 'arena', 'metro', 'turf', 'war', 'br_wait', 'br_calm', 'br_fight', 'br_final'];
 function cleanCfg(c: any) {
   const off: Record<string, 1> = {}, bgm: Record<string, string> = {}; const o = c && c.off; (Array.isArray(o) ? o : Object.keys(o || {})).forEach((k: string) => { if (GAME_IDS.includes(k)) off[k] = 1; });
