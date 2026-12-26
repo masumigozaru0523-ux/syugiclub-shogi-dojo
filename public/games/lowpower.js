@@ -9,19 +9,40 @@
   if (window.YG_LOWP) return; window.YG_LOWP = 1;
   const ua = navigator.userAgent || '';
   const iOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  const low = iOS || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  /* 動かす版：lite = iPad版（軽量）、full = PC版（フル）。えらんでいなければ端末を見て決める */
+  let mode = ''; try { mode = localStorage.getItem('yugi-mode') || ''; } catch (e) {}
+  const auto = iOS || (navigator.deviceMemory && navigator.deviceMemory <= 4), low = mode === 'lite' || (mode !== 'full' && auto); window.YG_AUTOLOW = !!auto; window.YG_MODE = low ? 'lite' : 'full';
+  window.YGSetMode = m => { try { localStorage.setItem('yugi-mode', m); localStorage.setItem('shogi-dojo-q-low1', '1'); localStorage.setItem('shogi-dojo-q-v2', m === 'lite' ? '0' : '2'); } catch (e) {} };
   window.YG_IOS = iOS; window.YG_LOW = !!low;
   const gls = [], acs = []; window.__ygGL = gls; window.__ygAC = acs;
   if (low) {
     const real = window.devicePixelRatio || 1, cap = Math.min(real, 1);
     try { Object.defineProperty(window, 'devicePixelRatio', { get: () => cap, configurable: true }); } catch (e) {}
   }
+  /* iPad版：裏のむだな動きをおさえる
+     ・タワーは 1 秒 30 コマ、ゲームは 60 コマまで（120Hz の iPad で 2 倍働かないように）
+     ・ゲームで画面がかくれている間、後ろのタワーはほぼ止める。1 分さわらない時も、ゆっくりにする
+     ・ほかのアプリに切りかえている間は、音の計算も止める ・すりガラスのぼかしを使わない */
+  if (low) {
+    const raf = window.requestAnimationFrame.bind(window); let top0 = true; try { top0 = window.top === window; } catch (e) { top0 = false; }
+    let Q = [], id = 0, armed = false, last = 0, cov = false, covT = 0, act = performance.now(), dead = null;
+    const covered = () => { const F = document.getElementsByTagName('iframe'); for (let i = 0; i < F.length; i++) { const r = F[i].getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .7 && F[i].offsetParent !== null || (r.width * r.height > innerWidth * innerHeight * .7 && getComputedStyle(F[i]).visibility !== 'hidden')) return true; } return false; };
+    const pump = now => {
+      if (top0 && now - covT > 500) { covT = now; cov = covered(); } const gap = cov ? 400 : top0 && now - act > 60000 ? 66 : top0 ? 33.3 : 16.6; if (now - last < gap - 4) { raf(pump); return; }
+      armed = false; last = now; const q = Q; Q = []; dead = new Set(); for (const [k, f] of q) if (!dead.has(k)) try { f(now); } catch (e) { setTimeout(() => { throw e; }); } dead = null; if (Q.length && !armed) { armed = true; raf(pump); }
+    };
+    window.requestAnimationFrame = f => { Q.push([++id, f]); if (!armed) { armed = true; raf(pump); } return id; }; window.cancelAnimationFrame = k => { if (dead) dead.add(k); Q = Q.filter(q => q[0] !== k); };
+    for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(t, () => { act = performance.now(); }, { passive: true, capture: true });
+    const media = new Set(), pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { media.add(this); return pl.apply(this, arguments); }; let held = [], hac = [];
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { held = [...media].filter(m => !m.paused && !m.ended); held.forEach(m => m.pause()); hac = acs.filter(c => c.state === 'running'); hac.forEach(c => { try { c.suspend(); } catch (e) {} }); for (const m of media) if (m.ended) media.delete(m); } else { held.forEach(m => { const p = pl.call(m); p && p.catch && p.catch(() => {}); }); hac.forEach(c => { try { c.state !== 'closed' && c.resume(); } catch (e) {} }); held = []; hac = []; } });
+    const st = document.createElement('style'); st.textContent = '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'; (document.head || document.documentElement).appendChild(st); window.__ygPump = () => ({ cov, last, n: Q.length });
+  }
   function lostUI() {
     if (document.getElementById('ygLost')) return;
     const d = document.createElement('div'); d.id = 'ygLost';
     d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.82);color:#fff;font:700 16px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;text-align:center;padding:20px';
-    d.innerHTML = '<div><div style="font-size:20px;margin-bottom:8px">画面の記憶が足りなくなりました</div><div style="opacity:.8;font-weight:500;margin-bottom:14px">ほかのアプリやタブを閉じると、止まりにくくなります</div><button style="font:inherit;padding:10px 22px;border-radius:12px;border:0;background:#ffc65c;color:#1d1410;cursor:pointer">再読み込み</button></div>';
-    d.querySelector('button').onclick = () => location.reload();
+    d.innerHTML = '<div><div style="font-size:20px;margin-bottom:8px">画面の記憶が足りなくなりました</div><div style="opacity:.8;font-weight:500;margin-bottom:14px">ほかのアプリやタブを閉じると、止まりにくくなります</div><button style="font:inherit;padding:10px 22px;border-radius:12px;border:0;background:#ffc65c;color:#1d1410;cursor:pointer">再読み込み</button>' + (low ? '' : '<button data-lite style="font:inherit;padding:10px 22px;border-radius:12px;border:1px solid #ffc65c;background:none;color:#ffc65c;cursor:pointer;margin-left:8px">iPad版（軽量）にする</button>') + '</div>';
+    d.querySelector('button').onclick = () => location.reload(); { const b = d.querySelector('[data-lite]'); if (b) b.onclick = () => { YGSetMode('lite'); try { window.top.location.reload(); } catch (e) { location.reload(); } }; }
     (document.body || document.documentElement).appendChild(d);
   }
   const gc = HTMLCanvasElement.prototype.getContext;

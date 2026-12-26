@@ -485,6 +485,9 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
 #ygNews .v3{margin:14px 0 2px;text-align:center;border-radius:12px;padding:clamp(14px,2.6vh,26px) 10px;color:#fff6e0;background:linear-gradient(160deg,#c4252b,#6e0d18);border:2px solid #f0cf7a;animation:ngpop .5s cubic-bezier(.2,1.6,.4,1) both}#ygNews .v3 span{display:block;font-size:clamp(18px,2.8vw,28px);font-weight:700}#ygNews .v3 strong{display:block;font-synthesis:none;font:900 clamp(44px,8vw,86px)/1.1 "Dela Gothic One","Hiragino Sans",sans-serif;color:#ffe08a}@keyframes ngpop{from{opacity:0;transform:scale(.6)}}
 #ygNews .rq{margin:10px 0 0;font-size:clamp(13.5px,1.7vw,16.5px);line-height:1.6}
 #ygNews .nv{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}#ygNews button{font:700 15px "Hiragino Sans","Noto Sans JP",sans-serif;min-height:46px;padding:0 20px;border-radius:10px;cursor:pointer}#ygNews .nx{background:#a01c26;color:#fff;border:2px solid #f0cf7a}#ygNews .sk{background:#2a0a1499;color:#fff6e4;border:1px solid #fff6e466}#ygNews button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+#ygNews .ck{position:absolute;inset:0;display:none;place-items:center;overflow:auto;background:linear-gradient(#0c1512c9,#0c1512e6),url(assets/guide/ww1.webp) center/cover;cursor:default}#ygNews.pick .ck{display:grid}#ygNews.pick .bx,#ygNews.pick .ch{display:none}#ygNews .ck>div{width:min(860px,92vw);padding:18px 0;text-align:center}#ygNews .ck h2{margin:0 0 6px;font-size:clamp(24px,4vw,38px);font-weight:900}#ygNews .ck p{margin:0 0 18px;font-size:15px}
+#ygNews .cc{display:grid;grid-template-columns:1fr 1fr;gap:16px}#ygNews .cc button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:0;padding:20px 22px;border-radius:18px;background:#13211ee6;color:#fff6e4;border:2px solid #ffffff3a;font-weight:500;font-size:15px;line-height:1.6}#ygNews .cc button.re{border-color:#e9b93c}#ygNews .cc b{font-size:clamp(20px,2.8vw,28px);font-weight:900;line-height:1.25}#ygNews .cc em{font-style:normal;font-weight:700;font-size:13px;background:#e9b93c;color:#1b1608;border-radius:6px;padding:2px 10px}#ygNews .cc ul{margin:0;display:block}#ygNews .cc li{display:block;font-size:14.5px;line-height:1.75;animation:none}#ygNews .cc small{opacity:.8;font-size:13px}#ygNews .cc .wr{color:#ffb8a0}
+@media (max-width:620px){#ygNews .cc{grid-template-columns:1fr;gap:10px}#ygNews .cc button{padding:14px 16px}}@media (max-height:460px){#ygNews .ck p{margin-bottom:8px}#ygNews .cc button{padding:10px 16px;gap:4px}#ygNews .cc li{line-height:1.45;font-size:13px}}
 #ygNews .dl{position:absolute;inset:0;display:none;place-items:center;background:#1a0a16;text-align:center;cursor:default}#ygNews.load .dl{display:grid}#ygNews.load .bx,#ygNews.load .ch{display:none}
 #ygNews .dl>div{width:min(520px,84vw)}#ygNews .dl h2{margin:0 0 4px;font-synthesis:none;font:900 clamp(46px,9vw,92px)/1.1 "Dela Gothic One","Hiragino Sans",sans-serif;color:#ffe08a}#ygNews .dl p{margin:0 0 20px;font-size:16px}#ygNews .br{height:10px;border-radius:5px;background:#ffffff24;overflow:hidden}#ygNews .br i{display:block;height:100%;background:linear-gradient(90deg,#c4252b,#ffc65c);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s linear}#ygNews .pr{display:flex;justify-content:space-between;margin-top:10px;font-size:14px;font-variant-numeric:tabular-nums}#ygNews .dl button{margin-top:18px;background:transparent;color:#ffd98a;border:1px solid #ffc65c}
 #ygNews .pm{position:absolute;inset:0;opacity:0;transition:opacity .55s;background:#0c1512;overflow:hidden}#ygNews .pm.on{opacity:1}#ygNews .pm i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1s}#ygNews .pm i.on{opacity:1;animation:ngkb 7s linear both}#ygNews .pm::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08100e80 0%,#08100e00 34%,#08100e59 100%),linear-gradient(0deg,#08100eb0,transparent 34%)}@keyframes ngkb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1.2%,1%)}}
@@ -501,14 +504,15 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
     <div class="maku"></div><div class="flo"></div><div class="pm" aria-hidden="true"></div>
     <div class="ch" aria-hidden="true"><i data-a="wave"></i><i data-a="talk"></i><i data-a="point"></i><i data-a="bow"></i></div>
     <div class="bx"><div class="bb"><span class="nm">運営</span><p class="ms" aria-live="polite"></p><div class="ex"></div></div><div class="nv"><button class="sk">スキップ</button><button class="nx">つぎへ</button></div></div>
+    <div class="ck"><div><h2>どちらで遊びますか？</h2><p>あとから「メニュー」で変えられます。</p><div class="cc"></div></div></div>
     <div class="dl"><div><h2>Ver 2.5</h2><p>アップデートをダウンロードしています</p><div class="br"><i></i></div><div class="pr"><span class="mb"></span><span class="pc">0%</span></div><p class="pk">おわると「アバター工房」がひらきます。自分のキャラを作ろう！</p><button hidden>先にすすむ</button></div></div>
   </div>
   <script>
 /* アップデートのお知らせ：新しい版を初めて開いたときに 1 回だけ、運営のキャラが説明（WW2 とボートレースを大きく宣伝）→ ダウンロード → アバター工房 → オープニング
    絵は assets/guide/*.webp（12 コマずつ） */
 (() => {
-  const VER = '2.5', NO = '2.5b', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
-  const FILES = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/jtower.glb", 401720]];
+  const VER = '2.5', NO = '2.5c', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
+  const LITE = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/jtower.glb", 401720]], FULL = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/jtower.glb", 401720], ["assets/furn.glb", 3840052], ["assets/tabl.glb", 3594448], ["assets/aren.glb", 2203308], ["assets/shogi_room.glb", 839764], ["assets/shogi_kit.glb", 2742332], ["assets/props5.glb", 2641328], ["assets/keiba1.glb", 817624], ["assets/keiba2.glb", 2647116], ["assets/keiba3.glb", 4119644], ["assets/keiba4.glb", 438384], ["assets/arena1.glb", 319140], ["assets/sj_city.sjz", 2181018], ["assets/sj_near.sjz", 2697291], ["games/soccer/body.bin", 308144]]; let FILES = LITE; const MB = L => (L.reduce((a, f) => a + f[1], 0) / 1048576).toFixed(0);
   let seen = null; try { seen = localStorage.getItem(KEY); } catch (e) {}
   let tm = [], fr = 0, cur = '', i = -1, typing = null, replay = false, on = false;
   const v3 = () => Date.now() < Date.parse('2027-01-08T00:00:00+09:00');
@@ -518,17 +522,17 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     { a: 'point', p: 'ww', h: 1, t: '今回のイチオシは、なんといってもこれ！', w: 5200, x: '<div class="wt"><strong>世界を<br>コントロール</strong><em>1939</em><p>国を 1 つ選んで、世界の半分を手に入れろ！</p></div>' },
     { a: 'talk', p: 'ww', t: 'WW2 の世界で、きみが国のリーダーになる戦略ゲームです！', w: 9500, x: li([['🌍', '<b>60 か国・371 都市</b>　好きな国で始められる'], ['⚔️', '<b>戦車・戦艦・空母・空挺兵</b>など、部隊は 9 種類'], ['🔬', '<b>技術・国策・外交</b>　強くするのも、仲良くするのも自由'], ['🌐', '<b>2〜8 人でオンライン対戦</b>　もちろん、ひとりでも遊べる'], ['🎖️', '<b>世界を制覇すると、その国の将軍の服</b>が着られる']]) + '<p class="wh">場所：1F アミューズメントの「世界をコントロール 1939」</p>' },
     { a: 'point', p: 'bt', t: '夜の水面を走る、ボートレース場もオープン！', w: 9500, x: li([['🎫', '<b>舟券で応援</b>　3 分半ごとに、みんなで同じレースを観戦（ゲーム内コイン）'], ['🚤', '<b>自分で操縦</b>もできる　モンキーターンで差をつけろ'], ['🌐', '<b>2〜6 人でオンラインレース</b>']]) + '<p class="wh">場所：地下鉄に乗って 2 駅目「水上スタジアム前」</p>' },
-    { a: 'talk', t: 'ほかにも、新しいことがいっぱい！', w: 9500, x: li([['🧱', '<b>アバター工房</b>　体・顔・髪・服を組み合わせて、自分のキャラを作れる'], ['⚽', '<b>実戦サッカー</b>と<b>わいわい島パーティー</b>'], ['🚃', '<b>中央線 運転士</b>　八王子〜立川を運転'], ['🛋️', '<b>4F に自分の部屋</b>　模様替えして友だちを呼ぼう'], ['🎍', '<b>タワー全部がお正月</b>　新しいオープニングも'], ['💬', '<b>オンライン対戦でチャット</b>'], ['🛠️', 'iPad で落ちにくく修正']], .5) }
+    { a: 'talk', t: 'ほかにも、新しいことがいっぱい！', w: 9500, x: li([['🧱', '<b>アバター工房</b>　体・顔・髪・服を組み合わせて、自分のキャラを作れる'], ['🎲', '<b>わいわい島パーティー</b>　すごろくとミニゲーム'], ['🚃', '<b>中央線 運転士</b>　八王子〜立川を運転'], ['🛋️', '<b>4F に自分の部屋</b>　模様替えして友だちを呼ぼう'], ['🎍', '<b>タワー全部がお正月</b>　新しいオープニングも'], ['💬', '<b>オンライン対戦でチャット</b>'], ['⚽', '<b>サッカーの入場シーン</b>　ロッカー室から始まる'], ['🛠️', '<b>PC版と iPad版</b>をえらべるように']], .5) }
   ].concat(v3() ? [{ a: 'point', t: 'そして、ここで告知です！', w: 5200, x: '<div class="v3" style="animation-delay:.7s"><span>1月8日</span><strong>Ver 3.0</strong><span>が来ます！</span></div>' }] : [], [
     { a: 'talk', t: '追加してほしいゲームを、ぜひリクエストしてください！', w: 4600, x: '<p class="rq">1F アミューズメントの「💡 作ってほしいゲーム」から送れます。</p>' },
-    { a: 'bow', t: replay ? 'それでは、アバター工房で自分のキャラを作ってみましょう！' : 'ダウンロードがおわったら、アバター工房がひらきます。まずは自分のキャラを作ってみてください！', w: 5000 }]);
+    { a: 'bow', t: replay ? 'それでは、アバター工房で自分のキャラを作ってみましょう！' : 'このあとダウンロードです。おわったらアバター工房がひらくので、まずは自分のキャラを作ってみてください！', w: 5000 }]);
   const later = (f, t) => tm.push(setTimeout(f, t)), clr = () => { tm.forEach(clearTimeout); tm = []; clearInterval(typing); typing = null; };
   const act = a => { if (a === cur) return; cur = a; fr = 0; el.querySelectorAll('.ch i').forEach(x => x.classList.toggle('on', x.dataset.a === a)); draw(); };
   const draw = () => { const x = q('.ch i.on'); if (x) x.style.backgroundPosition = (fr % 6) * 20 + '% ' + (fr / 6 | 0) * 100 + '%'; };
   let clock = 0; const tick = () => { if (cur === 'bow') { if (fr < 11) fr++; } else fr = (fr + 1) % 12; draw(); };
   let S = [], full = '';
   function step(n) {
-    clr(); i = n; const s = S[n]; if (!s) return leave(); act(s.a); promo(s.p || ''); el.classList.toggle('hero', !!s.h); q('.ex').innerHTML = s.x || ''; full = s.t; const m = q('.ms'); m.textContent = ''; let k = 0; q('.nx').textContent = n === S.length - 1 ? (replay ? 'アバターを作る' : 'ダウンロード') : 'つぎへ';
+    clr(); i = n; const s = S[n]; if (!s) return leave(); act(s.a); promo(s.p || ''); el.classList.toggle('hero', !!s.h); q('.ex').innerHTML = s.x || ''; full = s.t; const m = q('.ms'); m.textContent = ''; let k = 0; q('.nx').textContent = n === S.length - 1 ? (replay ? 'アバターを作る' : '次へ') : 'つぎへ';
     typing = setInterval(() => { k++; m.textContent = full.slice(0, k); if (k >= full.length) { clearInterval(typing); typing = null; later(() => step(n + 1), s.w); } }, 42);
   }
   /* 宣伝の時は、うしろを本物のゲーム画面に切りかえる（4 枚までを順番に） */
@@ -538,25 +542,33 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     m.innerHTML = PIC[k].map(n => `<i style="background-image:url(assets/guide/${n}.webp)"></i>`).join(''); const L = m.children, sh = () => { for (let j = 0; j < L.length; j++) L[j].classList.toggle('on', j === pn % L.length); pn++; }; pn = 0; sh(); pt = setInterval(sh, 3600);
   }
   function next() { if (!on) return; if (typing) { clearInterval(typing); typing = null; q('.ms').textContent = full; const n = i; clr(); later(() => step(n + 1), S[n].w); } else step(i + 1); }
-  function leave(skip) { if (!on) return; on = false; clr(); clearInterval(pt); try { localStorage.setItem(KEY, NO); } catch (e) {} q('.bx').style.opacity = 0; q('.bx').style.pointerEvents = 'none'; q('.ch').classList.add('go'); setTimeout(replay ? (skip ? close : maker) : load, 850); }
+  function leave(skip) { if (!on) return; on = false; clr(); clearInterval(pt); try { localStorage.setItem(KEY, NO); } catch (e) {} q('.bx').style.opacity = 0; q('.bx').style.pointerEvents = 'none'; q('.ch').classList.add('go'); setTimeout(replay ? (skip ? close : maker) : choose, 850); }
   function close() { el.classList.add('bye'); clearInterval(clock); setTimeout(() => { el.hidden = true; el.className = ''; promo(''); q('.pm').innerHTML = ''; q('.ch').className = 'ch'; el.querySelectorAll('.ch i').forEach(x => { x.style.backgroundImage = ''; }); q('.bx').style.cssText = ''; }, 520); }
   /* アバター工房をひらいてから、お知らせを消す（ひらけない時は、そのまま進む） */
   function maker() {
     let d = 0; const go = () => { if (!d) { d = 1; close(); } }; if (!window.YGBxEdit) return go(); setTimeout(go, 12000);
     try { YGBxEdit(null, () => d ? false : (setTimeout(go, 250), true)); } catch (e) { go(); }
   }
+  /* PC版（フル）か iPad版（軽量）をえらぶ。今と違う版をえらんだら、読み込み直してから続きをダウンロードする */
+  function choose() {
+    el.classList.add('pick'); const au = window.YG_AUTOLOW, card = (m, ic, n, li, L) => `<button data-m="${m}" class="${(m === 'lite') === !!au ? 're' : ''}">${(m === 'lite') === !!au ? '<em>この端末におすすめ</em>' : ''}<b>${ic} ${n}</b><ul>${li.map(x => `<li>・${x}</li>`).join('')}</ul>${m === 'full' && window.YG_IOS ? '<small class="wr">iPad・iPhone では、重くて止まることがあります</small>' : ''}<small>さきに読み込む量：約 ${MB(L)} MB</small></button>`;
+    q('.cc').innerHTML = card('full', '🖥️', 'PC版 フル', ['いちばんきれいな画質', '影・映りこみ・家具も全部', 'なめらかな動き'], FULL) + card('lite', '📱', 'iPad版 軽量', ['画質をおさえて、軽く動く', '使わない間は、裏の動きを止める', '電池が長持ちし、熱くなりにくい'], LITE);
+    q('.cc').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m; if (window.YGSetMode) YGSetMode(m); if (m !== window.YG_MODE) { try { sessionStorage.setItem('yugi-dl', '1'); } catch (x) {} return location.reload(); } el.classList.remove('pick'); load(); };
+  }
   /* 本当に使うファイルを先に取りに行く（あとの読みこみが速くなる） */
   async function load() {
-    el.classList.add('load'); const T = FILES.reduce((s, f) => s + f[1], 0) || 1, F = window.__fetch0 || window.fetch, got = {}; let end = 0; const fin = () => { if (!end) { end = 1; q('.dl p').textContent = 'アバター工房をひらいています'; maker(); } }, b = q('.dl button'); b.onclick = fin; setTimeout(() => { if (!end) b.hidden = false; }, 9000);
+    FILES = window.YG_LOW ? LITE : FULL; el.classList.add('load'); const T = FILES.reduce((s, f) => s + f[1], 0) || 1, F = window.__fetch0 || window.fetch, got = {}; let end = 0; const fin = () => { if (!end) { end = 1; q('.dl p').textContent = 'アバター工房をひらいています'; maker(); } }, b = q('.dl button'); b.onclick = fin; setTimeout(() => { if (!end) b.hidden = false; }, 9000); q('.dl h2').nextElementSibling.textContent = (window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）') + 'をダウンロードしています';
     const show = () => { const g = FILES.reduce((s, f) => s + Math.min(f[1], got[f[0]] || 0), 0), k = g / T; q('.br i').style.transform = 'scaleX(' + k + ')'; q('.pc').textContent = Math.round(k * 100) + '%'; q('.mb').textContent = (g / 1048576).toFixed(1) + ' / ' + (T / 1048576).toFixed(1) + ' MB'; }; show();
     const Q = FILES.slice(), t0 = Date.now(), one = async () => { while (Q.length && !end) { const f = Q.shift(); try { const r = await F.call(window, f[0]); if (r.ok && r.body && r.body.getReader) { const d = r.body.getReader(); for (;;) { const c = await d.read(); if (c.done || end) { if (end) d.cancel(); break; } got[f[0]] = (got[f[0]] || 0) + c.value.length; show(); } } else await r.blob(); } catch (e) {} got[f[0]] = f[1]; show(); } };
     await Promise.all([one(), one(), one()]); setTimeout(fin, Math.max(350, 1500 - (Date.now() - t0)));
   }
   function start(r) { replay = !!r; on = true; pk = ''; [].concat(PIC.ww, PIC.bt).forEach(n => { new Image().src = 'assets/guide/' + n + '.webp'; }); S = STEPS(); el.className = ''; q('.ch').className = 'ch'; el.querySelectorAll('.ch i').forEach(x => { x.style.backgroundImage = 'url(assets/guide/' + x.dataset.a + '.webp?v=2)'; }); el.hidden = false; cur = ''; act('wave'); clearInterval(clock); clock = setInterval(tick, 95); setTimeout(() => on && i < 0 && step(0), 750); i = -1; }
-  el.addEventListener('click', e => { if (el.classList.contains('load')) return; if (e.target.closest('.sk')) return leave(1); next(); });
+  el.addEventListener('click', e => { if (el.classList.contains('load') || el.classList.contains('pick')) return; if (e.target.closest('.sk')) return leave(1); next(); });
   addEventListener('keydown', e => { if (el.hidden || !on) return; if (e.key === 'Escape') leave(1); else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('#ygNews button')) next(); else return; e.preventDefault(); e.stopPropagation(); }, true);
   window.YGNews = () => start(true); window.YGNews.ver = VER;
-  if (seen !== NO) start(false);
+  if (seen == null) try { localStorage.setItem('yugi-guide-new', '1'); } catch (e) {}
+  let dl = 0; try { dl = sessionStorage.getItem('yugi-dl'); sessionStorage.removeItem('yugi-dl'); } catch (e) {}
+  if (dl) { el.hidden = false; el.classList.add('load'); addEventListener('DOMContentLoaded', () => load()); } else if (seen !== NO) start(false);
 })();
   </script>
   <!--/YGNEWS-->
@@ -693,19 +705,40 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   if (window.YG_LOWP) return; window.YG_LOWP = 1;
   const ua = navigator.userAgent || '';
   const iOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  const low = iOS || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  /* 動かす版：lite = iPad版（軽量）、full = PC版（フル）。えらんでいなければ端末を見て決める */
+  let mode = ''; try { mode = localStorage.getItem('yugi-mode') || ''; } catch (e) {}
+  const auto = iOS || (navigator.deviceMemory && navigator.deviceMemory <= 4), low = mode === 'lite' || (mode !== 'full' && auto); window.YG_AUTOLOW = !!auto; window.YG_MODE = low ? 'lite' : 'full';
+  window.YGSetMode = m => { try { localStorage.setItem('yugi-mode', m); localStorage.setItem('shogi-dojo-q-low1', '1'); localStorage.setItem('shogi-dojo-q-v2', m === 'lite' ? '0' : '2'); } catch (e) {} };
   window.YG_IOS = iOS; window.YG_LOW = !!low;
   const gls = [], acs = []; window.__ygGL = gls; window.__ygAC = acs;
   if (low) {
     const real = window.devicePixelRatio || 1, cap = Math.min(real, 1);
     try { Object.defineProperty(window, 'devicePixelRatio', { get: () => cap, configurable: true }); } catch (e) {}
   }
+  /* iPad版：裏のむだな動きをおさえる
+     ・タワーは 1 秒 30 コマ、ゲームは 60 コマまで（120Hz の iPad で 2 倍働かないように）
+     ・ゲームで画面がかくれている間、後ろのタワーはほぼ止める。1 分さわらない時も、ゆっくりにする
+     ・ほかのアプリに切りかえている間は、音の計算も止める ・すりガラスのぼかしを使わない */
+  if (low) {
+    const raf = window.requestAnimationFrame.bind(window); let top0 = true; try { top0 = window.top === window; } catch (e) { top0 = false; }
+    let Q = [], id = 0, armed = false, last = 0, cov = false, covT = 0, act = performance.now(), dead = null;
+    const covered = () => { const F = document.getElementsByTagName('iframe'); for (let i = 0; i < F.length; i++) { const r = F[i].getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .7 && F[i].offsetParent !== null || (r.width * r.height > innerWidth * innerHeight * .7 && getComputedStyle(F[i]).visibility !== 'hidden')) return true; } return false; };
+    const pump = now => {
+      if (top0 && now - covT > 500) { covT = now; cov = covered(); } const gap = cov ? 400 : top0 && now - act > 60000 ? 66 : top0 ? 33.3 : 16.6; if (now - last < gap - 4) { raf(pump); return; }
+      armed = false; last = now; const q = Q; Q = []; dead = new Set(); for (const [k, f] of q) if (!dead.has(k)) try { f(now); } catch (e) { setTimeout(() => { throw e; }); } dead = null; if (Q.length && !armed) { armed = true; raf(pump); }
+    };
+    window.requestAnimationFrame = f => { Q.push([++id, f]); if (!armed) { armed = true; raf(pump); } return id; }; window.cancelAnimationFrame = k => { if (dead) dead.add(k); Q = Q.filter(q => q[0] !== k); };
+    for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(t, () => { act = performance.now(); }, { passive: true, capture: true });
+    const media = new Set(), pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { media.add(this); return pl.apply(this, arguments); }; let held = [], hac = [];
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { held = [...media].filter(m => !m.paused && !m.ended); held.forEach(m => m.pause()); hac = acs.filter(c => c.state === 'running'); hac.forEach(c => { try { c.suspend(); } catch (e) {} }); for (const m of media) if (m.ended) media.delete(m); } else { held.forEach(m => { const p = pl.call(m); p && p.catch && p.catch(() => {}); }); hac.forEach(c => { try { c.state !== 'closed' && c.resume(); } catch (e) {} }); held = []; hac = []; } });
+    const st = document.createElement('style'); st.textContent = '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'; (document.head || document.documentElement).appendChild(st); window.__ygPump = () => ({ cov, last, n: Q.length });
+  }
   function lostUI() {
     if (document.getElementById('ygLost')) return;
     const d = document.createElement('div'); d.id = 'ygLost';
     d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.82);color:#fff;font:700 16px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;text-align:center;padding:20px';
-    d.innerHTML = '<div><div style="font-size:20px;margin-bottom:8px">画面の記憶が足りなくなりました</div><div style="opacity:.8;font-weight:500;margin-bottom:14px">ほかのアプリやタブを閉じると、止まりにくくなります</div><button style="font:inherit;padding:10px 22px;border-radius:12px;border:0;background:#ffc65c;color:#1d1410;cursor:pointer">再読み込み</button></div>';
-    d.querySelector('button').onclick = () => location.reload();
+    d.innerHTML = '<div><div style="font-size:20px;margin-bottom:8px">画面の記憶が足りなくなりました</div><div style="opacity:.8;font-weight:500;margin-bottom:14px">ほかのアプリやタブを閉じると、止まりにくくなります</div><button style="font:inherit;padding:10px 22px;border-radius:12px;border:0;background:#ffc65c;color:#1d1410;cursor:pointer">再読み込み</button>' + (low ? '' : '<button data-lite style="font:inherit;padding:10px 22px;border-radius:12px;border:1px solid #ffc65c;background:none;color:#ffc65c;cursor:pointer;margin-left:8px">iPad版（軽量）にする</button>') + '</div>';
+    d.querySelector('button').onclick = () => location.reload(); { const b = d.querySelector('[data-lite]'); if (b) b.onclick = () => { YGSetMode('lite'); try { window.top.location.reload(); } catch (e) { location.reload(); } }; }
     (document.body || document.documentElement).appendChild(d);
   }
   const gc = HTMLCanvasElement.prototype.getContext;
@@ -6521,7 +6554,9 @@ const TSU = (function () {
       <button data-m="snd">🔊 効果音：${snd && /OFF/.test(snd.textContent) ? 'OFF' : 'ON'}</button>
       <button data-m="bgm">🎵 BGM：${bgm && /OFF/.test(bgm.textContent) ? 'OFF' : 'ON'}</button>
       <label class="mv">🎚 BGMの大きさ<input type="range" id="djBgmV" min="0" max="1" step=".05" value="${window.YGMusic ? YGMusic.user : .7}"></label>
+      <button data-m="guide">📖 タワー解説（はじめての方へ）</button>
       <button data-m="help">❓ 操作のしかた</button>
+      <button data-m="mode">${window.YG_LOW ? '📱 いま：iPad版 軽量 → PC版 フルにする' : '🖥️ いま：PC版 フル → iPad版 軽量にする'}</button>
       <details><summary>🏢 フロア案内</summary><div class="fl">${FL.map(f => `<div><b>${f.f}</b> ${f.name}${f.sub ? `<small>${f.sub}</small>` : ''}</div>`).join('')}</div></details></div>`;
     document.body.appendChild(m); { const v = m.querySelector('#djBgmV'); if (v) v.oninput = () => { if (window.YGMusic) YGMusic.user = +v.value; }; }
     m.onclick = e => {
@@ -6531,6 +6566,8 @@ const TSU = (function () {
       else if (k === 'elev') { m.remove(); launch('yg:elev'); }
       else if (k === 'snd' && snd) { snd.click(); b.textContent = '🔊 効果音：' + (/OFF/.test(snd.textContent) ? 'OFF' : 'ON'); }
       else if (k === 'bgm' && bgm) { bgm.click(); b.textContent = '🎵 BGM：' + (/OFF/.test(bgm.textContent) ? 'OFF' : 'ON'); }
+      else if (k === 'guide') { m.remove(); if (window.YGGuide) YGGuide(); }
+      else if (k === 'mode') { const t = window.YG_LOW ? 'full' : 'lite'; if (confirm((t === 'full' ? 'PC版（フル）' : 'iPad版（軽量）') + 'に切りかえます。ページを読み込み直しますか？' + (t === 'full' && window.YG_IOS ? '\n（iPad・iPhone では、重くて止まることがあります）' : ''))) { YGSetMode(t); location.reload(); } }
       else if (k === 'help') toast('移動：WASD／矢印（Shift で走る）・スマホは左下のスティック ／ 視点：ドラッグ ／ ズーム：ホイール・2本指 ／ 台の前で E かボタンで遊ぶ');
     };
   }
@@ -13951,6 +13988,57 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   }
   document.addEventListener('input', e => { const t = e.target; if (t.id === 'tkT') TK.txt = t.value; else if (t.id === 'tkW') TK.me = +t.value; else if (t.id === 'tkA') TK.act = t.value; else if (t.id === 'tkO') TK.to = t.value; });
   window.YGAdmTalk = admTalk;
+
+
+  /* ======================================================================
+     はじめての方へ：タワー解説。運営のキャラが、歩き方・館内・遊び方を案内する。
+     初めて来た人には自動でひらく。それ以外の人には、1 度だけ小さく案内を出す。メニューの「📖 タワー解説」からいつでも見られる。
+     ====================================================================== */
+  const GDK = 'yugi-guide-1', GDF = [
+    { id: 'sky', f: '展望台', n: 'スカイデッキ', d: '高さ 223m。新宿の街を見わたせます。', L: ['望遠鏡で街を大きく見る', '夕方・夜の景色も楽しめる'] },
+    { id: 'mine', f: '4F', n: '自分の部屋', d: '家具も壁も床も、好きなように模様替え。', L: ['家具を置く・動かす・回す', '友だちの部屋へ遊びに行く'] },
+    { id: 'casino', f: '3F', n: 'カジノ', d: 'カードゲームとルーレットの階。', L: ['ブラックジャック・ポーカー・ルーレット', '扉の先はスロットの遊技場'] },
+    { id: 'slots', f: '3F', n: '遊技場', d: 'オリジナルのスロットが並びます。', L: ['LUCKY STAR', 'VEGAS TIGER'] },
+    { id: 'hall', f: '2F', n: '将棋・チェス', d: '落ち着いた畳の階。初心者の練習もできます。', L: ['将棋：オンライン・段位戦・CPU と練習', 'チェスクラブ・ゲームラウンジ'] },
+    { id: 'lobby', f: '1F', n: 'ロビー', d: 'タワーの入口。迷ったらここへ。', L: ['ランキング・おみくじ・絵馬', 'ブティック「遊」で着替え'] },
+    { id: 'amuse', f: '1F', n: 'アミューズメント', d: 'ゲームがいちばん多い場所です。', L: ['世界をコントロール 1939（WW2 の戦略）', '実戦サッカー・わいわい島パーティー・虎カート', '中央線 運転士・フライト・クレーン・ダーツ など'] },
+    { id: 'arena', f: 'B1F', n: 'ガチデュエル', d: '撃ち合いで遊ぶ地下アリーナ。', L: ['ボット戦・友だちと対戦・バトロワ', '武器ショップ'] },
+    { id: 'metro', f: 'B2F', n: '実戦タワー駅', d: '地下鉄で、外のスタジアムへ出かけます。', L: ['1 駅目：競馬場', '2 駅目：ボートレース場'] },
+    { id: 'turf', f: '地下鉄', n: '競馬場', d: 'みんなで同じレースを応援。', L: ['馬券はゲーム内コイン', 'パドックで馬を見てえらぶ'] },
+    { id: 'boat', f: '地下鉄', n: '水上スタジアム', d: '夜の水面を走るボートレース場。', L: ['舟券で応援・レースを追いかけて観戦', '自分で操縦するボートレーサー体験'] }];
+  { const st = document.createElement('style'); st.textContent = `
+#ygGd{position:fixed;inset:0;z-index:10560;background:#f3ecdc;color:#2a1a14;font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;display:grid;grid-template-rows:auto 1fr auto;-webkit-user-select:none;user-select:none}#ygGd *{box-sizing:border-box}#ygGd button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:10px;padding:0 18px;font-weight:700}#ygGd button:focus-visible{outline:3px solid #2f6ad8;outline-offset:2px}
+#ygGd .h{display:flex;align-items:center;gap:12px;background:#7a1420;color:#fff6e0;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}#ygGd .h b{font-size:18px;font-weight:900;white-space:nowrap}#ygGd .h .p{flex:1;display:flex;gap:5px}#ygGd .h .p i{flex:1;max-width:60px;height:6px;border-radius:3px;background:#ffffff33}#ygGd .h .p i.on{background:#f0cf7a}#ygGd .h button{background:none;color:#fff6e0;padding:0 10px}
+#ygGd .m{min-height:0;display:grid;grid-template-columns:minmax(170px,26%) 1fr;overflow:hidden}#ygGd .c{position:relative;background:linear-gradient(#ecdcb8,#dcc48e);overflow:hidden}#ygGd .c>i{position:absolute;left:50%;bottom:-2%;height:min(66%,460px);aspect-ratio:394/560;transform:translateX(-50%);background-size:600% 200%;filter:drop-shadow(0 8px 10px #0005)}#ygGd .c p{position:relative;z-index:1;margin:14px;padding:12px 14px;background:#fffdf6;border-radius:14px;font-weight:700;font-size:15px;line-height:1.6;box-shadow:0 4px 14px #0002}#ygGd .c p::after{content:"";position:absolute;left:46%;bottom:-20px;border:10px solid transparent;border-top-color:#fffdf6}
+#ygGd .b{overflow:auto;-webkit-overflow-scrolling:touch;padding:clamp(14px,2.6vw,30px)}#ygGd h2{margin:0 0 12px;font-size:clamp(22px,3.2vw,34px);font-weight:900;line-height:1.3;text-wrap:balance}#ygGd .t{font-size:16px;line-height:1.8;margin:0 0 14px;max-width:44em}
+#ygGd .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}#ygGd .k{background:#fffdf6;border-radius:14px;padding:16px 18px;font-size:clamp(15px,1.45vw,17.5px);line-height:1.7}#ygGd .k b{display:block;font-size:clamp(17px,1.7vw,21px);margin-bottom:3px}#ygGd .k svg{display:block;width:100%;height:auto;margin-bottom:8px;border-radius:10px;background:#dfe6ee}
+#ygGd .map{display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:18px;align-items:start}#ygGd .fl{display:flex;flex-direction:column;gap:3px;border-radius:16px 16px 6px 6px;background:#7a1420;padding:8px}#ygGd .fl button{display:grid;grid-template-columns:62px 1fr;align-items:center;text-align:left;padding:0 8px;min-height:44px;border-radius:6px;background:#fbf3df;font-size:14.5px;line-height:1.2}#ygGd .fl button span{font-size:12.5px;color:#7a1420;font-weight:900}#ygGd .fl button.u{background:#d8dde6}#ygGd .fl button.on{background:#f0b83a}#ygGd .fl hr{width:100%;border:0;border-top:3px dashed #ffffff70;margin:4px 0}
+#ygGd .ph{border-radius:16px;overflow:hidden;background:#fffdf6}#ygGd .ph img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;background:#cbb98e}#ygGd .ph div{padding:14px 18px 18px}#ygGd .ph h3{margin:0 0 4px;font-size:22px;font-weight:900}#ygGd .ph ul{margin:8px 0 14px;padding-left:1.2em;line-height:1.75;font-size:15.5px}
+#ygGd .go{background:#c4252b;color:#fff}#ygGd .f{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#e6d7b4}#ygGd .f .go{padding:0 30px;font-size:17px}#ygGd .f .q{background:#fffdf6}
+#ygGdP{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9300;display:flex;align-items:center;gap:12px;background:#fffdf6;color:#2a1a14;border:3px solid #7a1420;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px #0008;font:700 15px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;max-width:94vw}#ygGdP button{font:inherit;min-height:44px;border:0;border-radius:10px;padding:0 16px;cursor:pointer;white-space:nowrap}#ygGdP .go{background:#c4252b;color:#fff}
+@media (max-aspect-ratio:1/1){#ygGd .m{grid-template-columns:1fr;grid-template-rows:auto 1fr}#ygGd .c{height:128px}#ygGd .c>i{left:62px;height:170px;bottom:-60px}#ygGd .c p{margin:14px 14px 0 122px}#ygGd .c p::after{left:-20px;bottom:26px;border-color:transparent;border-right-color:#fffdf6;border-top-color:transparent}}@media (max-width:620px){#ygGd .map{grid-template-columns:1fr}#ygGd .fl button{min-height:40px}}@media (max-height:460px){#ygGd .c p{font-size:13px;margin:8px;padding:8px 10px}#ygGd .h{padding-top:4px;padding-bottom:4px}#ygGd .f{padding-top:5px;padding-bottom:5px}#ygGd button{min-height:40px}}`; document.head.appendChild(st); }
+  const gdArt = { move: '<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#cfd9c4"/><circle cx="58" cy="100" r="34" fill="#fff" opacity=".55"/><circle cx="68" cy="88" r="15" fill="#c4252b"><animateTransform attributeName="transform" type="translate" values="0 0;12 -10;-14 6;0 0" dur="3s" repeatCount="indefinite"/></circle><path d="M150 120q-4-34 14-46" stroke="#7a1420" stroke-width="5" fill="none" stroke-dasharray="9 8"/><circle cx="170" cy="54" r="11" fill="#e8b48c"/><rect x="158" y="66" width="24" height="26" rx="6" fill="#2f5fb8"/><rect x="160" y="92" width="8" height="16" fill="#2a3040"/><rect x="172" y="92" width="8" height="16" fill="#2a3040"/></svg>', look: '<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#c4d3e6"/><path d="M60 78h120" stroke="#2f5fb8" stroke-width="6" stroke-linecap="round"/><path d="M74 62L54 78l20 16M166 62l20 16-20 16" fill="none" stroke="#2f5fb8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g><animateTransform attributeName="transform" type="translate" values="-34 0;34 0;-34 0" dur="3.4s" repeatCount="indefinite"/><path d="M112 84v-26a8 8 0 0116 0v22l16 6v18l-8 14h-22l-14-22z" fill="#f4c8a0" stroke="#7a4a2c" stroke-width="3" stroke-linejoin="round"/></g></svg>', act: '<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#ead6c0"/><rect x="96" y="26" width="48" height="56" rx="5" fill="#4a5a7a"/><rect x="102" y="32" width="36" height="24" fill="#7fe0ff"/><rect x="50" y="98" width="140" height="34" rx="17" fill="#c4252b" stroke="#f0cf7a" stroke-width="3"><animate attributeName="opacity" values="1;.55;1" dur="1.6s" repeatCount="indefinite"/></rect><text x="120" y="121" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">ここで遊ぶ</text></svg>' };
+  const gdPages = () => { const pad = matchMedia('(pointer:coarse)').matches; return [
+    { a: 'wave', s: 'ようこそ！ 案内は運営におまかせください。2 分くらいで終わります。', h: '実戦タワーは、歩いて遊べるゲームのビルです', b: '<p class="t">展望台から地下鉄まで、いろいろな部屋にゲームが置いてあります。ひとりでも、友だちとオンラインでも遊べます。</p><div class="g3"><div class="k"><b>🕹️ 歩いてさがす</b>気になる台の前に立つと、ボタンが出ます。</div><div class="k"><b>🪙 コインをためる</b>ゲームで勝つとふえます。服や部品と交換できます。</div><div class="k"><b>🧱 自分を作る</b>アバター工房で、体も顔も服も自由に。</div></div>' },
+    { a: 'point', s: pad ? 'まずは歩き方！ 左手で歩いて、右手で見回します。' : 'まずは歩き方！ キーボードとマウスを使います。', h: '動きかたは 3 つだけ', b: `<div class="g3"><div class="k">${gdArt.move}<b>歩く</b>${pad ? '画面の左下のスティックをたおす' : 'W A S D か矢印キー。Shift で走る'}</div><div class="k">${gdArt.look}<b>見回す</b>${pad ? '画面の右側を指でなぞる。2 本指で近づく・はなれる' : 'マウスでドラッグ。ホイールで近づく・はなれる'}</div><div class="k">${gdArt.act}<b>遊ぶ・入る</b>台や扉の前で、下に出るボタンを押す${pad ? '' : '（E キーでも）'}</div></div>` },
+    { a: 'talk', s: '階をタップすると、写真と遊べる物が出ます。行きたい所があったら、すぐ行けますよ。', h: '館内図', map: 1 },
+    { a: 'point', s: 'コインは遊び専用。本物のお金とは関係ありません。', h: 'コインのため方・使い方', b: '<div class="g3"><div class="k"><b>もらう</b>毎日のログインボーナス、ミッション、ゲームで勝ったとき。</div><div class="k"><b>使う</b>ブティックの着物、アバター工房の羽やかぶと、武器ショップ。</div><div class="k"><b>ごほうび</b>「世界をコントロール 1939」で世界を制覇すると、その国の将軍の服がもらえます。</div></div><p class="t" style="margin-top:14px">コインやアバターは、この端末のブラウザに保存されます。別の端末には引きつがれません。</p>' },
+    { a: 'talk', s: '友だちと遊ぶなら、画面の上の「オンライン対戦」が早いですよ。', h: 'みんなで遊ぶ', b: '<div class="g3"><div class="k"><b>🌐 オンライン対戦</b>上のボタンから、部屋を作るか、番号で入ります。</div><div class="k"><b>👥 フレンド</b>「プロフィール」からフレンドになると、どこにいるか分かります。</div><div class="k"><b>💬 あいさつ・チャット</b>左下の「あいさつ」や、対戦中のチャットで話せます。</div></div><p class="t" style="margin-top:14px"><b>約束：</b>本名・住所・学校・電話番号は書かないでください。いやなことをされたら「通報」で運営に知らせてください。</p>' },
+    { a: 'bow', s: 'それでは、いってらっしゃい！ この解説は「メニュー」からいつでも見られます。', h: 'こまったときは', b: `<div class="g3"><div class="k"><b>重い・カクカクする</b>「メニュー」で iPad版（軽量）に切りかえられます。いまは${window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）'}です。</div><div class="k"><b>道に迷った</b>「メニュー」→「エレベーター」で、どの階へも行けます。</div><div class="k"><b>要望・質問</b>1F アミューズメントの「作ってほしいゲーム」か、「メッセージ」から運営へ。</div></div>` }]; };
+  function openGuide(at) {
+    if (document.getElementById('ygGd')) return; const pr = document.getElementById('ygGdP'); if (pr) pr.remove(); try { localStorage.setItem(GDK, '1'); localStorage.removeItem('yugi-guide-new'); } catch (e) {} try { const s = YGDojoState(); if (s.active && window.__dojoD) __dojoD.keys = {}; } catch (e) {}
+    const P = gdPages(), el = document.createElement('div'); el.id = 'ygGd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'タワー解説'); let n = at || 0, fl = 5, f = 0; const tower = () => { try { const s = YGDojoState(); return s.active && s.mode === 'dojo'; } catch (e) { return false; } };
+    el.innerHTML = `<div class="h"><b>📖 タワー解説</b><div class="p">${P.map(() => '<i></i>').join('')}</div><button data-g="x">とじる ✕</button></div><div class="m"><div class="c"><p aria-live="polite"></p><i aria-hidden="true"></i></div><div class="b"></div></div><div class="f"><button class="q" data-g="b">もどる</button><button class="go" data-g="n"></button></div>`; document.body.appendChild(el); const $ = q => el.querySelector(q), ch = $('.c>i'); ['talk', 'point', 'bow'].forEach(a => { new Image().src = `assets/guide/${a}.webp?v=2`; });
+    const photo = () => { const q = GDF[fl]; return `<img alt="${q.n}" src="assets/guide/${q.id === 'boat' ? 'bt3' : 'g_' + q.id}.webp"><div><h3>${q.f}　${q.n}</h3>${q.d}<ul>${q.L.map(x => `<li>${x}</li>`).join('')}</ul>${tower() ? `<button class="go" data-go="${q.id}">ここへ行く</button>` : ''}</div>`; };
+    const draw = () => { const p = P[n]; f = 0; $('.c p').textContent = p.s; ch.style.backgroundImage = `url(assets/guide/${p.a}.webp?v=2)`; el.querySelectorAll('.p i').forEach((x, i) => x.classList.toggle('on', i <= n)); $('.b').innerHTML = `<h2>${p.h}</h2>` + (p.map ? `<div class="map"><div class="fl">${GDF.map((q, i) => (i === 7 ? '<hr>' : '') + `<button data-f="${i}" class="${i > 6 ? 'u' : ''} ${i === fl ? 'on' : ''}"><span>${q.f}</span>${q.n}</button>`).join('')}</div><div class="ph">${photo()}</div></div>` : p.b); $('.b').scrollTop = 0; $('[data-g=b]').style.visibility = n ? '' : 'hidden'; $('[data-g=n]').textContent = n === P.length - 1 ? '遊びに行く' : 'つぎへ'; };
+    const ck = setInterval(() => { if (P[n].a === 'bow') { if (f < 11) f++; } else f = (f + 1) % 12; ch.style.backgroundPosition = (f % 6) * 20 + '% ' + (f / 6 | 0) * 100 + '%'; }, 95), close = () => { clearInterval(ck); el.remove(); removeEventListener('keydown', key, true); }, go = d => { if (d > 0 && n === P.length - 1) return close(); n = Math.max(0, Math.min(P.length - 1, n + d)); draw(); };
+    const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !e.target.closest('#ygGd button'))) go(1); else if (e.key === 'ArrowLeft') go(-1); else return; e.preventDefault(); e.stopPropagation(); }; addEventListener('keydown', key, true);
+    el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.g === 'x') close(); else if (d.g === 'n') go(1); else if (d.g === 'b') go(-1); else if (d.f) { fl = +d.f; el.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); $('.ph').innerHTML = photo(); if (innerWidth <= 620) $('.ph').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if (d.go) { const s = YGDojoState(); if (s.seat >= 0) return ctoast('席を立ってから移動してください'); close(); if (s.room === d.go) return; if (d.go === 'mine') __dojoElev('mine'); else __dojoRoom(d.go); } }; draw();
+  }
+  window.YGGuide = openGuide;
+  /* 初めての人：ロビーに着いたら自動で。ほかの人：小さな案内を 1 度だけ */
+  const gdT = setInterval(() => { let s = null, nw = 0; try { if (localStorage.getItem(GDK)) return clearInterval(gdT); nw = localStorage.getItem('yugi-guide-new'); s = YGDojoState(); } catch (e) { return; } if (!s || !s.active || s.mode !== 'dojo' || (window.YGLoad && YGLoad.on) || document.getElementById('bxe') || document.getElementById('ykacc') || document.querySelector('#ygNews:not([hidden])')) return; clearInterval(gdT);
+    if (nw) return openGuide(); const p = document.createElement('div'); p.id = 'ygGdP'; p.innerHTML = '<span>はじめての方へ：タワー解説ができました</span><button class="go">見る</button><button>あとで</button>'; document.body.appendChild(p); const [a, b] = p.querySelectorAll('button'); a.onclick = () => openGuide(); b.onclick = () => { p.remove(); try { localStorage.setItem(GDK, '1'); } catch (e) {} ctoast('「メニュー」からいつでも見られます'); }; setTimeout(() => p.remove(), 30000); }, 1200);
 
   /* ======================================================================
      4F 自分の部屋：家具を 1cm・1 度きざみで置ける。広さ・壁・床・天井・明かり・窓の外・曲も変えられる
