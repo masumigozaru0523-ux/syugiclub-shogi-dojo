@@ -615,3 +615,9 @@ B1F のロビー → **🪂 バトロワ**。「オンラインで参加する�
 - 桟橋の「ボートレーサー体験」（public/games/boatrace/）：自分で操縦。1 レース・節・タイムアタック・オンライン 2〜6 人（合図 `bx_*`、europe.ts を共用）。設定は localStorage `boatrace-1`。
 - 会場はナイター（夜）開催。スタンドは客船「ジッセン号」、入口は光のアーチ、1 マークの横に観戦デッキ。水面の映り込みは、入った時に 1 回だけ景色を写し取って使う（btVenue の capture）。
 - 会場と艇の部品は tools/boat/world.js。操縦ゲーム用の stage.js は tools/boat/mkstage.py で作る。
+
+## 追加：1F アミューズメント「わいわい島パーティー」（public/games/party/）
+- すごろく（島 2 つ・2〜6 人・3/6/10/15 ターン・アイテム 5 種）、ミニゲーム集（10 種）、5 れんせん。たりない人数は CPU。
+- kit.js = キャラ 6 人と空・海・花火、board.js = 島、games.js = ミニゲーム、main.js = 進行・画面・音・通信。照明の粒などは games/boatrace/stage.js を共用。
+- オンラインの合図は `pa_*`（server/europe.ts を共用）。ホストが 1 手ずつ流し、全員が同じ順で再生する。ホストが切れたら次の人が引きつぐ。設定は localStorage `party-1`。
+- dolls.bin はタワーの台に乗せる人形（kit.js のキャラを軽くして焼いたもの）。キャラ・島・曲はすべて自作。
