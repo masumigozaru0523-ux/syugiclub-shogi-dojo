@@ -80,7 +80,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
   const dojoPlayers = new Map<WebSocket, DojoPlayer>();
   /* その接続の人：名前と、つなぎ直しても変わらない合言葉（席を覚えるのに使う） */
   const whoOf = (ws: WebSocket) => { const p = dojoPlayers.get(ws); return p ? { n: PF.isAdminWs(p.ws) ? '運営' : p.n, key: p.key, muted: PF.isMutedWs(p.ws) } : null; };
-  const resumeAll = (ws: WebSocket) => { const p = dojoPlayers.get(ws); if (p) for (const m of [DU, BR, EU, AS0, TR0, PR]) try { m.resume(ws, p.key); } catch (e) { console.error('resume', e); } };
+  const resumeAll = (ws: WebSocket) => { const p = dojoPlayers.get(ws); if (p) for (const m of [DU, BR, EU, AS0, TR0, WW0, PR]) try { m.resume(ws, p.key); } catch (e) { console.error('resume', e); } };
   const hallBoards = ['', '', '', '']; // 4 boards
   /* 競馬（3 分ごとにビル中のみんなで同じレース） */
   const KB = createKeiba({ all: () => Array.from(dojoPlayers.values()).filter(p => p.ws.readyState === WebSocket.OPEN).map(p => ({ ws: p.ws, n: PF.isAdminWs(p.ws) ? '運営' : p.n, muted: PF.isMutedWs(p.ws) })), send: (ws, d) => sendJson(ws, d) });
@@ -111,14 +111,20 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     who: whoOf,
     announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, { ...d, kind: 'chuo_wait' }); }
   });
+  /* 世界をコントロール 1939（1F アミューズメント）：しくみは同じ。合図の頭だけ ww_ に変える */
+  const WW0 = createEurope({
+    send: (ws, d) => sendJson(ws, { ...d, type: 'ww_' + String(d.type).slice(3) }),
+    who: whoOf,
+    announce: d => { for (const p of dojoPlayers.values()) if (p.ws.readyState === WebSocket.OPEN) sendJson(p.ws, { ...d, kind: 'ww2_wait' }); }
+  });
   /* iframe のゲームの「見せ合い」部屋（きいろ館の鬼ごっこ など・7F アミューズメント） */
   const PR = createPresence({ send: (ws, d) => sendJson(ws, d), who: whoOf });
   /* オンライン対戦中のチャット：どのゲームでも「同じ部屋の人」を見つけて届ける */
   const TK = createTalk({
     all: () => dojoPlayers.keys(), send: (ws, d) => sendJson(ws, d), who: whoOf, pid: ws => PF.pidOfWs(ws) || 'x' + createHash('sha1').update((whoOf(ws) || { key: '' }).key).digest('hex').slice(0, 10), bad: s => treeBad(s) || /^(お前|おまえ)?(もう)?(しね|シネ|ﾀﾋね|タヒね|しんで|シンデ|きえろ|消えろ)([よやぞカスー〜!！wｗ]*)$/.test(s.replace(/[\s　・.。、,]/g, '')), note: (ws, s) => PF.noteSay(ws, s),
     find: ws => {
-      const e = EU.peers(ws), a = AS0.peers(ws), tr = TR0.peers(ws), c = findRoomByWs(ws);
-      return OG.peers(ws) || DU.peers(ws) || BR.peers(ws) || (e ? { id: 'eu' + e.id, game: 'europe', list: e.list } : null) || (a ? { id: 'as' + a.id, game: 'asia', list: a.list } : null) || (tr ? { id: 'tr' + tr.id, game: 'chuo', list: tr.list } : null) || PR.peers(ws)
+      const e = EU.peers(ws), a = AS0.peers(ws), tr = TR0.peers(ws), w2 = WW0.peers(ws), c = findRoomByWs(ws);
+      return OG.peers(ws) || DU.peers(ws) || BR.peers(ws) || (e ? { id: 'eu' + e.id, game: 'europe', list: e.list } : null) || (a ? { id: 'as' + a.id, game: 'asia', list: a.list } : null) || (tr ? { id: 'tr' + tr.id, game: 'chuo', list: tr.list } : null) || (w2 ? { id: 'ww' + w2.id, game: 'ww2', list: w2.list } : null) || PR.peers(ws)
         || (c && c.room.players.length > 1 ? { id: 'rm' + c.room.code + '-' + ((c.room as any).born ??= Date.now()), game: c.room.game, list: c.room.players.map(p => p.ws) } : null);
     }
   });
@@ -129,20 +135,20 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     rooms: () => [
       ...Array.from(rooms.values()).map(r => ({ kind: 'dojo', code: r.code, game: r.game, names: r.players.map(p => { const q = dojoPlayers.get(p.ws); return (q ? q.n : '？') + (p.connected ? '' : '（切断中）'); }), started: r.players.length > 1, x: r.moves.length + ' 手', can: true })),
       ...OG.adm().map(r => ({ kind: 'og', can: true, ...r })), ...DU.adm().map(r => ({ kind: 'du', game: 'duel', can: true, ...r })), ...BR.adm().map(r => ({ kind: 'br', game: 'royale', can: true, ...r })),
-      ...EU.adm().map(r => ({ kind: 'eu', game: 'europe', can: true, ...r })), ...AS0.adm().map(r => ({ kind: 'as', game: 'asia', can: true, ...r })), ...TR0.adm().map(r => ({ kind: 'tr', game: 'chuo', can: true, ...r })), ...PR.adm().map(r => ({ kind: 'pr', can: true, ...r }))
+      ...EU.adm().map(r => ({ kind: 'eu', game: 'europe', can: true, ...r })), ...AS0.adm().map(r => ({ kind: 'as', game: 'asia', can: true, ...r })), ...TR0.adm().map(r => ({ kind: 'tr', game: 'chuo', can: true, ...r })), ...WW0.adm().map(r => ({ kind: 'ww', game: 'ww2', can: true, ...r })), ...PR.adm().map(r => ({ kind: 'pr', can: true, ...r }))
     ],
     close: (k, c) => {
-      if (k === 'pid') { for (const p of dojoPlayers.values()) if (PF.pidOfWs(p.ws) === c) { if (p.seat >= 0) vacateSeat(p); for (const m of [DU, BR, EU, AS0, TR0, PR, OG]) try { m.admOut(p.ws); } catch (e) { console.error('admOut', e); } } return true; }
+      if (k === 'pid') { for (const p of dojoPlayers.values()) if (PF.pidOfWs(p.ws) === c) { if (p.seat >= 0) vacateSeat(p); for (const m of [DU, BR, EU, AS0, TR0, WW0, PR, OG]) try { m.admOut(p.ws); } catch (e) { console.error('admOut', e); } } return true; }
       if (k === 'dojo') { const r = rooms.get(c); if (!r) return false; for (const p of r.players) if (p.connected) sendJson(p.ws, { type: 'opponent_left', final: true, code: r.code }); closed(r.players.map(p => p.ws), r.game); destroyRoom(r, '運営がこの部屋を閉じました'); return true; }
       if (k === 'og' || k === 'pr') { const L = k === 'og' ? OG.admClose(c) : PR.admClose(c); if (!L) return false; closed(L, k); return true; }
-      return k === 'du' ? DU.admClose(c) : k === 'br' ? BR.admClose(c) : k === 'eu' ? EU.admClose(c) : k === 'as' ? AS0.admClose(c) : k === 'tr' ? TR0.admClose(c) : false;
+      return k === 'du' ? DU.admClose(c) : k === 'br' ? BR.admClose(c) : k === 'eu' ? EU.admClose(c) : k === 'as' ? AS0.admClose(c) : k === 'tr' ? TR0.admClose(c) : k === 'ww' ? WW0.admClose(c) : false;
     },
     sys: () => ({ up: Math.round((Date.now() - T0) / 1000), ws: wss.clients.size, mem: Math.round(process.memoryUsage().rss / 1048576) })
   });
   /* 止めているゲームには、新しく入れない（運営は試すために入れる） */
   const gate = (ws: WebSocket, d: any): boolean => {
     const t = String(d.type); let id = '';
-    if (/^du_(queue|room_make|room_join)$/.test(t)) id = 'duel'; else if (/^br_(quick|make|join)$/.test(t)) id = 'royale'; else if (/^eu_(make|join)$/.test(t)) id = 'europe'; else if (/^as_(make|join)$/.test(t)) id = 'asia'; else if (/^cl_(make|join)$/.test(t)) id = 'chuo';
+    if (/^du_(queue|room_make|room_join)$/.test(t)) id = 'duel'; else if (/^br_(quick|make|join)$/.test(t)) id = 'royale'; else if (/^eu_(make|join)$/.test(t)) id = 'europe'; else if (/^as_(make|join)$/.test(t)) id = 'asia'; else if (/^cl_(make|join)$/.test(t)) id = 'chuo'; else if (/^ww_(make|join)$/.test(t)) id = 'ww2';
     else if (t === 'pr_join') id = String(d.g || '').split('-')[0]; else if (/^og_/.test(t) && d.game) id = String(d.game);
     if (!id || !PF.isOff(id) || PF.isAdminWs(ws)) return false; sendJson(ws, { type: 'adm_off', game: id }); return true;
   };
@@ -657,6 +663,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         if (typeof d.type === 'string' && d.type.startsWith('eu_')) { EU.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('as_')) { AS.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('cl_')) { TR0.handle(ws, { ...d, type: 'eu_' + d.type.slice(3) }); return; }
+        if (typeof d.type === 'string' && d.type.startsWith('ww_')) { WW0.handle(ws, { ...d, type: 'eu_' + d.type.slice(3) }); return; }
         if (typeof d.type === 'string' && d.type.startsWith('pr_')) { PR.handle(ws, d); return; }
         if (typeof d.type === 'string' && d.type.startsWith('kb_')) {
           const p = dojoPlayers.get(ws);
@@ -1023,7 +1030,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', () => {
-      for (const f of [DU, BR, EU, AS, TR0, PR, OG, PF]) try { f.onClose(ws); } catch (e) { console.error('onClose', e); }
+      for (const f of [DU, BR, EU, AS, TR0, WW0, PR, OG, PF]) try { f.onClose(ws); } catch (e) { console.error('onClose', e); }
       // 1. Remove from quickQueue
       for (const [game, waiting] of quickQueue.entries()) {
         if (waiting.ws === ws) {

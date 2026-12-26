@@ -1,0 +1,2 @@
+global.window=global;const B='/home/claude/tscheck/public/games/ww2/';require(B+"map-data.js");require(B+"sim.js");const M=SIM;M.on(()=>{});
+for(let r=0;r<4;r++){const S=M.newGame('ch',1,1);const o=[];for(let i=0;i<9001;i++){M.step(S,.1);if([1000,2500,4500,7000,9000].includes(i))o.push((S.day|0)+': '+'de gb fr su it jp cn us pl in'.split(' ').map(c=>c+(S.C[c].alive?M.count(S,c):'×')).join(' ')+' /'+Object.values(S.C).filter(c=>c.alive).length)}console.log(o.join('\n'),'\n')}

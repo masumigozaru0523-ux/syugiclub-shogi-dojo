@@ -599,3 +599,11 @@ B1F のロビー → **🪂 バトロワ**。「オンラインで参加する�
 - car.js 電車の車体（近くは細かい形、遠くは軽い形。実在の車両やマークは写していない）
 - route.js 路線、sim.js 運転の計算、world.js 町と駅、train.js 電車と人、sky.js 空と天気、sound.js 音、net.js 通信
 - 通信の合図は cl_（しくみは server/europe.ts と同じ）。tr_ は絵馬が使っているので使わない
+
+## 追加：1F アミューズメント「世界をコントロール 1939」（public/games/ww2/）
+- 世界大戦の国盗り戦略。60 か国・371 都市・20 の拠点。世界の半分か 12 の拠点を手に入れたら勝ち。
+- 「史実の流れ あり（大戦中）/ なし（平和から）」、部隊 9 種（歩兵・機械化歩兵・砲兵・戦車・空挺兵・駆逐艦・潜水艦・戦艦・空母）、空爆・迎撃・ロケット、技術・国策・外交・連邦。
+- 旗はすべてこのゲームのために描いたもの。実在の人物・記章は使っていません。
+- オンライン対戦（2〜8 人）の合図は `ww_*`。しくみは server/europe.ts を共用。セーブは localStorage `control-ww2-1`。
+- 地図は Natural Earth（world-atlas・パブリックドメイン）から tools/ww2/gen.js で作成。sim/view/ui/net/models/index.html は tools/ww2/fork.py が games/asia から作るので、直す時は fork.py を直す。
+- 台は work 側 newgames.js の warTable（作戦テーブルと地球儀）。
