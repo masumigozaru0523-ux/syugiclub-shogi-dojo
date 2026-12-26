@@ -155,7 +155,7 @@ export function createProfiles(sendJson: Send) {
     if (Array.isArray(d.ach)) p.ach = d.ach.slice(0, 80).map((x: any) => clip(x, 16)).filter(Boolean);
     if (typeof d.icon === 'string' && ICON_RE.test(d.icon)) p.icon = d.icon;
     if (typeof d.bio === 'string') p.bio = clip(d.bio, 40);
-    if (d.look && typeof d.look === 'object' && JSON.stringify(d.look).length < 1500) { p.look = { ...d.look }; if (!isAdmin(p.pid)) delete p.look.adm; }
+    if (d.look && typeof d.look === 'object' && JSON.stringify(d.look).length < 3000) { p.look = { ...d.look }; if (!isAdmin(p.pid)) delete p.look.adm; }
     const st = d.stats && typeof d.stats === 'object' ? d.stats : null;
     if (st) {
       p.lv = num(st.lv, 999) || p.lv; p.xp = num(st.xp, 1e9); p.playSec = num(st.playSec, 1e10); p.coins = num(st.coins, 1e9);
