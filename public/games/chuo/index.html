@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><script src="../lowpower.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>中央線 運転士 八王子〜立川</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800;900&display=swap">
+<script type="importmap">{"imports":{"three":"../octo/lib/three.module.js","three/addons/":"../octo/lib/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--org:#f0761e;--navy:#12263c;--ink:#f7f5ef;--sub:#b4c3d2;--grn:#34c27a;--blu:#46a8f5;--red:#f2503c;--glass:rgba(10,24,40,.80)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0d1b2a;color:var(--ink);font:700 15px/1.5 "M PLUS 1p","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#hud>*{position:absolute}#hud button,#lev{pointer-events:auto}
+/* 駅名標のような、つぎの駅のカード */
+#nx{left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:min(312px,44vw);background:#fbfaf5;color:#16202b;border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#nx .a{display:flex;align-items:baseline;gap:10px;padding:7px 14px 4px}#nx .a small{font-size:13px;color:#4d5a68}#nx .a b{font-size:29px;font-weight:900;line-height:1.15;letter-spacing:.06em;white-space:nowrap}#nx .a i{margin-left:auto;font-style:normal;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nx .b{height:30px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px;font-variant-numeric:tabular-nums}#nx .b em{font-style:normal;font-weight:900}#nx .ln{height:5px;background:#d9dee3}#nx .ln div{height:100%;background:var(--org);width:0}
+#tr{right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start}.chip{background:var(--glass);border-radius:10px;padding:6px 12px;font-size:14px;line-height:1.35;text-align:right;font-variant-numeric:tabular-nums}.chip b{font-size:21px;font-weight:900;display:block}
+#sg{width:44px;background:#0b0e12;border-radius:12px;padding:6px 0;display:grid;gap:5px;justify-items:center;border:2px solid #333b44}#sg i{width:18px;height:18px;border-radius:50%;background:#232a31}#sg small{font-size:11px;color:#cfd8e2;line-height:1.2}
+#lm{width:52px;height:52px;border-radius:8px;background:#fff;color:#111;border:4px solid #222;font-size:25px;font-weight:900;display:grid;place-items:center;line-height:1}
+#sp{left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;background:var(--glass);border-radius:14px;padding:5px 20px 8px;min-width:190px}#sp b{font-size:46px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}#sp span{font-size:14px;color:var(--sub);margin-left:4px}#sp .n{font-size:15px;font-weight:800}.cab #sp{background:none;opacity:0}
+#lev{left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:104px;height:min(330px,56vh);touch-action:none;background:var(--glass);border-radius:16px;padding:8px 0}#lev .r{position:absolute;left:0;right:0;display:flex;align-items:center;font-size:13px;font-weight:800;color:var(--sub);height:0}#lev .r span{width:42px;text-align:right}#lev .r i{height:2px;flex:1;margin:0 12px 0 8px;background:rgba(255,255,255,.22)}#lev .kn{position:absolute;left:46px;right:8px;height:30px;margin-top:-15px;border-radius:8px;background:#f7f5ef;color:#16202b;display:grid;place-items:center;font-weight:900;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,.5)}#lev .kn.p{background:var(--org);color:#1b0d02}#lev .kn.b{background:var(--blu);color:#04182a}#lev .kn.e{background:var(--red);color:#fff}#lev .gh{position:absolute;left:44px;right:6px;height:34px;margin-top:-17px;border-radius:10px;border:3px dashed #ffe27a}
+#bt{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(84px,1fr));gap:8px;width:min(236px,40vw)}.k{background:var(--glass);border-radius:12px;min-height:52px;padding:6px 8px;font-size:15px;font-weight:800;line-height:1.25;text-align:center}.k:active,.k.on{background:#fff;color:#111}.k.hot{background:var(--org);color:#1b0d02}.k.w{grid-column:1/-1}.k small{display:block;font-size:12px;font-weight:700;opacity:.8}
+#msg{left:50%;top:max(96px,17vh);transform:translateX(-50%);width:min(92vw,560px);text-align:center;display:grid;gap:6px;justify-items:center}#msg div{background:var(--glass);border-radius:10px;padding:6px 18px;font-size:17px;font-weight:800;animation:in .2s}#msg .g{background:#123b2a;color:#9df0c4}#msg .r{background:#4a1610;color:#ffc4b8}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#cen{left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.6)}#cen b{display:block;font-size:min(68px,13vw);font-weight:900;line-height:1.1;color:#fff}#cen span{font-size:20px;font-weight:800}
+#fx{inset:0;box-shadow:inset 0 0 0 10px var(--red);opacity:0;transition:opacity .2s}#fx.on{opacity:.9}
+/* はじめの画面 */
+.ov{position:fixed;inset:0;overflow:auto;display:grid;background:linear-gradient(90deg,rgba(9,20,34,.94) 0,rgba(9,20,34,.80) 44%,rgba(9,20,34,.05) 78%)}.pn{width:min(640px,100%);padding:max(20px,3.4vh) 26px 26px max(26px,env(safe-area-inset-left));align-self:center}
+h1{margin:0;font-size:min(50px,10vw);line-height:1.12;font-weight:900;letter-spacing:.02em}.rt{display:grid;grid-template-columns:repeat(4,auto);margin:14px 0 18px;max-width:470px;font-weight:800;font-size:15px;position:relative}.rt::before{content:"";position:absolute;left:8px;right:28px;top:8px;height:6px;background:var(--org)}.rt i{font-style:normal;padding-top:22px;position:relative}.rt i::before{content:"";position:absolute;left:0;top:1px;width:12px;height:12px;border-radius:50%;background:#fff;border:4px solid var(--org)}.rt i:last-child{justify-self:end}
+.md{display:grid;grid-template-columns:1fr 1fr;gap:10px}.md button{background:#1b3551;border-radius:12px;padding:12px 16px;text-align:left}.md button b{font-size:19px;font-weight:900;display:block;line-height:1.3}.md button span{font-size:14px;color:#d3deea;font-weight:500;display:block;line-height:1.45}.md button:first-child{background:var(--org);color:#1d0e02}.md button:first-child span{color:#3a1c05;font-weight:700}
+.op{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;align-items:center;margin-top:18px}.op>span{font-size:14px;color:#d3deea}.sg{display:flex;flex-wrap:wrap;gap:6px}.sg button{background:rgba(255,255,255,.10);border-radius:8px;padding:0 13px;min-height:40px;font-size:15px}.sg button.on{background:#f7f5ef;color:#12263c}.nt{font-size:13px;color:var(--sub);font-weight:500;margin:16px 0 0;line-height:1.6}
+.go{background:var(--org);color:#1d0e02;border-radius:12px;padding:0 26px;min-height:52px;font-size:19px;font-weight:900}.go[disabled]{background:#3a4a5a;color:#93a3b3}.gh2{background:rgba(255,255,255,.12);border-radius:12px;padding:0 20px;min-height:52px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+h2{margin:0 0 12px;font-size:28px;font-weight:900}.mem{display:grid;gap:6px;margin:12px 0;max-width:460px}.mem div{display:flex;justify-content:space-between;background:rgba(255,255,255,.08);border-radius:8px;padding:8px 14px}.cd{font-size:44px;font-weight:900;letter-spacing:.14em;line-height:1.1}input{font:inherit;color:#111;background:#fff;border:0;border-radius:10px;min-height:52px;width:130px;font-size:24px;font-weight:900;text-align:center;letter-spacing:.1em}
+.rk{display:flex;align-items:center;gap:22px;margin-bottom:12px}.rk b{font-size:110px;line-height:.9;font-weight:900;color:var(--org)}.rk span{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}.rk small{display:block;font-size:15px;color:#d3deea;font-weight:700}table{border-collapse:collapse;width:100%;max-width:540px;font-variant-numeric:tabular-nums}td,th{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.16);text-align:left;font-size:15px}th{font-size:13px;color:var(--sub)}
+.hl{max-width:560px}.hl p{margin:0 0 10px;font-weight:500;font-size:16px}.hl b{color:#ffb27a}
+@media (max-width:760px),(max-height:520px){#nx{width:min(250px,42vw)}#nx .a b{font-size:21px}#nx .a i{font-size:17px}#nx .a{padding:4px 10px 2px}#nx .b{height:24px;font-size:12px;padding:0 10px}.k{min-height:44px;font-size:14px}.k small{display:none}#bt{width:min(204px,42vw);gap:6px}#lev{width:92px;height:min(300px,60vh)}h1{font-size:33px}.ov{background:rgba(9,20,34,.88)}.md button b{font-size:17px}.op{margin-top:12px;gap:7px 10px}#sp b{font-size:34px}.chip b{font-size:17px}#lm{width:44px;height:44px;font-size:21px}#msg{top:80px}#msg div{font-size:15px}}
+@media (max-width:480px){.md{grid-template-columns:1fr}#tr .chip.t2{display:none}#sg small{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="fx"></div>
+  <div id="nx"><div class="a"><small id="nk">次は</small><b id="nn"></b><i id="nd"></i></div><div class="b"><span id="nt"></span><em id="ne"></em></div><div class="ln"><div id="nl"></div></div></div>
+  <div id="tr"><div class="chip t2"><span id="gr">水平</span><b id="ck">0:00</b></div><div class="chip"><span>得点</span><b id="sc">0</b></div><div id="lm">100</div><div id="sg"><i></i><i></i><i></i><i></i><small id="sd"></small></div></div>
+  <div id="msg"></div><div id="cen"></div>
+  <div id="sp"><b id="sv">0</b><span>km/h</span><div class="n" id="sn"></div></div>
+  <div id="lev"></div>
+  <div id="bt"></div>
+</div>
+<div class="ov" id="ui"><div class="pn"><h1>よみこみ中</h1></div></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
