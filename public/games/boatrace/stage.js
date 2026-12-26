@@ -799,5 +799,5 @@ const BTM = (() => {
     box(-14.5, -4.6, 56.2, 5.1); box(61.5, -4.6, 3.4, 5.1); box(0, 19.5, 50, 6.3); return out;
   }
 
-  window.BTM = BTM; window.STG = { btVenue, btFleet, KBT, KBTC, KB_NZ, kbMt, kbGeo, kbLin, mtText, mtBasic, mtPanel, artCanvas, T2, BW, BB, BT_COL, BT_CSS, BT_TX, btSm };
+  window.BTM = BTM; window.STG = { MB, rmTex, rmRep, rmPlank, rmStd, seedR, kbRnd, kbSway, kbTreeGeo, kbScatter, btLamps, BTL, mtName, MT_JP, btVenue, btFleet, KBT, KBTC, KB_NZ, kbMt, kbGeo, kbLin, mtText, mtBasic, mtPanel, artCanvas, T2, BW, BB, BT_COL, BT_CSS, BT_TX, btSm };
 })();
