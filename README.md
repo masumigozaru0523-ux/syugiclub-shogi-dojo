@@ -627,3 +627,7 @@ B1F のロビー → **🪂 バトロワ**。「オンラインで参加する�
 - teams.js = 8 クラブ 88 人（**すべて架空**。実在の選手・クラブ・ロゴは使わない）、sim.js = 試合の計算（画面なし。1/60 秒ずつ）、player.js = 選手の塗りと動き、stadium.js = 芝・観客・照明・ボール、main.js = カメラ・操作・演出・モード・通信、sound.js = 音。
 - body.bin / body.json は tools/soccer/footballer.py（bpy・scikit-image が必要）で作る。動作の時刻は player.js の CL と sim.js の ACT をそろえること。
 - オンラインの合図は `sc_*`（server/europe.ts を共用）。ホストだけが試合を計算し、ほかの人は入力を送る。設定とカップ戦は localStorage `soccer-1`。
+
+## 変更：運営のキャラを作り直し
+- 根もとが黒い赤髪、横じまの上着に白い十字、黒いベルト、えんじのデニム、胸の鍋に赤いシルクハットのひよこ。形はすべて index.html の `ADM`（YGAdminAv）でコードから作る。
+- お知らせ画面の絵（public/assets/guide/*.webp、12 コマずつ）は tools/adminav/sprites3.py で焼いたもの。絵を変えたら news 部分の `?v=` の数字を上げる。
