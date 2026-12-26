@@ -1273,7 +1273,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     popPly();
     if (S.cfg.mode === 'ai') while (S.recs.length && cur().side !== S.cfg.human) popPly();
     S.over = null; S.sel = null; S.hint = null; S.promo = null; S.eval = null;
-    S.legal = legalMoves(cur(), true);
+    S.legal = legalMoves(cur(), true); clockOn();
     render(); save(); maybeAI();
   }
   function resign() {
@@ -1312,7 +1312,12 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   function runMain(job, cb, id) {
     setTimeout(() => { const r = think(deser(job.pos), LEVELS[job.level]); r.id = id; cb(r); }, 40);
   }
+  /* 見張り：将棋の画面が出ている時だけ true。これが false の間は、どこから呼ばれても AI は動かない */
+  const onScreen = () => { try { return !!(window.YGShogiScreen && YGShogiScreen()); } catch (e) { return false; } };
+  const netGame = () => !!((NET && NET.on) || WX.on);
+  const aiOk = () => onScreen() && (netGame() || !document.hidden);
   function run(job, cb) {
+    if (!aiOk()) { S.thinking = false; S.hintBusy = false; return 0; }
     const id = ++jobSeq;
     if (!useMain) {
       try {
@@ -1338,7 +1343,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     return alts.length ? alts[(Math.random() * alts.length) | 0] : m;
   }
   function maybeAI() {
-    if ((NET && NET.on) || S.cfg.mode === 'online' || (S.cfg.mode !== 'ai' && S.cfg.mode !== 'aivai') || S.over || S.view !== null || S.paused || humanTurn()) return;
+    if ((NET && NET.on) || S.cfg.mode === 'online' || (S.cfg.mode !== 'ai' && S.cfg.mode !== 'aivai') || S.over || S.view !== null || S.paused || humanTurn() || !aiOk()) return;
     const token = ++aiToken, t0 = Date.now(), n = S.recs.length;
     S.thinking = true; renderStatus(); renderControls();
     run({ pos: ser(cur()), level: S.cfg.level }, res => {
@@ -1470,7 +1475,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     setInterval(() => { if (chip && !(window.NET && NET.og)) chip.hidden = true; }, 2000);
   })();
   /* 将棋を指しきったら知らせる（ミッション・実績）。10手以上のときだけ */
-  { let wasOver = null; setInterval(() => { try { if (S.over && S.over !== wasOver) { wasOver = S.over; const md = S.cfg && S.cfg.mode; if ((md === 'ai' || md === 'pvp') && S.recs.length >= 10 && window.YGEv) YGEv('shogi', { mode: md, level: S.cfg.level, win: md === 'ai' && S.over.winner === S.cfg.human }); } else if (!S.over) wasOver = null; } catch (e) {} }, 700); }
+  addEventListener('yg-shogi-over', () => { try { const md = S.cfg && S.cfg.mode; if ((md === 'ai' || md === 'pvp') && S.recs.length >= 10 && window.YGEv) YGEv('shogi', { mode: md, level: S.cfg.level, win: md === 'ai' && S.over.winner === S.cfg.human }); } catch (e) {} });
   function hint() {
     if ((NET && NET.on) || S.cfg.mode === 'online' || S.over || S.view !== null || !humanTurn() || S.hintBusy) return;
     const n = S.recs.length;
@@ -1601,18 +1606,29 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ sound: S.sound })); } catch (e) {} }
   try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d) { S.sound = d.sound !== false; if (d.moves) save(); } } catch (e) {}
 
-  /* ---------- 時計：対局している間だけ動く ---------- */
-  let clockIv = 0;
+  /* ---------- 時計：対局している間だけ動く（終局したら止まる） ---------- */
+  let clockIv = 0, live = false, off = 0, held = false, told = null;
+  const tellOver = () => { if (S.over && S.over !== told) { told = S.over; dispatchEvent(new Event('yg-shogi-over')); } };   /* 終局の知らせ（コイン・ミッション） */
+  const clockOff = () => { clearInterval(clockIv); clockIv = 0; };
+  function stopAll() { if (live) tellOver(); cancelAI(); clockOff(); live = false; held = false; }
   function clockOn() {
-    S.tickAt = Date.now(); if (clockIv) return;
+    live = true; off = 0; S.tickAt = Date.now(); if (clockIv) return;
     clockIv = setInterval(() => {
-      const now = Date.now(), dt = now - S.tickAt; S.tickAt = now;
-      if (!S.over && S.view === null && !S.paused && dt < 2000) S.times[cur().side] += dt;
+      /* 画面が切りかわる途中もあるので 3 秒だけ待ち、それでも将棋の画面が出ていなければ全部止める */
+      const now = Date.now(); if (!onScreen()) { if (!off) off = now; else if (now - off > 2500) stopAll(); return; } off = 0;
+      const dt = now - S.tickAt; S.tickAt = now;
+      if (S.over) { tellOver(); clockOff(); return; }
+      if (S.view === null && !S.paused && dt < 2000) S.times[cur().side] += dt;
     }, 500);
   }
-  /* 将棋の台からはなれた時：AI の考え・時計を止める。オンライン対局・観戦の間は止めない */
-  window.YGShogiIdle = () => { if ((NET && NET.on) || WX.on) return; cancelAI(); clearInterval(clockIv); clockIv = 0; };
-  window.YGShogiBusy = () => ({ clock: !!clockIv, ai: !!worker, thinking: S.thinking });
+  /* ほかのアプリ・タブを見ている間：1 人用の対局は AI も時計も止め、もどったら続きから */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (live && !netGame()) { held = true; cancelAI(); clockOff(); } }
+    else if (held) { held = false; if (live && onScreen()) { clockOn(); maybeAI(); } }
+  });
+  /* 将棋の台からはなれた時に、タワー（resume）が必ず呼ぶ */
+  window.YGShogiIdle = stopAll;
+  window.YGShogiBusy = () => ({ live, clock: !!clockIv, ai: !!worker, thinking: S.thinking });
 
   S.start = startPos([]); S.snaps = [S.start]; S.recs = []; S.legal = legalMoves(cur(), true); renderControls();
   </script>
@@ -3382,7 +3398,7 @@ const TSU = (function () {
   #dj3 .joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.4)}
   #dj3 [hidden]{display:none!important}
   @media (max-width:700px){#dj3 .top{flex-wrap:wrap;gap:5px;font-size:12px}#dj3 .top b{font-size:15px;letter-spacing:.08em}#dj3 .top .sp{flex-basis:100%;height:0}#dj3 .top button{padding:5px 9px;font-size:12px}#dj3 .msg{top:auto;bottom:calc(max(70px,env(safe-area-inset-bottom) + 60px) + 64px);font-size:12px}#dj3 .help{display:none}}
-  #dj3back{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9100;padding:9px 16px;border-radius:20px;background:rgba(20,16,12,.85);color:#fff;border:1px solid #c9a24f;font:700 14px var(--jp-ui);cursor:pointer}
+  #dj3back{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9100;padding:9px 16px;border-radius:20px;background:rgba(20,16,12,.85);color:#fff;border:1px solid #c9a24f;font:700 14px var(--jp-ui);cursor:pointer}@media (max-width:760px){body:has(#sg3:not([hidden])) #dj3back{left:auto;right:calc(10px + env(safe-area-inset-right,0px));top:calc(48px + env(safe-area-inset-top,0px));bottom:auto}}
   #dj3cr{position:fixed;inset:0;z-index:9300;background:rgba(8,6,4,.9);display:grid;place-items:center;padding:12px;overflow:auto;color:#fff;font-family:var(--jp-ui)}
   #dj3cr .box{width:min(560px,100%);background:#241a10;border:2px solid #c9a24f;border-radius:14px;padding:16px}
   #dj3cr h2{margin:0 0 10px;font-family:var(--jp-display);font-weight:400;letter-spacing:.2em;color:#ffd98a;text-align:center}
@@ -5873,18 +5889,20 @@ const TSU = (function () {
   function sgShow(on) {
     if (on === SG.on) return;
     SG.on = on;
-    if (!on) { cancelAnimationFrame(sgRaf); if (sgEl) sgEl.hidden = true; if (SG.pending) sgClack(); if (window.YG_LOW && sgR && sgSc) { gpuFree(sgSc); try { sgR.renderLists.dispose(); sgR.setSize(1, 1, false); } catch (e) {} } return; }
+    if (!on) { cancelAnimationFrame(sgRaf); if (sgEl) sgEl.hidden = true; if (SG.pending) sgClack(); if (sgR && sgSc) { gpuFree(sgSc); try { sgR.renderLists.dispose(); sgR.setSize(1, 1, false); } catch (e) {} } return; }
     const go = () => { if (!SG.on) return; sgEl.hidden = false; sgFit(); sgState.key = ''; sgState.oppKey = ''; if (sgMesh.coords) sgMesh.coords.userData.fl = 0; sgSync(); cancelAnimationFrame(sgRaf); sgRaf = requestAnimationFrame(sgLoop); };
     if (SG.built && sgP) { go(); return; }
     new Promise((ok, ng) => window.load3D(ok, ng)).then(() => new Promise(r => window.HeroVRM ? HeroVRM.load(r, r) : r())).then(() => window.YGProps()).then(P => { sgP = P; if (!SG.built) sgBuild(P); go(); }).catch(e => { console.warn('sg3d', e); SG.on = false; });
   }
+  /* 将棋の画面が出ているか（AI・時計の見張りが使う） */
+  window.YGShogiScreen = () => D.mode === 'game' || D.mode === 'watch' || (D.mode === 'away' && !!D.sg);
   function sgWant() {
     if (!SG.pref || !window.ShogiAPI) return false;
     if (document.getElementById('intro') || document.getElementById('ykacc')) return false;
     /* 本当に将棋を指す・見るときだけ。裏で作ると、それだけで約 290MB 使って iPad が落ちる */
     if (D.mode !== 'game' && D.mode !== 'watch' && !(D.mode === 'away' && D.sg)) return false;
     /* 説明・詰将棋・ストーリーの一覧を見ているだけの時は、対局がまだ始まっていないので作らない */
-    if (D.mode === 'away' && !(window.YGShogiBusy && YGShogiBusy().clock)) return false;
+    if (D.mode === 'away' && !(window.YGShogiBusy && YGShogiBusy().live)) return false;
     if (document.querySelector('.yg-ov:not([hidden])')) return false;
     const ts = document.getElementById('tsume'); if (ts && !ts.hidden && ts.offsetParent !== null && ts.getBoundingClientRect().height > 50) return false;
     const ov2 = ['ygSlot', 'ygKart', 'ygChess', 'ygPF', 'ygDM']; if (ov2.some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; })) return false;
