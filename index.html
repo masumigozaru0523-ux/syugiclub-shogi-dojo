@@ -508,7 +508,7 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
    絵は assets/guide/*.webp（12 コマずつ） */
 (() => {
   const VER = '2.5', NO = '2.5b', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
-  const FILES = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114758], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/jtower.glb", 401720]];
+  const FILES = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/jtower.glb", 401720]];
   let seen = null; try { seen = localStorage.getItem(KEY); } catch (e) {}
   let tm = [], fr = 0, cur = '', i = -1, typing = null, replay = false, on = false;
   const v3 = () => Date.now() < Date.parse('2027-01-08T00:00:00+09:00');
