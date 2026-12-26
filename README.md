@@ -607,3 +607,10 @@ B1F のロビー → **🪂 バトロワ**。「オンラインで参加する�
 - オンライン対戦（2〜8 人）の合図は `ww_*`。しくみは server/europe.ts を共用。セーブは localStorage `control-ww2-1`。
 - 地図は Natural Earth（world-atlas・パブリックドメイン）から tools/ww2/gen.js で作成。sim/view/ui/net/models/index.html は tools/ww2/fork.py が games/asia から作るので、直す時は fork.py を直す。
 - 台は work 側 newgames.js の warTable（作戦テーブルと地球儀）。
+
+## 追加：ボートレース場「JISSEN 水上スタジアム」と地下鉄の 2 駅目
+- 地下鉄 JISSEN LINE は 3 駅（実戦タワー → 競馬場前 → 水上スタジアム前）。乗るときに行き先をえらぶ（metro.js の MT_ST / mtPick）。
+- 部屋 `boat`：ボートレース場。3 分半ごとに全員で同じレース（server/boat.ts・確率とオッズとコースの形は server/boatMath.js）。合図は `bt_*`。選手・大会はすべて架空。成績は server/boat.json（Git に入れない）。
+- 舟券 7 種（3連単・3連複・2連単・2連複・拡連複・単勝・複勝）、フライングは返還。買った舟券は localStorage `yugi-boat-v1`、設定は `yugi-boat-opt`。
+- 桟橋の「ボートレーサー体験」（public/games/boatrace/）：自分で操縦。1 レース・節・タイムアタック・オンライン 2〜6 人（合図 `bx_*`、europe.ts を共用）。設定は localStorage `boatrace-1`。
+- 会場と艇の部品は tools/boat/world.js。操縦ゲーム用の stage.js は tools/boat/mkstage.py で作る。

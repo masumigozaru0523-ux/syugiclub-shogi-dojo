@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ボートレーサー体験</title>
+<script src="../lowpower.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0a2f54;color:#fff;font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%}button{font:inherit;color:inherit;cursor:pointer}.hide{display:none!important}
+.pn{position:fixed;inset:0;display:flex;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:linear-gradient(90deg,rgba(5,26,50,.94) 0,rgba(5,26,50,.80) 46%,rgba(5,26,50,.12) 100%);z-index:20}
+.pn>div{margin:auto 0;padding:max(18px,env(safe-area-inset-top)) 26px 18px max(26px,env(safe-area-inset-left));width:min(620px,100%)}
+h1{font:400 clamp(30px,5.2vw,52px)/1.1 "Dela Gothic One",sans-serif;margin:0 0 6px;text-shadow:0 4px 0 #0b2f5a}h1 b{color:#ffe08a;font-weight:400}h2{font:400 26px/1.2 "Dela Gothic One",sans-serif;margin:0 0 10px}.s{opacity:.88;font-size:14px;line-height:1.65;margin:0 0 14px;font-weight:500}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}.r>span{width:62px;font-size:14px;opacity:.9}
+.b{min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid rgba(255,255,255,.32);background:rgba(255,255,255,.10)}.b.on{background:#ffe08a;color:#12283c;border-color:#ffe08a}.b.go{background:#f0641e;border-color:#ffb083;font-size:18px}.b.net{background:#1c6cb8;border-color:#7fc4f0}.b:disabled{opacity:.42}.b small{display:block;font-size:11px;font-weight:500;opacity:.85}
+.n{width:46px;height:46px;border-radius:10px;border:3px solid transparent;font:900 24px Arial;display:inline-flex;align-items:center;justify-content:center}.n.on{outline:4px solid #ffe08a;outline-offset:2px}.n:disabled{opacity:.3}
+.ni{display:inline-flex;width:28px;height:28px;border-radius:6px;font:900 17px Arial;align-items:center;justify-content:center;font-style:normal;flex:none}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}#hud .k{position:absolute;background:rgba(5,26,50,.74);border-radius:12px;padding:8px 14px}
+#rk{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));font-size:14px}#rk b{font:900 44px/1 Arial;color:#ffe08a}#rk div{display:flex;gap:4px;margin-top:6px}
+#sp{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));text-align:right}#sp b{font:900 40px/1 Arial}#sp small{opacity:.8}#sp i{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden;width:150px}#sp i:after{content:"";display:block;height:100%;width:var(--w,0%);background:var(--c,#6ae08a)}
+#clk{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(30vh,230px);height:min(30vh,230px)}#map{position:absolute;right:max(12px,env(safe-area-inset-right));top:116px;width:210px;height:92px;border-radius:10px;opacity:.92}
+#msg{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 clamp(28px,6vw,56px)/1.15 "Dela Gothic One",sans-serif;text-shadow:0 3px 0 #0b2f5a,0 0 18px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}#msg.on{opacity:1}#msg small{display:block;font:700 18px "Zen Kaku Gothic New",sans-serif}
+#tip{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(5,26,50,.8);border-radius:10px;padding:8px 16px;font-size:15px;white-space:nowrap}
+.pad{position:absolute;pointer-events:auto;touch-action:none}#st{left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:min(40vw,290px);height:112px;border-radius:56px;background:rgba(5,26,50,.55);border:3px solid rgba(255,255,255,.4)}#st:before{content:"◀　　　　　　　　▶";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.6;font-size:14px}#st i{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;background:rgba(255,224,138,.92);border:4px solid #fff}
+#th,#mo{right:max(18px,env(safe-area-inset-right));border-radius:50%;border:4px solid rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.25}#th{bottom:max(18px,env(safe-area-inset-bottom));width:122px;height:122px;background:rgba(240,100,30,.84)}#mo{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 84px);margin-right:122px;width:98px;height:98px;background:rgba(28,108,184,.86)}#th.on,#mo.on{filter:brightness(1.45);transform:scale(.95)}
+#tl{position:absolute;pointer-events:auto;right:max(12px,env(safe-area-inset-right));top:216px;display:flex;gap:6px}#tl button{min-height:40px;min-width:44px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(5,26,50,.7);font-size:13px;padding:0 10px}
+table{border-collapse:collapse;width:100%;margin:0 0 14px}td,th{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.2);text-align:left;font-size:16px}th{font-size:12px;opacity:.8}tr.me td{background:rgba(255,224,138,.22)}
+#ld{position:fixed;inset:0;background:#0a2f54;display:flex;align-items:center;justify-content:center;z-index:50;font-size:18px}
+@media(max-height:480px){#clk{width:120px;height:120px}#map{width:150px;height:66px;top:96px}#tl{top:168px}#st{height:92px}#st i{width:70px;height:70px;margin:-35px}#th{width:98px;height:98px}#mo{width:82px;height:82px;margin-right:100px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 60px)}#tip{bottom:120px}.s{margin-bottom:8px}}
+</style></head><body>
+<canvas id="c"></canvas><div id="ld">水上スタジアムを準備しています…</div>
+<div id="hud" class="hide"><div class="k" id="rk"></div><div class="k" id="sp"></div><canvas id="clk" width="360" height="360"></canvas><canvas id="map" width="420" height="184"></canvas><div id="msg"></div><div id="tip" class="hide"></div><div id="tl"><button data-k="cam">📷</button><button data-k="snd">🔊</button><button data-k="quit">やめる</button></div>
+<div class="pad" id="st"><i></i></div><div class="pad" id="mo">モンキー<br>ターン</div><div class="pad" id="th">レバー<br>にぎる</div></div>
+<div class="pn hide" id="pn"><div></div></div>
+<script src="../../lib3/three.min.js"></script><script src="../../lib3/RoomEnvironment.js"></script><script src="stage.js"></script><script src="phys.js"></script><script src="net.js"></script><script src="main.js"></script></body></html>
