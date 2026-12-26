@@ -485,9 +485,9 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
 #ygNews .v3{margin:14px 0 2px;text-align:center;border-radius:12px;padding:clamp(14px,2.6vh,26px) 10px;color:#fff6e0;background:linear-gradient(160deg,#c4252b,#6e0d18);border:2px solid #f0cf7a;animation:ngpop .5s cubic-bezier(.2,1.6,.4,1) both}#ygNews .v3 span{display:block;font-size:clamp(18px,2.8vw,28px);font-weight:700}#ygNews .v3 strong{display:block;font-synthesis:none;font:900 clamp(44px,8vw,86px)/1.1 "Dela Gothic One","Hiragino Sans",sans-serif;color:#ffe08a}@keyframes ngpop{from{opacity:0;transform:scale(.6)}}
 #ygNews .rq{margin:10px 0 0;font-size:clamp(13.5px,1.7vw,16.5px);line-height:1.6}
 #ygNews .nv{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}#ygNews button{font:700 15px "Hiragino Sans","Noto Sans JP",sans-serif;min-height:46px;padding:0 20px;border-radius:10px;cursor:pointer}#ygNews .nx{background:#a01c26;color:#fff;border:2px solid #f0cf7a}#ygNews .sk{background:#2a0a1499;color:#fff6e4;border:1px solid #fff6e466}#ygNews button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
-#ygNews .ck{position:absolute;inset:0;display:none;place-items:center;overflow:auto;background:linear-gradient(#0c1512c9,#0c1512e6),url(assets/guide/ww1.webp) center/cover;cursor:default}#ygNews.pick .ck{display:grid}#ygNews.pick .bx,#ygNews.pick .ch{display:none}#ygNews .ck>div{width:min(860px,92vw);padding:18px 0;text-align:center}#ygNews .ck h2{margin:0 0 6px;font-size:clamp(24px,4vw,38px);font-weight:900}#ygNews .ck p{margin:0 0 18px;font-size:15px}
-#ygNews .cc{display:grid;grid-template-columns:1fr 1fr;gap:16px}#ygNews .cc button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:0;padding:20px 22px;border-radius:18px;background:#13211ee6;color:#fff6e4;border:2px solid #ffffff3a;font-weight:500;font-size:15px;line-height:1.6}#ygNews .cc button.re{border-color:#e9b93c}#ygNews .cc b{font-size:clamp(20px,2.8vw,28px);font-weight:900;line-height:1.25}#ygNews .cc em{font-style:normal;font-weight:700;font-size:13px;background:#e9b93c;color:#1b1608;border-radius:6px;padding:2px 10px}#ygNews .cc ul{margin:0;display:block}#ygNews .cc li{display:block;font-size:14.5px;line-height:1.75;animation:none}#ygNews .cc small{opacity:.8;font-size:13px}#ygNews .cc .wr{color:#ffb8a0}
-@media (max-width:620px){#ygNews .cc{grid-template-columns:1fr;gap:10px}#ygNews .cc button{padding:14px 16px}}@media (max-height:460px){#ygNews .ck p{margin-bottom:8px}#ygNews .cc button{padding:10px 16px;gap:4px}#ygNews .cc li{line-height:1.45;font-size:13px}}
+#ygNews .ck{position:absolute;inset:0;display:none;place-items:center;overflow:auto;background:linear-gradient(#0c1512c9,#0c1512e6),url(assets/guide/ww1.webp) center/cover;cursor:default}#ygNews.pick .ck{display:grid}#ygNews.pick .bx,#ygNews.pick .ch{display:none}#ygNews .ck>div{width:min(1040px,94vw);padding:18px 0;text-align:center}#ygNews .ck h2{margin:0 0 6px;font-size:clamp(24px,4vw,38px);font-weight:900}#ygNews .ck p{margin:0 0 18px;font-size:15px}
+#ygNews .cc{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#ygNews .cc button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:0;padding:18px 18px;border-radius:18px;background:#13211ee6;color:#fff6e4;border:2px solid #ffffff3a;font-weight:500;font-size:15px;line-height:1.6}#ygNews .cc button.re{border-color:#e9b93c}#ygNews .cc b{font-size:clamp(20px,2.8vw,28px);font-weight:900;line-height:1.25}#ygNews .cc em{font-style:normal;font-weight:700;font-size:13px;background:#e9b93c;color:#1b1608;border-radius:6px;padding:2px 10px}#ygNews .cc ul{margin:0;display:block}#ygNews .cc li{display:block;font-size:14.5px;line-height:1.75;animation:none}#ygNews .cc small{opacity:.8;font-size:13px}#ygNews .cc .wr{color:#ffb8a0}
+@media (max-width:760px){#ygNews .cc{grid-template-columns:1fr;gap:10px}#ygNews .cc button{padding:14px 16px}}@media (max-height:460px){#ygNews .ck p{margin-bottom:8px}#ygNews .cc button{padding:10px 16px;gap:4px}#ygNews .cc li{line-height:1.45;font-size:13px}}
 #ygNews .dl{position:absolute;inset:0;display:none;place-items:center;background:#1a0a16;text-align:center;cursor:default}#ygNews.load .dl{display:grid}#ygNews.load .bx,#ygNews.load .ch{display:none}
 #ygNews .dl>div{width:min(520px,84vw)}#ygNews .dl h2{margin:0 0 4px;font-synthesis:none;font:900 clamp(46px,9vw,92px)/1.1 "Dela Gothic One","Hiragino Sans",sans-serif;color:#ffe08a}#ygNews .dl p{margin:0 0 20px;font-size:16px}#ygNews .br{height:10px;border-radius:5px;background:#ffffff24;overflow:hidden}#ygNews .br i{display:block;height:100%;background:linear-gradient(90deg,#c4252b,#ffc65c);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s linear}#ygNews .pr{display:flex;justify-content:space-between;margin-top:10px;font-size:14px;font-variant-numeric:tabular-nums}#ygNews .dl button{margin-top:18px;background:transparent;color:#ffd98a;border:1px solid #ffc65c}
 #ygNews .pm{position:absolute;inset:0;opacity:0;transition:opacity .55s;background:#0c1512;overflow:hidden}#ygNews .pm.on{opacity:1}#ygNews .pm i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1s}#ygNews .pm i.on{opacity:1;animation:ngkb 7s linear both}#ygNews .pm::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08100e80 0%,#08100e00 34%,#08100e59 100%),linear-gradient(0deg,#08100eb0,transparent 34%)}@keyframes ngkb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1.2%,1%)}}
@@ -504,7 +504,7 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
     <div class="maku"></div><div class="flo"></div><div class="pm" aria-hidden="true"></div>
     <div class="ch" aria-hidden="true"><i data-a="wave"></i><i data-a="talk"></i><i data-a="point"></i><i data-a="bow"></i></div>
     <div class="bx"><div class="bb"><span class="nm">運営</span><p class="ms" aria-live="polite"></p><div class="ex"></div></div><div class="nv"><button class="sk">スキップ</button><button class="nx">つぎへ</button></div></div>
-    <div class="ck"><div><h2>どちらで遊びますか？</h2><p>あとから「メニュー」で変えられます。</p><div class="cc"></div></div></div>
+    <div class="ck"><div><h2>どれで遊びますか？</h2><p>あとから「メニュー」で変えられます。</p><div class="cc"></div></div></div>
     <div class="dl"><div><h2>Ver 2.5</h2><p>アップデートをダウンロードしています</p><div class="br"><i></i></div><div class="pr"><span class="mb"></span><span class="pc">0%</span></div><p class="pk">おわると「アバター工房」がひらきます。自分のキャラを作ろう！</p><button hidden>先にすすむ</button></div></div>
   </div>
   <script>
@@ -551,13 +551,13 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   }
   /* PC版（フル）か iPad版（軽量）をえらぶ。今と違う版をえらんだら、読み込み直してから続きをダウンロードする */
   function choose() {
-    el.classList.add('pick'); const au = window.YG_AUTOLOW, card = (m, ic, n, li, L) => `<button data-m="${m}" class="${(m === 'lite') === !!au ? 're' : ''}">${(m === 'lite') === !!au ? '<em>この端末におすすめ</em>' : ''}<b>${ic} ${n}</b><ul>${li.map(x => `<li>・${x}</li>`).join('')}</ul>${m === 'full' && window.YG_IOS ? '<small class="wr">iPad・iPhone では、重くて止まることがあります</small>' : ''}<small>さきに読み込む量：約 ${MB(L)} MB</small></button>`;
-    q('.cc').innerHTML = card('full', '🖥️', 'PC版 フル', ['いちばんきれいな画質', '影・映りこみ・家具も全部', 'なめらかな動き'], FULL) + card('lite', '📱', 'iPad版 軽量', ['画質をおさえて、軽く動く', '使わない間は、裏の動きを止める', '電池が長持ちし、熱くなりにくい'], LITE);
+    el.classList.add('pick'); const au = window.YG_AUTOLOW, card = (m, ic, n, li, L) => `<button data-m="${m}" class="${m === (au ? 'lite' : 'full') ? 're' : ''}">${m === (au ? 'lite' : 'full') ? '<em>この端末におすすめ</em>' : ''}<b>${ic} ${n}</b><ul>${li.map(x => `<li>・${x}</li>`).join('')}</ul>${m === 'full' && window.YG_IOS ? '<small class="wr">iPad・iPhone では、重くて止まることがあります</small>' : ''}<small>さきに読み込む量：約 ${MB(L)} MB</small></button>`;
+    q('.cc').innerHTML = card('full', '🖥️', 'PC版 フル', ['いちばんきれいな画質', '影・映りこみ・家具も全部', 'なめらかな動き'], FULL) + card('hq', '✨', 'iPad版 高画質', ['くっきり。影とふちの処理も入る', '落ちにくい工夫は軽量版と同じ', '重い時は自動で画質を下げる'], LITE) + card('lite', '📱', 'iPad版 軽量', ['画質をおさえて、軽く動く', '使わない間は、裏の動きを止める', '電池が長持ちし、熱くなりにくい'], LITE);
     q('.cc').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m; if (window.YGSetMode) YGSetMode(m); if (m !== window.YG_MODE) { try { sessionStorage.setItem('yugi-dl', '1'); } catch (x) {} return location.reload(); } el.classList.remove('pick'); load(); };
   }
   /* 本当に使うファイルを先に取りに行く（あとの読みこみが速くなる） */
   async function load() {
-    FILES = window.YG_LOW ? LITE : FULL; el.classList.add('load'); const T = FILES.reduce((s, f) => s + f[1], 0) || 1, F = window.__fetch0 || window.fetch, got = {}; let end = 0; const fin = () => { if (!end) { end = 1; q('.dl p').textContent = 'アバター工房をひらいています'; maker(); } }, b = q('.dl button'); b.onclick = fin; setTimeout(() => { if (!end) b.hidden = false; }, 9000); q('.dl h2').nextElementSibling.textContent = (window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）') + 'をダウンロードしています';
+    FILES = window.YG_LOW ? LITE : FULL; el.classList.add('load'); const T = FILES.reduce((s, f) => s + f[1], 0) || 1, F = window.__fetch0 || window.fetch, got = {}; let end = 0; const fin = () => { if (!end) { end = 1; q('.dl p').textContent = 'アバター工房をひらいています'; maker(); } }, b = q('.dl button'); b.onclick = fin; setTimeout(() => { if (!end) b.hidden = false; }, 9000); q('.dl h2').nextElementSibling.textContent = (window.YG_HQ ? 'iPad版（高画質）' : window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）') + 'をダウンロードしています';
     const show = () => { const g = FILES.reduce((s, f) => s + Math.min(f[1], got[f[0]] || 0), 0), k = g / T; q('.br i').style.transform = 'scaleX(' + k + ')'; q('.pc').textContent = Math.round(k * 100) + '%'; q('.mb').textContent = (g / 1048576).toFixed(1) + ' / ' + (T / 1048576).toFixed(1) + ' MB'; }; show();
     const Q = FILES.slice(), t0 = Date.now(), one = async () => { while (Q.length && !end) { const f = Q.shift(); try { const r = await F.call(window, f[0]); if (r.ok && r.body && r.body.getReader) { const d = r.body.getReader(); for (;;) { const c = await d.read(); if (c.done || end) { if (end) d.cancel(); break; } got[f[0]] = (got[f[0]] || 0) + c.value.length; show(); } } else await r.blob(); } catch (e) {} got[f[0]] = f[1]; show(); } };
     await Promise.all([one(), one(), one()]); setTimeout(fin, Math.max(350, 1500 - (Date.now() - t0)));
@@ -573,108 +573,8 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   </script>
   <!--/YGNEWS-->
 
-  <div class="app">
-    <header class="top">
-      <h1>将棋の階</h1>
-      <p>実戦タワー 2F ・ ランク戦 ・ 稽古 ・ オンライン対戦 ・ ボット練習</p>
-    </header>
-    <main class="layout">
-      <section class="stage" aria-label="対局">
-        <div class="seat" id="seatTop">
-          <div class="head"><i class="dot"></i><span class="mark" id="markTop"></span><span class="role" id="roleTop"></span><span class="who" id="whoTop"></span><span class="clock" id="clockTop">00:00</span></div>
-          <div class="hand" id="handTop" aria-label="上側の持ち駒"></div>
-        </div>
-        <div class="frame" id="frame">
-          <div class="files" id="files" aria-hidden="true"></div>
-          <div class="brow"><div class="board" id="board" role="group" aria-label="将棋盤"></div><div class="ranks" id="ranks" aria-hidden="true"></div></div>
-          <div class="overlay" id="promo" hidden></div>
-          <div class="overlay" id="endcard" hidden>
-            <div class="dlg">
-              <button class="x" id="endX" aria-label="閉じる">×</button>
-              <h2 id="endTitle"></h2>
-              <p id="endSub"></p>
-              <div class="row"><button class="btn primary" id="endNew">新しい対局</button><button class="btn" id="endCopy">棋譜をコピー</button></div>
-            </div>
-          </div>
-        </div>
-        <div class="seat" id="seatBottom">
-          <div class="hand" id="handBottom" aria-label="下側の持ち駒"></div>
-          <div class="head"><i class="dot"></i><span class="mark" id="markBottom"></span><span class="role" id="roleBottom"></span><span class="who" id="whoBottom"></span><span class="clock" id="clockBottom">00:00</span></div>
-        </div>
-      </section>
-
-      <aside class="panel">
-        <div class="card">
-          <div class="turn" id="turnText"></div>
-          <div class="sub" id="subText"></div>
-          <div class="gwrap">
-            <div class="gauge" aria-hidden="true"><i id="gBar"></i></div>
-            <div class="glab"><span id="gL">先手</span><span id="gM">AIの読み</span><span id="gR">後手</span></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="actions">
-            <button class="btn" id="bUndo">待った</button>
-            <button class="btn" id="bHint">ヒント</button>
-            <button class="btn" id="bFlip">盤面反転</button>
-            <button class="btn danger" id="bResign">投了</button>
-            <button class="btn" id="bPause" hidden>一時停止</button>
-            <button class="btn" id="bSound">音 ON</button>
-            <button class="btn" id="bCopy">棋譜コピー</button>
-          </div>
-          <textarea class="kifu-ta" id="kifuTa" readonly hidden aria-label="棋譜テキスト"></textarea>
-        </div>
-        <div class="card">
-          <div class="tabs" role="tablist">
-            <button class="tab" role="tab" id="tabMoves" aria-selected="true" aria-controls="paneMoves">棋譜</button>
-            <button class="tab" role="tab" id="tabSet" aria-selected="false" aria-controls="paneSet">対局設定</button>
-          </div>
-          <div id="paneMoves" role="tabpanel" aria-labelledby="tabMoves">
-            <div class="moves" id="moves"></div>
-            <div class="viewbar" id="viewbar" hidden><span id="viewText"></span><button class="btn primary" id="bResume">ここから再開</button></div>
-            <div class="nav">
-              <button class="btn" id="nFirst" aria-label="最初へ">«</button>
-              <button class="btn" id="nPrev" aria-label="一手戻る">‹</button>
-              <button class="btn" id="nNext" aria-label="一手進む">›</button>
-              <button class="btn" id="nLast" aria-label="最新へ">»</button>
-            </div>
-          </div>
-          <div id="paneSet" role="tabpanel" aria-labelledby="tabSet" hidden>
-            <form id="setForm">
-              <div class="field"><span class="l">対戦相手</span>
-                <div class="seg">
-                  <label><input type="radio" name="mode" value="ai" checked><span>AIと対局</span></label>
-                  <label><input type="radio" name="mode" value="pvp"><span>二人で対局</span></label>
-                  <label><input type="radio" name="mode" value="aivai"><span>AI観戦</span></label>
-                </div>
-              </div>
-              <div class="field" id="fSide"><span class="l">あなたの手番</span>
-                <div class="seg">
-                  <label><input type="radio" name="human" value="0" checked><span id="sideLab0">先手</span></label>
-                  <label><input type="radio" name="human" value="1"><span id="sideLab1">後手</span></label>
-                </div>
-              </div>
-              <div class="field" id="fLevel"><span class="l">AIの強さ</span>
-                <div class="seg">
-                  <label><input type="radio" name="level" value="1"><span>入門</span></label>
-                  <label><input type="radio" name="level" value="2" checked><span>初級</span></label>
-                  <label><input type="radio" name="level" value="3"><span>中級</span></label>
-                  <label><input type="radio" name="level" value="4"><span>上級</span></label>
-                </div>
-                <p class="hint-text" id="levelNote"></p>
-              </div>
-              <div class="field"><label class="l" for="handi" style="display:block;font-size:13px;font-weight:700;margin-bottom:6px">手合割</label>
-                <select id="handi"></select>
-                <p class="hint-text" id="handiNote"></p>
-              </div>
-              <button type="submit" class="btn primary" style="width:100%">この設定で対局開始</button>
-            </form>
-          </div>
-        </div>
-      </aside>
-    </main>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="ygSw" hidden><button id="bSound"></button></div>
 
   <div id="intro" style="display:none">
     <video id="iv" playsinline muted preload="auto"></video><script>(()=>{const v=document.getElementById('iv'),k=YGSeason()==='ny'?'ny':'day';v.poster='assets/opening/'+k+'.jpg';v.src='assets/opening/'+k+'.mp4'})()</script>
@@ -707,12 +607,26 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   const iOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   /* 動かす版：lite = iPad版（軽量）、full = PC版（フル）。えらんでいなければ端末を見て決める */
   let mode = ''; try { mode = localStorage.getItem('yugi-mode') || ''; } catch (e) {}
-  const auto = iOS || (navigator.deviceMemory && navigator.deviceMemory <= 4), low = mode === 'lite' || (mode !== 'full' && auto); window.YG_AUTOLOW = !!auto; window.YG_MODE = low ? 'lite' : 'full';
-  window.YGSetMode = m => { try { localStorage.setItem('yugi-mode', m); localStorage.setItem('shogi-dojo-q-low1', '1'); localStorage.setItem('shogi-dojo-q-v2', m === 'lite' ? '0' : '2'); } catch (e) {} };
+  const auto = iOS || (navigator.deviceMemory && navigator.deviceMemory <= 4), hq = mode === 'hq', low = hq || mode === 'lite' || (mode !== 'full' && auto); window.YG_AUTOLOW = !!auto; window.YG_MODE = hq ? 'hq' : low ? 'lite' : 'full'; window.YG_HQ = hq;
+  window.YGSetMode = m => { try { localStorage.setItem('yugi-mode', m); localStorage.setItem('shogi-dojo-q-low1', '1'); localStorage.setItem('shogi-dojo-q-v2', m === 'lite' ? '0' : m === 'hq' ? '1' : '2'); localStorage.removeItem('yugi-hq-l'); } catch (e) {} };
   window.YG_IOS = iOS; window.YG_LOW = !!low;
   const gls = [], acs = []; window.__ygGL = gls; window.__ygAC = acs;
   if (low) {
-    const real = window.devicePixelRatio || 1, cap = Math.min(real, 1);
+    const real = window.devicePixelRatio || 1; let cap = Math.min(real, 1);
+    /* iPad版（高画質）：部屋を 1 つだけ持つ・裏を止めるなどの「落ちない工夫」はそのままで、描く細かさを 1.5 倍、ふちのギザギザ消しと影を入れる。
+       重い・落ちた時は 1.5 → 1.25 → 1 倍と、1 段ずつ自動で下げる（yugi-hq-l） */
+    if (hq) {
+      const CAPS = [1.5, 1.25, 1], set = l => { cap = Math.min(real, CAPS[l]); window.YG_HQL = l; }; let l = 0, top = true; try { l = Math.max(0, Math.min(2, +localStorage.getItem('yugi-hq-l') || 0)); top = window.top === window; } catch (e) {}
+      window.YGHqDown = () => { const n = Math.min(2, (window.YG_HQL || 0) + 1); try { localStorage.setItem('yugi-hq-l', n); } catch (e) {} return n; };
+      /* 記憶不足でページごと落ちた時は「閉じた」合図が残らない。次に開いた時に気づいて 1 段下げる */
+      if (top) {
+        const K = 'yugi-run', mark = on => { try { on ? localStorage.setItem(K, '1') : localStorage.removeItem(K); } catch (e) {} };
+        let was = null; try { was = localStorage.getItem(K); } catch (e) {} set(l);
+        if (was && l < 2) { l = window.YGHqDown(); const say = () => { const d = document.createElement('div'); d.id = 'ygHqMsg'; d.style.cssText = 'position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;background:#14231fee;color:#fff;border:1px solid #e9b93c;border-radius:12px;padding:10px 18px;font:700 14px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;width:max-content;max-width:88vw;pointer-events:none'; d.textContent = '前回とちゅうで止まったようなので、画質を 1 段下げました（「メニュー」で選び直すと元に戻ります）'; document.body.appendChild(d); setTimeout(() => d.remove(), 9000); }; document.body ? say() : addEventListener('DOMContentLoaded', say); }
+        if (!document.hidden) mark(1); addEventListener('pagehide', () => mark(0)); addEventListener('pageshow', () => mark(1)); document.addEventListener('visibilitychange', () => mark(!document.hidden));
+      }
+      set(l); window.__ygCap = set;
+    }
     try { Object.defineProperty(window, 'devicePixelRatio', { get: () => cap, configurable: true }); } catch (e) {}
   }
   /* iPad版：裏のむだな動きをおさえる
@@ -721,10 +635,12 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
      ・ほかのアプリに切りかえている間は、音の計算も止める ・すりガラスのぼかしを使わない */
   if (low) {
     const raf = window.requestAnimationFrame.bind(window); let top0 = true; try { top0 = window.top === window; } catch (e) { top0 = false; }
-    let Q = [], id = 0, armed = false, last = 0, cov = false, covT = 0, act = performance.now(), dead = null;
+    let Q = [], id = 0, armed = false, last = 0, cov = false, covT = 0, act = performance.now(), dead = null, fT = 0, fN = 0, fS = 0;
     const covered = () => { const F = document.getElementsByTagName('iframe'); for (let i = 0; i < F.length; i++) { const r = F[i].getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .7 && F[i].offsetParent !== null || (r.width * r.height > innerWidth * innerHeight * .7 && getComputedStyle(F[i]).visibility !== 'hidden')) return true; } return false; };
     const pump = now => {
       if (top0 && now - covT > 500) { covT = now; cov = covered(); } const gap = cov ? 400 : top0 && now - act > 60000 ? 66 : top0 ? 33.3 : 16.6; if (now - last < gap - 4) { raf(pump); return; }
+      /* 高画質版のゲーム：カクカクが 4 秒ほど続いたら、描く細かさを 1 段下げる（そのゲームの間だけ） */
+      if (hq && !top0 && last && !document.hidden && now > 9000) { const dt = now - last; fT += Math.min(dt, 700); fN++; if (fT > 2000) { fS = fN * 1000 / fT < 27 ? fS + 1 : 0; fT = fN = 0; if (fS >= 2 && window.YG_HQL < 2) { fS = 0; __ygCap(window.YG_HQL + 1); dispatchEvent(new Event('resize')); } } }
       armed = false; last = now; const q = Q; Q = []; dead = new Set(); for (const [k, f] of q) if (!dead.has(k)) try { f(now); } catch (e) { setTimeout(() => { throw e; }); } dead = null; if (Q.length && !armed) { armed = true; raf(pump); }
     };
     window.requestAnimationFrame = f => { Q.push([++id, f]); if (!armed) { armed = true; raf(pump); } return id; }; window.cancelAnimationFrame = k => { if (dead) dead.add(k); Q = Q.filter(q => q[0] !== k); };
@@ -738,13 +654,13 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     const d = document.createElement('div'); d.id = 'ygLost';
     d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.82);color:#fff;font:700 16px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;text-align:center;padding:20px';
     d.innerHTML = '<div><div style="font-size:20px;margin-bottom:8px">画面の記憶が足りなくなりました</div><div style="opacity:.8;font-weight:500;margin-bottom:14px">ほかのアプリやタブを閉じると、止まりにくくなります</div><button style="font:inherit;padding:10px 22px;border-radius:12px;border:0;background:#ffc65c;color:#1d1410;cursor:pointer">再読み込み</button>' + (low ? '' : '<button data-lite style="font:inherit;padding:10px 22px;border-radius:12px;border:1px solid #ffc65c;background:none;color:#ffc65c;cursor:pointer;margin-left:8px">iPad版（軽量）にする</button>') + '</div>';
-    d.querySelector('button').onclick = () => location.reload(); { const b = d.querySelector('[data-lite]'); if (b) b.onclick = () => { YGSetMode('lite'); try { window.top.location.reload(); } catch (e) { location.reload(); } }; }
+    d.querySelector('button').onclick = () => { if (hq) { YGHqDown(); try { return window.top.location.reload(); } catch (e) {} } location.reload(); }; { const b = d.querySelector('[data-lite]'); if (b) b.onclick = () => { YGSetMode('lite'); try { window.top.location.reload(); } catch (e) { location.reload(); } }; }
     (document.body || document.documentElement).appendChild(d);
   }
   const gc = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (t, a) {
     if (typeof t === 'string' && /webgl/.test(t)) {
-      if (low) a = Object.assign({}, a || {}, { antialias: false, powerPreference: 'default' });
+      if (low && !hq) a = Object.assign({}, a || {}, { antialias: false, powerPreference: 'default' });
       const g = gc.call(this, t, a);
       if (g && !this.__ygW) { this.__ygW = 1; gls.push(g); this.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!window.__ygClosing) setTimeout(() => { if (this.isConnected) lostUI(); }, 300); }); }
       return g;
@@ -780,10 +696,11 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
      ・かくかくしてきたら（毎秒 40 コマ未満が続く）解像度を少しずつ下げる。
        いちばん下まで下げても重いときは、影の計算を 3 コマに 1 回に減らす
      ・余裕があれば（毎秒 56 コマ以上が続く）少しずつ戻す
+     ・iPad版のタワーは毎秒 30 コマに決めてあるので、21 コマ未満を「重い」、27 コマ以上を「余裕」と見る
      ====================================================================== */
   (function () {
     const coarse = matchMedia && matchMedia('(pointer:coarse)').matches;
-    const CAP = coarse ? 1.25 : 1.5, MIN = .6, STEPS = [1, .88, .76, .66, .58];
+    const CAP = coarse && !window.YG_HQ ? 1.25 : 1.5, LOF = window.YG_LOW ? 21 : 40, HIF = window.YG_LOW ? 27 : 56, MIN = .6, STEPS = [1, .88, .76, .66, .58];
     function patch() {
       const T = window.THREE; if (!T || !T.WebGLRenderer || T.WebGLRenderer.__ygPerf) return !!(T && T.WebGLRenderer && T.WebGLRenderer.__ygPerf);
       const R0 = T.WebGLRenderer;
@@ -797,10 +714,10 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
           const P = r.__pf, now = performance.now(), el = r.domElement;
           if (P.last && el && el.clientWidth * el.clientHeight > 160000) {
             const dt = now - P.last;
-            if (dt < 1000) { P.acc += dt; P.n++; }
+            P.acc += Math.min(dt, 1000); P.n++;
             if (P.acc > 1500) {
               const fps = 1000 * P.n / P.acc; P.acc = 0; P.n = 0;
-              if (fps < 40) { P.slow++; P.fast = 0; } else if (fps > 56) { P.fast++; P.slow = 0; } else { P.slow = 0; P.fast = 0; }
+              if (fps < LOF) { P.slow++; P.fast = 0; } else if (fps > HIF) { P.fast++; P.slow = 0; } else { P.slow = 0; P.fast = 0; }
               if (P.slow >= 2) { P.slow = 0; if (P.lvl < STEPS.length - 1) { P.lvl++; setPR(Math.max(MIN, P.base * STEPS[P.lvl])); } else if (!P.shadowSkip && r.shadowMap.enabled) { P.shadowSkip = true; r.shadowMap.autoUpdate = false; } }
               if (P.fast >= 4) { P.fast = 0; if (P.shadowSkip) { P.shadowSkip = false; r.shadowMap.autoUpdate = true; } else if (P.lvl > 0) { P.lvl--; setPR(Math.max(MIN, P.base * STEPS[P.lvl])); } }
             }
@@ -1345,9 +1262,8 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     S.snaps = [S.start]; S.recs = []; S.over = null; S.view = null; S.sel = null; S.promo = null; S.hint = null;
     S.eval = null; S.times = [0, 0]; S.tickAt = Date.now(); S.paused = false; S.endHidden = false; S.resignArm = false;
     S.flipped = (NET && NET.on) ? NET.me === 1 : (cfg.mode === 'ai' && cfg.human === 1);
-    S.legal = legalMoves(cur(), true);
+    S.legal = legalMoves(cur(), true); clockOn();
     render();
-    if (!NET || !NET.on) save();
     if ((!NET || !NET.on) && (cfg.mode === 'ai' || cfg.mode === 'aivai')) maybeAI();
   }
   function popPly() { S.snaps.pop(); S.recs.pop(); }
@@ -1483,7 +1399,6 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
           OGX.N.score(res, (KIND_JP[S.over.kind] || '終局') + (res === 1 ? '・勝ち' : res === 0 ? '・負け' : ''), true);
         }
       }, 400);
-      try { $('home').hidden = true; } catch (e) {}
       if (OGX.bot && cur().side === OGX.botSide) setTimeout(ogBotMove, 1200);
     },
     sendMove(m) { const N = OGX.N; if (!N) return false; N.send({ k: 'mv', m, n: S.recs.length - 1 }); if (OGX.bot) ogBotMove(); return true; },
@@ -1522,7 +1437,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
         WX.on = true;
         newGame({ mode: 'watch', level: 3, human: 0, handicap: 'hirate', names: [P[0] ? P[0].name : '先手', P[1] ? P[1].name : '後手'], looks: [P[0] && P[0].look, P[1] && P[1].look] });
         (d.log || []).forEach(x => { if (x.d && x.d.k === 'mv' && x.d.n === S.recs.length && S.legal.includes(x.d.m)) play(x.d.m); else if (x.d && x.d.k === 'resign') watchMsg(x.from, x.d); });
-        render(); try { $('home').hidden = true; } catch (e) {}
+        render();
         watchBar(); try { window.YGEv && YGEv('watch'); } catch (e) {}
         toast('👀 ' + (P[0] ? P[0].name : '') + ' 対 ' + (P[1] ? P[1].name : '') + ' を観戦しています');
       });
@@ -1583,155 +1498,10 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     if (!S.sel) return false;
     return S.sel.drop ? (m & 127) === 80 + S.sel.drop : (m & 127) === S.sel.from;
   }
-  function renderBoard() {
-    const p = viewPos(), fl = S.flipped;
-    const n = S.view === null ? S.recs.length : S.view, lr = n ? S.recs[n - 1] : null;
-    const live = S.view === null && !S.over;
-    const dests = new Map();
-    if (S.sel && live) for (const m of S.legal) if (matchSel(m)) dests.set((m >> 7) & 127, p.board[(m >> 7) & 127] !== 0);
-    let chkSq = -1;
-    if (isAttacked(p, p.ksq[p.side], 1 - p.side)) chkSq = p.ksq[p.side];
-    const canTouch = live && humanTurn() && !S.promo;
-    let html = '';
-    for (let dr = 0; dr < 9; dr++) for (let dc = 0; dc < 9; dc++) {
-      const r = fl ? 8 - dr : dr, c = fl ? 8 - dc : dc, sq = r * 9 + c, pc = p.board[sq];
-      let cls = 'cell';
-      if (dc === 8) cls += ' ec';
-      if (dr === 8) cls += ' er';
-      if ((dr === 2 || dr === 5) && (dc === 2 || dc === 5)) cls += ' star';
-      if (lr && lr.to === sq) cls += ' last';
-      else if (lr && lr.from === sq) cls += ' last';
-      if (live && S.hint && S.hint.from === sq) cls += ' hintf';
-      if (live && S.hint && S.hint.to === sq) cls += ' hintt';
-      if (S.sel && S.sel.from === sq && live) cls += ' sel';
-      if (chkSq === sq) cls += ' chk';
-      if (dests.has(sq)) cls += ' dest' + (dests.get(sq) ? ' cap' : '');
-      const own = pc !== 0 && ((pc > 0) === (p.side === 0));
-      if (canTouch && (dests.has(sq) || (own && !S.sel) || own)) cls += ' clickable';
-      let label = sqName(sq);
-      if (pc) label += ' ' + sideWord(pc > 0 ? 0 : 1) + 'の' + NAME[Math.abs(pc)];
-      html += '<button type="button" class="' + cls + '" data-sq="' + sq + '" aria-label="' + label + '">' +
-        (pc ? pieceHTML(Math.abs(pc), (pc < 0) !== fl) : '') + '<i class="mk"></i></button>';
-    }
-    $('board').innerHTML = html;
-    let f = '', rk = '';
-    for (let i = 0; i < 9; i++) { f += '<span>' + FWD[fl ? i + 1 : 9 - i] + '</span>'; rk += '<span>' + KR[fl ? 9 - i : i + 1] + '</span>'; }
-    $('files').innerHTML = f; $('ranks').innerHTML = rk;
-  }
-  function renderHand(el, side) {
-    const p = viewPos(), live = S.view === null && !S.over;
-    const can = live && humanTurn() && p.side === side && !S.promo;
-    let html = '';
-    for (const t of HAND_ORDER) {
-      const n = p.hand[side][t]; if (!n) continue;
-      const sel = S.sel && S.sel.drop === t && p.side === side && live;
-      html += '<button type="button" class="hp' + (sel ? ' sel' : '') + (can ? '' : ' idle') + '" data-t="' + t + '" data-side="' + side + '" aria-label="' + sideWord(side) + 'の持ち駒 ' + NAME[t] + ' ' + n + '枚">' +
-        pieceHTML(t, false) + (n > 1 ? '<b class="n">' + n + '</b>' : '') + '</button>';
-    }
-    el.innerHTML = html || '<span class="none">持ち駒なし</span>';
-  }
-  function fmtTime(ms) { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
-  function renderClocks() {
-    const top = S.flipped ? 0 : 1, bot = 1 - top;
-    $('clockTop').textContent = fmtTime(S.times[top]); $('clockBottom').textContent = fmtTime(S.times[bot]);
-  }
-  function renderSeats() {
-    const p = viewPos(), top = S.flipped ? 0 : 1, bot = 1 - top;
-    [['Top', top], ['Bottom', bot]].forEach(([k, s]) => {
-      $('mark' + k).textContent = sideMark(s); $('role' + k).textContent = sideWord(s); $('who' + k).textContent = whoName(s);
-      $('seat' + k).classList.toggle('active', !S.over && p.side === s);
-    });
-    renderHand($('handTop'), top); renderHand($('handBottom'), bot);
-    renderClocks();
-  }
-  function gaugeInfo() {
-    if (S.eval === null) return { pct: 50, txt: 'AIの読み' };
-    const pct = 100 / (1 + Math.exp(-S.eval / 700));
-    let txt;
-    if (Math.abs(S.eval) > 90000) txt = (S.eval > 0 ? sideWord(0) : sideWord(1)) + 'の詰み筋';
-    else txt = (Math.abs(S.eval) < 60 ? '互角' : (S.eval > 0 ? sideWord(0) : sideWord(1)) + 'が有利') ;
-    return { pct, txt };
-  }
-  function renderStatus() {
-    const p = viewPos(), inChk = isAttacked(p, p.ksq[p.side], 1 - p.side);
-    let t = '', sub = '';
-    if (S.view !== null) { t = S.view + '手目の局面'; sub = '棋譜をたどっています。盤は操作できません。'; }
-    else if (S.over) {
-      const o = S.over;
-      if (o.kind === 'repeat') { t = '千日手（引き分け）'; sub = '同じ局面が4回現れました。'; }
-      else if (o.kind === 'perpetual') { t = sideWord(o.winner) + 'の勝ち'; sub = '連続王手の千日手で' + sideWord(o.loser) + 'の反則負けです。'; }
-      else if (o.kind === 'resign') { t = sideWord(o.winner) + 'の勝ち'; sub = sideWord(o.loser) + 'が投了しました。'; }
-      else { t = sideWord(o.winner) + 'の勝ち'; sub = '詰みです。' + S.recs.length + '手で終局しました。'; }
-    } else {
-      t = sideMark(p.side) + ' ' + sideWord(p.side) + 'の手番';
-      if (S.thinking) sub = 'AIが考えています<span class="dots"><i>.</i><i>.</i><i>.</i></span>';
-      else if (S.hintBusy) sub = 'ヒントを考えています<span class="dots"><i>.</i><i>.</i><i>.</i></span>';
-      else if (S.hint) sub = 'ヒント: ' + S.hint.text;
-      else if (S.paused) sub = '一時停止中です。';
-      else if (humanTurn()) sub = S.sel ? '動かす先を選んでください。' : '動かす駒、または持ち駒を選んでください。';
-      else if (NET && NET.on) sub = '相手の手番です。指し手を待っています<span class="dots"><i>.</i><i>.</i><i>.</i></span>';
-      else sub = '';
-    }
-    $('turnText').innerHTML = '<span>' + t + '</span>' + (inChk && !S.over && S.view === null ? '<span class="tag">王手</span>' : '');
-    $('subText').innerHTML = sub;
-    const g = gaugeInfo();
-    $('gBar').style.width = g.pct.toFixed(1) + '%';
-    $('gL').textContent = sideWord(0); $('gR').textContent = sideWord(1); $('gM').textContent = g.txt;
-    // 終局カード
-    const showEnd = S.over && !S.endHidden && S.view === null;
-    $('endcard').hidden = !showEnd;
-    if (showEnd) {
-      const o = S.over;
-      $('endTitle').textContent = o.winner === null ? '引き分け' : sideWord(o.winner) + 'の勝ち';
-      $('endSub').textContent = $('subText').textContent;
-    }
-  }
-  function renderMoves() {
-    const box = $('moves');
-    if (!S.recs.length) { box.innerHTML = '<div class="empty">まだ指し手がありません。</div>'; }
-    else {
-      const on = S.view === null ? S.recs.length : S.view;
-      box.innerHTML = S.recs.map((r, i) => '<button type="button" class="mv' + (i + 1 === on ? ' on' : '') + '" data-i="' + i + '"><small>' + (i + 1) + '</small><span>' + r.text + '</span></button>').join('');
-      if (S.view === null) box.scrollTop = box.scrollHeight;
-      else { const el = box.querySelector('.on'); if (el) el.scrollIntoView({ block: 'nearest' }); }
-    }
-    const viewing = S.view !== null;
-    $('viewbar').hidden = !viewing;
-    if (viewing) $('viewText').textContent = S.view + '手目を表示中';
-    const total = S.snaps.length - 1, pos = S.view === null ? total : S.view;
-    $('nFirst').disabled = pos <= 0; $('nPrev').disabled = pos <= 0;
-    $('nNext').disabled = pos >= total; $('nLast').disabled = pos >= total;
-  }
-  function renderControls() {
-    const live = S.view === null, mode = S.cfg.mode;
-    $('bUndo').disabled = (NET && NET.on) || mode === 'online' || mode === 'aivai' || !S.recs.length;
-    $('bHint').disabled = (NET && NET.on) || mode === 'online' || S.over || !live || !humanTurn() || S.hintBusy;
-    $('bResign').disabled = S.over || !live || mode === 'aivai';
-    $('bResign').textContent = S.resignArm ? '本当に投了する' : '投了';
-    $('bResign').classList.toggle('arm', S.resignArm);
-    $('bPause').hidden = (NET && NET.on) || mode === 'online' || mode !== 'aivai';
-    $('bPause').textContent = S.paused ? '再開' : '一時停止';
-    $('bPause').disabled = !!S.over;
-    $('bSound').textContent = S.sound ? '音 ON' : '音 OFF';
-    $('bCopy').disabled = !S.recs.length;
-  }
-  function renderPromo() {
-    const el = $('promo');
-    if (!S.promo) { el.hidden = true; el.innerHTML = ''; return; }
-    const t = S.promo.t;
-    el.innerHTML = '<div class="dlg" role="dialog" aria-label="成りますか"><p style="margin-bottom:8px">成りますか？</p><div class="choices">' +
-      '<button type="button" class="choice" data-pro="1">' + pieceHTML(t + 8, false) + '<b>成る</b></button>' +
-      '<button type="button" class="choice" data-pro="0">' + pieceHTML(t, false) + '<b>成らない</b></button></div></div>';
-    el.hidden = false;
-    const first = el.querySelector('.choice'); if (first) first.focus();
-  }
-  function fitBoard() {
-    const w = $('board').clientWidth;
-    if (w > 0) $('frame').style.setProperty('--cell', (w / 9).toFixed(2) + 'px');
-  }
-  function render() {
-    renderBoard(); fitBoard(); renderSeats(); renderStatus(); renderMoves(); renderControls(); renderPromo();
-  }
+  /* 平面の盤の画面はなくした。盤は 3D（dojo3d の sgSync）が、この render の呼び出しに合わせて描く */
+  function render() {}
+  function renderStatus() {}
+  function renderControls() { const b = $('bSound'); if (b) b.textContent = S.sound ? '音 ON' : '音 OFF'; }
 
   /* ---------- 操作 ---------- */
   function onCell(sq) {
@@ -1766,17 +1536,6 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     if (S.sel && S.sel.drop === t) S.sel = null; else { S.sel = { drop: t }; S.hint = null; }
     render();
   }
-  $('board').addEventListener('click', e => {
-    const b = e.target.closest('.cell'); if (b) onCell(+b.dataset.sq);
-  });
-  ['handTop', 'handBottom'].forEach(id => $(id).addEventListener('click', e => {
-    const b = e.target.closest('.hp'); if (b) onHand(+b.dataset.side, +b.dataset.t);
-  }));
-  $('promo').addEventListener('click', e => {
-    const b = e.target.closest('.choice'); if (!b || !S.promo) return;
-    const wantPro = b.dataset.pro === '1', mv = S.promo.moves.find(m => !!((m >> 14) & 1) === wantPro);
-    S.promo = null; if (mv !== undefined) finishMove(mv); else render();
-  });
   /* ===== 3D の対局画面から使う窓口（盤の状態を読む・クリックを渡す） ===== */
   window.ShogiAPI = {
     S, NET, NAME, FACE, LEVEL_NAME, ROW, COL,
@@ -1796,48 +1555,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
       else if (S.sel) { S.sel = null; render(); }
     }
   });
-  $('bUndo').addEventListener('click', () => window.undo());
-  $('bHint').addEventListener('click', () => window.hint());
-  $('bFlip').addEventListener('click', () => { S.flipped = !S.flipped; render(); save(); });
-  let resignTimer = null;
-  $('bResign').addEventListener('click', () => {
-    if (!S.resignArm) {
-      S.resignArm = true; renderControls();
-      clearTimeout(resignTimer); resignTimer = setTimeout(() => { S.resignArm = false; renderControls(); }, 4000);
-    } else { clearTimeout(resignTimer); S.resignArm = false; resign(); }
-  });
-  $('bPause').addEventListener('click', () => {
-    S.paused = !S.paused;
-    if (S.paused) { cancelAI(); } else maybeAI();
-    render();
-  });
   $('bSound').addEventListener('click', () => { S.sound = !S.sound; renderControls(); if (S.sound && window.clack) window.clack(); save(); });
-  $('bCopy').addEventListener('click', copyKifu);
-  $('endCopy').addEventListener('click', copyKifu);
-  $('endX').addEventListener('click', () => { S.endHidden = true; renderStatus(); });
-  $('endNew').addEventListener('click', () => { S.endHidden = true; renderStatus(); setTab('set'); $('paneSet').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-  $('moves').addEventListener('click', e => {
-    const b = e.target.closest('.mv'); if (!b) return;
-    goView(+b.dataset.i + 1);
-  });
-  function goView(i) {
-    const total = S.snaps.length - 1;
-    if (i >= total) { S.view = null; } else { S.view = Math.max(0, i); }
-    S.sel = null; S.promo = null; render();
-  }
-  $('nFirst').addEventListener('click', () => goView(0));
-  $('nPrev').addEventListener('click', () => goView((S.view === null ? S.snaps.length - 1 : S.view) - 1));
-  $('nNext').addEventListener('click', () => goView((S.view === null ? S.snaps.length - 1 : S.view) + 1));
-  $('nLast').addEventListener('click', () => goView(S.snaps.length));
-  $('bResume').addEventListener('click', () => {
-    if (S.view === null) return;
-    cancelAI();
-    const keep = S.view;
-    S.snaps = S.snaps.slice(0, keep + 1); S.recs = S.recs.slice(0, keep);
-    S.view = null; S.over = null; S.sel = null; S.hint = null;
-    S.legal = legalMoves(cur(), true);
-    render(); save(); maybeAI();
-  });
 
   /* ---------- 棋譜テキスト ---------- */
   function kifuText() {
@@ -1851,12 +1569,8 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   }
   function copyKifu() {
     if (!S.recs.length) return;
-    const text = kifuText(), ta = $('kifuTa');
-    ta.value = text;
-    const fallback = () => { ta.hidden = false; ta.focus(); ta.select(); toast('棋譜を選択しました。コピーしてください'); };
-    try {
-      navigator.clipboard.writeText(text).then(() => { ta.hidden = true; toast('棋譜をコピーしました'); }, fallback);
-    } catch (e) { fallback(); }
+    const no = () => toast('コピーできませんでした');
+    try { navigator.clipboard.writeText(kifuText()).then(() => toast('棋譜をコピーしました'), no); } catch (e) { no(); }
   }
   let toastTimer = null;
   function toast(msg) {
@@ -1882,86 +1596,25 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     } catch (e) {}
   }
 
-  /* ---------- タブと設定 ---------- */
-  function setTab(name) {
-    S.tab = name;
-    $('tabMoves').setAttribute('aria-selected', name === 'moves'); $('tabSet').setAttribute('aria-selected', name === 'set');
-    $('paneMoves').hidden = name !== 'moves'; $('paneSet').hidden = name !== 'set';
-  }
-  $('tabMoves').addEventListener('click', () => setTab('moves'));
-  $('tabSet').addEventListener('click', () => setTab('set'));
-  $('handi').innerHTML = HANDI.map(h => '<option value="' + h.id + '">' + h.name + '</option>').join('');
-  function readForm() {
-    const f = $('setForm');
-    return {
-      mode: f.mode.value, human: +f.human.value, level: +f.level.value, handicap: $('handi').value
-    };
-  }
-  function syncForm() {
-    const c = readForm(), hd = HANDI.find(h => h.id === c.handicap), hc = c.handicap !== 'hirate';
-    $('sideLab0').textContent = hc ? '下手（先に指さない）' : '先手（先に指す）';
-    $('sideLab1').textContent = hc ? '上手（先に指す）' : '後手';
-    $('fSide').hidden = c.mode !== 'ai';
-    $('fLevel').hidden = c.mode === 'pvp';
-    $('levelNote').textContent = LEVEL_NOTE[c.level];
-    $('handiNote').textContent = hd.desc;
-  }
-  $('setForm').addEventListener('change', syncForm);
-  $('setForm').addEventListener('submit', e => {
-    e.preventDefault();
-    newGame(readForm()); setTab('moves');
-    toast('対局を始めました');
-  });
-  function applyCfgToForm(c) {
-    const f = $('setForm');
-    f.mode.value = c.mode; f.human.value = String(c.human); f.level.value = String(c.level); $('handi').value = c.handicap;
-    syncForm();
-  }
-
-  /* ---------- 保存と復元 ---------- */
+  /* ---------- 保存するのは音の入・切だけ（前の対局は復元しない：開いただけで AI や時計が動かないように） ---------- */
   const SAVE_KEY = 'shogi-dojo-v1';
-  function save() {
-    if ((window.NET && window.NET.on) || (S.cfg && (S.cfg.mode === 'online' || S.cfg.mode === 'watch'))) return;
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        cfg: S.cfg, moves: S.recs.map(r => r.m), flipped: S.flipped, sound: S.sound, times: S.times,
-        over: S.over && S.over.kind === 'resign' ? S.over : null
-      }));
-    } catch (e) {}
-  }
-  function restore() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
-      const d = JSON.parse(raw);
-      if (!d || !d.cfg || d.cfg.mode === 'online' || !Array.isArray(d.moves) || !HANDI.some(h => h.id === d.cfg.handicap)) return false;
-      S.cfg = d.cfg; S.sound = d.sound !== false;
-      S.start = startPos(handi().rm); S.snaps = [S.start]; S.recs = []; S.over = null; S.view = null;
-      S.legal = legalMoves(cur(), true);
-      for (const m of d.moves) {
-        if (!S.legal.includes(m)) { S.snaps = [S.start]; S.recs = []; S.over = null; S.legal = legalMoves(cur(), true); return false; }
-        play(m, true);
-      }
-      if (!S.over && d.over && d.over.kind === 'resign') S.over = d.over;
-      S.flipped = !!d.flipped; S.times = Array.isArray(d.times) ? d.times : [0, 0];
-      return true;
-    } catch (e) { return false; }
-  }
+  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ sound: S.sound })); } catch (e) {} }
+  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d) { S.sound = d.sound !== false; if (d.moves) save(); } } catch (e) {}
 
-  /* ---------- 持ち時間表示 ---------- */
-  setInterval(() => {
-    const now = Date.now(), dt = now - S.tickAt; S.tickAt = now;
-    if (!S.over && S.view === null && !S.paused && S.recs.length + 1 > 0 && dt < 2000) { S.times[cur().side] += dt; renderClocks(); }
-  }, 500);
-
-  /* ---------- 起動 ---------- */
-  if (typeof ResizeObserver !== 'undefined') { try { new ResizeObserver(fitBoard).observe($('board')); } catch (e) {} }
-  window.addEventListener('resize', fitBoard);
-  if (!restore()) {
-    S.start = startPos([]); S.snaps = [S.start]; S.recs = []; S.legal = legalMoves(cur(), true);
+  /* ---------- 時計：対局している間だけ動く ---------- */
+  let clockIv = 0;
+  function clockOn() {
+    S.tickAt = Date.now(); if (clockIv) return;
+    clockIv = setInterval(() => {
+      const now = Date.now(), dt = now - S.tickAt; S.tickAt = now;
+      if (!S.over && S.view === null && !S.paused && dt < 2000) S.times[cur().side] += dt;
+    }, 500);
   }
-  applyCfgToForm(S.cfg);
-  render();
-  maybeAI();
+  /* 将棋の台からはなれた時：AI の考え・時計を止める。オンライン対局・観戦の間は止めない */
+  window.YGShogiIdle = () => { if ((NET && NET.on) || WX.on) return; cancelAI(); clearInterval(clockIv); clockIv = 0; };
+  window.YGShogiBusy = () => ({ clock: !!clockIv, ai: !!worker, thinking: S.thinking });
+
+  S.start = startPos([]); S.snaps = [S.start]; S.recs = []; S.legal = legalMoves(cur(), true); renderControls();
   </script>
   <script id="real-board">
 /* ===================== 本物らしい盤・駒・駒台（将棋道場3）=====================
@@ -1969,7 +1622,8 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
    ・駒：柘植（つげ）の木地・面取りの立体感・彫り埋めの漆文字（成駒は朱）・駒の厚み
    ・駒台：濃い木地の盆に縁と深さ
    すべてブラウザ内（canvas / SVG）で描き、外部画像は使わない */
-(function () {
+window.YGPieces = function () {
+  if (window.YGPieces.on) return; window.YGPieces.on = 1;   /* 詰将棋・ルール説明を開いた時に 1 度だけ */
   /* ---- 木地テクスチャを描く ---- */
   function wood(W, H, o) {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -2035,14 +1689,6 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
       '<text class="pkt" y="' + lo + '" fill="rgba(0,0,0,.35)">' + ch + '</text><text class="pkt" fill="url(#' + (pro ? 'pkInkR' : 'pkInk') + ')">' + ch + '</text></g></svg></span>';
   };
 
-  /* ---- 盤の側面と脚・駒台を飾る ---- */
-  const LEG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70" preserveAspectRatio="none"><defs><radialGradient id="a" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#f2c27a"/><stop offset=".55" stop-color="#b57b34"/><stop offset="1" stop-color="#5a3510"/></radialGradient></defs><path d="M8 0H92Q99 0 97 14Q92 48 66 62Q58 68 50 68Q42 68 34 62Q8 48 3 14Q1 0 8 0Z" fill="url(#a)"/><path d="M8 0H92Q98 1 97 8H3Q2 1 8 0Z" fill="rgba(60,30,6,.55)"/><path d="M30 18Q34 44 50 56M50 12V58M70 18Q66 44 50 56" stroke="rgba(70,38,8,.35)" stroke-width="2" fill="none"/><ellipse cx="34" cy="26" rx="12" ry="8" fill="rgba(255,240,200,.35)"/></svg>');
-  function dress(f) {
-    if (!f || f.classList.contains('dressed')) return; f.classList.add('dressed');
-    const sd = document.createElement('div'); sd.className = 'bside'; sd.setAttribute('aria-hidden', 'true');
-    const lg = document.createElement('div'); lg.className = 'blegs'; lg.setAttribute('aria-hidden', 'true'); lg.innerHTML = '<i></i><i></i><b></b>';
-    f.appendChild(sd); f.appendChild(lg);
-  }
   const css = document.createElement('style');
   css.textContent = `
   /* 駒（SVG） */
@@ -2053,27 +1699,6 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   .pc.rp .pkt{font-family:"HGS行書体","HG行書体","HGP行書体","Yuji Syuku","Klee One","Hiragino Mincho ProN","Yu Mincho",serif;font-size:50px;font-weight:700;text-anchor:middle;dominant-baseline:central}
   .pc.rp.pro .pkt{font-size:47px}
   .hp .pc.rp{filter:drop-shadow(0 2px 2px rgba(20,10,0,.6))!important}
-  /* 盤（榧） */
-  .frame:not([data-xskin]):not([data-skin=kuro]):not([data-skin=sakura]):not([data-skin=gold]){
-    background:linear-gradient(180deg,rgba(255,250,230,.16),rgba(255,250,230,0) 30%,rgba(90,50,10,0) 75%,rgba(90,50,10,.12)),var(--kaya-img,linear-gradient(135deg,#e9c37a,#d9aa5c 45%,#c99444)) center/cover!important;
-    --grid:#1e1207;--coord:#4a2c10;
-    box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -1px 0 rgba(90,50,10,.35) inset,0 0 0 1px rgba(110,70,20,.45)!important}
-  .frame .board{background:none!important}
-  .frame:not([data-xskin]):not([data-skin=kuro]):not([data-skin=sakura]):not([data-skin=gold]) .cell{border-right-color:rgba(26,14,4,.82);border-bottom-color:rgba(26,14,4,.82)}
-  .frame:not([data-xskin]):not([data-skin=kuro]):not([data-skin=sakura]):not([data-skin=gold]) .board{border-top-color:#1a0f05;border-left-color:#1a0f05}
-  .cell.star::after{box-shadow:0 0 0 1px rgba(255,235,190,.25)}
-  .files span,.ranks span{font-family:var(--jp-display);text-shadow:0 1px 0 rgba(255,240,200,.5)}
-  /* 盤の厚み（側面）と脚 */
-  .frame.dressed{margin-bottom:calc(var(--cell,56px)*.9)}
-  .frame .bside{position:absolute;left:0;right:0;top:calc(100% - 3px);height:calc(var(--cell,56px)*.36);border-radius:0 0 5px 5px;pointer-events:none;z-index:0;
-    background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.3)),repeating-linear-gradient(90deg,rgba(70,38,8,.13) 0 1px,transparent 1px 5px,rgba(255,220,160,.06) 5px 6px,transparent 6px 11px),linear-gradient(180deg,#c48a40,#a26c2a 55%,#7c4f1a)}
-  .frame[data-skin=kuro] .bside{background:linear-gradient(180deg,#2a1e18,#120c09)}
-  .frame[data-skin=sakura] .bside{background:linear-gradient(180deg,#d9a0a8,#a8707a)}
-  .frame[data-skin=gold] .bside{background:linear-gradient(180deg,#d9b04a,#8a6418)}
-  .frame .blegs{position:absolute;left:0;right:0;top:calc(100% - 3px + var(--cell,56px)*.36);height:calc(var(--cell,56px)*.5);pointer-events:none;z-index:-1}
-  .frame .blegs i{position:absolute;top:0;width:15%;height:100%;background:url("${LEG}") center/100% 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
-  .frame .blegs i:first-child{left:7%}.frame .blegs i:nth-child(2){right:7%}
-  .frame .blegs b{position:absolute;left:2%;right:2%;bottom:-8px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0));z-index:-1}
   /* 駒台（持ち駒） */
   .hand{background:linear-gradient(180deg,rgba(255,240,200,.12),rgba(0,0,0,.08)),var(--dai-img,#9a6a2e) center/cover!important;color:#fff4dc!important;border-radius:7px!important;padding:7px 10px!important;
     box-shadow:inset 0 0 0 2px rgba(70,38,10,.75),inset 0 0 0 4px rgba(230,180,110,.35),inset 0 7px 12px rgba(0,0,0,.42),0 3px 0 #6a4416,0 5px 0 #4a2c0c,0 9px 14px rgba(0,0,0,.35)!important}
@@ -2083,10 +1708,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   #ls .mb{background:var(--kaya-img,#e0b56c) center/cover!important;border-color:#6a4416!important}
   #ls .mc{border-color:rgba(26,14,4,.75)!important}`;
   document.head.appendChild(css);
-  const scan = () => document.querySelectorAll('.frame:not(.dressed)').forEach(dress);
-  scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
-  try { if (typeof render === 'function') render(); } catch (e) {}
-})();
+};
   </script>
 
   <script>
@@ -2178,7 +1800,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   window.YGMusic={big(){},bigEnd(){},now:()=>MU.cur,pos:()=>MU.deck&&MU.deck.el?MU.deck.el.currentTime:null,tick:muTick,try(k){MU.try=k&&TR[k]?k:null;if(k&&!MU.on)MU.on=true;muTick()},get user(){return MU.user},set user(v){MU.user=Math.max(0,Math.min(1,v));try{localStorage.setItem('yugi-bgm-vol',MU.user)}catch(e){}setLvl()},get blocked(){return !!(MU.deck&&MU.deck.blocked)}};
   /* ============ 盤面連携 ============ */
   const _r=render;let lastSel='';window.render=function(){const k=S.sel?JSON.stringify(S.sel):'';if(k&&k!==lastSel)tick();lastSel=k;return _r.apply(this,arguments)};
-  const sb=$('bSound'),bb=sb.cloneNode();bb.id='bBgm';bb.textContent=BG.on?'BGM ON':'BGM OFF';sb.after(bb);
+  const sb=$('bSound'),bb=document.createElement('button');bb.id='bBgm';bb.textContent=BG.on?'BGM ON':'BGM OFF';sb.after(bb);
   bb.onclick=()=>{BG.on=!BG.on;try{localStorage.setItem('yugi-bgm-on',BG.on?'1':'0')}catch(e){}bb.textContent=BG.on?'BGM ON':'BGM OFF';BG.on?BGM.start(.3):BGM.stop()};
   /* ============ サーバー経由オンライン対戦 (WebSocket) ============ */
   window.GameServer = (function(){
@@ -2331,48 +1953,8 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   })();
 
   const NET = window.NET;
-  const ob = sb.cloneNode(); ob.id = 'bNet'; ob.textContent = 'オンライン対戦'; bb.after(ob);
 
-  function updateShogiBanner() {
-    const b = $('stBar');
-    if (!b) return;
-    if (!NET.on) {
-      return;
-    }
-    b.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><i class="pulse-dot"></i><b>オンライン対局中</b> ${NET.og ? '' : '[部屋:' + NET.code + ']'} あなた:${NET.me === 0 ? '先手(▲)' : '後手(△)'}</span> <button class="net-chat-btn" id="sChatBtn">挨拶</button> <button class="net-chat-btn" id="sLeaveBtn" style="background:#5a2323">退出</button>`;
-    const cb = $('sChatBtn');
-    if (cb) cb.onclick = openChatMenu;
-    const lb = $('sLeaveBtn');
-    if (lb) lb.onclick = () => {
-      NET.on = false;
-      if (window.GameServer) {
-        GameServer.sendResign();
-        GameServer.leave();
-      }
-      newGame({ mode: 'ai', level: 2, human: 0, handicap: 'hirate' });
-      b.textContent = '';
-      toast('オンライン対局を終了しました');
-    };
-  }
-
-  function openChatMenu() {
-    const list = ['よろしくお願いします！', '良い手ですね！', '参りました', 'ありがとうございました！'];
-    const pop = document.createElement('div');
-    pop.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,0.4);display:grid;place-items:center;padding:12px;';
-    pop.innerHTML = `<div class="net-box" style="max-width:320px;text-align:center;"><h4>挨拶・メッセージ</h4><div style="display:flex;flex-direction:column;gap:8px;margin:10px 0;">${list.map(t => `<button class="btn" data-t="${t}">${t}</button>`).join('')}</div><button class="btn danger" id="popX">閉じる</button></div>`;
-    document.body.appendChild(pop);
-    pop.onclick = e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      if (b.id === 'popX') { pop.remove(); return; }
-      const text = b.dataset.t;
-      if (text) {
-        GameServer.sendChat(text);
-        toast('送信: ' + text);
-        pop.remove();
-      }
-    };
-  }
+  function updateShogiBanner() {}
 
   let shogiServerInitialized = false;
   function setupShogiServerListeners() {
@@ -2474,89 +2056,6 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   // Pre-initialize server listeners so handlers are always ready
   setupShogiServerListeners();
 
-  ob.onclick = () => {
-    setupShogiServerListeners();
-    GameServer.connect();
-    const d = document.createElement('div');
-    d.id = 'net';
-    d.innerHTML = `
-      <div class="net-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <h3 style="margin:0; font-size:20px; font-family:var(--jp-display);">将棋 オンライン対戦</h3>
-          <span class="net-tag"><i class="pulse-dot"></i>サーバー接続</span>
-        </div>
-        <p style="font-size:13px; color:var(--ink2); margin:0 0 14px;">サーバー経由でスムーズにリアルタイム対局できます。</p>
-        <div id="netMain">
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <button class="btn primary" id="nQuick" style="font-size:15px; padding:12px; font-weight:700;">
-              ⚡ ランダム対局（すぐマッチング）
-            </button>
-            <div style="text-align:center; color:var(--ink2); font-size:12px; margin:4px 0;">または合言葉で友達と対戦</div>
-            <button class="btn" id="nCreate" style="padding:10px;">
-              🏠 部屋を作る（先手・合言葉を発行）
-            </button>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="nCodeInput" class="net-input" style="height:42px; font-size:18px; margin:0;" placeholder="部屋番号を入力" maxlength="6" />
-              <button class="btn primary" id="nJoin" style="white-space:nowrap; padding:0 18px;">参加</button>
-            </div>
-            <div id="netError" style="color:var(--warn); font-size:13px; text-align:center;" hidden></div>
-            <button class="btn" id="nX" style="margin-top:6px;">閉じる</button>
-          </div>
-        </div>
-        <div id="netWait" hidden>
-          <div style="text-align:center; padding:10px 0;">
-            <div class="pulse-dot" style="width:16px; height:16px; margin-bottom:12px;"></div>
-            <h4 id="waitTitle" style="margin:0 0 8px; font-size:18px;">待機中...</h4>
-            <div id="roomCodeBox" hidden>
-              <p style="font-size:13px; color:var(--ink2); margin:0;">相手にこの部屋番号を教えてください：</p>
-              <div class="net-room-code" id="waitRoomCode">----</div>
-              <button class="btn" id="c1" style="margin-bottom:12px;">番号をコピー</button>
-            </div>
-            <p style="font-size:12px; color:var(--ink2);">相手が入室すると自動で対局が始まります</p>
-            <button class="btn danger" id="nCancelWait" style="margin-top:10px;">キャンセル</button>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(d);
-
-    const showWait = (title) => {
-      $('netMain').hidden = true;
-      $('netWait').hidden = false;
-      $('waitTitle').textContent = title;
-    };
-
-    $('nX').onclick = () => d.remove();
-    $('nQuick').onclick = () => {
-      showWait('対戦相手を探しています...');
-      GameServer.quickMatch('shogi');
-    };
-    $('nCreate').onclick = () => {
-      showWait('部屋を作成中...');
-      GameServer.createRoom('shogi');
-    };
-    $('nJoin').onclick = () => {
-      const code = $('nCodeInput').value.trim();
-      if (!code) {
-        toast('部屋番号を入力してください');
-        return;
-      }
-      showWait(`部屋 ${code} に参加中...`);
-      GameServer.joinRoom(code, 'shogi');
-    };
-    $('nCancelWait').onclick = () => {
-      GameServer.leave();
-      $('netMain').hidden = false;
-      $('netWait').hidden = true;
-      $('roomCodeBox').hidden = true;
-    };
-    $('c1').onclick = () => {
-      const code = $('waitRoomCode').textContent;
-      if (code && code !== '----') {
-        navigator.clipboard.writeText(code).then(() => toast('部屋番号をコピーしました: ' + code));
-      }
-    };
-  };
   /* ============ オープニング映像：実戦タワー（assets/opening/ny.mp4・day.mp4）============
      初日の出 → 1Fロビー → 各フロア → 展望台 → 朝日とタワー。曲は映像に入っている（1 小節 2.5 秒）
      映像には文字を入れず、題字・フロア名・字幕はこの画面の上に重ねる（くっきり見えるように） */
@@ -2976,7 +2475,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   const cleared=(L,m)=>P.k>=K(L,m),open=(L,m)=>K(L,m)<=P.k+1;
   window.ST={cur:null};
   function hub(){D.hidden=false;draw()}
-  function draw(){const c=CH[selL-1],k=K(selL,selM);let h=`<div class="in"><span class="sc">道場</span><h2>稽古場</h2><div class="bar"><span class="pt">◆ ${P.pts} pt</span><span class="pt" style="background:#7a1f1f">物語：${rank()}</span><button data-t="rk">ランク戦</button><button data-t="st" class="${tab=='st'?'on':''}">物語</button><button data-t="pr" class="${tab=='pr'?'on':''}">稽古</button><button data-t="sh" class="${tab=='sh'?'on':''}">売店</button><button data-t="ru">ルール</button><button data-t="hm">ホーム</button><button data-t="x">盤へ</button></div>`;
+  function draw(){const c=CH[selL-1],k=K(selL,selM);let h=`<div class="in"><span class="sc">道場</span><h2>稽古場</h2><div class="bar"><span class="pt">◆ ${P.pts} pt</span><span class="pt" style="background:#7a1f1f">物語：${rank()}</span><button data-t="rk">ランク戦</button><button data-t="st" class="${tab=='st'?'on':''}">物語</button><button data-t="pr" class="${tab=='pr'?'on':''}">稽古</button><button data-t="sh" class="${tab=='sh'?'on':''}">売店</button><button data-t="ru">ルール</button><button data-t="hm">ホーム</button><button data-t="x">タワーへ</button></div>`;
    if(tab=='st'){h+='<div class="lv">';for(let L=1;L<=10;L++)h+=`<button data-l="${L}" class="${L==selL?'on':''}" ${open(L,1)?'':'disabled'}>${L}</button>`;h+='</div><div class="box"><span class="nm">第'+selL+'章　'+c[0]+'（'+c[1]+'）</span><br>'+(selM==1?c[2]:selM==10?'昇段試合。'+c[0]+'が本気の眼で盤に向かう。':MID[selM%5])+(cleared(selL,10)&&selM==10?'<br><i>'+c[3]+'</i>':'')+'</div><div class="grid">';
     for(let m=1;m<=10;m++)h+=`<button data-m="${m}" class="${m==selM?'on':''}" ${open(selL,m)?'':'disabled'}>${m==10?'昇段戦':'第'+m+'局'}${cleared(selL,m)?' ✓':''}</button>`;
     h+=`</div><button data-go="1" style="font-size:18px;padding:10px 28px" ${open(selL,selM)?'':'disabled'}>この対局を指す（${HDC(k)=='hirate'?'平手':HANDI.find(x=>x.id==HDC(k)).name}）</button>`}
@@ -2985,7 +2484,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     h+='<div class="box"><b>道場の売店</b>　ヒント券 '+P.tk.h+'枚／待った券 '+P.tk.u+'枚'+it.map((x,i)=>{const sk=typeof x[2]=='string',own=sk&&P.sk.includes(x[2]);return `<div class="shop"><span>${x[0]}</span>${sk&&own?`<button data-eq="${x[2]}" class="${P.skin==x[2]?'on':''}">${P.skin==x[2]?'使用中':'使う'}</button>`:`<button data-buy="${i}" ${P.pts<x[1]?'disabled':''}>${x[1]}pt</button>`}</div>`}).join('')+(P.sk.includes('ki')?`<div class="shop"><span>榧の盤（標準）</span><button data-eq="ki" class="${P.skin=='ki'?'on':''}">${P.skin=='ki'?'使用中':'使う'}</button></div>`:'')+'</div>';D._it=it}
    D.innerHTML=h+'</div>'}
   D.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-   if(d.t=='rk'){D.hidden=true;window.openShogiRank&&openShogiRank(false)}else if(d.t=='hm'){D.hidden=true;window.shogiHome()}else if(d.t=='x')D.hidden=true;else if(d.t=='ru')rules();else if(d.t){tab=d.t;draw()}
+   if(d.t=='rk'){D.hidden=true;window.openShogiRank&&openShogiRank(false)}else if(d.t=='hm'){D.hidden=true;window.shogiHome()}else if(d.t=='x'){D.hidden=true;window.shogiHome&&shogiHome()}else if(d.t=='ru')rules();else if(d.t){tab=d.t;draw()}
    else if(d.l){selL=+d.l;selM=1;for(let m=10;m>=1;m--)if(open(selL,m)){selM=m;break}draw()}else if(d.m){selM=+d.m;draw()}
    else if(d.go=='1'){const k=K(selL,selM);if(k==1&&!P.tut){P.tut=1;sv();rules(()=>start(selL,selM))}else start(selL,selM)}
    else if(d.go=='p'){const L=+$('pl').value;start(L,5,true)}
@@ -3120,17 +2619,13 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     if(s.b.band){const mb=m.querySelector('.mb'),cs=34,bd=document.createElement('div');bd.className='bd';bd.style.top=(8+6*cs)+'px';bd.style.height=(3*cs)+'px';mb.appendChild(bd)}
     $('lp').onclick=()=>{i--;pg()};$('ln').onclick=()=>{if(i==LS.length-1){m.remove();after&&after()}else{i++;pg()}};$('lx').onclick=()=>{m.remove();after&&after()}};pg()}
   /* 対局中の弟子こむぎ */
-  const mkc=document.createElement('div');mkc.id='mkc';mkc.innerHTML=kids(0)+'<div class="bb" id="bb"></div>';document.body.appendChild(mkc);let bt,seen=0;
-  function say(t){const b=$('bb');b.textContent=t;b.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('on'),3200)}
-  const _rm=window.render;window.render=function(){const r=_rm.apply(this,arguments);const n=S.recs.length;if(n!==seen&&S.view===null){const rc=S.recs[n-1];if(!n)say('よろしくお願いします！');else if(S.over)say(S.over.winner===0?'やったー！勝ったよ！':'次は勝てるよ、がんばろう！');else if(rc.check)say('王手！気をつけて！');else if(rc.cap)say('駒を取ったね！');seen=n}return r};
-  function skin(){const f=$('frame');f.dataset.skin=P.skin}
   function start(L,m,prac){const k=K(L,m);D.hidden=true;ST.cur={L,m,k,prac,used:0,done:0};newGame({mode:'ai',level:100+k,human:0,handicap:HDC(k)});BGM.start(.3);
-   $('stBar').textContent=(prac?'稽古':'第'+L+'章 第'+m+'局')+'　vs '+CH[L-1][0]+'（'+CH[L-1][1]+'）';toast(CH[L-1][0]+'との対局を始めます')}
+   toast(CH[L-1][0]+'との対局を始めます')}
   const _h=window.hint,_u=window.undo;
   function need(t,name){const s=ST.cur;if(!s)return true;if(s.k==1&&!s.prac)return true;if(P.tk[t]>0){P.tk[t]--;s.used=1;sv();toast(name+'券を使用（残り'+P.tk[t]+'）');return true}toast(name+'券がありません。売店で購入できます');return false}
   window.hint=function(){if(need('h','ヒント'))return _h.apply(this,arguments)};window.undo=function(){if(need('u','待った'))return _u.apply(this,arguments)};
   const _r=window.render;window.render=function(){const r=_r.apply(this,arguments);const s=ST.cur;
-   if(s&&S.cfg.level!==100+s.k){ST.cur=null;$('stBar').textContent=''}
+   if(s&&S.cfg.level!==100+s.k)ST.cur=null;
    else if(s&&S.over&&!s.done){s.done=1;setTimeout(result,1000)}return r};
   function result(){const s=ST.cur;if(!s)return;const w=S.over.winner===0,dr=S.over.winner===null,c=CH[s.L-1];let pt=0,msg='';
    if(w){pt=s.prac?3:15+s.L*5+(s.m==10?30:0)+(s.used?0:10);P.wins++;if(!s.prac&&s.k>P.k)P.k=s.k;msg=s.m==10&&!s.prac?c[3]:MID[(s.m+2)%5].replace('「','「…').replace('」','」')}else{pt=dr?5:3;msg='「負けは学びじゃ。もう一度やってみなさい」'}
@@ -3140,20 +2635,16 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
    if(next)$('rN').onclick=()=>{let L=s.L,mm=s.m+1;if(mm>10){L++;mm=1}selL=L;selM=mm;go(L,mm)};
    $('rR').onclick=()=>go(s.L,s.m);$('rD').onclick=()=>{m.remove();selL=Math.min(10,Math.ceil((P.k+1)/10));selM=Math.min(10,P.k%10+1);if(P.k>=100)selM=10;tab='st';hub()}}
   /* UI */
-  const sb=$('bSound'),sbtn=sb.cloneNode();sbtn.id='bStory';sbtn.textContent='ストーリー';sbtn.onclick=()=>{selL=Math.min(10,Math.ceil((P.k+1)/10));selM=P.k>=100?10:P.k%10+1;tab='st';hub()};sb.before(sbtn);
-  const bar=document.createElement('p');bar.id='stBar';document.querySelector('.top').appendChild(bar);skin();
-  const css=document.createElement('style');css.textContent='.frame[data-skin=kuro]{background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 7px),linear-gradient(135deg,#3a2c24,#241a15)!important;--grid:#d9c38a;--coord:#d9c38a}.frame[data-skin=sakura]{background:linear-gradient(135deg,#f6d9d9,#ebbcc0 50%,#e2a9b0)!important}.frame[data-skin=gold]{background:linear-gradient(135deg,#f3dc8a,#d9b04a 45%,#f0d478 60%,#b88a2a)!important}';document.head.appendChild(css);
-
-  window.kidsSVG=kids;window.shishoSVG=shisho;window.shogiHome=home;const hm=document.createElement('div');hm.id='home';hm.hidden=true;hm.style.cssText='position:fixed;inset:0;z-index:7900;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 14px;background:'+DOJOBG;document.body.appendChild(hm);
-  const hs=document.createElement('style');hs.textContent='#home h1{font-family:var(--jp-display);font-weight:400;font-size:min(14vw,64px);letter-spacing:.3em;color:#f6e9c8;text-shadow:0 3px 10px #000;margin:6px 0 0;text-indent:.3em}#home .mn{display:flex;flex-direction:column;gap:14px;width:min(86%,360px)}#home .mn button{font-family:var(--jp-display);font-size:24px;letter-spacing:.4em;padding:16px 10px;background:rgba(250,242,222,.95);color:#2a1b0c;border:3px solid #5a3b17;border-radius:6px;box-shadow:0 6px 0 #3a2410,0 10px 14px rgba(0,0,0,.4);cursor:pointer}#home .mn button small{display:block;font:12px var(--jp-ui);letter-spacing:.1em;opacity:.7;margin-top:2px}#home .mn button:active{transform:translateY(4px);box-shadow:0 2px 0 #3a2410}#home .ch{display:flex;justify-content:space-between;align-items:flex-end;width:min(100%,640px)}#home .ch svg{width:min(30vw,150px)}#home .bb2{background:#fffaf0;border:3px solid #5a3b17;border-radius:12px;padding:8px 12px;font-size:14px;color:#2a1b0c;max-width:44%}';document.head.appendChild(hs);
-  function home(){const hi=P.wins?`${P.wins}勝か。腕を上げたの。今日はどうする？`:'ようこそ、将棋道場へ。まずはどれにする？';
-   hm.innerHTML=`<h1>実戦タワー<small style="display:block;font-size:.4em;letter-spacing:.32em;opacity:.75;margin-top:4px">JISSEN TOWER</small></h1><div class="mn"><button data-h="pr">練習<small>AIと自由に稽古（解放済みの強さ）</small></button><button data-h="on">オンライン対戦<small>友だちと直接対局</small></button><button data-h="bzk">🏆 番付看板<small>全国オンラインランキング・順位表</small></button><button data-h="rk">ランク戦<small>${window.rkSub?rkSub():''}</small></button><button data-h="st">ストーリー<small>全10章・師匠をめざす</small></button><button data-h="d3">🏯 3D道場へ<small>アバターで歩いて、畳の上で対局</small></button><button data-h="c3">♞ 3Dチェス<small>大理石の盤でAIと対局・勝つとコイン</small></button><button data-h="sl">🎰 スロット<small>コインで遊ぶ（遊び専用・換金なし）</small></button><button data-h="tk">🏎️ 虎カート<small>ゲームセンターのレース筐体・入賞でコイン</small></button><button data-h="og">🌐 オンライン対戦<small>全ゲームで対戦・勝った人が参加費を総取り</small></button><button data-h="xm">🎄 クリスマス祭<small>プレゼント配り・期間限定イベント</small></button><button data-h="ts">詰将棋<small>王手の連続で玉を詰ませる問題集</small></button><button data-h="ru" style="font-size:16px;padding:8px">ルール説明</button></div><div class="ch">${shisho(1)}<div class="bb2">${hi}</div>${kids(1)}</div>`;hm.hidden=false;BGM.start(.3)}
-  hm.onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;if(h=='c3'){hm.hidden=true;window.openChess3D&&openChess3D();return}if(h=='sl'){hm.hidden=true;window.openSlot&&openSlot();return}if(h=='tk'){hm.hidden=true;window.YGPlay&&YGPlay('kart');return}if(h=='og'){hm.hidden=true;window.YGOnline&&YGOnline.menu();return}if(h=='d3'){hm.hidden=true;window.openDojo3D&&openDojo3D();return}if(h=='bzk'){hm.hidden=true;window.openRankingModal&&openRankingModal();return}if(h=='xm'){hm.hidden=true;window.openChristmas&&openChristmas();return}if(h=='ts'){hm.hidden=true;window.openTsume&&openTsume();return}
-   if(h=='rk'){hm.hidden=true;window.openShogiRank&&openShogiRank(true);return}
-   if(h=='ru')rules();else if(h=='on'){hm.hidden=true;$('bNet').click()}else{hm.hidden=true;selL=Math.min(10,Math.ceil((P.k+1)/10));selM=P.k>=100?10:P.k%10+1;tab=h;if(h=='st'&&!P.tut&&!P.k){P.tut=1;sv();rules(hub)}else hub()}};
-  const hb=sb.cloneNode();hb.id='bHome';hb.textContent='ホーム';hb.onclick=()=>window.shogiHome();sb.before(hb);
+  /* 2F の台から開く：段位戦 rk・ストーリー st・自由に指す pr・詰将棋 ts・ルール ru */
+  window.shogiOpen=h=>{
+   if(window.YGPieces)YGPieces();
+   if(h=='ts'){if(!window.openTsume)return false;openTsume();return true}
+   if(h=='rk'){if(!window.openShogiRank)return false;openShogiRank(true);return true}
+   if(h=='ru'){rules(()=>window.shogiHome&&shogiHome());return true}
+   if(h!='st'&&h!='pr')return false;
+   selL=Math.min(10,Math.ceil((P.k+1)/10));selM=P.k>=100?10:P.k%10+1;tab=h;if(h=='st'&&!P.tut&&!P.k){P.tut=1;sv();rules(hub)}else hub();return true};
   ['iStart','iSkip'].forEach(i=>$(i).addEventListener('click',()=>{if(window.YGLoad&&!document.getElementById('ykacc'))YGLoad.open({to:'lobby',name:'1F ロビー',msg:'3Dの部品を読み込んでいます'})}));
-  ['iStart','iSkip'].forEach(i=>$(i).addEventListener('click',()=>setTimeout(()=>window.shogiHome(),1300)));
+  ['iStart','iSkip'].forEach(i=>$(i).addEventListener('click',()=>setTimeout(()=>window.shogiHome&&shogiHome(),1300)));
   })();
   </script>
 
@@ -3202,16 +2693,10 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
         setTimeout(()=>finish(c),1100);
       }else{
         cur.n=S.recs.length;
-        $('bHint').disabled=true;$('bUndo').disabled=true;
       }
     }
     return r;
   };
-  const guard=e=>{if(active()){e.stopImmediatePropagation();e.preventDefault();toast('ランク戦ではヒント・待ったは使えません')}};
-  $('bHint').addEventListener('click',guard,true);$('bUndo').addEventListener('click',guard,true);
-  /* 操作ボタン */
-  const rb=$('bSound').cloneNode();rb.id='bRank';rb.textContent='ランク戦';rb.disabled=false;rb.onclick=()=>openHub(false);
-  ($('bStory')||$('bSound')).before(rb);
   })();
   </script>
 
@@ -3221,7 +2706,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   (function(){const i=document.getElementById('intro');if(i)i.style.display='';else if(window.shogiHome)shogiHome()})();
   window.showGameSelect=()=>{try{BGM.stop()}catch(e){}const h=document.getElementById('home'),d=document.getElementById('dojo'),i=document.getElementById('intro');h&&(h.hidden=true);d&&(d.hidden=true);if(i)i.style.display='';else if(window.shogiHome)shogiHome()};
   </script>
-  <script id="tsume">
+  <script id="tsume-js">
 /* ===== 詰将棋コア：王手限定の詰み探索（既存エンジンの Pos/gen/make/unmake/isAttacked を利用）===== */
 const TSU = (function () {
   const TOTAL = [0, 18, 4, 4, 4, 4, 2, 2];
@@ -3604,464 +3089,11 @@ const TSU = (function () {
 
   </script>
   <script id="xmas-event">
-/* ===================== クリスマス祭（将棋道場3）：
-   アドベントカレンダー・サンタ師匠との聖夜の対局・サンタのお手伝い詰将棋・
-   3Dプレゼント配達（雪の夜の村）・交換所・雪テーマ ===================== */
+/* タワーの部屋の「映りこみ」の絵を作る部品と、サンタ帽（クリスマスの間だけ）。昔のクリスマス祭の画面とゲームは、入口がないので消した */
 (function () {
-  const KT = 'shogi-xm-theme', K = 'shogi-xm-pts-v1', UNLOCK = 30;
-  const $ = id => document.getElementById(id);
-  const GIFTS = [
-    { icon: '🧦', name: 'くつしたの小箱', note: '一手で届く、ちいさなプレゼント。' },
-    { icon: '🔔', name: 'ベルの贈り物', note: '一手でリンリン。まずは王手をかけよう。' },
-    { icon: '🦌', name: 'トナカイのそり', note: '三手詰。逃げ道を見きわめて届けよう。' },
-    { icon: '⛄', name: '雪だるまの箱', note: '三手詰。雪の中の玉をとらえよう。' },
-    { icon: '🎄', name: 'ツリーの星', note: '五手詰。合い駒に気をつけててっぺんへ。' },
-    { icon: '🎅', name: 'サンタの大きな袋', note: '七手詰。クリスマスの最終問題！' }
-  ];
-  window.XM_GIFTS = GIFTS;
-  const SHOP = [
-    { id: 'x1', k: 'tag', n: '見習いサンタ', c: 40, i: '🎄' },
-    { id: 'x2', k: 'tag', n: 'トナカイ使い', c: 80, i: '🦌' },
-    { id: 'x3', k: 'tag', n: '雪だるま棋士', c: 120, i: '⛄' },
-    { id: 'x4', k: 'tag', n: 'クリスマス名人', c: 200, i: '🎅' },
-    { id: 'x5', k: 'tag', n: '聖夜の大名人', c: 400, i: '🌟' },
-    { id: 'h1', k: 'hat', n: 'サンタ帽', c: 50, i: '🎅', d: '3D道場のアバターがサンタ帽をかぶる（みんなにも見える）' },
-    { id: 'b1', k: 'board', n: '雪化粧の盤', c: 80, i: '❄️', d: '対局盤に雪とヒイラギの飾りがつく' },
-    { id: 'u1', k: 'up', n: 'ロングタイム', c: 60, i: '⏱️', d: 'プレゼント配達の制限時間 +10秒' },
-    { id: 'u2', k: 'up', n: 'プレゼント磁石', c: 90, i: '🧲', d: '近くのプレゼントを吸い寄せる' },
-    { id: 'u3', k: 'up', n: 'そりブーツ', c: 120, i: '👢', d: '雪の上を走る速さ +15%' },
-    { id: 'u4', k: 'up', n: '大きな袋', c: 150, i: '👜', d: '一度に運べるプレゼント 5 → 7個' }
-  ];
-  /* 期間限定でもらえる名前タグ（交換所には並ばない） */
-  const SPECIAL = { x6: { n: 'イブの棋士', i: '🕯️' }, x7: { n: '聖夜の勝者', i: '⭐' }, x8: { n: 'サンタ師匠に勝った者', i: '🏆' } };
-  let D = { pts: 0, earned: 0, best: 0, cr: [], own: {}, tag: '', adv: {}, sw: [0, 0, 0], hat: 0, bs: 0, dl: 0 };
-  try { Object.assign(D, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) {}
-  if (!D.adv || typeof D.adv !== 'object') D.adv = {};
-  if (!Array.isArray(D.sw)) D.sw = [0, 0, 0];
-  const sv = () => { try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) {} };
-  const tagInfo = id => { const s = SHOP.find(x => x.id === id && x.k === 'tag'); return s ? s : SPECIAL[id] ? Object.assign({ id }, SPECIAL[id]) : null; };
-  const curTag = () => (D.tag && D.own[D.tag]) ? tagInfo(D.tag) : null;
-  const toast = m => { const t = document.createElement('div'); t.textContent = m; t.style.cssText = 'position:fixed;left:50%;top:60px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:9px 16px;border-radius:22px;z-index:10500;font-size:14px;max-width:90vw;text-align:center'; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
-  const gain = n => { D.pts += n; D.earned += n; };
-  function sync() { const st = window.tsumeXmasState ? tsumeXmasState() : []; st.forEach((v, i) => { if (v && !D.cr[i]) { D.cr[i] = true; gain(10); } }); sv(); }
-  /* 3D道場のアバターがサンタ帽をかぶるか */
-  window.xmHat = () => !!(D.own.h1 && D.hat) && YGSeason() === 'xmas';
-
-  /* ---- 日付 ---- */
-  const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate() }; };
-  const inSeasonNow = () => YGSeason() === 'xmas';
-  const advOpen = d => { const t = today(); return t.m === 11 && t.d >= d; };
-  const preOpen = () => { const t = today(); return t.m === 10 && t.d >= 20; };
-  const daysToXmas = () => { const t = today(); let y = t.y; if (t.m === 11 && t.d > 25) y++; const a = new Date(t.y, t.m, t.d), b = new Date(y, 11, 25); return Math.round((b - a) / 864e5); };
-  const advReward = d => d === 25 ? 50 : d === 24 ? 30 : d % 7 === 0 ? 15 : 5;
-
-  /* ---- スタイル ---- */
-  const css = document.createElement('style');
-  css.textContent = `
-  body.xm{--bg:#0f2a20;--panel:#1b3d2e;--panel2:#163326;--ink:#fff6e5;--ink2:#bcd8c6;--line:#2f6a4c;--accent:#e23b3b;--accent-ink:#fff;--accent-soft:rgba(226,59,59,.25);
-    --wood:#e0b26a;--wood-hi:#f4cf8e;--wood-lo:#bd8a3e;--grid:#3a2410;--coord:#4a2c10;--tray:#7a2b2b;--tray-ink:#ffe9e0;background:radial-gradient(120% 80% at 50% 0%,#1f5a3f,#0a1d15 75%) fixed}
-  body.xm .top h1{color:#ffd86b;text-shadow:0 0 14px rgba(255,210,90,.55)}
-  body.xm .top h1::before{content:"🎄 "}
-  body.xm .btn{background:var(--panel2);color:var(--ink);border-color:var(--line)}
-  body.xm .btn.primary{background:var(--accent);color:var(--accent-ink)}
-  #xmfx{position:fixed;inset:0;pointer-events:none;z-index:9990;overflow:hidden}
-  #xmfx span{position:absolute;top:-8vh;color:#fff;animation:xmfall linear infinite;text-shadow:0 0 6px rgba(200,225,255,.9)}
-  @keyframes xmfall{0%{transform:translate(0,-8vh) rotate(0)}50%{transform:translate(28px,55vh) rotate(180deg)}100%{transform:translate(-18px,112vh) rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){#xmfx span{animation:none;top:auto;bottom:8px}}
-  /* 雪化粧の盤 */
-  .frame[data-xskin=snow]{background:
-      radial-gradient(14px 9px at 6% 0,#fff 60%,transparent 62%),radial-gradient(18px 11px at 19% 0,#fff 60%,transparent 62%),radial-gradient(12px 8px at 33% 0,#fff 60%,transparent 62%),
-      radial-gradient(20px 12px at 50% 0,#fff 60%,transparent 62%),radial-gradient(15px 9px at 66% 0,#fff 60%,transparent 62%),radial-gradient(19px 11px at 82% 0,#fff 60%,transparent 62%),radial-gradient(13px 8px at 95% 0,#fff 60%,transparent 62%),
-      linear-gradient(180deg,#fff 0 4px,transparent 4px),
-      repeating-linear-gradient(90deg,rgba(110,70,20,.07) 0 1px,transparent 1px 6px),linear-gradient(135deg,#f1cf8f,#e0b26a 45%,#c99444)!important;
-    box-shadow:0 0 0 3px #f4f8ff inset,0 18px 30px rgba(0,10,30,.5),0 3px 0 #8a5d22,0 5px 0 #6b4515,0 0 24px rgba(200,225,255,.35)!important}
-  .frame[data-xskin=snow]::before,.frame[data-xskin=snow]::after{content:"";position:absolute;width:44px;height:44px;pointer-events:none;z-index:5;background:
-      radial-gradient(circle at 50% 58%,#e5232f 0 5px,#8e0f18 6px,transparent 7px),radial-gradient(circle at 34% 46%,#e5232f 0 4px,#8e0f18 5px,transparent 6px),radial-gradient(circle at 64% 44%,#e5232f 0 4px,#8e0f18 5px,transparent 6px),
-      conic-gradient(from 200deg at 50% 50%,transparent 0 10%,#1f7a3e 10% 22%,transparent 22% 45%,#25864a 45% 58%,transparent 58% 78%,#1b6b36 78% 90%,transparent 90%);border-radius:50%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-  .frame[data-xskin=snow]::before{left:-12px;top:-12px}.frame[data-xskin=snow]::after{right:-12px;bottom:-12px;transform:rotate(160deg)}
-  #xmween{position:fixed;inset:0;z-index:8050;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#1d5b44,#0a1d15 72%);color:#fff6e5;padding:14px 14px calc(26px + env(safe-area-inset-bottom,0px))}
-  #xmween[hidden]{display:none}
-  #xmween .xw{max-width:680px;margin:0 auto}
-  #xmween .hbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  #xmween h1{font-family:var(--jp-display);font-weight:400;font-size:28px;letter-spacing:.14em;margin:0;flex:1;color:#ffd86b;text-shadow:0 0 16px rgba(255,210,90,.55)}
-  #xmween .hero{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,214,110,.5);margin-bottom:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-  #xmween .hero svg{display:block;width:100%;height:auto}
-  #xmween .hero .cd{position:absolute;right:12px;top:10px;background:rgba(10,20,40,.65);border:1px solid rgba(255,214,110,.55);border-radius:12px;padding:6px 12px;font-size:13px;text-align:center;line-height:1.3;backdrop-filter:blur(4px)}
-  #xmween .hero .cd b{display:block;font-size:24px;color:#ffe08a;font-family:var(--jp-display)}
-  #xmween .hero .ht{position:absolute;left:14px;bottom:10px;font-family:var(--jp-display);font-size:20px;letter-spacing:.12em;text-shadow:0 2px 8px #000}
-  #xmween .hc{background:rgba(255,255,255,.07);border:1px solid rgba(255,214,110,.42);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.7}
-  #xmween .hc>b:first-child{color:#ffe08a;font-size:15px}
-  #xmween .bar{height:12px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
-  #xmween .bar i{display:block;height:100%;background:linear-gradient(90deg,#e23b3b,#ffd86b);transition:width .5s}
-  #xmween button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #e8c660;background:#1d4a37;color:#fff6e5;padding:6px 12px}
-  #xmween button.p{background:#e23b3b;border-color:#e23b3b;color:#fff;font-weight:700}
-  #xmween button:disabled{opacity:.45;cursor:default}
-  #xmween .mon{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:10px;padding:12px 14px;border-radius:12px;border:2px solid #e8c660;background:rgba(10,40,28,.85)}
-  #xmween .mon .ic{font-size:38px;line-height:1}
-  #xmween .mon .nm{font-family:var(--jp-display);font-size:19px;letter-spacing:.08em}
-  #xmween .mon small{display:block;font-size:12px;color:#bcd8c6;margin-top:2px}
-  #xmween .mon .st{margin-left:auto;font-size:22px}
-  #xmween .mon.done{border-color:#7ad69a;background:rgba(30,80,50,.7)}
-  #xmween .tg{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
-  #xmween .win{text-align:center;font-family:var(--jp-display);font-size:20px;letter-spacing:.1em;color:#ffe08a}
-  #xmween .it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,214,110,.25)}
-  #xmween .it .ic{font-size:28px}
-  #xmween .it small{display:block;font-size:12px;color:#bcd8c6}
-  #xmween .it button,#xmween .it .own{margin-left:auto;flex:none}
-  #xmween .tree{display:block;margin:6px auto 0;width:170px;height:auto}
-  #xmween .adv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
-  #xmween .adv button{position:relative;aspect-ratio:1;padding:0;border-radius:10px;font-family:var(--jp-display);font-size:20px;border:2px solid #7a5a1a;
-    background:linear-gradient(145deg,#b3262f,#7d1520);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.35);color:#ffe9b0}
-  #xmween .adv button:nth-child(3n){background:linear-gradient(145deg,#1f7a46,#11502c)}
-  #xmween .adv button:nth-child(4n){background:linear-gradient(145deg,#2c4c8f,#1b2f5e)}
-  #xmween .adv button::after{content:"";position:absolute;left:46%;top:0;bottom:0;width:8%;background:linear-gradient(90deg,#d9b24a,#ffe08a,#b8892a);opacity:.85}
-  #xmween .adv button::before{content:"";position:absolute;top:46%;left:0;right:0;height:8%;background:linear-gradient(180deg,#d9b24a,#ffe08a,#b8892a);opacity:.85}
-  #xmween .adv button span{position:relative;z-index:2;color:#fff3c8;font-weight:700;text-shadow:0 0 4px #000,0 1px 3px #000}
-  #xmween .adv button.got{background:rgba(255,255,255,.08)!important;border-color:rgba(255,214,110,.35);box-shadow:none}
-  #xmween .adv button.got::before,#xmween .adv button.got::after{display:none}
-  #xmween .adv button.got span{font-size:22px}
-  #xmween .adv button.can{animation:xmglow 1.4s ease-in-out infinite alternate;border-color:#ffe08a}
-  #xmween .adv button:disabled{opacity:.78}
-  #xmween .adv button.big{grid-column:span 1}
-  @keyframes xmglow{from{box-shadow:0 0 0 0 rgba(255,224,138,.0),inset 0 2px 0 rgba(255,255,255,.22)}to{box-shadow:0 0 14px 3px rgba(255,224,138,.75),inset 0 2px 0 rgba(255,255,255,.22)}}
-  #xmween .vs{display:flex;gap:12px;align-items:center}
-  #xmween .vs svg{width:120px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
-  #xmween .opp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #e8c660;background:rgba(10,40,28,.8)}
-  #xmween .opp .ic{font-size:30px}
-  #xmween .opp small{display:block;font-size:12px;color:#bcd8c6}
-  #xmween .opp .st{margin-left:auto;font-size:13px;color:#ffe08a;white-space:nowrap}
-  .xmtag{display:block;width:max-content;max-width:90%;margin:-6px auto 0;font:700 14px var(--jp-ui);padding:3px 14px;border-radius:14px;background:#e23b3b;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-  #xmres{position:fixed;inset:0;z-index:8600;display:grid;place-items:center;background:rgba(4,10,24,.78);padding:14px}
-  #xmres .bx{max-width:420px;width:100%;background:linear-gradient(180deg,#1d4a37,#0f2a20);border:2px solid #e8c660;border-radius:16px;padding:18px;color:#fff6e5;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-  #xmres h3{font-family:var(--jp-display);font-weight:400;font-size:26px;letter-spacing:.15em;margin:4px 0;color:#ffe08a}
-  #xmres svg{width:130px;display:block;margin:0 auto}
-  #xmres button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #e8c660;background:#1d4a37;color:#fff;padding:8px 16px;margin:10px 4px 0}
-  #xmres button.p{background:#e23b3b;border-color:#e23b3b;font-weight:700}
-  #xmg{position:fixed;inset:0;z-index:8100;background:#0a1430;user-select:none;-webkit-user-select:none;touch-action:none}
-  #xmg canvas{width:100%;height:100%;display:block;touch-action:none}
-  #xmg .hud{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center;padding:0 12px;color:#fff6e5;font:700 18px var(--jp-ui);pointer-events:none;flex-wrap:wrap}
-  #xmg .hud span{background:rgba(8,16,36,.62);border:1px solid rgba(255,214,110,.45);padding:5px 12px;border-radius:18px;text-shadow:0 1px 3px #000;backdrop-filter:blur(3px)}
-  #xmg .hud span.low{color:#ff8a80;border-color:#ff8a80}
-  #xmg .hud button{margin-left:auto;pointer-events:auto;font:14px var(--jp-ui);padding:6px 12px;border-radius:8px;border:1px solid #e8c660;background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
-  #xmg .arw{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;display:grid;place-items:center;transition:opacity .2s}
-  #xmg .arw i{display:block;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:26px solid #ffd24a;filter:drop-shadow(0 0 6px rgba(255,200,80,.9)) drop-shadow(0 2px 2px #000)}
-  #xmg .arw b{position:absolute;top:44px;font:700 12px var(--jp-ui);color:#ffe08a;text-shadow:0 1px 3px #000;white-space:nowrap}
-  #xmg .pop{position:absolute;left:50%;top:28%;transform:translate(-50%,0);font:900 26px var(--jp-display);color:#ffe08a;text-shadow:0 0 12px rgba(255,180,60,.9),0 2px 4px #000;pointer-events:none;animation:xmpop 1.1s ease-out forwards;white-space:nowrap}
-  @keyframes xmpop{0%{opacity:0;transform:translate(-50%,16px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.08)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
-  #xmg .tip{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;color:#dfeaff;font:13px var(--jp-ui);text-shadow:0 1px 4px #000;pointer-events:none;padding:0 10px}
-  #xmg .joy{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none}
-  #xmg .joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.4)}
-  #xmg .ld{position:absolute;inset:0;display:grid;place-items:center;color:#ffe08a;font:18px var(--jp-display);letter-spacing:.2em;background:#0a1430}
-  #xmg .res{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,12,28,.8);color:#fff;text-align:center;font-family:var(--jp-ui);padding:14px}
-  #xmg .res[hidden],#xmg [hidden]{display:none}
-  #xmg .res h2{font-family:var(--jp-display);font-weight:400;letter-spacing:.2em;color:#ffe08a;margin:0 0 8px}
-  #xmg .res div>div{margin:6px 0}
-  #xmg .res button{margin:8px 6px 0;font:16px var(--jp-ui);padding:8px 16px;border-radius:8px;border:1px solid #e8c660;background:#1d4a37;color:#fff;cursor:pointer}
-  #xmg .res button.p{background:#e23b3b;border-color:#e23b3b;font-weight:700}`;
-  document.head.appendChild(css);
-
-  /* ---- テーマ（雪・飾り） ---- */
-  let theme;
-  try { const v = localStorage.getItem(KT); theme = v === null ? inSeasonNow() : v === '1'; } catch (e) { theme = inSeasonNow(); }
-  const fx = document.createElement('div'); fx.id = 'xmfx'; fx.hidden = true;
-  fx.innerHTML = Array.from({ length: 14 }, (_, i) => '<span style="left:' + (3 + i * 7) + '%;font-size:' + (12 + (i * 7) % 14) + 'px;opacity:' + (.45 + (i % 4) * .13) + ';animation-duration:' + (9 + (i * 3) % 8) + 's;animation-delay:-' + (i * 1.7) + 's">' + '❄❅❆'[i % 3] + '</span>').join('');
-  document.body.appendChild(fx);
-  function apply() {
-    const on = theme && YGSeason() === 'xmas'; document.body.classList.toggle('xm', on); fx.hidden = !on; if (YGSeason() !== 'xmas') return;   /* 雪と緑の飾りはクリスマスの間だけ */
-    try { localStorage.setItem(KT, theme ? '1' : '0'); } catch (e) {}
-  }
-  apply();
-  function applyBoardSkin(force) { const f = $('frame'); if (!f) return; const on = force || (D.own.b1 && D.bs); if (on) f.dataset.xskin = 'snow'; else delete f.dataset.xskin; }
-  applyBoardSkin();
-
-  /* ---- イラスト（SVG・立体的な陰影） ---- */
-  let UID = 0;
-  function santaSVG() {
-    const u = 'sa' + (++UID);
-    return '<svg viewBox="0 0 200 240" aria-hidden="true"><defs>' +
-      '<radialGradient id="' + u + 'f" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#ffe3cf"/><stop offset=".7" stop-color="#f2b996"/><stop offset="1" stop-color="#d98e6c"/></radialGradient>' +
-      '<radialGradient id="' + u + 'r" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ff5a52"/><stop offset=".55" stop-color="#c81e28"/><stop offset="1" stop-color="#6e0a12"/></radialGradient>' +
-      '<radialGradient id="' + u + 'w" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#eef2f8"/><stop offset="1" stop-color="#b9c3d3"/></radialGradient>' +
-      '<linearGradient id="' + u + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#e2b23a"/><stop offset="1" stop-color="#8a6212"/></linearGradient>' +
-      '<radialGradient id="' + u + 'n" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffb4a0"/><stop offset="1" stop-color="#d9705c"/></radialGradient></defs>' +
-      '<ellipse cx="100" cy="232" rx="66" ry="7" fill="rgba(0,0,0,.35)"/>' +
-      '<path d="M44 150 Q40 226 60 228 L140 228 Q160 226 156 150 Q150 118 100 116 Q50 118 44 150Z" fill="url(#' + u + 'r)"/>' +
-      '<path d="M96 120 L104 120 L106 228 L94 228Z" fill="url(#' + u + 'w)"/>' +
-      '<path d="M46 194 Q100 206 154 194 L156 210 Q100 222 44 210Z" fill="#231812"/><rect x="88" y="193" width="24" height="20" rx="3" fill="none" stroke="url(#' + u + 'g)" stroke-width="5"/>' +
-      '<path d="M50 222 Q100 236 150 222 Q152 232 148 234 Q100 246 52 234 Q48 232 50 222Z" fill="url(#' + u + 'w)"/>' +
-      '<path d="M50 140 Q22 160 26 196" stroke="url(#' + u + 'r)" stroke-width="22" stroke-linecap="round" fill="none"/><circle cx="26" cy="200" r="13" fill="url(#' + u + 'w)"/>' +
-      '<path d="M150 140 Q178 152 176 118" stroke="url(#' + u + 'r)" stroke-width="22" stroke-linecap="round" fill="none"/><circle cx="176" cy="112" r="13" fill="url(#' + u + 'w)"/>' +
-      '<ellipse cx="100" cy="92" rx="44" ry="46" fill="url(#' + u + 'f)"/>' +
-      '<path d="M54 98 Q52 170 100 178 Q148 170 146 98 Q134 120 100 122 Q66 120 54 98Z" fill="url(#' + u + 'w)"/>' +
-      '<g fill="rgba(160,170,190,.35)"><path d="M70 130 Q74 150 84 162" stroke="rgba(160,170,190,.4)" stroke-width="2" fill="none"/><path d="M130 130 Q126 150 116 162" stroke="rgba(160,170,190,.4)" stroke-width="2" fill="none"/><path d="M100 128 L100 170" stroke="rgba(160,170,190,.35)" stroke-width="2"/></g>' +
-      '<path d="M100 108 Q82 100 66 112 Q74 120 100 114 Q126 120 134 112 Q118 100 100 108Z" fill="url(#' + u + 'w)"/>' +
-      '<ellipse cx="100" cy="100" rx="11" ry="9" fill="url(#' + u + 'n)"/><ellipse cx="96" cy="97" rx="3.5" ry="2.5" fill="rgba(255,255,255,.6)"/>' +
-      '<circle cx="70" cy="100" r="9" fill="rgba(255,110,110,.35)"/><circle cx="130" cy="100" r="9" fill="rgba(255,110,110,.35)"/>' +
-      '<path d="M76 84 Q84 76 92 84" stroke="#2a1b0c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M108 84 Q116 76 124 84" stroke="#2a1b0c" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-      '<path d="M72 72 Q84 64 94 72" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M106 72 Q116 64 128 72" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>' +
-      '<path d="M58 62 Q66 14 120 18 Q160 22 172 60 L150 58 Q140 34 112 34 Q80 36 76 62Z" fill="url(#' + u + 'r)"/>' +
-      '<path d="M120 18 Q160 22 172 60" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/>' +
-      '<path d="M52 60 Q100 40 150 58 Q156 72 150 78 Q100 60 52 78 Q46 70 52 60Z" fill="url(#' + u + 'w)"/>' +
-      '<circle cx="174" cy="64" r="13" fill="url(#' + u + 'w)"/></svg>';
-  }
-  /* ツリー：詰将棋の進み具合で飾りが灯る（陰影・電飾・雪） */
-  const ORN = [[86, 70], [66, 104], [108, 100], [52, 138], [86, 132], [122, 140]], OC = ['#ff5a5a', '#ffd24a', '#5ac8ff', '#ff8ad8', '#a6ff7a', '#ffb15a'];
-  function treeSvg(st, all) {
-    const u = 'tr' + (++UID);
-    const tier = (y, w, h) => { let d = 'M85 ' + (y - h) + ' '; const n = 7; for (let i = 0; i <= n; i++) { const x = 85 - w + (2 * w) * i / n; d += (i ? 'Q' + (x - w / n) + ' ' + (y + 8) + ' ' : 'L') + x + ' ' + y + ' '; } return d + 'Z'; };
-    const snow = (y, w, h) => 'M85 ' + (y - h) + ' L' + (85 - w * .42) + ' ' + (y - h * .52) + ' Q' + (85 - w * .2) + ' ' + (y - h * .42) + ' 85 ' + (y - h * .5) + ' Q' + (85 + w * .2) + ' ' + (y - h * .42) + ' ' + (85 + w * .42) + ' ' + (y - h * .52) + 'Z';
-    let lights = ''; for (let i = 0; i < 22; i++) { const u2 = i / 22, y = 50 + u2 * 100, w = 14 + u2 * 52, x = 85 + Math.sin(i * 1.9) * w * .8; lights += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.2" fill="' + OC[i % 6] + '" opacity="' + (all ? 1 : .55) + '"><animate attributeName="opacity" values="1;.35;1" dur="' + (1.2 + (i % 5) * .3) + 's" repeatCount="indefinite"/></circle>'; }
-    return '<svg class="tree" viewBox="0 0 170 190" aria-hidden="true"><defs>' +
-      '<linearGradient id="' + u + 'p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f4a2a"/><stop offset=".45" stop-color="#22884c"/><stop offset="1" stop-color="#0b3a20"/></linearGradient>' +
-      '<linearGradient id="' + u + 't" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2210"/><stop offset=".5" stop-color="#7a4a22"/><stop offset="1" stop-color="#3a2210"/></linearGradient>' +
-      '<radialGradient id="' + u + 'g"><stop offset="0" stop-color="#fff6c0"/><stop offset=".35" stop-color="#ffd24a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient>' +
-      OC.map((c, i) => '<radialGradient id="' + u + 'o' + i + '" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="' + c + '"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>').join('') +
-      '</defs><ellipse cx="85" cy="180" rx="62" ry="7" fill="rgba(255,255,255,.18)"/>' +
-      '<rect x="76" y="150" width="18" height="26" rx="2" fill="url(#' + u + 't)"/>' +
-      '<path d="' + tier(156, 70, 54) + '" fill="url(#' + u + 'p)"/><path d="' + snow(156, 70, 54) + '" fill="rgba(255,255,255,.75)"/>' +
-      '<path d="' + tier(118, 56, 48) + '" fill="url(#' + u + 'p)"/><path d="' + snow(118, 56, 48) + '" fill="rgba(255,255,255,.75)"/>' +
-      '<path d="' + tier(82, 40, 44) + '" fill="url(#' + u + 'p)"/><path d="' + snow(82, 40, 44) + '" fill="rgba(255,255,255,.8)"/>' +
-      '<path d="M50 118 Q85 132 120 112 M42 152 Q85 168 128 146" stroke="#e2b23a" stroke-width="2" fill="none" stroke-dasharray="1 3" stroke-linecap="round"/>' + lights +
-      ORN.map((p, i) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="' + (st[i] ? 'url(#' + u + 'o' + i + ')' : '#2d4a3c') + '"' + (st[i] ? '' : ' stroke="#4d6a5c"') + '/>' + (st[i] ? '<rect x="' + (p[0] - 2) + '" y="' + (p[1] - 9) + '" width="4" height="3" fill="#d9b24a"/>' : '')).join('') +
-      (all ? '<circle cx="85" cy="28" r="22" fill="url(#' + u + 'g)"/>' : '') +
-      '<polygon points="85,14 89,24 100,24 91,30 95,41 85,34 75,41 79,30 70,24 81,24" fill="' + (all ? '#ffe36b' : '#6a7f72') + '" stroke="' + (all ? '#fff7c0' : 'none') + '"/>' +
-      '<g><rect x="30" y="160" width="22" height="18" rx="2" fill="#c81e28"/><rect x="39" y="160" width="4" height="18" fill="#ffe08a"/><rect x="110" y="164" width="26" height="14" rx="2" fill="#2c4c8f"/><rect x="121" y="164" width="4" height="14" fill="#e8e8e8"/><rect x="134" y="168" width="14" height="10" rx="2" fill="#1f7a46"/></g></svg>';
-  }
-  /* 表題の挿絵：雪の夜の道場 */
-  function heroSvg() {
-    const u = 'hr' + (++UID); let stars = '', flakes = '';
-    for (let i = 0; i < 60; i++) { const x = (i * 97) % 680, y = (i * 53) % 150, r = (i % 5) * .25 + .5; stars += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity="' + (.4 + (i % 4) * .15) + '"/>'; }
-    for (let i = 0; i < 40; i++) { const x = (i * 131) % 680, y = (i * 71) % 260; flakes += '<circle cx="' + x + '" cy="' + y + '" r="' + (1 + (i % 3)) + '" fill="#fff" opacity=".75"><animate attributeName="cy" values="' + y + ';' + (y + 260) + '" dur="' + (7 + (i % 5)) + 's" repeatCount="indefinite"/></circle>'; }
-    const win = (x, y) => '<rect x="' + x + '" y="' + y + '" width="34" height="30" fill="url(#' + u + 'wl)" stroke="#2a1608" stroke-width="3"/><path d="M' + (x + 17) + ' ' + y + 'v30M' + x + ' ' + (y + 15) + 'h34" stroke="#2a1608" stroke-width="2"/>';
-    return '<svg viewBox="0 0 680 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
-      '<linearGradient id="' + u + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b24"/><stop offset=".6" stop-color="#1c2f66"/><stop offset="1" stop-color="#43518a"/></linearGradient>' +
-      '<radialGradient id="' + u + 'm"><stop offset="0" stop-color="#fffbe8"/><stop offset=".25" stop-color="#fff3c8" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="' + u + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#9fb0d8"/></linearGradient>' +
-      '<linearGradient id="' + u + 'rf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a2a"/><stop offset="1" stop-color="#1a1010"/></linearGradient>' +
-      '<linearGradient id="' + u + 'wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset="1" stop-color="#ff9a3a"/></linearGradient>' +
-      '<radialGradient id="' + u + 'gl"><stop offset="0" stop-color="#ffb860" stop-opacity=".55"/><stop offset="1" stop-color="#ffb860" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="' + u + 'p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b3a20"/><stop offset=".5" stop-color="#1f7a46"/><stop offset="1" stop-color="#082c18"/></linearGradient></defs>' +
-      '<rect width="680" height="260" fill="url(#' + u + 's)"/>' + stars +
-      '<circle cx="560" cy="60" r="70" fill="url(#' + u + 'm)"/><circle cx="560" cy="60" r="22" fill="#fffbe8"/><circle cx="553" cy="55" r="4" fill="rgba(200,200,180,.35)"/><circle cx="566" cy="66" r="3" fill="rgba(200,200,180,.3)"/>' +
-      '<path d="M0 200 Q120 150 240 185 Q360 140 480 180 Q580 150 680 175 L680 260 L0 260Z" fill="#2a3a6a" opacity=".8"/>' +
-      '<g transform="translate(250 96)"><ellipse cx="90" cy="120" rx="170" ry="40" fill="url(#' + u + 'gl)"/>' +
-      '<path d="M-30 44 L90 -4 L210 44 L196 52 L90 10 L-16 52Z" fill="url(#' + u + 'rf)"/><path d="M-34 40 Q90 -12 214 40 L208 30 Q90 -20 -28 30Z" fill="#f4f8ff"/>' +
-      '<rect x="-6" y="50" width="192" height="80" fill="#e9dcc0"/><rect x="-6" y="50" width="192" height="8" fill="#3a2210"/><rect x="-6" y="118" width="192" height="12" fill="#3a2210"/>' +
-      '<rect x="-10" y="48" width="8" height="84" fill="#2a1608"/><rect x="178" y="48" width="8" height="84" fill="#2a1608"/>' + win(10, 70) + win(140, 70) +
-      '<rect x="62" y="62" width="56" height="68" fill="#2a1608"/><rect x="66" y="66" width="48" height="64" fill="url(#' + u + 'wl)"/><path d="M90 66v64" stroke="#2a1608" stroke-width="2"/>' +
-      '<circle cx="90" cy="54" r="11" fill="none" stroke="#1f7a46" stroke-width="6"/><circle cx="90" cy="64" r="3" fill="#e23b3b"/>' +
-      '<ellipse cx="38" cy="58" rx="7" ry="9" fill="#ff6a4a"/><ellipse cx="142" cy="58" rx="7" ry="9" fill="#ff6a4a"/></g>' +
-      '<g transform="translate(118 112)"><rect x="-5" y="70" width="10" height="16" fill="#3a2210"/><path d="M0 0 L-24 34 Q0 30 24 34Z M0 18 L-32 56 Q0 50 32 56Z M0 38 L-40 78 Q0 72 40 78Z" fill="url(#' + u + 'p)"/><path d="M0 0 L-12 17 Q0 14 12 17Z M0 18 L-16 37 Q0 33 16 37Z M0 38 L-20 58 Q0 54 20 58Z" fill="#f4f8ff" opacity=".85"/>' +
-      '<polygon points="0,-12 3,-4 11,-4 5,1 7,9 0,4 -7,9 -5,1 -11,-4 -3,-4" fill="#ffe36b"/><circle cx="-14" cy="44" r="3" fill="#ff5a5a"/><circle cx="12" cy="56" r="3" fill="#ffd24a"/><circle cx="-6" cy="66" r="3" fill="#5ac8ff"/><circle cx="20" cy="72" r="3" fill="#ff8ad8"/></g>' +
-      '<g transform="translate(560 140)"><circle cx="0" cy="70" r="22" fill="url(#' + u + 'g)"/><circle cx="0" cy="38" r="16" fill="url(#' + u + 'g)"/><rect x="-11" y="10" width="22" height="14" fill="#1a1a22"/><rect x="-16" y="22" width="32" height="4" fill="#1a1a22"/><circle cx="-5" cy="35" r="2" fill="#111"/><circle cx="5" cy="35" r="2" fill="#111"/><path d="M0 40 l12 3 l-12 2Z" fill="#ff7a10"/><path d="M-14 50 Q0 56 14 50 L16 58 Q0 62 -16 58Z" fill="#c0262d"/></g>' +
-      '<path d="M0 220 Q170 200 340 214 Q510 228 680 206 L680 260 L0 260Z" fill="url(#' + u + 'g)"/>' + flakes + '</svg>';
-  }
-
-  /* ---- イベント画面 ---- */
-  const el = document.createElement('div'); el.id = 'xmween'; el.hidden = true; document.body.appendChild(el);
-  const OPP = [
-    { ic: '🦌', n: 'トナカイのルドルフ', lv: '初段相当・飛車落ち', k: 14, h: 'hisha', pt: 20, txt: '「赤い鼻で盤上を照らすよ！」' },
-    { ic: '⛄', n: '雪だるま親方', lv: '三段相当・平手', k: 32, h: 'hirate', pt: 40, txt: '「冷静な一手こそ雪のごとし」' },
-    { ic: '🎅', n: 'サンタ師匠', lv: '名人相当・平手', k: 62, h: 'hirate', pt: 80, txt: '「よい子には、よい手を贈ろう」' }
-  ];
-  function advHtml() {
-    let h = '<div class="adv">';
-    for (let d = 1; d <= 25; d++) {
-      const got = !!D.adv[d], can = !got && advOpen(d);
-      h += '<button data-ad="' + d + '" class="' + (got ? 'got' : can ? 'can' : '') + '"' + (got || !can ? ' disabled' : '') + ' title="' + d + '日：' + advReward(d) + 'pt"><span>' + (got ? ['🎁', '⭐', '🔔', '🍬', '🧦'][d % 5] : d) + '</span></button>';
-    }
-    return h + '</div>';
-  }
-  function draw() {
-    sync();
-    const y = el.scrollTop, st = tsumeXmasState(), ns = tsumeXmasN(), done = st.filter(Boolean).length, total = st.length, ok = D.earned >= UNLOCK, t = curTag();
-    const dx = daysToXmas(), tdy = today(), preGot = !!D.adv.pre, pre = preOpen() && !preGot;
-    const advGot = Object.keys(D.adv).filter(k => k !== 'pre').length;
-    el.innerHTML = '<div class="xw"><div class="hbar"><h1>🎄 クリスマス祭</h1><button id="xmBack">ホームへ</button></div>' +
-      '<div class="hero">' + heroSvg() + '<div class="cd">' + (dx === 0 ? '<b>今日は</b>クリスマス！' : '<b>あと ' + dx + ' 日</b>クリスマスまで') + '</div><div class="ht">聖夜の将棋祭　' + (tdy.m === 11 && tdy.d > 25 ? tdy.y + 1 : tdy.y) + '</div></div>' +
-      /* アドベントカレンダー */
-      '<div class="hc"><b>📅 アドベントカレンダー</b><br>12月1日〜25日、毎日1つ扉をひらいてポイントをもらおう。7の倍数の日は <b>15pt</b>、イブは <b>30pt＋名前タグ</b>、クリスマス当日は <b>50pt＋限定タグ</b>！' +
-      (pre ? '<div class="tg"><button class="p" id="xmPre">🎉 前夜祭スタンプを受け取る（+10pt）</button></div>' : preGot && tdy.m === 10 ? '<div class="tg" style="color:#bcd8c6;font-size:13px">前夜祭スタンプ受け取り済み。12月1日から扉がひらきます。</div>' : '') +
-      advHtml() + '<div style="font-size:12px;color:#bcd8c6;margin-top:6px">ひらいた扉 ' + advGot + ' / 25' + (tdy.m === 11 ? '　・その日までの扉はあとからでもひらけます' : '') + '</div></div>' +
-      /* サンタ師匠と聖夜の対局 */
-      '<div class="hc"><b>🎅 聖夜の対局</b><div class="vs">' + santaSVG() + '<div>雪化粧の盤で、クリスマスの棋士たちと一局。勝つとポイント、はじめて勝つと <b>2倍</b>！ サンタ師匠に勝つと限定タグ「🏆 サンタ師匠に勝った者」。</div></div>' +
-      OPP.map((o, i) => '<button class="opp" data-op="' + i + '"><span class="ic">' + o.ic + '</span><span><b>' + o.n + '</b><small>' + o.lv + '　' + o.txt + '</small></span><span class="st">' + (D.sw[i] ? '勝利 ' + D.sw[i] + '回 ✓' : '勝てば +' + o.pt * 2 + 'pt') + '</span></button>').join('') + '</div>' +
-      /* 詰将棋 */
-      '<div class="hc"><b>🎁 サンタのお手伝い 詰将棋</b><br>サンタさんの袋からプレゼントがこぼれてしまった！ 王手の連続で' + total + '個のプレゼントを詰ませて届けよう。届けるたびにツリーの飾りが1つ灯り、<b>10pt</b> がもらえます。' +
-      treeSvg(st, done === total) + '<div style="margin-top:8px">届けたプレゼント <b>' + done + ' / ' + total + '</b></div><div class="bar"><i style="width:' + Math.round(done / total * 100) + '%"></i></div></div>' +
-      (done === total ? '<div class="hc win">🎅 メリークリスマス！ 🎅<br><span style="font-size:14px;letter-spacing:0">全てのプレゼントを届けました。お見事！</span></div>' : '') +
-      GIFTS.map((m, i) => '<button class="mon' + (st[i] ? ' done' : '') + '" data-i="' + i + '"><span class="ic">' + m.icon + '</span><span><span class="nm">' + m.name + '</span><small>' + ns[i] + '手詰 ・ ' + m.note + '</small></span><span class="st">' + (st[i] ? '🎁' : '▶') + '</span></button>').join('') +
-      /* ポイント */
-      '<div class="hc"><b>⭐ スターポイント</b>　所持 <b>' + D.pts + ' pt</b>' + (t ? '　<span class="xmtag" style="display:inline-block;margin:0">' + t.i + ' ' + t.n + '</span>' : '') +
-      '<div style="font-size:12px;color:#bcd8c6">カレンダー・対局・詰将棋・プレゼント配達でたまります。</div></div>' +
-      /* 3D配達 */
-      '<div class="hc"><b>🛷 プレゼント配達（3D）</b><br>' + (ok ? '雪の夜の村を走り回ってプレゼントを袋に集め、光っている家の玄関まで届けよう！ 一度にたくさん届けるほど高得点。金の星は+5点、雪だるまにぶつかると袋から1つ落としてしまいます。<br>ハイスコア <b>' + D.best + '</b>　・配達した家 のべ <b>' + (D.dl || 0) + '</b> 軒<div class="tg"><button class="p" id="xmPlay">▶ 配達に出発</button></div>'
-        : 'ポイントを <b>' + UNLOCK + ' pt</b> 貯めると解放されます（累計 ' + Math.min(D.earned, UNLOCK) + ' / ' + UNLOCK + '）。<div class="bar"><i style="width:' + Math.round(Math.min(D.earned, UNLOCK) / UNLOCK * 100) + '%"></i></div>') + '</div>' +
-      /* 交換所 */
-      '<div class="hc"><b>🎁 交換所</b>' + SHOP.map(s => { const o = D.own[s.id]; let b;
-        if (!o) b = '<button class="p" data-b="' + s.id + '"' + (D.pts < s.c ? ' disabled' : '') + '>' + s.c + ' ptで交換</button>';
-        else if (s.k === 'tag') b = '<button data-e="' + s.id + '">' + (D.tag === s.id ? '✔ つけている' : 'つける') + '</button>';
-        else if (s.k === 'hat') b = '<button data-hat="1">' + (D.hat ? '✔ かぶっている' : 'かぶる') + '</button>';
-        else if (s.k === 'board') b = '<button data-bs="1">' + (D.bs ? '✔ 使っている' : '使う') + '</button>';
-        else b = '<span class="own">✔ 入手済み</span>';
-        return '<div class="it"><span class="ic">' + s.i + '</span><span>' + (s.k === 'tag' ? '名前タグ「' + s.n + '」' : s.n) + '<small>' + (s.d || 'クリスマス限定の名前タグ') + '</small></span>' + b + '</div>'; }).join('') +
-      Object.keys(SPECIAL).filter(k => D.own[k]).map(k => '<div class="it"><span class="ic">' + SPECIAL[k].i + '</span><span>名前タグ「' + SPECIAL[k].n + '」<small>期間限定の特別なタグ</small></span><button data-e="' + k + '">' + (D.tag === k ? '✔ つけている' : 'つける') + '</button></div>').join('') + '</div>' +
-      '<div class="hc"><div class="tg"><span>❄️ クリスマステーマ（雪・盤の飾り）</span><button id="xmTheme" style="margin-left:auto">' + (theme ? 'ON' : 'OFF') + '</button></div></div></div>';
-    $('xmBack').onclick = () => { el.hidden = true; if (window.shogiHome) shogiHome(); };
-    $('xmTheme').onclick = () => { theme = !theme; apply(); draw(); };
-    const pb = $('xmPre'); if (pb) pb.onclick = () => { if (D.adv.pre) return; D.adv.pre = 1; gain(10); sv(); toast('🎉 前夜祭スタンプ！ +10pt'); try { window.clack && clack(); } catch (e) {} draw(); };
-    el.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => {
-      const d = +b.dataset.ad; if (D.adv[d] || !advOpen(d)) return;
-      D.adv[d] = 1; const p = advReward(d); gain(p); let extra = '';
-      if (d === 24) { D.own.x6 = 1; extra = '　タグ「🕯️ イブの棋士」'; } if (d === 25) { D.own.x7 = 1; extra = '　タグ「⭐ 聖夜の勝者」'; }
-      sv(); toast(d + '日の扉：+' + p + 'pt' + extra); try { window.clack && clack(); } catch (e) {} draw();
-    });
-    el.querySelectorAll('[data-op]').forEach(b => b.onclick = () => match(+b.dataset.op));
-    el.querySelectorAll('.mon').forEach(b => b.onclick = () => { el.hidden = true; openTsumeProblem(2000 + +b.dataset.i); });
-    const pl = $('xmPlay'); if (pl) pl.onclick = play;
-    el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
-      const s = SHOP.find(x => x.id === b.dataset.b); if (!s || D.pts < s.c) return; D.pts -= s.c; D.own[s.id] = 1;
-      if (s.k === 'tag') D.tag = s.id; if (s.k === 'hat') { D.hat = 1; hatChanged(); } if (s.k === 'board') { D.bs = 1; applyBoardSkin(); }
-      sv(); toast('「' + s.n + '」を手に入れた！'); draw(); badge();
-    });
-    el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { D.tag = D.tag === b.dataset.e ? '' : b.dataset.e; sv(); draw(); badge(); });
-    el.querySelectorAll('[data-hat]').forEach(b => b.onclick = () => { D.hat = D.hat ? 0 : 1; sv(); hatChanged(); draw(); });
-    el.querySelectorAll('[data-bs]').forEach(b => b.onclick = () => { D.bs = D.bs ? 0 : 1; sv(); applyBoardSkin(); draw(); });
-    el.scrollTop = y;
-  }
-  function hatChanged() { try { window.dispatchEvent(new CustomEvent('xm-hat')); } catch (e) {} }
-  window.openChristmas = function () { el.hidden = false; draw(); el.scrollTop = 0; };
-
-  /* ---- 聖夜の対局 ---- */
-  let XG = null;
-  function match(i) {
-    const o = OPP[i]; if (typeof newGame !== 'function') return;
-    el.hidden = true; try { if (window.ST) window.ST.cur = null; } catch (e) {}
-    XG = { i, done: false };
-    newGame({ mode: 'ai', level: 100 + o.k, human: 0, handicap: o.h, xmas: i + 1 });
-    applyBoardSkin(true);
-    const bar = $('stBar'); if (bar) bar.textContent = '🎄 聖夜の対局　vs ' + o.ic + ' ' + o.n + '（' + o.lv + '）';
-    try { window.BGM && BGM.start(.3); } catch (e) {}
-    toast(o.ic + ' ' + o.n + '：' + o.txt);
-  }
-  const _r = window.render;
-  window.render = function () {
-    const r = _r.apply(this, arguments);
-    try {
-      const x = S && S.cfg && S.cfg.xmas;
-      if (!x) { if (XG) { XG = null; applyBoardSkin(); } return r; }
-      const o = OPP[x - 1];
-      ['whoTop', 'whoBottom'].forEach(id => { const e = $(id); if (e && /^AI（/.test(e.textContent)) e.textContent = o.ic + ' ' + o.n; });
-      if (XG && S.over && !XG.done) { XG.done = true; setTimeout(() => result(x - 1), 900); }
-    } catch (e) {}
-    return r;
-  };
-  function result(i) {
-    const o = OPP[i], w = S.over && S.over.winner === 0, dr = S.over && S.over.winner === null;
-    let pt = 0, extra = '';
-    if (w) { pt = o.pt * (D.sw[i] ? 1 : 2); D.sw[i] = (D.sw[i] || 0) + 1; if (i === 2 && !D.own.x8) { D.own.x8 = 1; extra = '<p>限定タグ「🏆 サンタ師匠に勝った者」を手に入れた！</p>'; } }
-    else pt = dr ? 8 : 5;
-    gain(pt); sv();
-    const m = document.createElement('div'); m.id = 'xmres';
-    m.innerHTML = '<div class="bx">' + (i === 2 ? santaSVG() : '<div style="font-size:64px;line-height:1.2">' + o.ic + '</div>') + '<h3>' + (w ? 'メリークリスマス！' : dr ? '引き分け' : '惜しかった！') + '</h3><p>' + o.n + '：' + (w ? '「見事な一局じゃった。よい聖夜を！」' : '「また来年…いや、また明日おいで」') + '</p><p style="font-size:20px;color:#ffe08a">⭐ +' + pt + ' pt</p>' + extra +
-      '<button class="p" id="xrA">もう一局</button><button id="xrB">祭へ戻る</button></div>';
-    document.body.appendChild(m);
-    m.querySelector('#xrA').onclick = () => { m.remove(); match(i); };
-    m.querySelector('#xrB').onclick = () => { m.remove(); window.openChristmas(); };
-  }
-
-  /* ---- ホーム画面に名前タグを表示 ---- */
-  function badge() {
-    const h = document.querySelector('#home h1'), t = curTag(); if (!h) return;
-    const o = document.querySelector('#home .xmtag'), tx = t ? t.i + ' ' + t.n : '';
-    if (!o && !t) return; if (o && o.textContent === tx) return; if (o) o.remove();
-    if (t) { const d = document.createElement('div'); d.className = 'xmtag'; d.textContent = tx; h.insertAdjacentElement('afterend', d); }
-  }
-  const home = $('home'); if (home) new MutationObserver(badge).observe(home, { childList: true });
-  const oh = window.shogiHome; if (oh) window.shogiHome = function () { const r = oh.apply(this, arguments); badge(); return r; };
-  badge();
-
-  /* =====================================================================
-     3D共通の部品（3D道場のクリスマスの間でも使う）
-     ===================================================================== */
-  const XM3D = window.XM3D = {};
-  const seeded = n => { let s = (n | 0) * 9301 + 49297; return () => (s = (s * 16807 + 12345) % 2147483647) / 2147483647; };
-  XM3D.seeded = seeded;
+  const XM3D = window.XM3D = {}; let D = {}; try { D = JSON.parse(localStorage.getItem('shogi-xm-pts-v1') || '{}') || {}; } catch (e) {}
+  window.xmHat = () => !!(D.own && D.own.h1 && D.hat) && YGSeason() === 'xmas';
   XM3D.lin = (T, h) => new T.Color(h);
-  /* この部品の色はすでにリニア：3D道場側で二重に変換しないよう印をつける */
-  XM3D.done = g => { g.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.userData.lin = 1; }); }); return g; };
-  XM3D.canvasTex = (T, w, h, draw, rx, ry, linear) => {
-    const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx || 1, ry || 1);
-    return t;
-  };
-  XM3D.glowTex = T => XM3D._glow || (XM3D._glow = XM3D.canvasTex(T, 128, 128, (g, w, h) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.22, 'rgba(255,255,255,.5)'); gr.addColorStop(.55, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, 1, 1, true));
-  XM3D.flakeTex = T => XM3D._flake || (XM3D._flake = XM3D.canvasTex(T, 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(240,248,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); }, 1, 1, true));
-  /* 枝ぶりのあるモミの木：段ごとに裾が波打ち、先端ほど明るい葉色、雪が積もる */
-  XM3D.fir = (T, o) => {
-    o = Object.assign({ h: 4, r: 1.5, tiers: 5, seed: 1, snow: .7, segs: 28 }, o || {});
-    const g = new T.Group(), rnd = seeded(o.seed), L = c => XM3D.lin(T, c);
-    const bark = new T.MeshStandardMaterial({ color: L(0x4a3020), roughness: .95 });
-    const trunk = new T.Mesh(new T.CylinderGeometry(o.r * .09, o.r * .14, o.h * .22, 10), bark); trunk.position.y = o.h * .11; trunk.castShadow = true; g.add(trunk);
-    const leaf = new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0 });
-    const snowM = new T.MeshStandardMaterial({ color: L(0xf6f9ff), roughness: .82, metalness: 0 });
-    const cA = L(0x0b3a1f), cB = L(0x2a8a4e), cS = L(0x15572f);
-    for (let i = 0; i < o.tiers; i++) {
-      const u = i / (o.tiers - 1 || 1), ri = o.r * (1 - u * .78), hi = o.h * (.36 - u * .1), yc = o.h * .2 + u * o.h * .62;
-      const geo = new T.ConeGeometry(ri, hi, o.segs, 5, false), pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ph = rnd() * 6.28;
-      for (let v = 0; v < pos.count; v++) {
-        const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v), d = Math.hypot(x, z), a = Math.atan2(z, x), f = (y + hi / 2) / hi;
-        if (d > 1e-4) {
-          const sc = 1 + Math.sin(a * 9 + ph) * .1 * (1 - f) + Math.sin(a * 17 + ph * 2) * .05 + Math.sin(a * 5 + y * 3) * .04;
-          pos.setX(v, x * sc); pos.setZ(v, z * sc);
-          if (f < .02) pos.setY(v, y - ri * .14 * (.6 + .4 * Math.sin(a * 9 + ph)));
-        }
-        const k = Math.min(1, (d / ri) * .8 + (1 - f) * .25), c = new T.Color().copy(cA).lerp(cB, k * (.75 + .25 * Math.sin(a * 13 + ph)));
-        c.lerp(cS, (1 - f) * .15); col[v * 3] = c.r; col[v * 3 + 1] = c.g; col[v * 3 + 2] = c.b;
-      }
-      geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
-      const m = new T.Mesh(geo, leaf); m.position.y = yc; m.rotation.y = rnd() * 6.28; m.castShadow = true; m.receiveShadow = true; g.add(m);
-      if (o.snow > 0) {
-        const sh = hi * .5, sr = ri * .72, sg = new T.ConeGeometry(sr, sh, o.segs, 3, true), sp = sg.attributes.position;
-        for (let v = 0; v < sp.count; v++) {
-          const x = sp.getX(v), y = sp.getY(v), z = sp.getZ(v), d = Math.hypot(x, z), a = Math.atan2(z, x), f = (y + sh / 2) / sh;
-          if (d > 1e-4) { const sc = 1.06 + Math.sin(a * 9 + ph) * .14 * (1 - f) + Math.sin(a * 21 + ph) * .05; sp.setX(v, x * sc); sp.setZ(v, z * sc); if (f < .02) sp.setY(v, y - sh * .25 * Math.max(0, Math.sin(a * 9 + ph * 1.3))); }
-        }
-        sg.computeVertexNormals();
-        const s = new T.Mesh(sg, snowM); s.position.y = yc + hi / 2 - sh / 2 + hi * .02; s.rotation.y = m.rotation.y; s.scale.setScalar(o.snow > .5 ? 1 : .85); g.add(s);
-      }
-    }
-    return XM3D.done(g);
-  };
-  /* 星（立体・金） */
-  XM3D.star = (T, r, mat) => {
-    const s = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? r * .45 : r; const x = Math.cos(a) * rr, y = Math.sin(a) * rr; i ? s.lineTo(x, y) : s.moveTo(x, y); } s.closePath();
-    const geo = new T.ExtrudeGeometry(s, { depth: r * .25, bevelEnabled: true, bevelThickness: r * .12, bevelSize: r * .1, bevelSegments: 2 }); geo.center();
-    return new T.Mesh(geo, mat);
-  };
-  /* プレゼント箱：包装紙の柄・リボン・蝶結び */
-  const PAPER = [['#c81e28', '#ffe08a', 'stripe'], ['#1f7a46', '#ffffff', 'dots'], ['#2c4c8f', '#d9b24a', 'stars'], ['#f2f2f2', '#c81e28', 'stripe'], ['#7a2b8f', '#ffd0f0', 'dots'], ['#d9b24a', '#7a1f1f', 'check']];
-  const paperTex = {};
-  XM3D.gift = (T, w, h, d, idx) => {
-    const p = PAPER[idx % PAPER.length], key = idx % PAPER.length;
-    const map = paperTex[key] || (paperTex[key] = XM3D.canvasTex(T, 128, 128, (g, W, H) => {
-      g.fillStyle = p[0]; g.fillRect(0, 0, W, H); g.fillStyle = p[1];
-      if (p[2] === 'stripe') { g.save(); g.translate(W / 2, H / 2); g.rotate(.7); for (let x = -120; x < 120; x += 22) g.fillRect(x, -120, 7, 240); g.restore(); }
-      else if (p[2] === 'dots') { for (let y = 8; y < H; y += 21) for (let x = 8 + (y / 21 % 2) * 10; x < W; x += 21) { g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill(); } }
-      else if (p[2] === 'stars') { for (let i = 0; i < 9; i++) { const x = (i * 47) % W + 10, y = (i * 29) % H + 10; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, r = k % 2 ? 3 : 7; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); } }
-      else { g.globalAlpha = .5; for (let x = 0; x < W; x += 16) g.fillRect(x, 0, 8, H); for (let y = 0; y < H; y += 16) g.fillRect(0, y, W, 8); }
-      g.globalAlpha = .08; g.fillStyle = '#000'; for (let i = 0; i < 300; i++) g.fillRect(Math.random() * W, Math.random() * H, 1, 1);
-    }));
-    const g = new T.Group(), L = c => XM3D.lin(T, c);
-    const box = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ map, roughness: .45, metalness: .05 })); box.castShadow = true; box.receiveShadow = true; g.add(box);
-    const rib = new T.MeshStandardMaterial({ color: L(p[1] === '#ffffff' || p[1] === '#f2f2f2' ? '#c81e28' : p[1]), roughness: .3, metalness: .35 });
-    const r1 = new T.Mesh(new T.BoxGeometry(w * 1.02, h * 1.02, d * .16), rib), r2 = new T.Mesh(new T.BoxGeometry(w * .16, h * 1.02, d * 1.02), rib); g.add(r1); g.add(r2);
-    const lg = new T.TorusGeometry(Math.min(w, d) * .18, Math.min(w, d) * .05, 8, 16);
-    [-1, 1].forEach(s => { const lp = new T.Mesh(lg, rib); lp.position.set(s * w * .14, h / 2 + Math.min(w, d) * .12, 0); lp.rotation.set(0, Math.PI / 2, s * .7); lp.scale.set(1, .8, 1); g.add(lp); });
-    const kn = new T.Mesh(new T.SphereGeometry(Math.min(w, d) * .07, 10, 8), rib); kn.position.y = h / 2 + Math.min(w, d) * .04; g.add(kn);
-    return XM3D.done(g);
-  };
-  /* 簡易な環境マップ（艶のある物に映り込む夜空と灯り） */
   XM3D.env = (R, T, top, bottom, warm) => {
     const s = new T.Scene(), L = c => XM3D.lin(T, c);
     /* 空のドーム：頂点色で上下のグラデーション（通常の材質なので環境マップの記録形式に正しく変換される） */
@@ -4074,388 +3106,7 @@ const TSU = (function () {
     const pm = new T.PMREMGenerator(R), rt = pm.fromScene(s, .04); pm.dispose(); s.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); rt.texture.dispose = () => rt.dispose(); return rt.texture;
   };
   /* サンタ（細密：コートの裾・毛皮・ベルト・ひげ・帽子・袋） */
-  XM3D.santa = T => {
-    const L = c => XM3D.lin(T, c), M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: L(c), roughness: .8 }, o || {}));
-    const red = M(0xc4161f, { roughness: .62 }), fur = M(0xf8f8f4, { roughness: 1 }), skin = M(0xf3c2a0, { roughness: .55 }), blk = M(0x1a1412, { roughness: .4 }), gold = M(0xe6c25a, { metalness: .9, roughness: .25 }), glove = M(0xf2f0ea, { roughness: .9 });
-    const g = new T.Group(), body = new T.Group(); g.add(body);
-    const add = (geo, m, x, y, z, par) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; (par || body).add(o); return o; };
-    const legs = [];
-    [-1, 1].forEach(s => {
-      const lg = new T.Group(); lg.position.set(s * .15, .62, 0); body.add(lg);
-      add(new T.CylinderGeometry(.11, .1, .42, 12), red, 0, -.2, 0, lg);
-      add(new T.CylinderGeometry(.12, .12, .24, 12), blk, 0, -.5, 0, lg);
-      add(new T.SphereGeometry(.12, 12, 8), blk, 0, -.6, .08, lg).scale.set(1, .6, 1.6);
-      add(new T.TorusGeometry(.12, .025, 6, 14), fur, 0, -.38, 0, lg).rotation.x = Math.PI / 2;
-      legs.push(lg);
-    });
-    const coatP = []; for (let i = 0; i <= 14; i++) { const u = i / 14; coatP.push(new T.Vector2(.42 - Math.pow(u, 1.4) * .18 + Math.sin(u * Math.PI) * .06, .58 + u * .82)); }
-    add(new T.LatheGeometry(coatP, 28), red, 0, 0, 0);
-    add(new T.TorusGeometry(.43, .06, 8, 28), fur, 0, .6, 0).rotation.x = Math.PI / 2;
-    add(new T.BoxGeometry(.12, .8, .06), fur, 0, 1.0, .37).rotation.x = -.12;
-    add(new T.CylinderGeometry(.4, .41, .09, 28), blk, 0, .98, 0);
-    add(new T.BoxGeometry(.16, .13, .04), gold, 0, .98, .41); add(new T.BoxGeometry(.09, .06, .05), blk, 0, .98, .415);
-    [1.12, 1.26].forEach(y => add(new T.SphereGeometry(.025, 8, 6), blk, 0, y, .345));
-    add(new T.SphereGeometry(.25, 16, 12), red, 0, 1.38, 0).scale.set(1.15, .5, 1);
-    const arms = [];
-    [-1, 1].forEach(s => {
-      const ar = new T.Group(); ar.position.set(s * .32, 1.32, 0); body.add(ar);
-      add(new T.CylinderGeometry(.09, .08, .46, 12), red, 0, -.22, 0, ar);
-      add(new T.TorusGeometry(.085, .03, 6, 14), fur, 0, -.44, 0, ar).rotation.x = Math.PI / 2;
-      add(new T.SphereGeometry(.08, 12, 10), glove, 0, -.52, 0, ar);
-      ar.rotation.z = s * .18; arms.push(ar);
-    });
-    const head = new T.Group(); head.position.y = 1.62; body.add(head);
-    add(new T.SphereGeometry(.2, 20, 16), skin, 0, 0, 0, head);
-    add(new T.SphereGeometry(.05, 10, 8), M(0xe88a7a, { roughness: .5 }), 0, -.01, .2, head);
-    [-1, 1].forEach(s => {
-      add(new T.SphereGeometry(.026, 8, 6), blk, s * .075, .05, .175, head);
-      add(new T.SphereGeometry(.008, 6, 4), M(0xffffff, { roughness: .2 }), s * .075 + .008, .058, .198, head);
-      add(new T.BoxGeometry(.08, .025, .03), fur, s * .08, .1, .17, head).rotation.z = -s * .2;
-      add(new T.SphereGeometry(.04, 8, 6), M(0xf29a8a, { roughness: .8 }), s * .12, -.03, .14, head).scale.set(1, .7, .5);
-      const ms = add(new T.SphereGeometry(.07, 10, 8), fur, s * .06, -.06, .17, head); ms.scale.set(1.2, .45, .6); ms.rotation.z = s * .35;
-    });
-    const brd = add(new T.SphereGeometry(.2, 18, 14), fur, 0, -.14, .07, head); brd.scale.set(1.05, 1.15, .8);
-    for (let i = 0; i < 9; i++) { const a = (i / 8 - .5) * 2.2; add(new T.SphereGeometry(.07, 10, 8), fur, Math.sin(a) * .17, -.22 - Math.cos(a) * .06, .1 + Math.cos(a) * .06, head); }
-    add(new T.TorusGeometry(.19, .055, 8, 24), fur, 0, .12, 0, head).rotation.x = Math.PI / 2;
-    const hat = add(new T.ConeGeometry(.18, .42, 18), red, 0, .3, -.04, head); hat.rotation.x = -.5;
-    add(new T.SphereGeometry(.065, 12, 10), fur, 0, .44, -.24, head);
-    const sack = new T.Group(); sack.position.set(0, 1.25, -.42); body.add(sack);
-    const sackMat = M(0x8a5a30, { roughness: 1, map: XM3D.canvasTex(T, 128, 128, (c, w, h) => { c.fillStyle = '#9a6a3a'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(0, y, w, 1); } for (let x = 0; x < w; x += 3) { c.fillStyle = 'rgba(255,230,190,.08)'; c.fillRect(x, 0, 1, h); } }, 3, 3) });
-    sackMat.color.set(0xffffff);
-    const sb = add(new T.SphereGeometry(.34, 18, 14), sackMat, 0, 0, 0, sack); sb.scale.set(1, 1.1, .8);
-    add(new T.ConeGeometry(.12, .2, 12), sackMat, 0, .38, 0, sack).rotation.x = Math.PI;
-    add(new T.TorusGeometry(.08, .02, 6, 12), M(0xd9b24a, { roughness: .7 }), 0, .32, 0, sack).rotation.x = Math.PI / 2;
-    return { g, body, legs, arms, head, sack };
-  };
-
-  /* =====================================================================
-     3Dプレゼント配達：雪の夜の村
-     ===================================================================== */
-  function load(cb) { window.load3D(cb, () => toast('3D表示を読み込めませんでした。インターネットにつながる環境で開いてください')); }
-  function play() { load(run); }
-  function run() {
-    const T = THREE, coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), L = c => XM3D.lin(T, c);
-    const ov = document.createElement('div'); ov.id = 'xmg';
-    ov.innerHTML = '<canvas></canvas><div class="hud"><span id="xT"></span><span id="xS"></span><span id="xC"></span><button id="xX">やめる</button></div><div class="arw" id="xA"><i></i><b></b></div><div class="tip">矢印キー / WASD / 画面ドラッグで移動 ・ 光る家の玄関へプレゼントを届けよう</div><div class="joy" hidden><i></i></div><div class="res" hidden></div><div class="ld">雪の村を準備中…</div>';
-    document.body.appendChild(ov);
-    const cv = ov.querySelector('canvas');
-    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-    R.setPixelRatio(Math.min(coarse ? 1.5 : 2, devicePixelRatio || 1));
-    
-    R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-    const sc = new T.Scene(); sc.fog = new T.FogExp2(L(0x1b2a55), .022);
-    const cam = new T.PerspectiveCamera(48, 1, .1, 200);
-    const fit = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 60; cam.updateProjectionMatrix(); }; fit(); addEventListener('resize', fit);
-    try { sc.environment = XM3D.env(R, T, 0x24356e, 0x0a0f22, [[0, -2, 8, 6, 3, 0xffb060, 2.5], [-7, 1, -4, 3, 2, 0xffc880, 2], [6, 6, 0, 4, 4, 0xbcd0ff, 1.2]]); } catch (e) {}
-    const glowT = XM3D.glowTex(T);
-    const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: L(c), roughness: .85, metalness: 0 }, o || {}));
-    const add = (geo, m, x, y, z, par, cast, rcv) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); if (cast) o.castShadow = true; if (rcv) o.receiveShadow = true; (par || sc).add(o); return o; };
-    const glow = (x, y, z, s, col, op, par) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowT, color: L(col), transparent: true, opacity: op == null ? .6 : op, blending: T.AdditiveBlending, depthWrite: false })); sp.position.set(x, y, z); sp.scale.set(s, s, 1); (par || sc).add(sp); return sp; };
-
-    /* 夜空（グラデーション・星・月・オーロラのような淡い光） */
-    const skyTex = XM3D.canvasTex(T, 1024, 512, (g, w, h) => {
-      const r = seeded(7), gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#02051a'); gr.addColorStop(.42, '#0d1a46'); gr.addColorStop(.5, '#243a7a'); gr.addColorStop(.56, '#3b4f8c'); gr.addColorStop(1, '#141c3a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 900; i++) { const y = r() * h * .5, a = (.25 + r() * .75) * (1 - y / (h * .5)) ; g.fillStyle = 'rgba(255,255,255,' + a + ')'; const s = r() < .04 ? 2.2 : r() < .2 ? 1.4 : .8; g.fillRect(r() * w, y, s, s); }
-      for (let i = 0; i < 4; i++) { const ag = g.createLinearGradient(0, h * .12, 0, h * .42); ag.addColorStop(0, 'rgba(80,255,200,0)'); ag.addColorStop(.5, 'rgba(90,240,190,' + (.05 + i * .015) + ')'); ag.addColorStop(1, 'rgba(80,200,255,0)'); g.fillStyle = ag; g.beginPath(); g.moveTo(0, h * .3); for (let x = 0; x <= w; x += 32) g.lineTo(x, h * (.18 + .06 * Math.sin(x * .006 + i * 1.7) + i * .02)); for (let x = w; x >= 0; x -= 32) g.lineTo(x, h * (.36 + .05 * Math.sin(x * .008 + i))); g.fill(); }
-      const mx = w * .72, my = h * .2, mg = g.createRadialGradient(mx, my, 0, mx, my, 120); mg.addColorStop(0, 'rgba(255,250,230,.55)'); mg.addColorStop(1, 'rgba(255,250,230,0)'); g.fillStyle = mg; g.fillRect(mx - 120, my - 120, 240, 240);
-      g.fillStyle = '#fffbea'; g.beginPath(); g.arc(mx, my, 22, 0, 7); g.fill(); g.fillStyle = 'rgba(200,200,180,.35)'; [[-6, -4, 5], [7, 6, 4], [2, -9, 3]].forEach(c => { g.beginPath(); g.arc(mx + c[0], my + c[1], c[2], 0, 7); g.fill(); });
-      g.fillStyle = '#0b1230'; g.beginPath(); g.moveTo(0, h * .56); for (let x = 0; x <= w; x += 16) g.lineTo(x, h * (.5 - .05 * Math.abs(Math.sin(x * .004)) - .03 * Math.sin(x * .013) - .02 * Math.sin(x * .041))); g.lineTo(w, h * .56); g.fill();
-      g.fillStyle = 'rgba(220,230,255,.55)'; g.beginPath(); for (let x = 0; x <= w; x += 16) { const y = h * (.5 - .05 * Math.abs(Math.sin(x * .004)) - .03 * Math.sin(x * .013) - .02 * Math.sin(x * .041)); if (Math.sin(x * .004) > .6) g.rect(x, y, 16, 3); } g.fill();
-    });
-    const sky = new T.Mesh(new T.SphereGeometry(120, 48, 24), new T.MeshBasicMaterial({ map: skyTex, side: T.BackSide, fog: false, depthWrite: false })); sky.rotation.y = -1.2; sc.add(sky);
-
-    /* 光 */
-    sc.add(new T.HemisphereLight(L(0xb4c4ee), L(0x4a4860), .62));
-    const moon = new T.DirectionalLight(L(0xc7d6ff), .72); moon.position.set(-14, 22, -10); moon.castShadow = true; moon.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
-    Object.assign(moon.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); moon.shadow.bias = -.0005; moon.shadow.camera.updateProjectionMatrix(); sc.add(moon); sc.add(moon.target);
-
-    /* 雪原：ゆるやかな吹きだまり・きらめき・踏み固めた道 */
-    const snowMap = XM3D.canvasTex(T, 512, 512, (g, w, h) => { const r = seeded(3); g.fillStyle = '#eef3fb'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const a = .03 + r() * .07; g.fillStyle = r() < .5 ? 'rgba(150,170,210,' + a + ')' : 'rgba(255,255,255,' + (a * 2) + ')'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 7, 0, 7); g.fill(); } for (let i = 0; i < 500; i++) { g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(r() * w, r() * h, 1, 1); } }, 14, 14);
-    const snowBump = XM3D.canvasTex(T, 256, 256, (g, w, h) => { const r = seeded(5); g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1400; i++) { g.fillStyle = 'rgba(' + (r() < .5 ? '255,255,255' : '0,0,0') + ',' + (.05 + r() * .12) + ')'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 5, 0, 7); g.fill(); } }, 22, 22, true);
-    const gg = new T.PlaneGeometry(90, 90, 120, 120), gp = gg.attributes.position;
-    for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), y = gp.getY(i), d = Math.hypot(x, y), k = Math.max(0, Math.min(1, (d - 16) / 6)); gp.setZ(i, k * (Math.sin(x * .35) * .35 + Math.sin(y * .28 + x * .1) * .4 + Math.sin(x * .9 + y * .7) * .08 + (d - 16) * .06)); }
-    gg.computeVertexNormals();
-    const ground = new T.Mesh(gg, new T.MeshStandardMaterial({ color: 0xffffff, map: snowMap, bumpMap: snowBump, bumpScale: .6, roughness: .78, metalness: 0 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
-    const pathM = new T.MeshStandardMaterial({ color: L(0xc9d3e6), roughness: .9, map: XM3D.canvasTex(T, 512, 64, (g, w, h) => { const r = seeded(9); g.fillStyle = '#d8e0ee'; g.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(110,125,160,' + (.06 + r() * .1) + ')'; g.beginPath(); g.ellipse(r() * w, h * (.3 + r() * .4), 5 + r() * 4, 2.5 + r() * 2, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(120,135,170,.25)'; g.fillRect(0, h * .2, w, 3); g.fillRect(0, h * .78, w, 3); }, 18, 1), transparent: true, opacity: .9 });
-    const path = new T.Mesh(new T.RingGeometry(8.6, 10.2, 96, 1), pathM); path.rotation.x = -Math.PI / 2; path.position.y = .012; path.receiveShadow = true; sc.add(path);
-
-    /* 家々 */
-    const wallTex = [
-      XM3D.canvasTex(T, 256, 256, (g, w, h) => { const r = seeded(11); g.fillStyle = '#e6d6b8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = 'rgba(' + (r() < .5 ? '120,90,50' : '255,255,240') + ',' + (.03 + r() * .05) + ')'; g.beginPath(); g.arc(r() * w, r() * h, 2 + r() * 9, 0, 7); g.fill(); } g.fillStyle = '#4a2c16'; [0, 120, 248].forEach(x => g.fillRect(x, 0, 10, h)); g.fillRect(0, 0, w, 10); g.fillRect(0, 124, w, 8); g.save(); g.strokeStyle = '#4a2c16'; g.lineWidth = 8; g.beginPath(); g.moveTo(10, 128); g.lineTo(120, 10); g.moveTo(130, 10); g.lineTo(248, 128); g.stroke(); g.restore(); }),
-      XM3D.canvasTex(T, 256, 256, (g, w, h) => { const r = seeded(13); g.fillStyle = '#5a2a20'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = -((y / 16) % 2) * 16; x < w; x += 32) { const c = 120 + r() * 40 | 0; g.fillStyle = 'rgb(' + c + ',' + (c * .45 | 0) + ',' + (c * .35 | 0) + ')'; g.fillRect(x + 1, y + 1, 30, 14); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + 1, y + 12, 30, 3); } }),
-      XM3D.canvasTex(T, 256, 256, (g, w, h) => { const r = seeded(17); for (let x = 0; x < w; x += 21) { const c = ['#6a4a2a', '#5e4024', '#74522f', '#654528'][(x / 21 | 0) % 4]; g.fillStyle = c; g.fillRect(x, 0, 21, h); for (let k = 0; k < 10; k++) { g.strokeStyle = 'rgba(30,15,5,' + (.1 + r() * .15) + ')'; g.beginPath(); const xx = x + r() * 21; g.moveTo(xx, 0); g.bezierCurveTo(xx + 4, h * .3, xx - 4, h * .7, xx + 2, h); g.stroke(); } g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + 19, 0, 2, h); } }),
-      XM3D.canvasTex(T, 256, 256, (g, w, h) => { const r = seeded(19); g.fillStyle = '#b7c6d6'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 18) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y + 15, w, 3); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(0, y, w, 2); } for (let i = 0; i < 200; i++) { g.fillStyle = 'rgba(60,80,100,' + r() * .06 + ')'; g.fillRect(r() * w, r() * h, 2 + r() * 10, 1); } })
-    ];
-    const roofTex = XM3D.canvasTex(T, 256, 256, (g, w, h) => { const r = seeded(23); g.fillStyle = '#3a1f1c'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 20) for (let x = -((y / 20) % 2) * 14; x < w; x += 28) { const c = 60 + r() * 30 | 0; g.fillStyle = 'rgb(' + (c + 30) + ',' + (c * .5 | 0) + ',' + (c * .45 | 0) + ')'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 27, y); g.lineTo(x + 27, y + 14); g.quadraticCurveTo(x + 13, y + 22, x, y + 14); g.fill(); } }, 2, 2);
-    const brickTex = XM3D.canvasTex(T, 128, 128, (g, w, h) => { const r = seeded(29); g.fillStyle = '#4a3a34'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 12) for (let x = -((y / 12) % 2) * 12; x < w; x += 24) { const c = 110 + r() * 50 | 0; g.fillStyle = 'rgb(' + c + ',' + (c * .48 | 0) + ',' + (c * .38 | 0) + ')'; g.fillRect(x + 1, y + 1, 22, 10); } }, 1, 2);
-    const snowMat = M(0xf7faff, { roughness: .8 }), iceMat = new T.MeshStandardMaterial({ color: L(0xdcefff), roughness: .1, metalness: .1, transparent: true, opacity: .8 });
-    const winMat = new T.MeshBasicMaterial({ color: L(0xffb45a).multiplyScalar(1.6) }), winMat2 = new T.MeshBasicMaterial({ color: L(0xffd890).multiplyScalar(1.4) });
-    const frameMat = M(0x2a1608, { roughness: .6 }), doorMat = M(0x5a2a14, { roughness: .55, map: XM3D.canvasTex(T, 128, 256, (g, w, h) => { g.fillStyle = '#8a4a26'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 16) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, 0, 2, h); } g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 6; g.strokeRect(14, 18, w - 28, h * .38); g.strokeRect(14, h * .5, w - 28, h * .42); }) });
-    doorMat.color.set(0xffffff);
-    const wreathM = M(0x1d6a38, { roughness: .9 }), berryM = M(0xd0202a, { roughness: .35 }), goldM = M(0xe6c25a, { metalness: .9, roughness: .25 });
-    const houses = [], smokes = [], colliders = [], bulbs = [];
-    const NH = 8, HR = 15;
-    const smokeMat = new T.SpriteMaterial({ map: glowT, color: L(0x9aa4b8), transparent: true, opacity: .22, depthWrite: false });
-    function house(i) {
-      const a = i / NH * Math.PI * 2 + .2, x = Math.sin(a) * HR, z = Math.cos(a) * HR, hg = new T.Group(); hg.position.set(x, 0, z); hg.rotation.y = a + Math.PI; sc.add(hg);
-      const w = 4.4 + (i % 3) * .5, d = 3.6 + (i % 2) * .4, h = 2.6 + (i % 4) * .25, pitch = .62 + (i % 3) * .06;
-      const wm = new T.MeshStandardMaterial({ map: wallTex[i % 4], roughness: .9 }); wm.map.repeat.set(w / 3, h / 2.6);
-      add(new T.BoxGeometry(w, h, d), wm, 0, h / 2, 0, hg, true, true);
-      add(new T.BoxGeometry(w + .14, .3, d + .14), M(0x6a6a72, { roughness: 1, map: brickTex }), 0, .15, 0, hg, true, true);
-      /* 破風（三角の壁） */
-      const rh = Math.tan(pitch) * d / 2, sh = new T.Shape(); sh.moveTo(-d / 2, 0); sh.lineTo(d / 2, 0); sh.lineTo(0, rh); sh.closePath();
-      const gab = new T.ShapeGeometry(sh); [-1, 1].forEach(s => { const m = add(gab, wm, s * w / 2, h, 0, hg, true); m.rotation.y = s * Math.PI / 2; });
-      /* 屋根と積雪・つらら */
-      const sl = Math.hypot(d / 2, rh) + .45, rm = new T.MeshStandardMaterial({ map: roofTex, roughness: .75 });
-      [-1, 1].forEach(s => {
-        const rp = new T.Group(); rp.position.set(0, h + rh / 2, s * d / 4); rp.rotation.x = s * pitch; hg.add(rp);
-        add(new T.BoxGeometry(w + .7, .14, sl), rm, 0, 0, 0, rp, true, true);
-        const sg = new T.BoxGeometry(w + .78, .2, sl * .98, 12, 1, 4), sp = sg.attributes.position;
-        for (let v = 0; v < sp.count; v++) { if (sp.getY(v) > 0) sp.setY(v, sp.getY(v) + Math.sin(sp.getX(v) * 2.1 + i) * .04 + Math.sin(sp.getX(v) * 5.3) * .02); }
-        sg.computeVertexNormals(); add(sg, snowMat, 0, .16, 0, rp, true, true);
-        const ed = add(new T.CylinderGeometry(.13, .13, w + .8, 12), snowMat, 0, .06, s * sl / 2, rp); ed.rotation.z = Math.PI / 2;
-        for (let k = 0; k < 9; k++) { const ic = add(new T.ConeGeometry(.04 + (k % 3) * .015, .22 + ((k * 7) % 5) * .07, 6), iceMat, -w / 2 + .2 + k * (w - .4) / 8, -.12, s * (sl / 2 + .03), rp); ic.rotation.x = Math.PI; }
-      });
-      /* 煙突と煙 */
-      const cx = w * .28, ch = rh + .9;
-      add(new T.BoxGeometry(.6, ch, .6), new T.MeshStandardMaterial({ map: brickTex, roughness: .95 }), cx, h + ch / 2, -d * .15, hg, true);
-      add(new T.BoxGeometry(.74, .12, .74), M(0x3a3434, { roughness: .9 }), cx, h + ch, -d * .15, hg, true);
-      add(new T.BoxGeometry(.7, .1, .7), snowMat, cx, h + ch + .1, -d * .15, hg);
-      const wp = new T.Vector3(cx, h + ch + .2, -d * .15); hg.updateMatrixWorld(); hg.localToWorld(wp);
-      for (let k = 0; k < 6; k++) { const s = new T.Sprite(smokeMat.clone()); s.position.copy(wp); sc.add(s); smokes.push({ s, o: wp.clone(), ph: k / 6 + i * .13 }); }
-      /* 窓（灯り・格子・窓台の雪・カーテン） */
-      const wins = [[-w * .3, h * .55], [w * .3, h * .55]];
-      wins.forEach((p, k) => {
-        add(new T.PlaneGeometry(.9, .8), k % 2 ? winMat2 : winMat, p[0], p[1], d / 2 + .011, hg);
-        add(new T.BoxGeometry(1.06, .08, .08), frameMat, p[0], p[1] + .44, d / 2 + .04, hg); add(new T.BoxGeometry(1.1, .1, .2), frameMat, p[0], p[1] - .45, d / 2 + .08, hg);
-        add(new T.BoxGeometry(1.08, .06, .22), snowMat, p[0], p[1] - .38, d / 2 + .09, hg);
-        [-1, 1].forEach(s => add(new T.BoxGeometry(.08, .88, .08), frameMat, p[0] + s * .5, p[1], d / 2 + .04, hg));
-        add(new T.BoxGeometry(.04, .8, .03), frameMat, p[0], p[1], d / 2 + .03, hg); add(new T.BoxGeometry(.9, .04, .03), frameMat, p[0], p[1], d / 2 + .03, hg);
-        [-1, 1].forEach(s => add(new T.PlaneGeometry(.22, .78), M(k % 2 ? 0x9a2a2a : 0x2a6a4a, { roughness: 1, transparent: true, opacity: .85 }), p[0] + s * .33, p[1], d / 2 + .015, hg));
-        glow(p[0], p[1], d / 2 + .3, 2.2, 0xffb060, .45, hg);
-      });
-      /* 玄関：扉・リース・ランプ・踏み段 */
-      add(new T.BoxGeometry(1.02, 1.82, .06), doorMat, 0, .91 + .3, d / 2 + .03, hg, true);
-      add(new T.BoxGeometry(1.2, .1, .12), frameMat, 0, 2.17, d / 2 + .05, hg); [-1, 1].forEach(s => add(new T.BoxGeometry(.1, 1.9, .12), frameMat, s * .56, 1.2, d / 2 + .05, hg));
-      add(new T.SphereGeometry(.045, 10, 8), goldM, .35, 1.2, d / 2 + .09, hg);
-      const wr = add(new T.TorusGeometry(.26, .08, 10, 24), wreathM, 0, 1.6, d / 2 + .1, hg, true);
-      for (let k = 0; k < 10; k++) { const aa = k / 10 * 6.283; add(new T.SphereGeometry(.035, 8, 6), berryM, Math.cos(aa) * .26, 1.6 + Math.sin(aa) * .26, d / 2 + .17, hg); }
-      add(new T.BoxGeometry(.16, .12, .06), berryM, 0, 1.36, d / 2 + .16, hg);
-      add(new T.BoxGeometry(1.6, .18, .8), M(0x6a6a72, { roughness: 1, map: brickTex }), 0, .09, d / 2 + .4, hg, true, true);
-      add(new T.BoxGeometry(1.64, .06, .82), snowMat, 0, .2, d / 2 + .4, hg);
-      add(new T.BoxGeometry(.2, .28, .2), new T.MeshBasicMaterial({ color: L(0xffd080).multiplyScalar(1.5) }), .85, 2.0, d / 2 + .16, hg); glow(.85, 2.0, d / 2 + .2, 1.6, 0xffb050, .55, hg);
-      /* 配達先の目印：光の柱・足元の輪・浮かぶ贈り物 */
-      const bm = new T.Group(); bm.position.set(0, 0, d / 2 + 1.5); hg.add(bm); bm.visible = false;
-      const col = new T.Mesh(new T.CylinderGeometry(.9, .9, 9, 24, 1, true), new T.MeshBasicMaterial({ color: L(0xffd24a), transparent: true, opacity: .14, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); col.position.y = 4.5; bm.add(col);
-      const rg = new T.Mesh(new T.RingGeometry(.75, 1.0, 40), new T.MeshBasicMaterial({ color: L(0xffe08a), transparent: true, opacity: .9, side: T.DoubleSide, depthWrite: false })); rg.rotation.x = -Math.PI / 2; rg.position.y = .05; bm.add(rg);
-      const ic = XM3D.gift(T, .5, .5, .5, i); ic.position.y = 2.6; bm.add(ic); glow(0, 2.6, 0, 2.4, 0xffd060, .7, bm);
-      const door = new T.Vector3(0, 0, d / 2 + 1.2); hg.localToWorld(door);
-      houses.push({ g: hg, bm, col, rg, ic, door, a });
-      colliders.push({ x, z, ry: hg.rotation.y, hw: w / 2 + .35, hd: d / 2 + .35 });
-    }
-    for (let i = 0; i < NH; i++) house(i);
-
-    /* 森：雪をかぶったモミの木（遠景はやや小さく） */
-    const trees = [];
-    for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + .1, r = 22 + (i % 3) * 3.5 + Math.sin(i * 7) * 1.2, h = 4 + (i % 4) * 1.1; const f = XM3D.fir(T, { h, r: h * .36, seed: i + 3, tiers: 5, segs: coarse ? 18 : 26 }); f.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); sc.add(f); trees.push(f); }
-    for (let i = 0; i < NH; i++) { const a = (i + .5) / NH * Math.PI * 2 + .2, r = HR + .5; const f = XM3D.fir(T, { h: 3.2, r: 1.1, seed: 40 + i, tiers: 4 }); f.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); sc.add(f); colliders.push({ x: f.position.x, z: f.position.z, rr: .7 }); }
-
-    /* 広場の大ツリー：電飾・オーナメント・金のガーランド・星 */
-    const big = XM3D.fir(T, { h: 7.5, r: 2.6, seed: 99, tiers: 6, snow: .45, segs: coarse ? 26 : 36 }); sc.add(big); colliders.push({ x: 0, z: 0, rr: 2.2 });
-    const bc = [0xff3b3b, 0xffd24a, 0x4fd1ff, 0xff8ad8, 0x6bff9b, 0xffffff];
-    const orn = []; for (let i = 0; i < 40; i++) { const u = (i % 20) / 20, a = i * 2.39996, y = 1.4 + u * 4.6, rr = 2.4 * (1 - (y - .8) / 7) + .05; const m = add(new T.SphereGeometry(.13, 16, 12), new T.MeshStandardMaterial({ color: L(bc[i % 5]), metalness: .85, roughness: .16 }), Math.cos(a) * rr, y, Math.sin(a) * rr, big, true); orn.push(m); add(new T.CylinderGeometry(.03, .03, .05, 8), goldM, 0, .14, 0, m); }
-    const gpts = []; for (let i = 0; i <= 140; i++) { const u = i / 140, a = u * Math.PI * 2 * 4.2, y = 1.2 + u * 5.3, rr = 2.55 * (1 - (y - .8) / 7) + .12; gpts.push(new T.Vector3(Math.cos(a) * rr, y + Math.sin(u * 60) * .04, Math.sin(a) * rr)); }
-    add(new T.TubeGeometry(new T.CatmullRomCurve3(gpts), 400, .035, 6, false), new T.MeshStandardMaterial({ color: L(0xe6c25a), metalness: 1, roughness: .3, emissive: L(0x3a2a00) }), 0, 0, 0, big);
-    const bulbG = new T.SphereGeometry(.05, 8, 6);
-    for (let i = 0; i < 120; i++) { const u = i / 120, a = u * Math.PI * 2 * 5.5 + 1, y = 1.1 + u * 5.6, rr = 2.6 * (1 - (y - .8) / 7) + .1, c = bc[i % 6]; const m = new T.MeshBasicMaterial({ color: L(c).multiplyScalar(2), transparent: true }); add(bulbG, m, Math.cos(a) * rr, y, Math.sin(a) * rr, big); bulbs.push({ m, c: L(c).multiplyScalar(2), ph: i * .7 }); if (i % 6 === 0) glow(Math.cos(a) * rr, y, Math.sin(a) * rr, .7, c, .5, big); }
-    const st = XM3D.star(T, .42, new T.MeshStandardMaterial({ color: L(0xffd24a), emissive: L(0xffb020), emissiveIntensity: 1.4, metalness: .6, roughness: .25 })); st.position.y = 7.75; big.add(st);
-    const stGlow = glow(0, 7.75, 0, 3.6, 0xffe08a, .85, big);
-    const treeL = new T.PointLight(L(0xffc070), 1.4, 16, 2); treeL.position.set(0, 3, 2.6); sc.add(treeL);
-    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + .4, gf = XM3D.gift(T, .5 + (i % 3) * .14, .4 + (i % 2) * .2, .5, i + 2); gf.position.set(Math.cos(a) * 2.5, (.4 + (i % 2) * .2) / 2, Math.sin(a) * 2.5); gf.rotation.y = a * 2; sc.add(gf); }
-
-    /* 街灯（4基だけ本当に照らす） */
-    const lamps = [];
-    for (let i = 0; i < 8; i++) {
-      const a = (i + .5) / 8 * 6.283, x = Math.sin(a) * 7.6, z = Math.cos(a) * 7.6, lg = new T.Group(); lg.position.set(x, 0, z); sc.add(lg);
-      const iron = M(0x1c2230, { metalness: .7, roughness: .45 });
-      add(new T.CylinderGeometry(.09, .13, 3, 12), iron, 0, 1.5, 0, lg, true); add(new T.CylinderGeometry(.22, .26, .25, 12), iron, 0, .12, 0, lg, true);
-      add(new T.CylinderGeometry(.24, .16, .12, 8), iron, 0, 3.0, 0, lg); add(new T.CylinderGeometry(.05, .2, .32, 8), iron, 0, 3.5, 0, lg);
-      add(new T.CylinderGeometry(.17, .14, .42, 8, 1, true), new T.MeshBasicMaterial({ color: L(0xffd890).multiplyScalar(1.8), side: T.DoubleSide }), 0, 3.25, 0, lg);
-      add(new T.CylinderGeometry(.25, .25, .06, 10), snowMat, 0, 3.69, 0, lg);
-      glow(0, 3.25, 0, 2.6, 0xffb860, .7, lg);
-      const pg = add(new T.CircleGeometry(2.2, 32), new T.MeshBasicMaterial({ map: glowT, color: L(0xffb060), transparent: true, opacity: .32, blending: T.AdditiveBlending, depthWrite: false }), 0, .03, 0, lg); pg.rotation.x = -Math.PI / 2;
-      if (i % 2 === 0) { const pl = new T.PointLight(L(0xffb868), 1.2, 9, 2); pl.position.set(x, 3.1, z); sc.add(pl); lamps.push(pl); }
-      colliders.push({ x, z, rr: .35 });
-    }
-    /* 飾りのそり */
-    (function sleigh() {
-      const sg = new T.Group(); sg.position.set(4.2, 0, -3.4); sg.rotation.y = -.7; sc.add(sg);
-      const rm = M(0xa8141e, { roughness: .35, metalness: .1 }), gm = goldM;
-      add(new T.BoxGeometry(1.4, .55, 2.2), rm, 0, .65, 0, sg, true); add(new T.BoxGeometry(1.44, .08, 2.24), gm, 0, .93, 0, sg);
-      add(new T.BoxGeometry(1.4, .7, .25), rm, 0, 1.15, -.95, sg, true); add(new T.BoxGeometry(1.44, .06, .29), gm, 0, 1.5, -.95, sg);
-      const cushion = M(0x1d4a8a, { roughness: .9 }); add(new T.BoxGeometry(1.2, .14, .8), cushion, 0, .99, -.4, sg);
-      [-1, 1].forEach(s => { const pts = []; for (let k = 0; k <= 20; k++) { const u = k / 20; pts.push(new T.Vector3(s * .55, .12 + (u > .8 ? Math.pow((u - .8) / .2, 2) * .7 : 0), -1.2 + u * 2.6 + (u > .8 ? -Math.pow((u - .8) / .2, 2) * .1 : 0))); } add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .045, 8), gm, 0, 0, 0, sg, true); [-.7, .5].forEach(zz => add(new T.CylinderGeometry(.03, .03, .45, 6), gm, s * .55, .34, zz, sg)); });
-      for (let k = 0; k < 4; k++) { const gf = XM3D.gift(T, .4, .35 + k * .05, .4, k + 1); gf.position.set(-.35 + (k % 2) * .6, 1.12 + (k > 1 ? .3 : 0), .35 + (k % 2) * .2); gf.rotation.y = k; sg.add(gf); }
-      colliders.push({ x: 4.2, z: -3.4, rr: 1.3 });
-    })();
-
-    /* 降る雪（カメラの周りに積もりなく舞い続ける） */
-    const NS = coarse ? 900 : 2200, spos = new Float32Array(NS * 3), sv2 = new Float32Array(NS), rs = seeded(77);
-    for (let i = 0; i < NS; i++) { spos[i * 3] = (rs() - .5) * 40; spos[i * 3 + 1] = rs() * 18; spos[i * 3 + 2] = (rs() - .5) * 40; sv2[i] = .6 + rs() * .9; }
-    const sgeo = new T.BufferGeometry(); sgeo.setAttribute('position', new T.BufferAttribute(spos, 3));
-    const snow = new T.Points(sgeo, new T.PointsMaterial({ map: XM3D.flakeTex(T), size: .16, sizeAttenuation: true, transparent: true, opacity: .95, depthWrite: false, color: L(0xffffff) })); snow.frustumCulled = false; sc.add(snow);
-
-    /* サンタ（プレイヤー） */
-    const SA = XM3D.santa(T); sc.add(SA.g); SA.g.position.set(0, 0, 6);
-    const blob = add(new T.CircleGeometry(.55, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .25, depthWrite: false }), 0, .02, 0, SA.g); blob.rotation.x = -Math.PI / 2;
-    const carryG = new T.Group(); SA.sack.add(carryG);
-
-    /* 雪だるま（うろうろ近づいてくる） */
-    const coal = M(0x111111, { roughness: .5 }), carrot = M(0xff7a10, { roughness: .6 }), stick = M(0x4a3020, { roughness: 1 });
-    function lumpy(r, seed) { const g = new T.SphereGeometry(r, 22, 16), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + Math.sin(x * 9 + seed) * .025 + Math.sin(y * 11 + z * 7) * .02; p.setXYZ(i, x * k, y * k * .94, z * k); } g.computeVertexNormals(); return g; }
-    const snowmen = [];
-    for (let i = 0; i < 3; i++) {
-      const g = new T.Group(), bodyG = new T.Group(); g.add(bodyG);
-      add(lumpy(.62, i), snowMat, 0, .55, 0, bodyG, true); add(lumpy(.45, i + 3), snowMat, 0, 1.38, 0, bodyG, true); add(lumpy(.32, i + 6), snowMat, 0, 1.98, 0, bodyG, true);
-      add(new T.ConeGeometry(.06, .34, 10), carrot, 0, 1.98, .44, bodyG).rotation.x = Math.PI / 2;
-      [-1, 1].forEach(s => add(new T.SphereGeometry(.04, 8, 6), coal, s * .11, 2.07, .28, bodyG));
-      for (let k = 0; k < 5; k++) { const aa = (k / 4 - .5) * 1.2; add(new T.SphereGeometry(.025, 6, 5), coal, Math.sin(aa) * .2, 1.9 - Math.cos(aa) * .07 + .02, .28, bodyG); }
-      [0, 1, 2].forEach(k => add(new T.SphereGeometry(.045, 8, 6), coal, 0, 1.55 - k * .17, .43 - k * .01, bodyG));
-      const hatM = M(0x1a1a22, { roughness: .6 }); add(new T.CylinderGeometry(.22, .22, .32, 18), hatM, 0, 2.4, 0, bodyG, true); add(new T.CylinderGeometry(.34, .34, .04, 18), hatM, 0, 2.24, 0, bodyG); add(new T.CylinderGeometry(.225, .225, .07, 18), berryM, 0, 2.3, 0, bodyG);
-      const scarf = M([0xc0262d, 0x1f7a46, 0x2c4c8f][i], { roughness: 1 }); add(new T.TorusGeometry(.3, .07, 8, 20), scarf, 0, 1.72, 0, bodyG).rotation.x = Math.PI / 2; add(new T.BoxGeometry(.14, .4, .05), scarf, .15, 1.5, .3, bodyG).rotation.z = .2;
-      [-1, 1].forEach(s => { const a1 = add(new T.CylinderGeometry(.02, .03, .8, 5), stick, s * .62, 1.5, 0, bodyG); a1.rotation.z = s * 1.0; add(new T.CylinderGeometry(.012, .015, .22, 4), stick, s * .9, 1.78, 0, bodyG).rotation.z = s * .3; });
-      const sa = (i / 3) * 6.283 + 1; g.position.set(Math.sin(sa) * 11, 0, Math.cos(sa) * 11); sc.add(g);
-      snowmen.push({ g, body: bodyG, ph: i * 2.1, stun: 0 });
-    }
-
-    /* 落ちているプレゼント・金の星 */
-    const items = [];
-    const starMat = new T.MeshStandardMaterial({ color: L(0xffd24a), emissive: L(0xffa010), emissiveIntensity: 1.1, metalness: .7, roughness: .2 });
-    function freeSpot() { for (let t = 0; t < 30; t++) { const a = Math.random() * 6.283, r = 3.6 + Math.random() * 8.2, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!colliders.some(c => c.rr ? Math.hypot(x - c.x, z - c.z) < c.rr + .8 : false)) return [x, z]; } return [0, 6]; }
-    function spawn(gold, at) {
-      const p = at || freeSpot(), g = new T.Group(); g.position.set(p[0], .45, p[1]);
-      if (gold) { g.add(XM3D.star(T, .34, starMat)); glow(0, 0, 0, 1.6, 0xffd24a, .7, g); }
-      else { g.add(XM3D.gift(T, .48, .42, .48, (Math.random() * 6) | 0)); glow(0, 0, 0, 1.3, 0xfff0c0, .35, g); }
-      const sh = add(new T.CircleGeometry(.3, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22, depthWrite: false }), p[0], .025, p[1]); sh.rotation.x = -Math.PI / 2;
-      sc.add(g); items.push({ g, sh, gold, ph: Math.random() * 6 });
-    }
-
-    /* 花吹雪（配達成功の演出） */
-    const conf = [], confG = new T.PlaneGeometry(.12, .07);
-    function burst(p) { for (let k = 0; k < 40; k++) { const m = new T.Mesh(confG, new T.MeshBasicMaterial({ color: L(bc[k % 6]), side: T.DoubleSide, transparent: true })); m.position.copy(p); m.position.y += 1.5; sc.add(m); conf.push({ m, v: new T.Vector3((Math.random() - .5) * 5, 3 + Math.random() * 4, (Math.random() - .5) * 5), r: new T.Vector3(Math.random() * 9, Math.random() * 9, 0), t: 1.6 }); } }
-
-    /* 入力 */
-    const keys = {}, kd = e => { keys[e.code] = 1; if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); }, ku = e => { keys[e.code] = 0; };
-    addEventListener('keydown', kd); addEventListener('keyup', ku);
-    let tv = { x: 0, z: 0 }, org = null; const joy = ov.querySelector('.joy');
-    cv.onpointerdown = e => { org = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); joy.hidden = false; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; joy.firstElementChild.style.transform = ''; };
-    cv.onpointermove = e => { if (!org) return; const dx = e.clientX - org.x, dy = e.clientY - org.y, l = Math.hypot(dx, dy); if (l < 6) { tv = { x: 0, z: 0 }; return; } const k = Math.min(1, l / 50); tv = { x: dx / l * k, z: dy / l * k }; joy.firstElementChild.style.transform = 'translate(' + tv.x * 40 + 'px,' + tv.z * 40 + 'px)'; };
-    cv.onpointerup = cv.onpointercancel = () => { org = null; tv = { x: 0, z: 0 }; joy.hidden = true; };
-
-    /* 状態 */
-    const magnet = !!D.own.u2, CAP = D.own.u4 ? 7 : 5, SPD = 6.2 * (D.own.u3 ? 1.15 : 1);
-    let tl = 60 + (D.own.u1 ? 10 : 0), sco = 0, carry = 0, dels = 0, inv = 0, sp = 0, raf, over = false, last = performance.now(), target = -1, full = 0, vel = new T.Vector3();
-    const gT = ov.querySelector('#xT'), gS = ov.querySelector('#xS'), gC = ov.querySelector('#xC'), arw = ov.querySelector('#xA'), arB = arw.querySelector('b');
-    const pop = txt => { const p = document.createElement('div'); p.className = 'pop'; p.textContent = txt; ov.appendChild(p); setTimeout(() => p.remove(), 1150); };
-    function pick() { let n; do { n = Math.random() * NH | 0; } while (n === target && NH > 1); if (target >= 0) houses[target].bm.visible = false; target = n; houses[n].bm.visible = true; }
-    pick(); for (let i = 0; i < 7; i++) spawn(i === 3);
-    function carryVis() {
-      for (let n = carryG.children.length | 0; n > 0; n--) carryG.remove(carryG.children[n - 1]);
-      for (let k = 0; k < carry; k++) { const gf = XM3D.gift(T, .2, .18, .2, k); gf.position.set((k % 3 - 1) * .18, .36 + Math.floor(k / 3) * .17, (k % 2) * .06); gf.rotation.y = k; carryG.add(gf); }
-      const s = 1 + carry * .07; SA.sack.children[0].scale.set(s, s * 1.1, s * .8);
-    }
-    function collide(p) {
-      for (const c of colliders) {
-        if (c.rr) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.rr + .38; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } continue; }
-        const cs = Math.cos(c.ry), sn = Math.sin(c.ry), wx = p.x - c.x, wz = p.z - c.z, lx = wx * cs - wz * sn, lz = wx * sn + wz * cs;
-        if (Math.abs(lx) < c.hw && Math.abs(lz) < c.hd) {
-          let nx = lx, nz = lz; if (c.hw - Math.abs(lx) < c.hd - Math.abs(lz)) nx = Math.sign(lx || 1) * c.hw; else nz = Math.sign(lz || 1) * c.hd;
-          p.x = c.x + nx * cs + nz * sn; p.z = c.z - nx * sn + nz * cs;
-        }
-      }
-      const d = Math.hypot(p.x, p.z); if (d > 19) { p.x *= 19 / d; p.z *= 19 / d; }
-    }
-    function end(quit) {
-      over = true; cancelAnimationFrame(raf); removeEventListener('resize', fit); removeEventListener('keydown', kd); removeEventListener('keyup', ku);
-      const fin = () => { try { R.dispose(); R.forceContextLoss && R.forceContextLoss(); } catch (e) {} };
-      if (quit) { fin(); ov.remove(); draw(); return; }
-      gain(sco); D.dl = (D.dl || 0) + dels; const nb = sco > D.best; if (nb) D.best = sco; sv();
-      const r = ov.querySelector('.res'); r.hidden = false;
-      r.innerHTML = '<div><h2>メリークリスマス！</h2><div style="font-size:34px;color:#ffe08a">' + sco + ' 点</div><div>配達した家 ' + dels + ' 軒</div><div>⭐ ' + sco + ' pt 獲得' + (nb ? '　🎉 ハイスコア！' : '') + '</div><div style="font-size:13px;color:#bcd8c6">所持 ' + D.pts + ' pt</div><button class="p" id="xR">もう一度</button><button id="xB">祭へ戻る</button></div>';
-      r.querySelector('#xR').onclick = () => { fin(); ov.remove(); play(); }; r.querySelector('#xB').onclick = () => { fin(); ov.remove(); draw(); };
-    }
-    ov.querySelector('#xX').onclick = () => end(true);
-    const camPos = new T.Vector3(0, 10.5, 14.5), camLook = new T.Vector3(), tmp = new T.Vector3();
-    function frame(t) {
-      if (over) return; const dt = Math.min(.05, (t - last) / 1000); last = t; tl -= dt; inv -= dt; sp -= dt; full -= dt; const ts = t / 1000;
-      let vx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0) + tv.x, vz = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0) + tv.z; const l = Math.hypot(vx, vz); if (l > 1) { vx /= l; vz /= l; }
-      const k = Math.min(1, dt * 8); vel.x += (vx * SPD - vel.x) * k; vel.z += (vz * SPD - vel.z) * k;
-      const P = SA.g.position; P.x += vel.x * dt; P.z += vel.z * dt; collide(P);
-      const spd = Math.hypot(vel.x, vel.z) / SPD;
-      if (spd > .08) { const want = Math.atan2(vel.x, vel.z); let dA = want - SA.g.rotation.y; while (dA > Math.PI) dA -= 6.283; while (dA < -Math.PI) dA += 6.283; SA.g.rotation.y += dA * Math.min(1, dt * 12); }
-      const w = ts * 11; SA.legs.forEach((lg, i) => lg.rotation.x = Math.sin(w + i * Math.PI) * .7 * spd); SA.arms.forEach((a, i) => a.rotation.x = -Math.sin(w + i * Math.PI) * .6 * spd);
-      SA.body.position.y = Math.abs(Math.sin(w)) * .07 * spd; SA.body.rotation.x = .08 * spd; SA.head.rotation.y = spd < .1 ? Math.sin(ts * .8) * .3 : 0;
-      SA.g.visible = inv <= 0 || Math.floor(t / 90) % 2 === 0;
-      /* プレゼント */
-      if (sp <= 0 && items.length < 10) { spawn(Math.random() < .14); sp = .7; }
-      for (let i = items.length - 1; i >= 0; i--) {
-        const c = items[i], dx = P.x - c.g.position.x, dz = P.z - c.g.position.z, d = Math.hypot(dx, dz);
-        if (magnet && d < 3.6 && d > .01 && (c.gold || carry < CAP)) { c.g.position.x += dx / d * 7 * dt; c.g.position.z += dz / d * 7 * dt; c.sh.position.x = c.g.position.x; c.sh.position.z = c.g.position.z; }
-        c.g.rotation.y += dt * 1.6; c.g.position.y = .5 + Math.sin(ts * 3 + c.ph) * .1;
-        if (d < 1.0) {
-          if (c.gold) { sco += 5; pop('⭐ +5'); }
-          else if (carry < CAP) { carry++; sco += 1; carryVis(); }
-          else { if (full <= 0) { pop('袋がいっぱい！ 配達しよう'); full = 2.5; } continue; }
-          sc.remove(c.g); sc.remove(c.sh); items.splice(i, 1); try { window.clack && window.clack(); } catch (e) {}
-        }
-      }
-      /* 配達 */
-      const H = houses[target], hd = Math.hypot(P.x - H.door.x, P.z - H.door.z);
-      H.rg.material.opacity = .55 + Math.sin(ts * 5) * .35; H.ic.rotation.y += dt * 2; H.ic.position.y = 2.6 + Math.sin(ts * 3) * .15; H.col.material.opacity = .1 + Math.sin(ts * 3) * .05;
-      if (hd < 1.7 && carry > 0) {
-        const bonus = carry >= CAP ? 5 : 0, got = carry * 3 + bonus; sco += got; dels++; pop('🏠 配達成功！ +' + got + (bonus ? '（満載ボーナス）' : '')); burst(H.door);
-        carry = 0; carryVis(); pick(); try { window.__taiko && __taiko(); } catch (e) {}
-      }
-      /* 雪だるま */
-      snowmen.forEach((s, i) => {
-        s.stun -= dt; const dx = P.x - s.g.position.x, dz = P.z - s.g.position.z, d = Math.hypot(dx, dz) || 1;
-        if (s.stun <= 0) { const wob = Math.sin(ts * .7 + s.ph) * .8; const sx = dx / d + wob * dz / d * .5, sz = dz / d - wob * dx / d * .5, sl = Math.hypot(sx, sz) || 1; const tp = { x: s.g.position.x + sx / sl * 2.0 * dt, z: s.g.position.z + sz / sl * 2.0 * dt }; collide(tp); s.g.position.x = tp.x; s.g.position.z = tp.z; }
-        s.g.rotation.y = Math.atan2(dx, dz); s.body.position.y = Math.abs(Math.sin(ts * 4 + s.ph)) * .12; s.body.rotation.z = Math.sin(ts * 4 + s.ph) * .06;
-        if (d < 1.25 && inv <= 0) {
-          inv = 1.4; s.stun = 1.2;
-          if (carry > 0) { carry--; carryVis(); const a = Math.random() * 6.283; spawn(false, [P.x + Math.sin(a) * 2.2, P.z + Math.cos(a) * 2.2]); pop('⛄ ドン！ プレゼントを落とした'); }
-          else { sco = Math.max(0, sco - 2); pop('⛄ −2'); }
-          s.g.position.x -= dx / d * 2.5; s.g.position.z -= dz / d * 2.5;
-        }
-      });
-      /* 雪・煙・電飾・花吹雪 */
-      for (let i = 0; i < NS; i++) { spos[i * 3 + 1] -= sv2[i] * dt; spos[i * 3] += Math.sin(ts * .7 + i * .37) * dt * .35 + dt * .25; if (spos[i * 3 + 1] < 0) { spos[i * 3 + 1] = 16 + Math.random() * 2; spos[i * 3] = P.x + (Math.random() - .5) * 40; spos[i * 3 + 2] = P.z + (Math.random() - .5) * 40; } }
-      sgeo.attributes.position.needsUpdate = true;
-      smokes.forEach(s => { const u = (ts * .18 + s.ph) % 1; s.s.position.set(s.o.x + Math.sin(u * 6 + s.ph * 9) * .3 + u * 1.2, s.o.y + u * 3.2, s.o.z + u * .4); const sz = .5 + u * 1.8; s.s.scale.set(sz, sz, 1); s.s.material.opacity = .26 * (1 - u) * Math.min(1, u * 6); });
-      bulbs.forEach(b => { const v = .35 + (Math.sin(ts * 2.6 + b.ph) * .5 + .5) * .9; b.m.color.copy(b.c).multiplyScalar(v); });
-      st.rotation.y = ts * .8; stGlow.material.opacity = .7 + Math.sin(ts * 2) * .15; treeL.intensity = 1.3 + Math.sin(ts * 2.6) * .15;
-      lamps.forEach((pl, i) => { pl.intensity = 1.15 + Math.sin(ts * 9 + i * 2) * .03; });
-      for (let i = conf.length - 1; i >= 0; i--) { const c = conf[i]; c.t -= dt; c.v.y -= 9 * dt; c.m.position.addScaledVector(c.v, dt); c.m.rotation.x += c.r.x * dt; c.m.rotation.y += c.r.y * dt; c.m.material.opacity = Math.min(1, c.t); if (c.t <= 0 || c.m.position.y < 0) { sc.remove(c.m); conf.splice(i, 1); } }
-      /* カメラ（少し遅れて追う） */
-      tmp.set(P.x, 10.5, P.z + 8.5); camPos.lerp(tmp, Math.min(1, dt * 3)); cam.position.copy(camPos);
-      camLook.lerp(tmp.set(P.x, 1.2, P.z), Math.min(1, dt * 6)); cam.lookAt(camLook);
-      moon.position.set(P.x - 14, 22, P.z - 10); moon.target.position.set(P.x, 0, P.z);
-      /* HUD・配達先の矢印 */
-      gT.textContent = '⏱ ' + Math.max(0, Math.ceil(tl)); gT.classList.toggle('low', tl < 10); gS.textContent = '⭐ ' + sco; gC.textContent = '🎁 ' + carry + ' / ' + CAP;
-      tmp.copy(H.door); tmp.y = 1.5; tmp.project(cam);
-      const onS = tmp.z < 1 && Math.abs(tmp.x) < .85 && Math.abs(tmp.y) < .8;
-      if (onS) { arw.style.opacity = .95; arw.style.left = ((tmp.x * .5 + .5) * innerWidth) + 'px'; arw.style.top = ((-tmp.y * .5 + .5) * innerHeight - 60) + 'px'; arw.firstElementChild.style.transform = 'rotate(180deg)'; }
-      else { let ax = tmp.x, ay = tmp.y; if (tmp.z > 1) { ax = -ax; ay = -ay; } const an = Math.atan2(ax, ay), m = Math.min(innerWidth, innerHeight) * .38; arw.style.opacity = .95; arw.style.left = (innerWidth / 2 + Math.sin(an) * m) + 'px'; arw.style.top = (innerHeight / 2 - Math.cos(an) * m) + 'px'; arw.firstElementChild.style.transform = 'rotate(' + an + 'rad)'; }
-      arB.textContent = carry ? '配達先 ' + Math.round(hd) + 'm' : 'プレゼントを集めよう';
-      R.render(sc, cam); if (tl <= 0) return end(false); raf = requestAnimationFrame(frame);
-    }
-    carryVis();
-    /* シェーダーを先に用意してから開始（最初のカクつきを防ぐ） */
-    try { R.compile(sc, cam); } catch (e) {}
-    setTimeout(() => { const ld = ov.querySelector('.ld'); if (ld) ld.remove(); last = performance.now(); raf = requestAnimationFrame(frame); }, 60);
-  }
 })();
-
   </script>
   <script id="hero-vrm">
 /* ===== 主人公VRM：assets/hero.vrm を読み込み、色変更・歩き・正座に対応（読み込めない時は従来の3Dに自動で戻る） ===== */
@@ -6464,11 +5115,11 @@ const TSU = (function () {
     const b = document.createElement('button'); b.id = 'dj3back'; b.textContent = label; document.body.appendChild(b); b.onclick = fn;
   }
   function resume() {
-    D.sg = 0; D.active = true; D.mode = 'dojo'; ov.style.display = ''; D.fit(); last = performance.now();
+    if (D.sg) { document.querySelectorAll('.rkh,#ls').forEach(e => e.remove()); ['dojo', 'tsume'].forEach(i => { const e = $(i); if (e) e.hidden = true; }); }   /* 開いたままの将棋の一覧を片づける */
+    D.sg = 0; if (window.YGShogiIdle) YGShogiIdle(); D.active = true; D.mode = 'dojo'; ov.style.display = ''; D.fit(); last = performance.now();
     removeEventListener('keydown', D.kd); removeEventListener('keyup', D.ku); removeEventListener('resize', D.fit);
     addEventListener('keydown', D.kd); addEventListener('keyup', D.ku); addEventListener('resize', D.fit);
     const bk = $('dj3back'); if (bk) bk.remove();
-    const hm = $('home'); if (hm) hm.hidden = true;
     cancelAnimationFrame(D.raf); D.raf = requestAnimationFrame(tick);
   }
   function hideOverlay() { cancelAnimationFrame(D.raf); ov.style.display = 'none'; removeEventListener('keydown', D.kd); removeEventListener('keyup', D.ku); removeEventListener('resize', D.fit); D.keys = {}; D.joyV = { x: 0, y: 0 }; }
@@ -6509,8 +5160,7 @@ const TSU = (function () {
       D.mode = 'away'; D.sg = 1; hideOverlay(); freeTower(); showBack('🏯 部屋へ戻る', resume);
       const lv = key === 'pvp' ? 2 : Math.max(1, Math.min(4, +key.slice(4) || 2));
       try { newGame({ mode: key === 'pvp' ? 'pvp' : 'ai', level: lv, human: 0, handicap: 'hirate', bot: key !== 'pvp' }); } catch (e) { console.warn(e); }
-      const hm = $('home'); if (hm) hm.hidden = true;
-      toast(key === 'pvp' ? '二人で交互に指します（先手から）' : (LEVEL_NAME[lv] || '') + 'ボットとの練習対局です（ランクは変わりません）');
+        toast(key === 'pvp' ? '二人で交互に指します（先手から）' : (LEVEL_NAME[lv] || '') + 'ボットとの練習対局です（ランクは変わりません）');
       return;
     }
     if (key.startsWith('yg:')) {
@@ -6539,9 +5189,7 @@ const TSU = (function () {
       return;
     }
     D.mode = 'away'; D.sg = 1; hideOverlay(); showBack('🏢 タワーへ戻る', resume);
-    try { if (window.shogiMenu) window.shogiMenu(); } catch (e) {}
-    const hm = $('home'), b = hm && hm.querySelector('[data-h="' + key + '"]');
-    if (b) { b.click(); if (key === 'ru') hm.hidden = true; } else { toast('開けませんでした'); resume(); }
+    if (!(window.shogiOpen && shogiOpen(key))) { toast('開けませんでした'); resume(); }
   }
   /* タワーのメニュー：今のタワーで使うものだけ（昔の「将棋道場」のホーム画面は出さない。将棋の練習・ストーリー・詰将棋などは 2F の台から） */
   function openMenu() {
@@ -6556,7 +5204,7 @@ const TSU = (function () {
       <label class="mv">🎚 BGMの大きさ<input type="range" id="djBgmV" min="0" max="1" step=".05" value="${window.YGMusic ? YGMusic.user : .7}"></label>
       <button data-m="guide">📖 タワー解説（はじめての方へ）</button>
       <button data-m="help">❓ 操作のしかた</button>
-      <button data-m="mode">${window.YG_LOW ? '📱 いま：iPad版 軽量 → PC版 フルにする' : '🖥️ いま：PC版 フル → iPad版 軽量にする'}</button>
+      <div class="md"><small>画質の版（切りかえると、ページを読み込み直します）</small><div>${[['lite', '📱 iPad版', '軽量'], ['hq', '✨ iPad版', '高画質'], ['full', '🖥️ PC版', 'フル']].map(q => `<button data-m="mode" data-v="${q[0]}" class="${window.YG_MODE === q[0] ? 'on' : ''}">${q[1]}<br>${q[2]}</button>`).join('')}</div></div>
       <details><summary>🏢 フロア案内</summary><div class="fl">${FL.map(f => `<div><b>${f.f}</b> ${f.name}${f.sub ? `<small>${f.sub}</small>` : ''}</div>`).join('')}</div></details></div>`;
     document.body.appendChild(m); { const v = m.querySelector('#djBgmV'); if (v) v.oninput = () => { if (window.YGMusic) YGMusic.user = +v.value; }; }
     m.onclick = e => {
@@ -6567,11 +5215,11 @@ const TSU = (function () {
       else if (k === 'snd' && snd) { snd.click(); b.textContent = '🔊 効果音：' + (/OFF/.test(snd.textContent) ? 'OFF' : 'ON'); }
       else if (k === 'bgm' && bgm) { bgm.click(); b.textContent = '🎵 BGM：' + (/OFF/.test(bgm.textContent) ? 'OFF' : 'ON'); }
       else if (k === 'guide') { m.remove(); if (window.YGGuide) YGGuide(); }
-      else if (k === 'mode') { const t = window.YG_LOW ? 'full' : 'lite'; if (confirm((t === 'full' ? 'PC版（フル）' : 'iPad版（軽量）') + 'に切りかえます。ページを読み込み直しますか？' + (t === 'full' && window.YG_IOS ? '\n（iPad・iPhone では、重くて止まることがあります）' : ''))) { YGSetMode(t); location.reload(); } }
+      else if (k === 'mode') { const t = b.dataset.v; if (t === window.YG_MODE && !(t === 'hq' && window.YG_HQL)) return; if (confirm(({ full: 'PC版（フル）', hq: 'iPad版（高画質）', lite: 'iPad版（軽量）' })[t] + 'に切りかえます。ページを読み込み直しますか？' + (t === 'full' && window.YG_IOS ? '\n（iPad・iPhone では、重くて止まることがあります）' : ''))) { YGSetMode(t); location.reload(); } }
       else if (k === 'help') toast('移動：WASD／矢印（Shift で走る）・スマホは左下のスティック ／ 視点：ドラッグ ／ ズーム：ホイール・2本指 ／ 台の前で E かボタンで遊ぶ');
     };
   }
-  { const st = document.createElement('style'); st.textContent = '#dj3menu .mv{display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:700;font-size:14px}#dj3menu .mv input{flex:1;min-width:0;height:28px;accent-color:#ffd24a}#dj3menu{position:fixed;inset:0;z-index:9400;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(56px + env(safe-area-inset-top,0px)) 12px 12px}#dj3menu .mw{width:min(330px,100%);max-height:100%;overflow:auto;background:#17140f;border:1px solid #c9a24a;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;font-family:var(--jp-ui);color:#f6e9c8;box-shadow:0 14px 40px #000a}#dj3menu .mh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px}#dj3menu .mh button{background:none;border:0;color:#f6e9c8;font-size:20px;cursor:pointer;min-width:44px;min-height:44px}#dj3menu .mw>button{min-height:46px;text-align:left;padding:8px 14px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15;color:#f6e9c8;font:700 15px var(--jp-ui);cursor:pointer}#dj3menu summary{cursor:pointer;padding:10px 14px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15;font-weight:700}#dj3menu .fl{display:flex;flex-direction:column;gap:6px;padding:8px 6px;font-size:13px}#dj3menu .fl b{display:inline-block;min-width:34px;color:#ffd77a}#dj3menu .fl small{display:block;opacity:.7;margin-left:38px}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '#dj3menu .md{padding:8px 12px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15}#dj3menu .md small{opacity:.8;font-size:12px}#dj3menu .md>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#dj3menu .md button{min-height:50px;border-radius:9px;border:1px solid #c9a24a66;background:#17140f;color:#f6e9c8;font:700 12.5px/1.35 var(--jp-ui);cursor:pointer;padding:4px 2px}#dj3menu .md button.on{background:#c9a24a;color:#1b1408}#dj3menu .mv{display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:700;font-size:14px}#dj3menu .mv input{flex:1;min-width:0;height:28px;accent-color:#ffd24a}#dj3menu{position:fixed;inset:0;z-index:9400;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(56px + env(safe-area-inset-top,0px)) 12px 12px}#dj3menu .mw{width:min(330px,100%);max-height:100%;overflow:auto;background:#17140f;border:1px solid #c9a24a;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;font-family:var(--jp-ui);color:#f6e9c8;box-shadow:0 14px 40px #000a}#dj3menu .mh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px}#dj3menu .mh button{background:none;border:0;color:#f6e9c8;font-size:20px;cursor:pointer;min-width:44px;min-height:44px}#dj3menu .mw>button{min-height:46px;text-align:left;padding:8px 14px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15;color:#f6e9c8;font:700 15px var(--jp-ui);cursor:pointer}#dj3menu summary{cursor:pointer;padding:10px 14px;border-radius:10px;border:1px solid #c9a24a66;background:#241e15;font-weight:700}#dj3menu .fl{display:flex;flex-direction:column;gap:6px;padding:8px 6px;font-size:13px}#dj3menu .fl b{display:inline-block;min-width:34px;color:#ffd77a}#dj3menu .fl small{display:block;opacity:.7;margin-left:38px}'; document.head.appendChild(st); }
 
   /* ---------- メインループ ---------- */
   function tick(now) {
@@ -6641,8 +5289,6 @@ const TSU = (function () {
   }
 
   /* ---------- 入口：将棋道場の「ホーム」は3D道場になる ---------- */
-  const origHome = window.shogiHome;
-  window.shogiMenu = origHome;
   function start() {
     if (D.built && D.active) { resume(); return; }
     if (!D.built) build();
@@ -6676,7 +5322,7 @@ const TSU = (function () {
      ・駒ごとの接地影（持ち上げると薄く広がる）
      ・「平面の盤」で今までの画面に切り替えられる（設定は端末に保存）
      ====================================================================== */
-  const SG = { built: false, on: false, pref: (() => { try { return localStorage.getItem('sg3d-pref') !== '0'; } catch (e) { return true; } })(), view: 0 };
+  const SG = { built: false, on: false, pref: true, view: 0 };
   const SGK = { CW: .300 / 9, CD: .330 / 9, TOPY: .095 + .182 + .0004, DAIY: .2378, DX: .30, DZ: .15, port: false };
   let sgR = null, sgSc = null, sgCam = null, sgEl = null, sgRaf = 0, sgP = null;
   const sgState = { key: '', n: -1, flipped: null, oppKey: '', endShown: false, tk: 0 };
@@ -6902,7 +5548,7 @@ const TSU = (function () {
       <div class="sg-plate sg-op"><img alt=""><div><b class="nm"></b><small class="sb"></small></div><span class="tm"></span></div>
       <div class="sg-plate sg-me"><img alt=""><div><b class="nm"></b><small class="sb"></small></div><span class="tm"></span></div>
       <div class="sg-st"></div><div class="sg-check">王手</div>
-      <div class="sg-bar"><button data-a="resign">投了</button><button data-a="undo">待った</button><button data-a="hint">ヒント</button><button data-a="view">視点</button><button data-a="face">👀 相手</button><button data-a="kifu">棋譜</button><button data-a="sound">音</button><button data-a="flat">平面の盤</button></div>
+      <div class="sg-bar"><button data-a="resign">投了</button><button data-a="undo">待った</button><button data-a="hint">ヒント</button><button data-a="view">視点</button><button data-a="face">👀 相手</button><button data-a="kifu">棋譜</button><button data-a="sound">音</button></div>
       <div class="sg-kifu" hidden><b>棋譜</b><ol></ol><button data-a="copy">棋譜をコピー</button></div>
       <div class="sg-promo" hidden><p>成りますか？</p><div><button data-a="pro1"><img alt=""><b>成る</b></button><button data-a="pro0"><img alt=""><b>成らない</b></button></div></div>
       <div class="sg-end" hidden><div class="sg-endc"><div class="sg-endt"></div><div class="sg-ends"></div><div class="sg-endb"><button data-a="again">もう一度</button><button data-a="copy">棋譜をコピー</button><button data-a="endx">盤を見る</button></div></div></div>`;
@@ -6991,7 +5637,6 @@ const TSU = (function () {
       else if (a === 'kifu') { const k = sgEl.querySelector('.sg-kifu'); k.hidden = !k.hidden; sgHud(); }
       else if (a === 'copy') A.copy();
       else if (a === 'sound') { const s = $('bSound'); if (s) s.click(); sgHud(); }
-      else if (a === 'flat') { SG.pref = false; try { localStorage.setItem('sg3d-pref', '0'); } catch (e) {} sgShow(false); toast('平面の盤にしました（「3Dの盤」で戻せます）'); }
       else if (a === 'pro1' || a === 'pro0') A.promo(a === 'pro1');
       else if (a === 'again') { sgEl.querySelector('.sg-end').hidden = true; A.again(); }
       else if (a === 'endx') { sgEl.querySelector('.sg-end').hidden = true; sgState.endShown = true; }
@@ -7236,9 +5881,10 @@ const TSU = (function () {
   function sgWant() {
     if (!SG.pref || !window.ShogiAPI) return false;
     if (document.getElementById('intro') || document.getElementById('ykacc')) return false;
-    const hm = $('home'); if (hm && !hm.hidden) return false;
     /* 本当に将棋を指す・見るときだけ。裏で作ると、それだけで約 290MB 使って iPad が落ちる */
     if (D.mode !== 'game' && D.mode !== 'watch' && !(D.mode === 'away' && D.sg)) return false;
+    /* 説明・詰将棋・ストーリーの一覧を見ているだけの時は、対局がまだ始まっていないので作らない */
+    if (D.mode === 'away' && !(window.YGShogiBusy && YGShogiBusy().clock)) return false;
     if (document.querySelector('.yg-ov:not([hidden])')) return false;
     const ts = document.getElementById('tsume'); if (ts && !ts.hidden && ts.offsetParent !== null && ts.getBoundingClientRect().height > 50) return false;
     const ov2 = ['ygSlot', 'ygKart', 'ygChess', 'ygPF', 'ygDM']; if (ov2.some(id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; })) return false;
@@ -7246,7 +5892,6 @@ const TSU = (function () {
   }
   setInterval(() => { const w = sgWant(); if (w !== SG.on) sgShow(w); }, 300);
   { const r0 = window.render; if (typeof r0 === 'function') { window.render = function () { const v = r0.apply(this, arguments); try { if (SG.on) sgSync(); } catch (e) { console.warn(e); } return v; }; } }
-  { const fb = $('bFlip'); if (fb) { const b = fb.cloneNode(); b.id = 'b3d'; b.textContent = '3Dの盤'; b.onclick = () => { SG.pref = true; try { localStorage.setItem('sg3d-pref', '1'); } catch (e) {} }; fb.after(b); } }
   window.__sg3 = { SG, sync: () => sgSync(), show: sgShow, meshes: sgMesh, cam: () => sgCam, tw: sgTw };
   { const css = document.createElement('style'); css.textContent = `
   #ygWatchBar{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9000;display:flex;gap:5px;align-items:center;flex-wrap:nowrap;overflow-x:auto;max-width:96vw;padding:6px 8px;border-radius:24px;background:rgba(12,8,4,.85);border:1px solid rgba(217,178,90,.5);scrollbar-width:none}
@@ -7289,7 +5934,6 @@ const TSU = (function () {
   @media (max-width:640px){#sg3 .sg-plate img{width:34px;height:34px}#sg3 .sg-plate{padding:4px 10px 4px 4px}#sg3 .sg-plate b{font-size:13px}#sg3 .sg-op{top:calc(48px + env(safe-area-inset-top,0px))}#sg3 .sg-me{bottom:calc(58px + env(safe-area-inset-bottom,0px))}#sg3 .sg-bar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}#sg3 .sg-bar button{padding:8px 11px;font-size:12px;flex:none}}
   `; document.head.appendChild(css); }
   window.shogiHome = function () {
-    const hm = $('home'); if (hm) hm.hidden = true;
     if (D.mode === 'game') { backFromGame(); return; }
     window.openDojo3D();
   };
@@ -7589,7 +6233,7 @@ const TSU = (function () {
   function endWatch() { watching = false; W2 = null; NET.on = false; NET.me = 0; NET.code = ''; try { GS.send({ type: 'spectate_leave' }); } catch (e) {} const bk = document.getElementById('ykbk'); if (bk) bk.remove(); try { newGame({ mode: 'ai', level: 2, human: 0, handicap: 'hirate' }); } catch (e) {} window.shogiHome && shogiHome(); }
   function startWatch(d) {
     const pf = d.profiles || [], nm = d.names || ['先手', '後手'], pp = i => pf[i] && pf[i].n ? Object.assign({ w: 0, l: 0, s: 0, r: '—', a: '👤', p: 'sumi' }, pf[i]) : { n: nm[i] || '対局者', a: '👤', p: 'sumi', r: '—', w: 0, l: 0, s: 0 };
-    W2 = { code: d.code, q: [], ready: false }; watching = true; const hm = document.getElementById('home'); if (hm) hm.hidden = true;
+    W2 = { code: d.code, q: [], ready: false }; watching = true;
     vs(pp(1), { left: pp(0), go: '観戦開始', done: () => { if (!W2) return;
       try { cancelAI(); NET.on = true; NET.me = 2; NET.code = d.code; NET.opponentName = nm.join(' vs '); newGame({ mode: 'online', level: 2, human: 0, handicap: 'hirate' }); cancelAI(); S.flipped = false; (d.moves || []).forEach(applyM); render(); const b = document.getElementById('stBar'); if (b) b.textContent = '👁 観戦中　▲' + nm[0] + ' vs △' + nm[1]; } catch (e) { console.error(e); }
       W2.ready = true; W2.q.forEach(applyM); W2.q = []; render();
@@ -7614,144 +6258,10 @@ const TSU = (function () {
     ask();
   }
   function refreshChip() { document.querySelectorAll('.ykchip').forEach(c => { if (A) c.innerHTML = esc(A.a + ' ' + A.n) + '<small>' + esc(rankLabel()) + '　' + A.s.w + '勝' + A.s.l + '敗　🔥' + A.s.st + '連勝</small>'; }); }
-  function decorate() { const hm = document.getElementById('home'); if (!hm || !A) return; const h = hm.querySelector('h1'), mn = hm.querySelector('.mn'); if (!h || !mn) return;
-    if (!hm.querySelector('.ykchip')) { const c = mk('ykchip', '', ''); c.onclick = profile; h.insertAdjacentElement('afterend', c); refreshChip(); }
-    if (!mn.querySelector('[data-h=spec]')) { const b = document.createElement('button'); b.dataset.h = 'spec'; b.innerHTML = '観戦<small>みんなの対局をリアルタイム観戦</small>'; b.onclick = e => { e.stopPropagation(); spectate(); }; mn.insertBefore(b, mn.querySelector('[data-h=ru]') || null); } }
-  const hm0 = document.getElementById('home'); if (hm0) new MutationObserver(decorate).observe(hm0, { childList: true }); decorate();
+  function decorate() {}
 })();
   </script>
 
-  <script id="detail-pass">
-/* ===================== 細部の仕上げ（将棋道場3）=====================
-   ・対局室の空気感：畳の目の背景・和紙の札・木の押しボタン・題字の落款
-   ・指し手の演出：駒がすべるように動く／打つ駒は駒台から飛ぶ／駒を取ると木屑が舞う
-   ・選んだ駒が持ち上がる・行き先の印・王手の朱印・終局の勝敗印 */
-(function () {
-  const $ = id => document.getElementById(id);
-  const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-  /* ---- 質感テクスチャ（透明な重ね絵なので明暗どちらのテーマでも使える）---- */
-  function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return 'url(' + c.toDataURL('image/png') + ')'; }
-  let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const TATAMI = tex(360, 180, (g, w, h) => {
-    for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(' + (r() < .5 ? '90,100,40' : '255,255,220') + ',' + (.03 + r() * .05) + ')'; g.fillRect(0, y, w, 1 + (r() < .3 ? 1 : 0)); }
-    for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(80,90,30,' + (.03 + r() * .05) + ')'; g.fillRect(r() * w, r() * h, 4 + r() * 12, 1); }
-    g.fillStyle = 'rgba(25,32,18,.16)'; g.fillRect(0, 0, w, 5); g.fillRect(0, h / 2, w, 5); g.fillStyle = 'rgba(255,255,230,.08)'; g.fillRect(0, 5, w, 1); g.fillRect(0, h / 2 + 5, w, 1);
-  });
-  const WASHI = tex(256, 256, (g, w, h) => {
-    for (let i = 0; i < 380; i++) { const x = r() * w, y = r() * h, a = r() * 6.28, l = 4 + r() * 18; g.strokeStyle = 'rgba(' + (r() < .5 ? '150,120,70' : '255,255,245') + ',' + (.05 + r() * .08) + ')'; g.lineWidth = .5 + r() * .7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 1) * l * .5, y + Math.sin(a + 1) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-    for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(140,110,60,' + (.03 + r() * .05) + ')'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 3, 0, 7); g.fill(); }
-  });
-  document.documentElement.style.setProperty('--tatami-tex', TATAMI);
-  document.documentElement.style.setProperty('--washi-tex', WASHI);
-
-  const css = document.createElement('style');
-  css.textContent = `
-  body:not(.xm){background-image:radial-gradient(120% 70% at 50% 18%,rgba(255,236,190,.28),rgba(255,236,190,0) 60%),radial-gradient(140% 100% at 50% 50%,rgba(0,0,0,0) 55%,rgba(40,25,5,.16)),var(--tatami-tex);background-size:auto,auto,360px 180px;background-attachment:fixed}
-  body.xm{background-image:radial-gradient(120% 80% at 50% 0%,#1f5a3f,#0a1d15 75%),var(--tatami-tex)}
-  .top h1{position:relative;text-shadow:0 1px 0 rgba(255,255,255,.4),0 2px 6px rgba(0,0,0,.18)}
-  .top h1::after{content:"2F";display:inline-grid;place-items:center;width:1.05em;height:1.05em;margin-left:.35em;vertical-align:.12em;font-size:.62em;letter-spacing:0;color:#fff4e0;background:radial-gradient(circle at 35% 30%,#d9443a,#a3201a 70%,#7a140f);border-radius:4px;transform:rotate(-6deg);box-shadow:inset 0 0 0 2px rgba(255,220,200,.35),0 2px 4px rgba(0,0,0,.3)}
-  .card{background-image:var(--washi-tex),linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.03))!important;background-size:256px,auto;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 6px 16px rgba(30,20,5,.12),0 1px 2px rgba(30,20,5,.12)}
-  .btn{position:relative;background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%,rgba(0,0,0,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 rgba(40,25,8,.22),0 3px 6px rgba(40,25,8,.12);transition:transform .08s,box-shadow .08s}
-  .btn:active:not([disabled]){transform:translateY(2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.2),0 0 0 rgba(0,0,0,0)}
-  .btn.primary{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.12))}
-  .seat .head{padding:2px 4px}
-  .seat.active .role{text-shadow:0 0 10px var(--accent-soft)}
-  .seat .clock{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.06);padding:1px 8px;border-radius:6px;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
-  .seat.active .clock{color:var(--ink);background:var(--accent-soft)}
-  /* 盤上の印 */
-  .cell.last{background:radial-gradient(circle at 50% 50%,rgba(255,206,110,.42),rgba(255,180,60,.2) 70%)!important;box-shadow:inset 0 0 0 2px rgba(190,110,20,.55)}
-  .cell.sel{background:radial-gradient(circle,rgba(110,170,255,.45),rgba(60,120,220,.25) 75%)!important}
-  .cell.sel .pc.rp>svg{transform:translateY(-9%) scale(1.07);transition:transform .14s ease-out}
-  .cell.sel .pc.rp{filter:drop-shadow(0 calc(var(--cell)*.12) calc(var(--cell)*.07) rgba(20,10,0,.45))!important}
-  .cell.dest .mk::before{inset:34%!important;background:radial-gradient(circle,rgba(20,96,54,.9) 0 45%,rgba(20,96,54,.35) 62%,rgba(20,96,54,0) 72%)!important;animation:dtp 1.2s ease-in-out infinite alternate}
-  .cell.dest.cap .mk::before{inset:5%!important;background:none!important;border:3px solid rgba(20,96,54,.85)!important;border-radius:50%;box-shadow:0 0 8px rgba(20,140,70,.5),inset 0 0 6px rgba(20,140,70,.4);animation:none}
-  @keyframes dtp{from{transform:scale(.85);opacity:.75}to{transform:scale(1.05);opacity:1}}
-  .cell.chk{background:radial-gradient(circle,rgba(230,30,30,.55) 0 45%,rgba(230,30,30,0) 75%)!important;animation:chk 1s ease-in-out infinite alternate}
-  @keyframes chk{to{background-size:120% 120%;filter:brightness(1.15)}}
-  .hp:not(.idle):hover .pc.rp>svg{transform:translateY(-6%);transition:transform .12s}
-  .hp.sel{background:rgba(255,240,200,.25)!important;outline:2px solid #ffd98a!important;box-shadow:0 0 12px rgba(255,210,120,.6)}
-  /* 演出のレイヤー */
-  .fxl{position:absolute;inset:0;pointer-events:none;z-index:15;overflow:visible}
-  .fxl i{position:absolute;display:block;border-radius:2px;will-change:transform,opacity}
-  .fxl .ring{position:absolute;border-radius:50%;border:2px solid rgba(255,240,200,.85);box-shadow:0 0 10px rgba(255,220,150,.8)}
-  .seal{position:absolute;left:50%;top:50%;z-index:18;pointer-events:none;font-family:var(--jp-display);font-weight:700;color:#fff3e6;writing-mode:vertical-rl;letter-spacing:.1em;
-    padding:.35em .25em;border-radius:6px;background:radial-gradient(circle at 35% 30%,#e0473b,#b0221a 65%,#7a140f);box-shadow:inset 0 0 0 3px rgba(255,220,200,.4),inset 0 0 0 6px rgba(150,20,15,.6),0 8px 20px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(0,0,0,.3)}
-  .endstamp{position:absolute;right:-14px;top:-18px;width:64px;height:64px;display:grid;place-items:center;font-family:var(--jp-display);font-size:34px;font-weight:700;color:#c3251c;border:4px solid #c3251c;border-radius:50%;transform:rotate(-14deg);opacity:.92;background:rgba(255,250,240,.7);
-    box-shadow:inset 0 0 0 3px rgba(255,250,240,.9),inset 0 0 0 5px #c3251c;animation:stp .5s cubic-bezier(.3,1.6,.5,1) both}
-  .endstamp.lose{color:#2a3a63;border-color:#2a3a63;box-shadow:inset 0 0 0 3px rgba(255,250,240,.9),inset 0 0 0 5px #2a3a63}
-  @keyframes stp{0%{transform:rotate(-14deg) scale(2.4);opacity:0}100%{transform:rotate(-14deg) scale(1);opacity:.92}}
-  #endcard .dlg{background-image:var(--washi-tex);overflow:visible}
-  #endcard .dlg h2{text-shadow:0 1px 0 rgba(255,255,255,.5)}
-  #promo .choice{background-image:var(--washi-tex);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 8px rgba(0,0,0,.2)}
-  #promo .choice:hover{transform:translateY(-2px)}
-  @media (prefers-reduced-motion:reduce){.cell.dest .mk::before,.cell.chk{animation:none!important}}`;
-  document.head.appendChild(css);
-
-  /* ---- 演出レイヤー ---- */
-  const frame = $('frame'); if (!frame) return;
-  const fxl = document.createElement('div'); fxl.className = 'fxl'; fxl.setAttribute('aria-hidden', 'true'); frame.appendChild(fxl);
-  const rel = el => { const a = el.getBoundingClientRect(), b = frame.getBoundingClientRect(); return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, w: a.width, h: a.height }; };
-  const cellEl = sq => document.querySelector('#board .cell[data-sq="' + sq + '"]');
-  function chips(p, big) {
-    if (RM || !fxl.animate) return;
-    const n = big ? 22 : 9, cols = ['#e8c07a', '#c89448', '#f6dca6', '#9a6a2c'];
-    for (let i = 0; i < n; i++) {
-      const s = document.createElement('i'), a = Math.random() * 6.28, d = (big ? 30 : 16) + Math.random() * (big ? 40 : 18), sz = 2 + Math.random() * (big ? 5 : 3);
-      s.style.cssText = 'left:' + (p.x - sz / 2) + 'px;top:' + (p.y - sz / 2) + 'px;width:' + sz + 'px;height:' + (sz * (.5 + Math.random())) + 'px;background:' + cols[i % 4];
-      fxl.appendChild(s);
-      s.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d - (big ? 18 : 8)) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg)', opacity: 0 }], { duration: 420 + Math.random() * 380, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => s.remove();
-    }
-    const rg = document.createElement('div'); rg.className = 'ring'; const w = p.w * .9; rg.style.cssText = 'left:' + (p.x - w / 2) + 'px;top:' + (p.y - w / 2) + 'px;width:' + w + 'px;height:' + w + 'px'; fxl.appendChild(rg);
-    rg.animate([{ transform: 'scale(.4)', opacity: .9 }, { transform: 'scale(' + (big ? 1.9 : 1.3) + ')', opacity: 0 }], { duration: big ? 560 : 380, easing: 'ease-out' }).onfinish = () => rg.remove();
-  }
-  function seal(txt, cls) {
-    if (RM || !frame.animate) return;
-    const s = document.createElement('div'); s.className = 'seal ' + (cls || ''); s.textContent = txt; s.style.fontSize = Math.max(22, frame.clientWidth * .085) + 'px'; frame.appendChild(s);
-    s.animate([{ transform: 'translate(-50%,-50%) rotate(-8deg) scale(2.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) rotate(-8deg) scale(.95)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-50%) rotate(-8deg) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-50%) rotate(-8deg) scale(1.05)', opacity: 0 }], { duration: 1200, easing: 'ease-out' }).onfinish = () => s.remove();
-  }
-
-  /* ---- 指し手のアニメーション（描画の後で、新しい一手だけを動かす）---- */
-  let lastN = -1, lastKey = '';
-  const _r = window.render;
-  window.render = function () {
-    const out = _r.apply(this, arguments);
-    try {
-      const n = S.recs.length, key = (S.cfg && S.cfg.mode) + ':' + (S.snaps[0] ? 1 : 0);
-      if (S.view === null && n === lastN + 1 && n > 0 && key === lastKey) {
-        const rc = S.recs[n - 1], to = cellEl(rc.to), pc = to && to.querySelector('.pc');
-        if (pc && !RM && pc.animate) {
-          let src = null;
-          if (rc.from < 81) { const fe = cellEl(rc.from); if (fe) src = rel(fe); }
-          else { const top = (rc.mover === 1) !== !!S.flipped, h = $(top ? 'handTop' : 'handBottom'); if (h) src = rel(h); }
-          const dst = rel(to);
-          if (src) {
-            const dx = src.x - dst.x, dy = src.y - dst.y, dist = Math.hypot(dx, dy), dur = Math.min(360, 170 + dist * .45);
-            pc.style.animation = 'none';
-            pc.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.12)', filter: 'drop-shadow(0 12px 10px rgba(20,10,0,.35))', offset: 0 },
-              { transform: 'translate(' + dx * .15 + 'px,' + (dy * .15 - 6) + 'px) scale(1.1)', filter: 'drop-shadow(0 10px 8px rgba(20,10,0,.38))', offset: .75 },
-              { transform: 'translate(0,0) scale(1)', filter: 'drop-shadow(0 2px 2px rgba(20,10,0,.55))', offset: 1 }], { duration: dur, easing: 'cubic-bezier(.25,.8,.35,1)' })
-              .onfinish = () => { pc.style.animation = ''; chips(dst, !!rc.cap); if (rc.cap) { const hd = $((rc.mover === 1) !== !!S.flipped ? 'handTop' : 'handBottom'); if (hd && hd.animate) hd.animate([{ filter: 'brightness(1.35)' }, { filter: 'none' }], { duration: 500 }); } if (rc.check && !S.over) seal('王手'); };
-          } else { chips(dst, !!rc.cap); if (rc.check && !S.over) seal('王手'); }
-        }
-      }
-      lastN = S.view === null ? n : lastN; lastKey = key;
-      /* 終局の勝敗印 */
-      const ec = $('endcard'), dlg = ec && ec.querySelector('.dlg');
-      if (dlg) {
-        const old = dlg.querySelector('.endstamp');
-        if (!ec.hidden && S.over) {
-          const me = S.cfg && (S.cfg.mode === 'ai' || S.cfg.mode === 'online') ? S.cfg.human : null, w = S.over.winner;
-          const txt = w === null ? '和' : me == null ? (w === 0 ? '先' : '後') : (w === me ? '勝' : '負'), cls = (me != null && w !== null && w !== me) ? ' lose' : '';
-          if (!old || old.textContent !== txt) { if (old) old.remove(); const s = document.createElement('div'); s.className = 'endstamp' + cls; s.textContent = txt; dlg.appendChild(s); }
-        } else if (old) old.remove();
-      }
-    } catch (e) {}
-    return out;
-  };
-  try { lastN = S.recs.length; lastKey = (S.cfg && S.cfg.mode) + ':1'; } catch (e) {}
-})();
-  </script>
   <script id="arcade">
 /* ===================== 実戦タワー（JISSEN TOWER）：コイン・3Dチェス・スロット =====================
    コインは遊び専用（購入・換金・景品交換なし）。ゲームの勝利、毎日のログイン、スロットで増減する */
@@ -14024,7 +12534,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     { a: 'talk', s: '階をタップすると、写真と遊べる物が出ます。行きたい所があったら、すぐ行けますよ。', h: '館内図', map: 1 },
     { a: 'point', s: 'コインは遊び専用。本物のお金とは関係ありません。', h: 'コインのため方・使い方', b: '<div class="g3"><div class="k"><b>もらう</b>毎日のログインボーナス、ミッション、ゲームで勝ったとき。</div><div class="k"><b>使う</b>ブティックの着物、アバター工房の羽やかぶと、武器ショップ。</div><div class="k"><b>ごほうび</b>「世界をコントロール 1939」で世界を制覇すると、その国の将軍の服がもらえます。</div></div><p class="t" style="margin-top:14px">コインやアバターは、この端末のブラウザに保存されます。別の端末には引きつがれません。</p>' },
     { a: 'talk', s: '友だちと遊ぶなら、画面の上の「オンライン対戦」が早いですよ。', h: 'みんなで遊ぶ', b: '<div class="g3"><div class="k"><b>🌐 オンライン対戦</b>上のボタンから、部屋を作るか、番号で入ります。</div><div class="k"><b>👥 フレンド</b>「プロフィール」からフレンドになると、どこにいるか分かります。</div><div class="k"><b>💬 あいさつ・チャット</b>左下の「あいさつ」や、対戦中のチャットで話せます。</div></div><p class="t" style="margin-top:14px"><b>約束：</b>本名・住所・学校・電話番号は書かないでください。いやなことをされたら「通報」で運営に知らせてください。</p>' },
-    { a: 'bow', s: 'それでは、いってらっしゃい！ この解説は「メニュー」からいつでも見られます。', h: 'こまったときは', b: `<div class="g3"><div class="k"><b>重い・カクカクする</b>「メニュー」で iPad版（軽量）に切りかえられます。いまは${window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）'}です。</div><div class="k"><b>道に迷った</b>「メニュー」→「エレベーター」で、どの階へも行けます。</div><div class="k"><b>要望・質問</b>1F アミューズメントの「作ってほしいゲーム」か、「メッセージ」から運営へ。</div></div>` }]; };
+    { a: 'bow', s: 'それでは、いってらっしゃい！ この解説は「メニュー」からいつでも見られます。', h: 'こまったときは', b: `<div class="g3"><div class="k"><b>重い・カクカクする</b>「メニュー」で iPad版（軽量）に切りかえられます。いまは${window.YG_HQ ? 'iPad版（高画質）' : window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）'}です。</div><div class="k"><b>道に迷った</b>「メニュー」→「エレベーター」で、どの階へも行けます。</div><div class="k"><b>要望・質問</b>1F アミューズメントの「作ってほしいゲーム」か、「メッセージ」から運営へ。</div></div>` }]; };
   function openGuide(at) {
     if (document.getElementById('ygGd')) return; const pr = document.getElementById('ygGdP'); if (pr) pr.remove(); try { localStorage.setItem(GDK, '1'); localStorage.removeItem('yugi-guide-new'); } catch (e) {} try { const s = YGDojoState(); if (s.active && window.__dojoD) __dojoD.keys = {}; } catch (e) {}
     const P = gdPages(), el = document.createElement('div'); el.id = 'ygGd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'タワー解説'); let n = at || 0, fl = 5, f = 0; const tower = () => { try { const s = YGDojoState(); return s.active && s.mode === 'dojo'; } catch (e) { return false; } };

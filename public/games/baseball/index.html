@@ -195,7 +195,7 @@ const setFV=(v,x,d,y=0)=>v.set(x,y,st.HZ-d);
 // ====================== three.js ======================
 const canvas=$('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); addEventListener('resize',()=>renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;

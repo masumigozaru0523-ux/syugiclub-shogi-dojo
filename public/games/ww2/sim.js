@@ -431,7 +431,7 @@ function spread(S, c, list, war) {
   const n = {}; for (const u of S.A) if (u.o === c && !SH(u.t)) { const q = u.path.length ? u.path[u.path.length - 1] : u.p; n[q] = (n[q] || 0) + 1 }
   for (const u of list) {
     if (u.path.length || u.bt || S.P[u.p].o !== c || n[u.p] < 2) continue; let best = -1, bs = -1e9;
-    for (const e of NB[u.p]) { if (S.P[e.j].o !== c || e.sea || (n[e.j] || 0) + 1 >= n[u.p]) continue; const edge = NB[e.j].some(x => war ? atWar(S, c, S.P[x.j].o) : S.P[x.j].o !== c); const s = -(n[e.j] || 0) * 3 + (edge ? 2 : 0) + rnd() * 2; if (s > bs) { bs = s; best = e.j } }
+    for (const e of NB[u.p]) { if (S.P[e.j].o !== c || e.sea || e.j === u.from || (n[e.j] || 0) + 1 >= n[u.p]) continue; const edge = NB[e.j].some(x => war ? atWar(S, c, S.P[x.j].o) : S.P[x.j].o !== c); const s = -(n[e.j] || 0) * 3 + (edge ? 2 : 0) + rnd() * 2; if (s > bs) { bs = s; best = e.j } }
     if (best >= 0) { n[u.p]--; n[best] = (n[best] || 0) + 1; u.path = [best]; u.pr = 0 }
   }
 }
@@ -439,7 +439,7 @@ function spread(S, c, list, war) {
 function fleetAI(S, c, list) {
   const en = enemiesOf(S, c); if (!list.length) return; const at = {}, mine = {}; for (const u of S.A) if (SH(u.t)) { const q = u.path.length ? u.path[u.path.length - 1] : u.p, v = u.n * atkOf(S, u.o, u.t); if (atWar(S, c, u.o)) at[u.p] = (at[u.p] || 0) + v; else if (u.o === c) mine[q] = (mine[q] || 0) + v }
   for (const u of list) {
-    if (u.path.length && rnd() < .85) continue; const v = u.n * atkOf(S, c, u.t); if (en.length && !(at[u.p] > v * 1.3)) { if (atWar(S, c, S.P[u.p].o) && rnd() < .8) continue; let b = -1, bs = -1e9; S.P.forEach((p, i) => { if (!SB[i].length) return; const own = p.o === c && at[i], foe = atWar(S, c, p.o); if (!own && !foe || (at[i] || 0) * 1.15 > v) return; const s = (own ? 22 : 8) + (S.C[p.o].cap === i ? 6 : 0) + (S.A.some(a => a.o === c && !SH(a.t) && a.p === i) ? 10 : 0) - dist(u.p, i) * .7 - (mine[i] ? 7 : 0) + rnd() * 5; if (s > bs) { bs = s; b = i } }); if (b >= 0 && b !== u.p) move(S, u, b) }
+    if (u.pr > 0 || u.path.length && rnd() < .85) continue; const v = u.n * atkOf(S, c, u.t); if (en.length && !(at[u.p] > v * 1.3)) { if (atWar(S, c, S.P[u.p].o) && rnd() < .8) continue; let b = -1, bs = -1e9; S.P.forEach((p, i) => { if (!SB[i].length) return; const own = p.o === c && at[i], foe = atWar(S, c, p.o); if (!own && !foe || (at[i] || 0) * 1.15 > v) return; const s = (own ? 22 : 8) + (S.C[p.o].cap === i ? 6 : 0) + (S.A.some(a => a.o === c && !SH(a.t) && a.p === i) ? 10 : 0) - dist(u.p, i) * .7 - (mine[i] ? 7 : 0) + rnd() * 5; if (s > bs) { bs = s; b = i } }); if (b >= 0 && b !== u.p) move(S, u, b) }
     else if (S.P[u.p].o !== c) { let b = -1, bd = 1e9; S.P.forEach((p, i) => { if (p.o === c && SB[i].length && !at[i]) { const d = dist(u.p, i); if (d < bd) { bd = d; b = i } } }); if (b >= 0) move(S, u, b) }
   }
 }
@@ -449,9 +449,9 @@ function command(S, c, list) {
   // 前線までの距離
   const D = new Float64Array(N).fill(1e9); let fr = []; S.P.forEach((p, i) => { if (atWar(S, c, p.o)) { D[i] = 0; fr.push(i) } }); while (fr.length) { const g = []; for (const i of fr) for (const e of NB[i]) if (D[e.j] > D[i] + e.d + (e.sea ? 4 : 0) && canEnter(S, c, e.j)) { D[e.j] = D[i] + e.d + (e.sea ? 4 : 0); g.push(e.j) } fr = g }
   for (const u of list) {
-    if (u.path.length && rnd() < .75) continue; const here = S.P[u.p]; if (atWar(S, c, here.o)) { if (foeAt[u.p] > (myAt[u.p] || 0) * 2.2) { const b = NB[u.p].find(e => allied(S, c, S.P[e.j].o) && !foeAt[e.j]); if (b) u.path = [b.j] } continue }
+    if (u.pr > 0 || u.path.length && rnd() < .75) continue; const here = S.P[u.p]; /* 歩き出した部隊には、次の都市に着くまで新しい命令を出さない（出すと元の都市へ引き戻されて、はね返ったように見える） */ if (atWar(S, c, here.o)) { if (foeAt[u.p] > (myAt[u.p] || 0) * 2.2) { const b = NB[u.p].find(e => allied(S, c, S.P[e.j].o) && !foeAt[e.j]); if (b) u.path = [b.j] } continue }
     const mine = S.A.filter(a => a.p === u.p && a.o === c && !SH(a.t) && !a.path.length).reduce((s, a) => s + a.n * atkOf(S, c, a.t), 0); let best = null, bs = -1e9;
-    for (const e of NB[u.p]) { const q = S.P[e.j]; if (atWar(S, c, q.o)) { const f = (foeAt[e.j] || 0) * (1.1 + .16 * q.d); const sup = mine + (myAt[e.j] || 0); if (sup < f * 1.15 + 1500 || u.n < 1800 * (q.d + 1)) continue; const s = 30 + (S.C[q.o].cap === e.j ? 12 : 0) - f / 4000 - e.d - (e.sea ? 9 : 0) + (PV[e.j].c === c ? 10 : 0) + rnd() * 6; if (s > bs) { bs = s; best = e.j } } else if (allied(S, c, q.o) && foeAt[e.j] && !e.sea) { const s = 18 + rnd() * 5; if (s > bs) { bs = s; best = e.j } } }
+    for (const e of NB[u.p]) { const q = S.P[e.j]; if (atWar(S, c, q.o)) { const f = (foeAt[e.j] || 0) * (1.1 + .16 * q.d); const sup = mine + (myAt[e.j] || 0); if (sup < f * 1.15 + 1500 || u.n < 1800 * (q.d + 1)) continue; const s = 30 + (S.C[q.o].cap === e.j ? 12 : 0) - f / 4000 - e.d - (e.sea ? 9 : 0) + (PV[e.j].c === c ? 10 : 0) + rnd() * 6; if (s > bs) { bs = s; best = e.j } } else if (allied(S, c, q.o) && foeAt[e.j] && !e.sea && !foeAt[u.p] && e.j !== u.from) { const s = 18 + rnd() * 5; if (s > bs) { bs = s; best = e.j } } }
     if (best != null) { u.path = [best]; u.pr = 0; continue }
     if (D[u.p] < 1e8) { let b = -1, d = D[u.p] - .1; for (const e of NB[u.p]) if (D[e.j] > 0 && D[e.j] < d && canEnter(S, c, e.j)) { d = D[e.j]; b = e.j } if (b >= 0 && (!NB[u.p].some(e => atWar(S, c, S.P[e.j].o)) || rnd() < .15)) { u.path = [b]; u.pr = 0 } }
   }
