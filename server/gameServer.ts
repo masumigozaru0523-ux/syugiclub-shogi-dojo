@@ -163,6 +163,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
       if (k === 'og' || k === 'pr') { const L = k === 'og' ? OG.admClose(c) : PR.admClose(c); if (!L) return false; closed(L, k); return true; }
       return k === 'du' ? DU.admClose(c) : k === 'br' ? BR.admClose(c) : k === 'eu' ? EU.admClose(c) : k === 'as' ? AS0.admClose(c) : k === 'tr' ? TR0.admClose(c) : k === 'ww' ? WW0.admClose(c) : k === 'bx' ? BX0.admClose(c) : k === 'sk' ? SC0.admClose(c) : k === 'pa' ? PA0.admClose(c) : false;
     },
+    mates: (w0: WebSocket) => { const me = dojoPlayers.get(w0); return me ? Array.from(dojoPlayers.values()).filter(p => p.room === me.room && p.ws.readyState === WebSocket.OPEN).map(p => p.ws) : []; },
     sys: () => ({ up: Math.round((Date.now() - T0) / 1000), ws: wss.clients.size, mem: Math.round(process.memoryUsage().rss / 1048576) })
   });
   /* 止めているゲームには、新しく入れない（運営は試すために入れる） */

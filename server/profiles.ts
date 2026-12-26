@@ -49,7 +49,7 @@ const num = (v: any, max: number) => (typeof v === 'number' && Number.isFinite(v
 const ICON_RE = /^[\p{Extended_Pictographic}‍️]{1,8}$/u;
 
 type AdmRoom = { kind: string; code: string; game: string; names: string[]; started: boolean; at?: number; x?: string; can: boolean };
-type Hooks = { rooms: () => AdmRoom[]; close: (kind: string, code: string) => boolean; sys: () => any };
+type Hooks = { rooms: () => AdmRoom[]; close: (kind: string, code: string) => boolean; sys: () => any; mates: (ws: WebSocket) => WebSocket[] };
 /* 停止できるゲームの名前（サーバー側でも入口を閉じる） */
 export const GAME_IDS = ['duel', 'royale', 'europe', 'asia', 'octo', 'kiiro', 'baseball', 'kyukoka', 'sakishima', 'chuo', 'ww2', 'soccer', 'party', 'kart', 'crane', 'pool', 'darts', 'othello', 'gomoku', 'mahjong', 'chess', 'slot', 'vegas', 'blackjack', 'poker', 'roulette', 'keiba', 'boat', 'boatrace', 'shogi'];
 const BGM_ROOMS = ['lobby', 'amuse', 'hall', 'chess', 'games', 'casino', 'slots', 'sky', 'arena', 'metro', 'turf', 'boat'], BGM_IDS = ['off', 'lobby', 'xmas', 'newyear', 'amuse', 'shogi', 'chess', 'lounge', 'casino', 'sky', 'arena', 'metro', 'turf', 'war', 'br_wait', 'br_calm', 'br_fight', 'br_final'];
@@ -78,7 +78,7 @@ export function createProfiles(sendJson: Send) {
   const logs: { t: number; by: string; a: string; x: string }[] = [];   // 運営がした操作の記録（新しい 300 件）
   const memos: Record<string, string> = {};                             // プレイヤーごとの運営メモ（運営だけが見る）
   const tries = new Map<string, { n: number; t: number }>();
-  let hooks: Hooks = { rooms: () => [], close: () => false, sys: () => ({}) };
+  let hooks: Hooks = { rooms: () => [], close: () => false, sys: () => ({}), mates: () => [] };
   const uidOwner = new Map<string, string>();               // ユーザー名 → pid（同じ端末の別アカウントは同じ pid を使う）                                            // ランキングに出す「今月の報酬」
   try {
     if (fs.existsSync(FILE)) { const t = fs.readFileSync(FILE, 'utf8'); if (t.trim()) { const j = JSON.parse(t); const list: Profile[] = Array.isArray(j) ? j : j.profiles || []; list.forEach(p => { if (p && PID_RE.test(p.pid)) P.set(p.pid, p); }); if (!Array.isArray(j)) { (j.admins || []).forEach((a: string) => admins.add(a)); Object.assign(seasons, j.seasons || {}); Object.assign(rewarded, j.rewarded || {}); note = j.note || ''; Object.assign(bans, j.bans || {}); if (j.cfg) Object.assign(cfg, cleanCfg(j.cfg)); (j.logs || []).slice(-300).forEach((l: any) => logs.push(l)); Object.assign(memos, j.memos || {}); if (j.boost && j.boost.until > Date.now()) boost = { mult: Math.max(1, Math.min(10, Number(j.boost.mult) || 1)), until: Number(j.boost.until) }; } } }
@@ -332,6 +332,16 @@ export function createProfiles(sendJson: Send) {
         if (!isAdmin(pid)) return true;
         const text = clip(d.text, 120).trim(); if (!text) return true;
         toAll({ type: 'adm_ann', text, from: me.name }); log(pid, 'お知らせ', text); return true;
+      }
+      case 'adm_talk': {   // 運営がアバターごと話す：全員・同じ部屋・1 人
+        if (!isAdmin(pid)) return true;
+        const lines = (Array.isArray(d.lines) ? d.lines : []).slice(0, 6).map((x: any) => clip(x, 70).trim()).filter(Boolean); if (!lines.length) return true;
+        const act = /^(wave|talk|point|bow)$/.test(String(d.act)) ? d.act : 'talk', bx = d.me && me.look && (me.look as any).bx && typeof (me.look as any).bx === 'object' ? (me.look as any).bx : null;
+        const m = { type: 'adm_talk', lines, act, look: bx ? { bx } : null }; let k = 0, to = '全員';
+        if (d.to === 'room') { to = '同じ部屋'; const L = hooks.mates(ws); if (!L.includes(ws)) L.push(ws); L.forEach(w => { sendJson(w, m); k++; }); }
+        else if (d.to && d.to !== 'all') { const t = P.get(String(d.to)); if (!t || !online(t.pid)) { sendJson(ws, { type: 'adm_done', message: 'その人はいまオフラインです' }); return true; } to = t.name; toPid(t.pid, m); if (t.pid !== pid) sendJson(ws, m); k = 1; }
+        else { toAll(m); k = wsPid.size; }
+        log(pid, 'アバターで話した', to + '：' + lines.join(' / ').slice(0, 80)); sendJson(ws, { type: 'adm_done', message: `${to}に話しました（${k} 人）` }); return true;
       }
       case 'adm_boost': {
         if (!isAdmin(pid)) return true;

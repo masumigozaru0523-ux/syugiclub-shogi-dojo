@@ -1,3 +1,4 @@
+import json
 import re,sys
 B='/home/claude/tscheck/public/games/ww2/'; A='/home/claude/tscheck/public/games/asia/'
 def rd(f): return open(A+f).read()
@@ -297,3 +298,11 @@ open(B+'view.js','w').write(v)
 v=open(B+'view.js').read()
 for a,b in (("k % 8 * 128, (k / 8 | 0) * 96, 128, 96,","k % 8 * fim.naturalWidth / 8, (k / 8 | 0) * fim.naturalHeight / FR, fim.naturalWidth / 8, fim.naturalHeight / FR,"),("{ map: ftx, side: T.DoubleSide }","{ map: ftx, side: T.DoubleSide, alphaTest: .5 }")): assert a in v,a; v=v.replace(a,b)
 open(B+'view.js','w').write(v)
+# 世界征服のごほうび（将軍の服）
+v=open(B+'ui.js').read()
+for a,b in json.loads(r'''[["function closeWin() {", "// 世界征服のごほうび：勝った国を覚えておく（タワーのアバター工房で、その国の将軍の服が着られる）\nconst UNI = { us: 1, gb: 1, su: 1, fr: 1, de: 1, jp: 1, it: 1, cn: 1 }, wonL = () => { try { return JSON.parse(localStorage.getItem('control-ww2-win') || '{}') || {} } catch (e) { return {} } };\nfunction award(c) { const W = wonL(), first = !W[c]; if (first) { W[c] = Date.now(); try { localStorage.setItem('control-ww2-win', JSON.stringify(W)) } catch (e) { } } return UNI[c] ? `<div class=\"card prize\"><b>🎖 ${first ? 'ごほうび！' : 'ごほうび（もう持っています）'}</b><p>タワーの「アバター工房」で、<b>${C0[c].n}の将軍の服と軍帽</b>が着られます。</p></div>` : `<div class=\"card prize\"><b>🎖 おめでとう！</b><p>${C0[c].n}で世界を制覇した記録がつきました。将軍の服がもらえるのは、アメリカ・イギリス・ソ連・フランス・ドイツ・日本・イタリア・中国です。</p></div>` }\nfunction closeWin() {"], ["${mine ? 'あなたの勝ちです！' : ''}</p>` + result()", "${mine ? 'あなたの勝ちです！' : ''}</p>` + (mine ? award(S.me) : '') + result()"], ["の拠点を手に入れました。' : '世界の半分を支配しました。'}</p>` + result()", "の拠点を手に入れました。' : '世界の半分を支配しました。'}</p>` + award(S.me) + result()"], ["function begin(s) { S = V.S = s;", "function begin(s) { S = V.S = s; if (s.won && (s.H ? s.won === s.me : 1)) award(s.me); /* 前に勝ったセーブの分 */"]]'''): assert v.count(a)==1,a; v=v.replace(a,b)
+open(B+'ui.js','w').write(v)
+v=open(B+'ui.js').read()
+for a,b in json.loads(r'''[[".slice(0, 2).join('　') })()}</span></div>`; V.focus(cap, 78)", ".slice(0, 2).join('　') })()}</span>${UNI[c] ? `<span class=\"gen\">🎖 ${wonL()[c] ? '将軍の服：もっています' : '世界を制覇すると、将軍の服がもらえる'}</span>` : ''}</div>`; V.focus(cap, 78)"]]'''): assert v.count(a)==1,a; v=v.replace(a,b)
+open(B+'ui.js','w').write(v)
+h=open(B+'index.html').read(); a='.card{display:grid;'; assert h.count(a)==1; open(B+'index.html','w').write(h.replace(a,'.prize{display:block!important;background:#e9b93c;border-radius:12px;padding:11px 14px;margin:8px 0}.prize p{margin:4px 0 0}.prize p b{display:inline!important}#info span.gen{color:#8a5a00;font-weight:700}'+a))
