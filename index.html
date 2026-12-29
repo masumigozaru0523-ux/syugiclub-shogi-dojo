@@ -389,7 +389,7 @@ window.load3D = function (cb, fail) {
         <g fill="#c9a24f" opacity=".9"><path d="M280 128l16 9h-32zM280 138l20 10h-40zM280 149l24 12h-48z"/><path d="M279 116h2v12h-2z"/></g>
         <g data-f="lobby"><path class="fl" d="M20 74h30v82H20z"/><path class="fl" d="M26 58h18v16H26z"/><text x="35" y="176">本館</text></g>
         <g data-f="casino"><path class="fl" d="M92 30h96v24H92zM86 26h108v6H86z"/><text x="140" y="18">宴会の館</text></g>
-        <g data-f="amuse"><path class="fl" d="M236 78V56l16-14 16 14v22z"/><text x="252" y="34">遊びの館</text></g>
+        <g data-f="amuse"><path class="fl" d="M236 78V56l16-14 16 14v22z"/><text x="252" y="34">アミューズメント</text></g>
         <g data-f="hall"><path class="fl" d="M84 226l26-16 26 16v22H84z"/><text x="110" y="266">和の館</text></g>
         <g data-f="metro"><path class="fl" d="M146 262h50v6h-6v20h-6v-20h-26v20h-6v-20h-6z"/><text x="222" y="282">門前駅</text></g>
         <g class="car"><circle r="15" fill="#ffc65c" opacity=".28"/><path d="M-6-8H6V8H-6z" fill="#fff3cf" stroke="#7a4a10"/><path d="M-8-10H8M-8 10H8" stroke="#7a4a10" stroke-width="3"/></g>
@@ -406,7 +406,7 @@ window.YGSeason = d => { const c = window.YGCfg && YGCfg.season; if (!d) { if (c
 window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() >= 10 ? 1 : 0); };
 (function () {
   const el = document.getElementById('ygLoad'), q = s => el.querySelector(s), Y = { lobby: [62, 120], casino: [140, 62], amuse: [246, 84], hall: [122, 200], metro: [170, 250] };
-  const UP = { sky: 'lobby', mine: 'lobby', xmas: 'lobby', arena: 'casino', slots: 'casino', online: 'hall', rank: 'hall', study: 'hall', bot: 'hall', chess: 'hall', games: 'hall', train: 'metro', turf: 'metro', boat: 'metro' }, NO = { lobby: '本館', casino: '宴会の館', amuse: '遊びの館', hall: '和の館', metro: '門前駅' };
+  const UP = { sky: 'lobby', mine: 'lobby', xmas: 'lobby', arena: 'casino', slots: 'casino', online: 'hall', rank: 'hall', study: 'hall', bot: 'hall', chess: 'hall', games: 'hall', train: 'metro', turf: 'metro', boat: 'metro' }, NO = { lobby: '本館', casino: '宴会の館', amuse: '別館', hall: '和の館', metro: '門前駅' };
   const TIPS = ['左下をドラッグすると歩けます。パソコンは W A S D、Shift で走ります。', '画面の右側をドラッグすると、まわりを見わたせます。', '台や扉の前に立つと、下にボタンが出ます。パソコンは E キーでも使えます。', '服は本館ロビーの「ブティック 遊」、銃の武器は 地下アリーナの「武器ショップ」で買えます。', '空いているいすの前に立つと、座って休めます。', '本館の屋上には望遠鏡があります。新宿の街を近くで見てみましょう。', '門前駅から地下鉄に乗ると、競馬場とボートレース場へ行けます。', '本館の扉や、ロビーの奥の出口から、庭を歩けます。', '重いときは、右上の「画質」を下げると軽くなります。', '通信が切れても、すぐ戻れば同じ部屋で続きを遊べます。'];
   const ny = () => YGSeason() === 'ny'; if (ny()) TIPS.unshift('本館の自分の部屋は、家具も壁も床も 1cm きざみで模様替えできます。', '本館ロビーの大門松のまわりに、願いごとを書いた絵馬をかけられます。', 'ロビーのおみくじは 1 日 1 回。お正月は大吉が出やすくなっています。', '書き初めは 本館ロビーで。✨ が多いものが貼り出されます。', '「ブティック 遊」は新春セール中。着物と衣装が 2 割引きです。');
   el.classList.toggle('ny', ny());
@@ -420,7 +420,7 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
     /* o: { to: 部屋, from: 前の部屋, name, no, msg, go: 「このまま入る」を押したとき } */
     open(o) {
       o = o || {}; const to = UP[o.to] || o.to || 'lobby', fr = UP[o.from] || o.from; open = true; tok++; val = 0; el.classList.toggle('ny', ny()); el.hidden = false; el.classList.remove('out'); onGo = o.go || null; q('[data-l=go]').hidden = !onGo;
-      q('.no').textContent = o.no != null ? o.no : NO[to] || ''; q('h2').textContent = String(o.name || '雲椿庭園').replace(/^(本館|和の館|宴会の館|遊びの館) (?=.)/, ''); q('.bar i').style.transition = 'none'; L.set(0, o.msg || '準備しています'); void el.offsetWidth; q('.bar i').style.transition = '';
+      q('.no').textContent = o.no != null ? o.no : NO[to] || ''; q('h2').textContent = String(o.name || '雲椿庭園').replace(/^(本館|和の館|宴会の館) (?=.)/, ''); q('.bar i').style.transition = 'none'; L.set(0, o.msg || '準備しています'); void el.offsetWidth; q('.bar i').style.transition = '';
       lit(to); const c = q('.car'); c.style.transition = 'none'; car(fr || to); void el.offsetWidth; c.style.transition = ''; if (fr && fr !== to) requestAnimationFrame(() => car(to));
       tip(); clearInterval(tipT); tipT = setInterval(tip, 6000); arm(); return tok;
     },
@@ -519,12 +519,12 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
   const STEPS = () => [
     { a: 'wave', t: 'やっほー、運営です！ 今日から Ver 3.0。タワーが「雲椿庭園」に生まれかわりました！', w: 2600 },
     { a: 'point', p: 'ni', h: 1, t: 'エレベーターの塔から、庭と館へ。まるごと作り直しました！', w: 5200, x: '<div class="wt"><strong>雲椿庭園</strong><em>オープン</em><p>池と滝のまわりに、5 つの館がならぶ庭です。</p></div>' },
-    { a: 'talk', p: 'ni', t: '庭は、ぜんぶ歩けます！', w: 9500, x: li([['🏯', '<b>本館・宴会の館</b>　柱も窓も、シャンデリアも作り込みました'], ['💧', '<b>滝・葉っぱ・鳥の声</b>　朝・昼・夕・夜と、季節で変わる'], ['🎏', '<b>鯉のえさやり・雲海・写真</b>　見どころは 12 か所'], ['🎮', '<b>遊びの館</b>　ゲームの部屋も、ていねいに改装']]) },
+    { a: 'talk', p: 'ni', t: '庭は、ぜんぶ歩けます！', w: 9500, x: li([['🏯', '<b>本館・宴会の館</b>　柱も窓も、シャンデリアも作り込みました'], ['💧', '<b>滝・葉っぱ・鳥の声</b>　朝・昼・夕・夜と、季節で変わる'], ['🎏', '<b>鯉のえさやり・雲海・写真</b>　見どころは 12 か所'], ['🎮', '<b>アミューズメント</b>　ゲームの部屋も、ていねいに改装']]) },
     { a: 'point', p: 'ky', t: 'まずは、庭で 2 本の鍵をさがしてください！', w: 9000, x: li([['🗝️', '<b>椿の鍵と竹の鍵</b>　2 本そろうと、4 つの館に入れます'], ['👂', '<b>空へのびる光の柱</b>が目印。近づくと、しゃらんと音がします'], ['💡', 'こまったら、庭の右上の<b>「鍵」</b>でヒントを見よう']]) + '<p class="wh">行き方：本館ロビーの「庭園に出る」</p>' },
     { a: 'talk', p: 'ww', t: '「コントロール」シリーズに、大きな研究が入りました！', w: 9500, x: li([['⚡', '<b>一斉強化</b>　100,000 コインで研究。街・防衛・技術・編成を、1 回で 3 万までまとめて'], ['🗺️', '<b>ヨーロッパ・アジア・世界</b>　それぞれのゲームの「技術」から'], ['🔓', '<b>世界をコントロール</b>は、はじめの 1 回だけ 1,000 コインで開放'], ['🌐', '一斉強化は、<b>3 つともオンライン対戦</b>でも使えます']]) },
     { a: 'talk', t: 'ほかの変更と、直したところです！', w: 9500, x: li([['🎰', '<b>カジノがむずかしく</b>なりました　配当と当たりやすさを見直し'], ['📛', '名前が<b>「名無し」になる不具合</b>を修正'], ['🏆', '<b>ランキングに自分の記録が出ない</b>ことがあるのを修正'], ['🧭', '館の案内図・オープニングを新しく']], .5) }
   ].concat([
-    { a: 'talk', t: '追加してほしいゲームを、ぜひリクエストしてください！', w: 4600, x: '<p class="rq">遊びの館 アミューズメントの「💡 作ってほしいゲーム」から送れます。</p>' },
+    { a: 'talk', t: '追加してほしいゲームを、ぜひリクエストしてください！', w: 4600, x: '<p class="rq">アミューズメントの「💡 作ってほしいゲーム」から送れます。</p>' },
     { a: 'bow', t: replay ? 'それでは、アバター工房で自分のキャラを作ってみましょう！' : 'このあとダウンロードです。アバター工房でキャラを確かめたら、庭へ鍵をさがしに行きましょう！', w: 5000 }]);
   const later = (f, t) => tm.push(setTimeout(f, t)), clr = () => { tm.forEach(clearTimeout); tm = []; clearInterval(typing); typing = null; };
   const act = a => { if (a === cur) return; cur = a; fr = 0; el.querySelectorAll('.ch i').forEach(x => x.classList.toggle('on', x.dataset.a === a)); draw(); };
@@ -3801,7 +3801,7 @@ const TSU = (function () {
       ].concat(YGSeason() === 'ny' ? [{ x: -1.5, z: 1.7, key: 'yg:tree', label: '⛩️ 絵馬に願いごとを書く', hy: 1.7 }] : YGSeason() === 'xmas' ? [{ x: -1.5, z: 1.7, key: 'yg:tree', label: '🎄 ツリーにメッセージを書く（来年への意気込み・だれかへ）', hy: 1.7 }] : []).concat([{ x: -12.0, z: 7.7, key: 'yg:omikuji', label: '⛩️ おみくじを引く（1日1回）', hy: 1.5 }]).concat(YGSeason() === 'ny' ? [{ x: -11.4, z: .8, key: 'yg:kakizome', label: '🖌️ 書き初め（来年への意気込みを書く・見る）', hy: 1.7 }] : []),
       spawn: { x: 0, z: -3.4, ry: 0 }, floorY: () => 0
     },
-    /* 宴会の館 カジノ・和の館 ゲームラウンジ・遊びの館 アミューズメント */
+    /* 宴会の館 カジノ・和の館 ゲームラウンジ・アミューズメント */
     casino: {
       name: '宴会の館 カジノ', bg: 0x120408, boards: [], custom: true, lightStations: true, doors: [{ x: 11.3, z: 0, to: 'slots', label: '🎰 遊技場（スロット）' }], elev: [{ x: -11.8, z: 0, ry: Math.PI / 2 }],
       stations: [{ x: -6, z: -1.6, key: 'g:blackjack', label: '🃏 ブラックジャック', hy: 1.6 }, { x: -6, z: 4.9, key: 'g:blackjack', label: '🃏 ブラックジャック', hy: 1.6 }, { x: 3.2, z: 5.0, key: 'g:poker', label: '♠ ポーカー', hy: 1.6 }, { x: 1.2, z: -3.6, key: 'g:roulette', label: '🎡 ルーレット', hy: 1.6 }],
@@ -3813,7 +3813,7 @@ const TSU = (function () {
       spawn: { x: 9.5, z: 0, ry: -Math.PI / 2 }, floorY: () => 0
     },
     amuse: {
-      name: '遊びの館 アミューズメント', bg: 0x0e0f13, boards: [], custom: true, lightStations: true, doors: [{ x: 19.3, z: 0, out: 3.6, to: 'lobby', label: '🏢 ロビー' }],
+      name: 'アミューズメント', bg: 0x0e0f13, boards: [], custom: true, lightStations: true, doors: [{ x: 19.3, z: 0, out: 3.6, to: 'lobby', label: '🏢 ロビー' }],
       bounds: [-19.4, 19.4, -12.4, 12.4], wide: 1, fog: [44, 120], ceil: 3.85,
       stations: [{ x: 17.0, z: 5.2, key: 'yg:ideas', label: '💡 作ってほしいゲームを投稿', hy: 1.9 }, { x: -10.8, z: 10.4, key: 'g:crane', label: '🧸 クレーンゲーム（壁の列）', hy: 1.6 }, { x: -10.8, z: 4.6, key: 'g:crane', label: '🧸 クレーンゲーム（島）', hy: 1.6 }, { x: -11.6, z: -1.9, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -17.0, z: -1.9, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: 8.7, z: 9.5, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 4.9, z: 7.2, key: 'g:chuo', label: '🚃 中央線 運転士（八王子〜立川・みんなで運転）', hy: 1.5 }, { x: 12.7, z: 9.5, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: -10.5, z: -10.3, key: 'g:baseball', label: '⚾ 伝統の一戦 3D（野球）', hy: 1.6 }, { x: -14.4, z: -10.3, key: 'g:kiiro', label: '👻 きいろ館の鬼ごっこ（オンライン対戦）', hy: 1.5 }, { x: -16.8, z: -10.3, key: 'g:octo', label: '🐙 オクトパスラン（協力・ナワバリバトル）', hy: 1.15 }, { x: 8.2, z: -7.5, key: 'g:europe', label: '🗺 ヨーロッパをコントロール（国盗り戦略）', hy: .62 }, { x: -5.4, z: 8.6, key: 'g:soccer', label: '⚽ 実戦サッカー（11 対 11・カップ戦・PK 戦・オンライン）', hy: 1.0 }, { x: -6.0, z: 1.7, key: 'g:party', label: '🎲 わいわい島パーティー（すごろく＆ミニゲーム・オンライン 6 人）', hy: 1.0 }, { x: 10.6, z: -1.9, key: 'g:ww2', label: '🌍 世界をコントロール 1939（世界大戦・オンライン対戦）', hy: .62 }, { x: 14.4, z: -7.6, key: 'g:asia', label: '🌏 アジアをコントロール（国盗り・オンライン対戦）', hy: .62 }, { x: 1.5, z: -7.0, key: 'g:kyukoka', label: '🛩 急降下、雲の下へ（プロペラ機）', hy: .62 }, { x: -4.1, z: -7.0, key: 'g:sakishima', label: '✈️ 先島、午前五時（ジェット機）', hy: .62 }],
       spawn: { x: 15.7, z: 0, ry: -Math.PI / 2 }, floorY: () => 0
@@ -5041,7 +5041,7 @@ const TSU = (function () {
   window.__dojoBoxes = id => (RM[id] || {}).boxes;   /* 動作確認用：部屋の当たり判定 */
   /* エレベーターで別の階へ：着いた階のエレベーターの前に立ち、扉が開く */
   window.__dojoMine = () => { if (RM.mine) RM.mine.warm = false; enterRoom('mine', () => { dropRoom('mine', true); changeRoom('mine'); }); };
-  function elevTo(to) { if (to === 'mine' && window.YGMine && YGMine.own()) { if (RM.mine) dropRoom('mine', true); } enterRoom(to, () => elevTo2(to)); }
+  function elevTo(to) { if (window.YGLocked && YGLocked(to) && window.YGNoKey) { YGNoKey(to); return; } if (to === 'mine' && window.YGMine && YGMine.own()) { if (RM.mine) dropRoom('mine', true); } enterRoom(to, () => elevTo2(to)); }
   function elevTo2(to) {
     if (!ROOMS[to]) return;
     changeRoom(to);
@@ -5110,7 +5110,7 @@ const TSU = (function () {
       else { const was = D.seat; D.seatOcc[was] = null; D.seat = -1; const s = seatPos(was); D.z = s.z + (was & 1 ? -.9 : .9); updateBoards(); }
     } else if (a.k === 'chair') { D.chair = a.c; D.x = a.c.x; D.z = a.c.z; D.ry = a.c.ry; D.yaw = a.c.ry; D.pitch = .22;
     } else if (a.k === 'rise') { D.x += Math.sin(D.ry) * .6; D.z += Math.cos(D.ry) * .6; D.chair = null;
-    } else if (a.k === 'door') { if (window.YGLocked && YGLocked(a.d.to)) { toast('鍵がかかっています。庭園で 2 本の鍵を見つけると入れます（鍵 ' + YGKeys() + ' / 2）'); return; } enterRoom(a.d.to, () => changeRoom(a.d.to)); }
+    } else if (a.k === 'door') { if (window.YGLocked && YGLocked(a.d.to)) { YGNoKey(a.d.to); return; } enterRoom(a.d.to, () => changeRoom(a.d.to)); }
     else if (a.k === 'station') {
       if (a.s.key === 'ranking') openRankingModal();
       else launch(a.s.key);
@@ -8658,7 +8658,7 @@ const TSU = (function () {
   const GSo = () => window.GameServer && location.host && location.protocol !== 'file:' ? window.GameServer : null;
   const pfStats = () => ({ lv: pfLv(), xp: pfXP(), playSec: PF.playSec, coins: Coins.get(), rank: (window.YGAvatar && YGAvatar.rank()) || '', ogWins: PF.ogWins, ogPlays: PF.ogPlays, games: PF.games });
   /* いまいる場所（フレンドに見せる） */
-  const ROOMJ = { lobby: '本館ロビー', hall: '和の館 広間', online: '和の館 対局の間', rank: '和の館 段位の間', study: '和の館 稽古の間', bot: '和の館 ボット練習の間', xmas: '和の館 クリスマスの間', chess: '和の館 チェス', slots: '宴会の館 遊技場', casino: '宴会の館 カジノ', games: '和の館 ゲームラウンジ', amuse: '遊びの館 アミューズメント', turf: 'JISSEN 競馬場', boat: 'ボートレース場', arena: '地下アリーナ', metro: '門前駅', train: '地下鉄の車内', sky: '展望台' };
+  const ROOMJ = { lobby: '本館ロビー', hall: '和の館 広間', online: '和の館 対局の間', rank: '和の館 段位の間', study: '和の館 稽古の間', bot: '和の館 ボット練習の間', xmas: '和の館 クリスマスの間', chess: '和の館 チェス', slots: '宴会の館 遊技場', casino: '宴会の館 カジノ', games: '和の館 ゲームラウンジ', amuse: 'アミューズメント', turf: 'JISSEN 競馬場', boat: 'ボートレース場', arena: '地下アリーナ', metro: '門前駅', train: '地下鉄の車内', sky: '展望台' };
   const pfWhereText = () => OGS && !OGS.ended ? '対戦中：' + OGN[OGS.game] : (() => { const st = window.YGDojoState && YGDojoState(); return st && st.active ? ROOMJ[st.room] || '雲椿庭園' : '雲椿庭園'; })();
   let pfLastWhere = '', pfHelloed = false, pfFriends = [], pfPending = [];
   const myUid = () => { try { const a = window.YKAcc && YKAcc.get(); return (a && a.u) || ''; } catch (e) { return ''; } };
@@ -8872,7 +8872,7 @@ const TSU = (function () {
     else if (a === 'inv' && f) pickGame(g => { if (PFEL) { PFEL.remove(); PFEL = null; } ogOpen(g, { invite: f }); });
     else if (a === 'add') GS.send({ type: 'fr_req', code: pid });
     else if (a === 'msg') { if (PFEL) { PFEL.remove(); PFEL = null; } openDM(pid); }
-    else if (a === 'go' && f) { const id = Object.keys(ROOMJ).find(k => ROOMJ[k] === f.where); if (id && window.YGLocked && YGLocked(id)) ctoast('その館には鍵がかかっています。庭園で 2 本の鍵を見つけると入れます'); else if (id && window.__dojoElev) { if (PFEL) { PFEL.remove(); PFEL = null; } window.__dojoElev(id); } }
+    else if (a === 'go' && f) { const id = Object.keys(ROOMJ).find(k => ROOMJ[k] === f.where); if (id && window.YGLocked && YGLocked(id)) { if (PFEL) { PFEL.remove(); PFEL = null; } YGNoKey(id); } else if (id && window.__dojoElev) { if (PFEL) { PFEL.remove(); PFEL = null; } window.__dojoElev(id); } }
   }
   /* 他の人のプロフィール */
   function viewProfile(d) {
@@ -10084,7 +10084,7 @@ const TSU = (function () {
     return G;
   });
   /* ======================================================================
-     宴会の館 カジノ・和の館 ゲームラウンジ・遊びの館 アミューズメント（3D道場の部屋）
+     宴会の館 カジノ・和の館 ゲームラウンジ・アミューズメント（3D道場の部屋）
      ====================================================================== */
   function patternTex(T, w, h, rep, draw) { const t = T2(artCanvas(w, h, draw)); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; return t; }
   const chairsAround = (g, name, cx, cz, n, r, a0, a1) => { for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * (n === 1 ? .5 : i / (n - 1)); place(g, name, cx + Math.sin(a) * r, 0, cz + Math.cos(a) * r, a + Math.PI, 1); } };
@@ -10632,12 +10632,12 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     crEl.textContent = kartCr.get();
   }
   YGGames.kart = openKart;
-  /* ---------- 野球「伝統の一戦 3D」：遊びの館 アミューズメントの筐体。ゲーム本体は games/baseball/ をそのまま枠の中で動かす ---------- */
+  /* ---------- 野球「伝統の一戦 3D」：アミューズメントの筐体。ゲーム本体は games/baseball/ をそのまま枠の中で動かす ---------- */
   function openBaseball() {
     AX();
     const old = document.getElementById('ygBase'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'ygBase';
-    ov.innerHTML = `<div class="bbh"><b>⚾ 伝統の一戦 3D</b><small>遊びの館 アミューズメント</small><span style="flex:1"></span><button class="bbx">席を立つ</button></div>
+    ov.innerHTML = `<div class="bbh"><b>⚾ 伝統の一戦 3D</b><small>アミューズメント</small><span style="flex:1"></span><button class="bbx">席を立つ</button></div>
       <iframe title="伝統の一戦 3D" allow="autoplay; fullscreen" src="games/baseball/index.html"></iframe>`;
     document.body.appendChild(ov);
     const fr = ov.querySelector('iframe');
@@ -10877,7 +10877,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const dk = dayKey(), r = rngOf(hash(acctKey() + dk)), ny = newYear();
     const W = KUJI.map(x => (ny && x.k === '大吉' ? x.w * 2.5 : x.w)), tot = W.reduce((a, b) => a + b, 0); let x = r() * tot, i = 0; while (x > W[i]) { x -= W[i]; i++; }
     const res = KUJI[i], pickL = L => L[(r() * L.length) | 0];
-    const games = Object.keys(GAME_J), lucky = GAME_J[pickL(games)], floor = pickL(['本館ロビー', '和の館 将棋の広間', '和の館 チェスクラブ', '宴会の館 遊技場', '宴会の館 カジノ', '和の館 ゲームラウンジ', '遊びの館 アミューズメント', '展望台']);
+    const games = Object.keys(GAME_J), lucky = GAME_J[pickL(games)], floor = pickL(['本館ロビー', '和の館 将棋の広間', '和の館 チェスクラブ', '宴会の館 遊技場', '宴会の館 カジノ', '和の館 ゲームラウンジ', 'アミューズメント', '展望台']);
     return { day: dk, no: 1 + ((r() * 64) | 0), k: res.k, c: ny ? res.c * 2 : res.c, col: res.col, m: res.m, luck: Object.keys(LUCK).map(k => [k, pickL(LUCK[k])]), lucky, floor, ny };
   }
   function openOmikuji(done) {
@@ -11440,7 +11440,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   const mtAds = T => rmTex(T, 'mtads', 2048, 1600, (x, W, H, R) => {
     const w = 1024, h = 400, A = [
       ['JISSEN 競馬場', '3 分ごとに発走！', '#123a22', '#ffe08a', '🏇'], ['カジノ・遊技場', '宴会の館', '#5a0c18', '#ffd34a', '🎰'], ['将棋の広間', 'ランク戦・稽古　和の館', '#3a2410', '#f0d8a0', '☗'], ['ガチデュエル', '地下アリーナで対戦中', '#1a1030', '#ffd42a', '⚔'],
-      ['屋上展望台', '新宿の街を見わたす', '#12305e', '#bfe4ff', '🗼'], ['虎カート', '遊びの館 アミューズメント', '#c85a08', '#fff2d0', '🏎'], ['チェスクラブ', '大理石の盤でどうぞ　和の館', '#16382a', '#e8d8a8', '♞'], ['おみくじ', '1 日 1 回　本館ロビー', '#8a1420', '#fff', '⛩']];
+      ['屋上展望台', '新宿の街を見わたす', '#12305e', '#bfe4ff', '🗼'], ['虎カート', 'アミューズメント', '#c85a08', '#fff2d0', '🏎'], ['チェスクラブ', '大理石の盤でどうぞ　和の館', '#16382a', '#e8d8a8', '♞'], ['おみくじ', '1 日 1 回　本館ロビー', '#8a1420', '#fff', '⛩']];
     A.forEach(([a, b, bg, fg, ic], i) => { const X = (i % 2) * w, Y = (i >> 1) * h; x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); const g = x.createLinearGradient(X, Y, X + w, Y + h); g.addColorStop(0, bg); g.addColorStop(1, '#0a0a10'); x.fillStyle = g; x.fillRect(X, Y, w, h); x.globalAlpha = .16; x.fillStyle = fg; for (let k = 0; k < 16; k++) { x.save(); x.translate(X + w * .82, Y + h * .5); x.rotate(k * .3927); x.beginPath(); x.moveTo(0, 0); x.lineTo(900, -46); x.lineTo(900, 46); x.fill(); x.restore(); } x.globalAlpha = 1;
       x.fillStyle = 'rgba(0,0,0,.30)'; x.beginPath(); x.arc(X + w * .82, Y + h * .5, 142, 0, 7); x.fill(); x.strokeStyle = fg; x.lineWidth = 7; x.stroke(); mtText(x, ic, X + w * .82, Y + h * .53, 170, fg, 'center', 700, '"Noto Color Emoji",sans-serif'); mtText(x, a, X + 46, Y + h * .38, a.length > 6 ? 96 : 116, fg, 'left', 400, '"Dela Gothic One",' + MT_JP); mtText(x, b, X + 50, Y + h * .70, 50, '#fff', 'left', 700); x.fillStyle = fg; x.fillRect(X + 48, Y + h * .54, 420, 6); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 6; x.strokeRect(X + 12, Y + 12, w - 24, h - 24); x.restore(); });
   });
@@ -11519,7 +11519,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     /* 看板：駅名・つり下げの案内・路線図 */
     const nm = mtName(T, 'jt', '雲椿庭園', 'Monzen', '', '競馬場前 ▶'); [-14, 0, 14].forEach(x => { mtPanel(T, g, nm, 3.6, 1.35, x, 2.0, -9.14, 0, .95); }); [-9.5, 9.5].forEach(x => mtPanel(T, g, nm, .70, .26, x, 2.45, .635, Math.PI, .95)); [-1, 1].forEach(s => mtPanel(T, g, nm, 3.2, 1.2, s * 20.86, 2.2, 7.5, -s * Math.PI / 2, .9));
     const hang = (x, z, w, tex, ry) => { const b = MB(); b.box(x, 3.18, z, w + .08, .56, .12); [-1, 1].forEach(s => b.box(x + s * w * .4, 3.72, z, .03, .56, .03)); b.mesh(T, rmStd(T, { color: 0x20262a, roughness: .4 }), g); mtPanel(T, g, tex, w, .48, x, 3.18, z + .062, 0, .95); mtPanel(T, g, tex, w, .48, x, 3.18, z - .062, Math.PI, .95); };
-    hang(-2.3, 4.6, 3.4, sgT('gate', '改札口　JISSEN LINE', '#0f6a78', '#fff', 'Ticket Gates')); hang(-8.2, 8.2, 3.0, sgT('elev', '出口：庭園・館へ', '#f0c23a', '#14181c', '本館 ・ 宴会の館 ・ 和の館 ・ 遊びの館')); hang(7.6, 9.9, 3.2, sgT('vend', 'きっぷ・チャージ', '#20302a', '#ffe08a', 'Tickets'));
+    hang(-2.3, 4.6, 3.4, sgT('gate', '改札口　JISSEN LINE', '#0f6a78', '#fff', 'Ticket Gates')); hang(-8.2, 8.2, 3.0, sgT('elev', '出口：庭園・館へ', '#f0c23a', '#14181c', '本館 ・ 宴会の館 ・ 和の館 ・ アミューズメント')); hang(7.6, 9.9, 3.2, sgT('vend', 'きっぷ・チャージ', '#20302a', '#ffe08a', 'Tickets'));
     const depC = artCanvas(1024, 160, () => {}), depT = T2(depC); [-9.5, 9.5].forEach(x => hang(x, -1.2, 3.4, depT)); let depS = '';
     const dep = s => { if (s === depS) return; depS = s; const x = depC.getContext('2d'); x.fillStyle = '#08090a'; x.fillRect(0, 0, 1024, 160); mtText(x, '１番線', 30, 50, 46, '#fff', 'left'); mtText(x, '競馬場前・水上スタジアム前', 215, 50, 44, '#ffb03a', 'left'); mtText(x, s, 30, 118, 44, s.startsWith('まもなく') ? '#ff5a4a' : '#7dff8a', 'left', 700); mtText(x, 'JISSEN LINE', 990, 50, 30, '#6ac8d8', 'right', 700); depT.needsUpdate = true; };
     mtPanel(T, g, rmTex(T, 'mtmap', 1024, 512, (x, w, h) => { x.fillStyle = '#f6f4ec'; x.fillRect(0, 0, w, h); mtText(x, 'JISSEN LINE　路線図', 512, 56, 50, '#14181c'); x.fillStyle = '#0f6a78'; x.fillRect(130, 236, 764, 26); [[130, '雲椿庭園', 'カジノ・将棋・遊技場'], [506, '競馬場前', 'JISSEN 競馬場'], [882, '水上スタジアム前', 'ボートレース場']].forEach(([X, a, b], i) => { x.fillStyle = '#fff'; x.strokeStyle = '#d8a63c'; x.lineWidth = 12; x.beginPath(); x.arc(X, 249, 34, 0, 7); x.fill(); x.stroke(); mtText(x, a, X, 330, i === 2 ? 32 : 40, '#14181c'); mtText(x, b, X, 378, 23, '#5a6468', 'center', 700); }); mtText(x, '約 30 秒', 318, 200, 32, '#a87818'); mtText(x, '約 30 秒', 694, 200, 32, '#a87818'); mtText(x, '運賃は無料です', 512, 460, 32, '#3a4248', 'center', 700); }), 2.4, 1.2, 11.6, 2.0, 11.10, Math.PI, .95);
@@ -12456,7 +12456,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
       const cRow = ([k, n]) => { const L = k === 'sk' ? SKN : k === 'h1' || k === 'h2' || k === 'bc' ? HSW : SW; return `<div class="cr cs"><span>${n}</span>${L.map(c => `<button class="c ${me[k] === c ? 'on' : ''}" data-c="${k}" data-v="${c}" style="background:${c}" aria-label="${n} ${c}"></button>`).join('')}<input type="color" data-ci="${k}" value="${me[k]}" aria-label="${n}を自由に選ぶ"></div>`; }, rng2 = (k, n) => `<div class="cr"><span>${n}</span><input type="range" min="0" max="100" value="${me[k]}" data-r="${k}" aria-label="${n}"></div>`;
       function draw(keep) {
         const st = keep ? bd.scrollTop : 0; TQ = []; el.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); const t = TAB.find(x => x[0] === tab), G = t[3]; let h = '';
-        if (tab === 'set') { h = `<h4 style="margin-top:0">見本からえらぶ</h4><div class="gd">${PRE.map((p, i) => `<button data-p="${i}"><u></u>${p[0]}</button>`).join('')}</div><h4>🎖 世界征服のごほうび（${UNI.filter(u => WON[u.c]).length}/8）</h4><p class="p">遊びの館 アミューズメントの「世界をコントロール 1939」で世界を制覇すると、その国の将軍の服が着られます。</p><div class="gd">${UNI.map((u, i) => `<button data-un="${i}"><u${WON[u.c] ? '' : ' style="filter:brightness(.55) saturate(.6)"'}></u>${u.n}<em class="${WON[u.c] ? 'ok' : ''}">${WON[u.c] ? '🎖' : '🔒'}</em></button>`).join('')}</div><h4>ほぞんしたコーデ</h4><div class="gd">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => BS.slots[i] ? `<button data-l="${i}"><u></u>${i + 1} ばん<em data-d="${i}" class="ok">✕</em></button>` : `<button data-sv="${i}"><u style="display:grid;place-items:center;font-size:34px">＋</u>ここに保存</button>`).join('')}</div><h4>友だちとこうかん</h4><p class="p">コードを送ると、同じアバターを作ってもらえます。</p><div class="cr"><button data-a="copy">コードをコピー</button><button data-a="paste">コードを読みこむ</button></div><textarea rows="2" placeholder="もらったコード（BX1. から始まる文字）をここに貼る"></textarea>${o.old ? '<h4>これまでのアバター</h4><div class="cr"><button data-a="old">アニメ風アバター（着物・衣装）を使う</button></div>' : ''}`; }
+        if (tab === 'set') { h = `<h4 style="margin-top:0">見本からえらぶ</h4><div class="gd">${PRE.map((p, i) => `<button data-p="${i}"><u></u>${p[0]}</button>`).join('')}</div><h4>🎖 世界征服のごほうび（${UNI.filter(u => WON[u.c]).length}/8）</h4><p class="p">アミューズメントの「世界をコントロール 1939」で世界を制覇すると、その国の将軍の服が着られます。</p><div class="gd">${UNI.map((u, i) => `<button data-un="${i}"><u${WON[u.c] ? '' : ' style="filter:brightness(.55) saturate(.6)"'}></u>${u.n}<em class="${WON[u.c] ? 'ok' : ''}">${WON[u.c] ? '🎖' : '🔒'}</em></button>`).join('')}</div><h4>ほぞんしたコーデ</h4><div class="gd">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => BS.slots[i] ? `<button data-l="${i}"><u></u>${i + 1} ばん<em data-d="${i}" class="ok">✕</em></button>` : `<button data-sv="${i}"><u style="display:grid;place-items:center;font-size:34px">＋</u>ここに保存</button>`).join('')}</div><h4>友だちとこうかん</h4><p class="p">コードを送ると、同じアバターを作ってもらえます。</p><div class="cr"><button data-a="copy">コードをコピー</button><button data-a="paste">コードを読みこむ</button></div><textarea rows="2" placeholder="もらったコード（BX1. から始まる文字）をここに貼る"></textarea>${o.old ? '<h4>これまでのアバター</h4><div class="cr"><button data-a="old">アニメ風アバター（着物・衣装）を使う</button></div>' : ''}`; }
         else { sub = Math.min(sub, G.length - 1); const [k, n, C] = G[sub]; if (G.length > 1) h += `<div class="sb">${G.map((g, i) => `<button data-sub="${i}" class="${i === sub ? 'on' : ''}">${g[1]}</button>`).join('')}</div>`; if (k === 'b') h += rng2('h', '身長') + rng2('w', '横はば') + rng2('hs', '頭の大きさ'); h += (me.t > 19 && k === 't' ? '<p class="p">将軍の服の色は、国ごとに決まっています。</p>' : me.ht > 19 && k === 'ht' ? '<p class="p">軍帽の色は、国ごとに決まっています。</p>' : '') + C.filter(c => !(((k === 't' && me.t > 19) || (k === 'ht' && me.ht > 19)) || k === 't' && c[0] === 'pc' && ![7, 8, 15, 16].includes(me.t))).map(cRow).join(''); if (k === 'pr' && (me.t > 19 || [4, 5, 7, 8, 15, 16, 17, 18].includes(me.t))) h += '<p class="p">今の服にはマークがつきません。Tシャツやパーカーなどをえらんでください。</p>'; if (k === 'pr' && me.pr === 17) h += `<div class="dw"><canvas width="480" height="480"></canvas><div><div class="pl">${PAL.map((c, i) => `<button data-pc="${i}" class="${col === i ? 'on' : ''}" style="${c ? 'background:' + c : ''}" aria-label="${c || '消しゴム'}">${c ? '' : '消す'}</button>`).join('')}</div><div class="cr" style="margin-top:12px"><button data-dt="pen" class="${tool === 'pen' ? 'on' : ''}">ペン</button><button data-dt="fill" class="${tool === 'fill' ? 'on' : ''}">ぬりつぶし</button><button data-dt="clr">ぜんぶ消す</button></div></div></div>`; h += `<div class="gd">${CAT[k].map((c, i) => `<button data-k="${k}" data-i="${i}" class="${me[k] === i ? 'on' : ''}"><u></u>${c[0]}${c[2] ? `<em class="${lock(k, i) ? '' : 'ok'}">${lock(k, i) ? '🔒' : '🎖'}</em>` : ''}${c[1] ? `<em class="${has(k, i) ? 'ok' : ''}">${has(k, i) ? 'もってる' : '🪙' + c[1]}</em>` : ''}</button>`).join('')}</div>`; }
         bd.innerHTML = h; bd.scrollTop = st; bd.querySelectorAll('[data-k]').forEach(b => thumb(b.querySelector('u'), b.dataset.k, +b.dataset.i, me)); bd.querySelectorAll('[data-p]').forEach(b => full(b.querySelector('u'), PRE[+b.dataset.p][1])); bd.querySelectorAll('[data-un]').forEach(b => full(b.querySelector('u'), Object.assign({ hr: 11, e: 13, m: 10 }, uset(UNI[+b.dataset.un])))); bd.querySelectorAll('[data-l]').forEach(b => full(b.querySelector('u'), BS.slots[+b.dataset.l])); const dc = bd.querySelector('.dw canvas'); if (dc) paint(dc); foot();
       }
@@ -12546,7 +12546,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     { id: 'slots', f: '宴会の館', n: '遊技場', d: 'オリジナルのスロットが並びます。', L: ['LUCKY STAR', 'VEGAS TIGER'] },
     { id: 'hall', f: '和の館', n: '将棋・チェス', d: '落ち着いた畳の館。初心者の練習もできます。', L: ['将棋：オンライン・段位戦・CPU と練習', 'チェスクラブ・ゲームラウンジ'] },
     { id: 'lobby', f: '本館', n: 'ロビー', d: '庭をながめる大きな窓。迷ったらここへ。', L: ['ランキング・おみくじ・絵馬', 'ブティック「遊」で着替え'] },
-    { id: 'amuse', f: '遊びの館', n: 'アミューズメント', d: 'ゲームがいちばん多い場所です。', L: ['世界をコントロール 1939（WW2 の戦略）', '実戦サッカー・わいわい島パーティー・虎カート', '中央線 運転士・フライト・クレーン・ダーツ など'] },
+    { id: 'amuse', f: '別館', n: 'アミューズメント', d: 'ゲームがいちばん多い場所です。', L: ['世界をコントロール 1939（WW2 の戦略）', '実戦サッカー・わいわい島パーティー・虎カート', '中央線 運転士・フライト・クレーン・ダーツ など'] },
     { id: 'arena', f: '宴会の館 地下', n: 'ガチデュエル', d: '撃ち合いで遊ぶ地下アリーナ。', L: ['ボット戦・友だちと対戦・バトロワ', '武器ショップ'] },
     { id: 'metro', f: '川ぞいの門', n: '門前駅', d: '地下鉄で、外のスタジアムへ出かけます。', L: ['1 駅目：競馬場', '2 駅目：ボートレース場'] },
     { id: 'turf', f: '地下鉄', n: '競馬場', d: 'みんなで同じレースを応援。', L: ['馬券はゲーム内コイン', 'パドックで馬を見てえらぶ'] },
@@ -12569,7 +12569,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     { a: 'talk', s: '名前をタップすると、写真と遊べる物が出ます。行きたい所があったら、すぐ行けますよ。', h: '館内図', map: 1 },
     { a: 'point', s: 'コインは遊び専用。本物のお金とは関係ありません。', h: 'コインのため方・使い方', b: '<div class="g3"><div class="k"><b>もらう</b>毎日のログインボーナス、ミッション、ゲームで勝ったとき。</div><div class="k"><b>使う</b>ブティックの着物、アバター工房の羽やかぶと、武器ショップ。</div><div class="k"><b>ごほうび</b>「世界をコントロール 1939」で世界を制覇すると、その国の将軍の服がもらえます。</div></div><p class="t" style="margin-top:14px">コインやアバターは、この端末のブラウザに保存されます。別の端末には引きつがれません。</p>' },
     { a: 'talk', s: '友だちと遊ぶなら、画面の上の「オンライン対戦」が早いですよ。', h: 'みんなで遊ぶ', b: '<div class="g3"><div class="k"><b>🌐 オンライン対戦</b>上のボタンから、部屋を作るか、番号で入ります。</div><div class="k"><b>👥 フレンド</b>「プロフィール」からフレンドになると、どこにいるか分かります。</div><div class="k"><b>💬 あいさつ・チャット</b>左下の「あいさつ」や、対戦中のチャットで話せます。</div></div><p class="t" style="margin-top:14px"><b>約束：</b>本名・住所・学校・電話番号は書かないでください。いやなことをされたら「通報」で運営に知らせてください。</p>' },
-    { a: 'bow', s: 'それでは、いってらっしゃい！ この解説は「メニュー」からいつでも見られます。', h: 'こまったときは', b: `<div class="g3"><div class="k"><b>重い・カクカクする</b>「メニュー」で iPad版（軽量）に切りかえられます。いまは${window.YG_HQ ? 'iPad版（高画質）' : window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）'}です。</div><div class="k"><b>道に迷った</b>「メニュー」→「館の案内図」で、どの館へも行けます。</div><div class="k"><b>要望・質問</b>遊びの館 アミューズメントの「作ってほしいゲーム」か、「メッセージ」から運営へ。</div></div>` }]; };
+    { a: 'bow', s: 'それでは、いってらっしゃい！ この解説は「メニュー」からいつでも見られます。', h: 'こまったときは', b: `<div class="g3"><div class="k"><b>重い・カクカクする</b>「メニュー」で iPad版（軽量）に切りかえられます。いまは${window.YG_HQ ? 'iPad版（高画質）' : window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）'}です。</div><div class="k"><b>道に迷った</b>「メニュー」→「館の案内図」で、どの館へも行けます。</div><div class="k"><b>要望・質問</b>アミューズメントの「作ってほしいゲーム」か、「メッセージ」から運営へ。</div></div>` }]; };
   function openGuide(at) {
     if (document.getElementById('ygGd')) return; const pr = document.getElementById('ygGdP'); if (pr) pr.remove(); try { localStorage.setItem(GDK, '1'); localStorage.removeItem('yugi-guide-new'); } catch (e) {} try { const s = YGDojoState(); if (s.active && window.__dojoD) __dojoD.keys = {}; } catch (e) {}
     const P = gdPages(), el = document.createElement('div'); el.id = 'ygGd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '館のご案内'); let n = at || 0, fl = 5, f = 0; const tower = () => { try { const s = YGDojoState(); return s.active && s.mode === 'dojo'; } catch (e) { return false; } };
@@ -15582,13 +15582,13 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   };
 
   /* ======================================================================
-     遊びの館 アミューズメント「ヨーロッパをコントロール」：3D 国盗り戦略ゲーム（games/europe/）。ひとりでも、オンライン対戦（AI なし）でも
+     アミューズメント「ヨーロッパをコントロール」：3D 国盗り戦略ゲーム（games/europe/）。ひとりでも、オンライン対戦（AI なし）でも
      ====================================================================== */
   function openEurope(opt) {
     AX();
     const old = document.getElementById('ygEuro'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'ygEuro';
-    ov.innerHTML = `<div class="bbh"><b>🗺 ヨーロッパをコントロール</b><small>遊びの館 アミューズメント</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">席を立つ</button></div>
+    ov.innerHTML = `<div class="bbh"><b>🗺 ヨーロッパをコントロール</b><small>アミューズメント</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">席を立つ</button></div>
       <iframe title="ヨーロッパをコントロール" allow="autoplay; fullscreen" src="games/europe/index.html${opt === 'online' ? '?online=1' : ''}"></iframe>`;
     document.body.appendChild(ov);
     const fr = ov.querySelector('iframe');
@@ -15626,7 +15626,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   })();
   { const st = document.createElement('style'); st.textContent = '#ygEuro{position:fixed;inset:0;z-index:9850;background:#0e1a2a;display:flex;flex-direction:column}#ygEuro iframe{flex:1;border:0;width:100%}#ygEuro .bbh{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#0e1a2a;color:#ffc62e;font:700 15px var(--jp-ui);border-bottom:2px solid #ffc62e}#ygEuro .bbh small{color:#fff;opacity:.7}body:has(#ygEuro) #xmfx{display:none!important}#ygEuro .bbx,#ygEuro .bbf{font:700 13px var(--jp-ui);padding:7px 14px;border-radius:9px;border:1px solid #ffc62e;background:#1a2a40;color:#ffc62e;cursor:pointer}@media (max-height:500px){#ygEuro .bbh{padding-top:3px;padding-bottom:3px}#ygEuro .bbh small{display:none}}'; document.head.appendChild(st); }
 
-  /* 遊びの館 アミューズメントのすみ：ヨーロッパの地図が光る作戦テーブル（ゲームの地図データから作った絵）と、題名の看板 */
+  /* アミューズメントのすみ：ヨーロッパの地図が光る作戦テーブル（ゲームの地図データから作った絵）と、題名の看板 */
   function europeCorner(ctx) {
     const { T, g, r, box, glow } = ctx;
     const X = 8.2, Z = -9.4, TW = 2.6, TD = 2.2, TH = .9;
@@ -15770,7 +15770,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   function cabInk(x, cx, cy, rr, c, seed) { x.fillStyle = c; x.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832, q = rr * (1 + .16 * Math.sin(a * 5 + seed) + .22 * Math.max(0, Math.sin(a * 9 + seed * 2)) ** 3); x[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * q, cy + Math.sin(a) * q * .8); } x.fill(); for (let i = 0; i < 7; i++) { const a = i * .9 + seed, d = rr * (1.25 + .3 * Math.sin(i * 7 + seed)); x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, rr * (.06 + .06 * ((i * 3) % 4) / 3), 0, 7); x.fill(); } }
 
   /* ======================================================================
-     遊びの館 アミューズメント「きいろ館の鬼ごっこ」：1人称の3Dホラー鬼ごっこ（games/kiiro/）
+     アミューズメント「きいろ館の鬼ごっこ」：1人称の3Dホラー鬼ごっこ（games/kiiro/）
      ひとりでも（足りない人数はコンピューター）、合言葉でオンライン対戦（最大 10 人：タワーの通信で「見せ合い」部屋）
      ====================================================================== */
   const KIIRO = { fr: null, off: null };
@@ -15779,7 +15779,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
     const old = document.getElementById('ygKiiro'); if (old) old.remove();
     let nm = ''; try { nm = (JSON.parse(localStorage.getItem('shogi-avatar-v1') || '{}').n || '').slice(0, 10); } catch (e) {}
     const ov = document.createElement('div'); ov.id = 'ygKiiro';
-    ov.innerHTML = `<div class="bbh"><b>👻 きいろ館の鬼ごっこ</b><small>遊びの館 アミューズメント・合言葉で友だちとオンライン対戦</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">やめる</button></div>
+    ov.innerHTML = `<div class="bbh"><b>👻 きいろ館の鬼ごっこ</b><small>アミューズメント・合言葉で友だちとオンライン対戦</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">やめる</button></div>
       <iframe title="きいろ館の鬼ごっこ" allow="autoplay; fullscreen; pointer-lock" src="games/kiiro/index.html${nm ? '?n=' + encodeURIComponent(nm) : ''}"></iframe>`;
     document.body.appendChild(ov);
     const fr = ov.querySelector('iframe'); KIIRO.fr = fr;
@@ -15840,7 +15840,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   { const base = ROOMB.amuse; if (base) ROOMB.amuse = function (ctx) { base(ctx); try { kiiroCabinet(ctx); } catch (e) { console.warn('kiiro', e); } }; }
 
   /* ======================================================================
-     遊びの館 アミューズメント「オクトパスラン」：4人協力でタコを塗って倒す3Dアクション（games/octo/）
+     アミューズメント「オクトパスラン」：4人協力でタコを塗って倒す3Dアクション（games/octo/）
      ひとりなら仲間3人はCPU。合言葉で最大4人のオンライン協力（タワーの通信で「見せ合い」部屋）
      ====================================================================== */
   const OCTO = { fr: null, off: null };
@@ -15849,7 +15849,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
     const old = document.getElementById('ygOcto'); if (old) old.remove();
     let nm = ''; try { nm = (JSON.parse(localStorage.getItem('shogi-avatar-v1') || '{}').n || '').slice(0, 10); } catch (e) {}
     const ov = document.createElement('div'); ov.id = 'ygOcto';
-    ov.innerHTML = `<div class="bbh"><b>🐙 オクトパスラン</b><small>遊びの館 アミューズメント・協力（4人）とナワバリバトル（8人）・合言葉でオンライン</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">やめる</button></div>
+    ov.innerHTML = `<div class="bbh"><b>🐙 オクトパスラン</b><small>アミューズメント・協力（4人）とナワバリバトル（8人）・合言葉でオンライン</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">やめる</button></div>
       <iframe title="オクトパスラン" allow="autoplay; fullscreen; pointer-lock; gamepad" src="games/octo/index.html${nm ? '?n=' + encodeURIComponent(nm) : ''}"></iframe>`;
     document.body.appendChild(ov);
     const fr = ov.querySelector('iframe'); OCTO.fr = fr;
@@ -15908,7 +15908,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   { const base = ROOMB.amuse; if (base) ROOMB.amuse = function (ctx) { base(ctx); try { octoCabinet(ctx); } catch (e) { console.warn('octo', e); } }; }
 
   /* ======================================================================
-     遊びの館 アミューズメントの区画：種類ごとの色じゅうたん・まん中の広場・館内マップ・自動販売機
+     アミューズメントの区画：種類ごとの色じゅうたん・まん中の広場・館内マップ・自動販売機
      （部屋は 40×26m。大きさは RM_HALF、台の場所は各ゲームのファイルと ROOMS.amuse の stations）
      ====================================================================== */
   const AMZ = [   /* 名前・色・中心 x z・幅・奥行き・地図の番号と中身 */
@@ -15945,7 +15945,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
     if (r.solids) r.solids.push({ x: CX, z: CZ, rr: 1.66 }); { const l = new T.PointLight(0xffd8a8, .8, 9, 1.8); l.position.set(CX + 1.6, 3.4, CZ + 1.6); g.add(l); }
     /* 館内マップ：入ってすぐ右手。斜めの台つき */
     { const S = new T.Group(); S.position.set(14.6, 0, 3.0); S.rotation.y = Math.PI / 2 + .32; g.add(S); const b = MB(), s = MB(); for (const e of [-1, 1]) { b.box(e * .88, .98, -.03, .09, 1.96, .09); s.lathe([[.17, 0], [.17, .02], [.13, .035], [.06, .05], [.05, .10]], e * .88, 0, -.03, 20); s.lathe([[.001, .07], [.05, .055], [.06, .02], [.045, 0]], e * .88, 1.96, -.03, 16); } b.box(0, 1.38, -.03, 1.70, 1.14, .05); s.frame({ o: [0, 0, -.005], u: [1, 0, 0], n: [0, 0, 1] }, 0, 1.38, 1.76, 1.20, [[0, 0], [.010, .024], [.028, .026], [.044, .006]]); b.mesh(T, dk, S, { cast: 1 }); s.mesh(T, sv, S, { cast: 1 });
-      const t = rmTex(T, 'ammap', 1280, 850, (x, w, h) => { x.fillStyle = '#f3ead4'; x.fillRect(0, 0, w, h); mtText(x, 'フロアマップ', 40, 52, 46, '#2b1d14', 'left'); mtText(x, '遊びの館 アミューズメント', w - 40, 54, 28, '#6d5746', 'right', 700);
+      const t = rmTex(T, 'ammap', 1280, 850, (x, w, h) => { x.fillStyle = '#f3ead4'; x.fillRect(0, 0, w, h); mtText(x, 'フロアマップ', 40, 52, 46, '#2b1d14', 'left'); mtText(x, 'アミューズメント', w - 40, 54, 28, '#6d5746', 'right', 700);
         const k = 1160 / 40, X = v => w / 2 + v * k, Y = v => 100 + (v + 13) * (700 / 26); x.fillStyle = '#e4d8bb'; x.strokeStyle = '#2f4a3a'; x.lineWidth = 4; x.beginPath(); x.rect(X(-20), Y(-13), 1160, 700); x.fill(); x.stroke();
         AMZ.forEach(Z => { const a = X(Z.x - Z.w / 2), c = Y(Z.z - Z.d / 2), W = Z.w * k, H = Z.d * 700 / 26; x.globalAlpha = 1; x.fillStyle = ['#2e3a54', '#2a4a54', '#4a3856', '#2c5240', '#683240', '#66442c'][AMZ.indexOf(Z)]; x.fillRect(a, c, W, H); x.globalAlpha = 1; x.strokeStyle = Z.c; x.lineWidth = 4; x.strokeRect(a, c, W, H); const L = Z.n.length, e = Math.min(1, H / (46 + L * 32)), y0 = c + H / 2 - (46 + L * 30) * e / 2; mtText(x, Z.t, a + W / 2, y0 + 23 * e, Math.min(44 * e, W / (Z.t.length + .4)), Z.c); Z.n.forEach((q, i) => mtText(x, q, a + W / 2, y0 + (61 + i * 30) * e, Math.min(27 * Math.max(e, .84), W / (q.length + .5)), '#fff', 'center', 700)); });
         x.strokeStyle = '#7a4a2a'; x.lineWidth = 5; x.beginPath(); x.arc(X(CX), Y(CZ), 56, 0, 7); x.stroke(); mtText(x, '広場', X(CX), Y(CZ), 30, '#5a3420'); x.fillStyle = '#7a4a2a'; x.fillRect(X(20) - 10, Y(-1.2), 20, 65); mtText(x, 'ロビー', X(18.0), Y(-1.7), 24, '#5a3420'); x.fillStyle = '#ff4a4a'; x.beginPath(); x.arc(X(14.6), Y(3.0), 11, 0, 7); x.fill(); mtText(x, '現在地', X(14.6), Y(4.35), 24, '#b3202c'); });
@@ -15960,14 +15960,14 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   }
 
   /* ======================================================================
-     遊びの館 アミューズメントに足した 3 つ
+     アミューズメントに足した 3 つ
      ・アジアをコントロール（games/asia/）：ひとり、またはオンライン対戦（AI なし・2〜8 人）
      ・急降下、雲の下へ（games/kyukoka/）：プロペラ機のひとり用 3D フライト
      ・先島、午前五時（games/sakishima/）：ジェット機のひとり用 3D フライト（フィクション）
      ====================================================================== */
   const NG = { fr: null, off: null, id: '' };
   const NGD = {
-    asia: { t: '🌏 アジアをコントロール', s: '遊びの館 アミューズメント', c: '#ffcf3a', bg: '#1b2230', net: 1 },
+    asia: { t: '🌏 アジアをコントロール', s: 'アミューズメント', c: '#ffcf3a', bg: '#1b2230', net: 1 },
     kyukoka: { t: '🛩 急降下、雲の下へ', s: 'プロペラ機のシミュレーター', c: '#ffb13d', bg: '#141d28' },
     chuo: { t: '🚃 中央線 運転士', s: '八王子〜立川・ひとりでも、みんなで運転でも', c: '#ff9a4a', bg: '#12263c', net: 1, px: 'cl_' },
     ww2: { t: '🌍 世界をコントロール 1939', s: '世界大戦の国盗り戦略・ひとりでも、オンライン対戦でも', c: '#e9b93c', bg: '#232c22', net: 1, px: 'ww_' },
@@ -16167,7 +16167,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   const KAN = [
     { id: 'hon', n: '本館', x: 14, y: 30, d: 'フロントとロビー、客室、屋上', c: '#e9d3a2', r: [['lobby', 'ロビー', '番付・ブティック・おみくじ'], ['mine', '自分の部屋', '家具も壁も好きなように'], ['sky', '屋上展望台', '新宿の街と望遠鏡']] },
     { id: 'en', n: '宴会の館', x: 47, y: 12, d: 'カードとルーレット、地下は射撃', c: '#f0a58c', r: [['casino', 'カジノ', 'ブラックジャック・ポーカー・ルーレット'], ['slots', '遊技場', 'LUCKY STAR・VEGAS TIGER'], ['arena', '地下アリーナ', 'ガチデュエルと武器ショップ']] },
-    { id: 'ga', n: '遊びの館', x: 71, y: 25, d: 'ゲームがいちばん多い所', c: '#a9d4ee', r: [['amuse', 'アミューズメント', 'サッカー・戦略・レース・クレーンなど']] },
+    { id: 'ga', n: 'アミューズメント', x: 71, y: 25, d: 'ゲームがいちばん多い所', c: '#a9d4ee', r: [['amuse', 'ゲームフロア', 'サッカー・戦略・レース・クレーンなど']] },
     { id: 'wa', n: '和の館', x: 41, y: 74, d: '将棋・チェス・盤のゲーム', c: '#bcd8a6', r: [['hall', '広間', '番付と、各部屋への入口'], ['online', '対局の間', '将棋のオンライン対戦'], ['rank', '段位の間', 'ランク戦・ストーリー'], ['study', '稽古の間', '詰将棋・二人で指す'], ['bot', 'ボット練習の間', '4 つの強さ'], ['chess', 'チェスクラブ', '3D チェス'], ['games', 'ゲームラウンジ', 'オセロ・五目並べ・麻雀']] },
     { id: 'mon', n: '門前駅', x: 54, y: 91, d: '川ぞいの門の先', c: '#c9c3ee', r: [['metro', '駅の改札', '地下鉄で競馬場・ボートレース場へ']] }
   ];
@@ -16326,13 +16326,20 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
 @media (max-aspect-ratio:1/1){#ygKan{grid-template-columns:1fr;grid-template-rows:minmax(0,62.5vw) 1fr}#ygKan .pin{font-size:13px;padding:4px 9px;min-height:38px}#ygKan h2{font-size:28px}}@media (max-height:460px){#ygKan .rm{min-height:50px;padding:7px 4px 7px 12px}#ygKan h2{font-size:26px}#ygKan .pin{font-size:13px;padding:3px 9px;min-height:38px}}`; document.head.appendChild(st); }
   /* 鍵：庭（games/teien）で 2 本見つけるまで、本館のほかの館には入れない。記録は teien-1 の k */
   const kanKeys = window.YGKeys = () => { try { const k = (JSON.parse(localStorage.getItem('teien-1')) || {}).k; return k ? (k[0] ? 1 : 0) + (k[1] ? 1 : 0) : 0; } catch (e) { return 0; } }, kanLocked = window.YGLocked = id => kanKeys() < 2 && kanOf(id).id !== 'hon';
+  /* 鍵がないのに入ろうとした時：「鍵を集めよう！」 */
+  window.YGNoKey = (to, before) => {
+    if (document.getElementById('ygNk')) return; const n = kanKeys(), el = document.createElement('div'); el.id = 'ygNk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '鍵を集めよう'); el.style.cssText = 'position:fixed;inset:0;z-index:10700;background:#0009;display:grid;place-items:center;padding:16px;font-family:"Zen Old Mincho","Hiragino Mincho ProN","Noto Serif JP",serif';
+    el.innerHTML = `<div style="background:#f6eedb;color:#2b1d14;border-radius:8px;padding:24px 26px;width:min(520px,94vw);max-height:92vh;overflow:auto;text-align:center;border-bottom:6px solid #a87a1c"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900;color:#8f1c2b">🗝️ 鍵を集めよう！</h2><p style="margin:0 0 14px;font-size:17px;line-height:1.8"><b>${kanOf(to).n}</b>に入るには、庭にある<b>2 本の鍵</b>がいります。<br>空へのびる<b>光の柱</b>が目印です。</p><p style="margin:0 0 18px;font-size:22px;font-weight:900">いまの鍵　${n} / 2</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button data-y style="min-height:52px;padding:0 24px;border:0;border-radius:6px;background:#b5261e;color:#fff;font:900 17px inherit;font-family:inherit;cursor:pointer">庭へさがしに行く</button><button data-n style="min-height:52px;padding:0 20px;border:1px solid #8a7a62;border-radius:6px;background:#fff;color:#2b1d14;font:700 16px inherit;font-family:inherit;cursor:pointer">とじる</button></div></div>`;
+    document.body.appendChild(el); try { __dojoD.keys = {}; } catch (e) {} const end = () => { removeEventListener('keydown', kd, true); el.remove(); }, kd = e => { if (e.key === 'Escape') end(); e.stopPropagation(); }; addEventListener('keydown', kd, true);
+    el.onclick = e => { const b = e.target.closest('button'); if (e.target === el || (b && 'n' in b.dataset)) return end(); if (!b) return; end(); before && before(); setTimeout(() => window.__dojoLaunch && __dojoLaunch('g:teien'), 60); }; el.querySelector('[data-y]').focus({ preventScroll: true });
+  };
   function openKan(from, done) {
     AX(); const here = kanOf(from); let k = here, el = document.createElement('div'); el.id = 'ygKan'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '館の案内図');
     el.innerHTML = `<div class="mp"><div class="im">${KAN.map(q => `<button class="pin${q === here ? ' me' : ''}${kanLocked(q.r[0][0]) ? ' lk' : ''}" data-k="${q.id}" style="left:${q.x}%;top:${q.y}%;--c:${q.c}">${q.n}</button>`).join('')}</div></div><div class="ls"><div class="hd"><span>行き先をえらぶ</span><button class="cl" data-x>とじる</button></div><div class="bd"></div><div class="sp"></div><button class="gd" data-g>庭を歩く</button></div>`;
     document.body.appendChild(el); const q = s => el.querySelector(s), fit = () => { const b = q('.mp').getBoundingClientRect(), w = Math.max(b.width, b.height * 1.6), m = Math.min(w, b.width * 1.12); q('.im').style.width = m + 'px'; }; fit(); addEventListener('resize', fit);
-    const draw = () => { el.querySelectorAll('.pin').forEach(b => b.classList.toggle('on', b.dataset.k === k.id)); const lk = k !== here && kanLocked(k.r[0][0]); q('.gd').textContent = lk ? '庭で鍵をさがす' : '庭を歩く'; q('.bd').innerHTML = `<h2>${k.n}</h2><p class="d">${k.d}</p>` + (lk ? `<p class="lkm"><b>鍵がかかっています（鍵 ${kanKeys()} / 2）</b>庭にかくれた 2 本の鍵を見つけると、入れるようになります。</p>` : '') + k.r.map(a => `<button class="rm" data-r="${a[0]}"${a[0] === from || lk ? ' disabled' : ''}><b>${a[1]}${a[0] === from ? '（いまここ）' : ''}</b>${a[2]}</button>`).join(''); }; draw();
+    const draw = () => { el.querySelectorAll('.pin').forEach(b => b.classList.toggle('on', b.dataset.k === k.id)); const lk = k !== here && kanLocked(k.r[0][0]); q('.gd').textContent = lk ? '庭で鍵をさがす' : '庭を歩く'; q('.bd').innerHTML = `<h2>${k.n}</h2><p class="d">${k.d}</p>` + (lk ? `<p class="lkm"><b>鍵を集めよう！（鍵 ${kanKeys()} / 2）</b>庭にある 2 本の鍵を見つけると、入れるようになります。空へのびる光の柱が目印です。</p>` : '') + k.r.map(a => `<button class="rm" data-r="${a[0]}"${a[0] === from ? ' disabled' : ''}><b>${lk ? '🔒 ' : ''}${a[1]}${a[0] === from ? '（いまここ）' : ''}</b>${a[2]}</button>`).join(''); }; draw();
     const fin = to => { removeEventListener('resize', fit); removeEventListener('keydown', kh, true); el.remove(); done && done(to); }, kh = e => { if (e.key === 'Escape') fin(null); else return; e.preventDefault(); e.stopPropagation(); }; addEventListener('keydown', kh, true);
-    el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if ('x' in b.dataset) fin(null); else if (b.dataset.k) { k = KAN.find(a => a.id === b.dataset.k); try { clack && clack(); } catch (e2) {} draw(); q('.ls').scrollTop = 0; } else if (b.dataset.r) fin(b.dataset.r); else if ('g' in b.dataset) { fin(null); setTimeout(() => window.__dojoLaunch && __dojoLaunch('g:teien'), 60); } };
+    el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if ('x' in b.dataset) fin(null); else if (b.dataset.k) { k = KAN.find(a => a.id === b.dataset.k); try { clack && clack(); } catch (e2) {} draw(); q('.ls').scrollTop = 0; } else if (b.dataset.r) { if (kanLocked(b.dataset.r)) YGNoKey(b.dataset.r, () => fin(null)); else fin(b.dataset.r); } else if ('g' in b.dataset) { fin(null); setTimeout(() => window.__dojoLaunch && __dojoLaunch('g:teien'), 60); } };
   }
   { const a = window.YGAct; window.YGAct = (w, room, done) => w === 'elev' ? openKan(room, done) : a(w, room, done); } window.YGElevator = openKan; window.YGKanOf = kanOf;
   /* 庭から館へ入る */
@@ -16423,7 +16430,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   })();
 
   /* ======================================================================
-     遊びの館 アミューズメント「作ってほしいゲーム」の投稿箱
+     アミューズメント「作ってほしいゲーム」の投稿箱
      ・ポストの前で投稿。みんなの案を見て「遊びたい！」を押せる
      ・運営は「検討中・作っています・できた・見送り」と返事を付けられる。控えは運営の端末に残る（デプロイで消えても戻せる）
      ====================================================================== */
@@ -16519,7 +16526,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
 #ygIdea .c2 button{height:38px;border-radius:10px;border:1px solid #ffffff3c;background:none;color:#e6dcf8;font-size:13px;padding:0 11px}#ygIdea .c2 .lk{border-color:#ffd34a90;color:#ffd98a;font-weight:700}#ygIdea .c2 .lk.on{background:#ffd34a;color:#231803}#ygIdea .c2 .lk:disabled{opacity:.6}#ygIdea .ad{margin-top:9px}#ygIdea .ad button{min-height:32px;font-size:12px;padding:0 10px}`; document.head.appendChild(st); }
 
   /* ======================================================================
-     遊びの館（アミューズメント）の内装：ふつうの屋内のアミューズメント施設を、細かく
+     アミューズメントの内装：ふつうの屋内のアミューズメント施設を、細かく
      ・つやのあるタイルの床と、区画ごとのタイルカーペット
      ・くるみ材の腰壁、吸音パネル、金属の柱型、ゲームのポスター（光る額）
      ・黒い天井に木のルーバー、区画の上の浮き天井、レールのスポット、空調、煙感知器、誘導灯
@@ -16602,7 +16609,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
      ====================================================================== */
   const DSH = { t: 'now', d: null, tr: '' };
   const DG = { duel: 'ガチデュエル', royale: 'バトロワ', octo: 'オクトパスラン', kiiro: 'きいろ館', europe: 'ヨーロッパ', asia: 'アジア', ww2: '世界1939', boatrace: 'ボート操縦', soccer: '実戦サッカー', party: 'わいわい島パーティー', boat: '舟券', baseball: '野球', kyukoka: '急降下', chuo: '中央線', sakishima: '先島', kart: '虎カート', crane: 'クレーン', pool: 'ビリヤード', darts: 'ダーツ', othello: 'オセロ', gomoku: '五目並べ', mahjong: '麻雀ソリティア', chess: 'チェス', shogi: '将棋（オンライン）', slot: 'LUCKY STAR', vegas: 'VEGAS TIGER', blackjack: 'ブラックジャック', poker: 'ポーカー', roulette: 'ルーレット', keiba: '馬券' };
-  const DB_ROOM = [['lobby', '本館ロビー'], ['amuse', '遊びの館 アミューズメント'], ['hall', '和の館 将棋'], ['chess', '和の館 チェス'], ['games', '和の館 ゲームラウンジ'], ['casino', '宴会の館 カジノ'], ['slots', '宴会の館 スロット'], ['sky', '展望台'], ['arena', '地下アリーナ ガチデュエル'], ['metro', '門前駅・地下鉄'], ['turf', '競馬場'], ['boat', 'ボートレース場']];
+  const DB_ROOM = [['lobby', '本館ロビー'], ['amuse', 'アミューズメント'], ['hall', '和の館 将棋'], ['chess', '和の館 チェス'], ['games', '和の館 ゲームラウンジ'], ['casino', '宴会の館 カジノ'], ['slots', '宴会の館 スロット'], ['sky', '展望台'], ['arena', '地下アリーナ ガチデュエル'], ['metro', '門前駅・地下鉄'], ['turf', '競馬場'], ['boat', 'ボートレース場']];
   const DB_SONG = [['', '標準'], ['off', '鳴らさない'], ['lobby', 'ロビー（ボサノバ）'], ['xmas', 'クリスマス'], ['newyear', 'お正月'], ['amuse', '遊園地ポップ'], ['shogi', '将棋'], ['chess', 'チェス'], ['lounge', 'ゆったりラウンジ'], ['casino', 'ビッグバンド'], ['sky', '夜景'], ['arena', 'ロック'], ['metro', 'シティポップ'], ['turf', 'ブラスマーチ'], ['war', '重々しいオーケストラ'], ['br_wait', 'バトロワ 待合室'], ['br_calm', 'バトロワ 島歩き'], ['br_fight', 'バトロワ 戦闘'], ['br_final', 'バトロワ 最終決戦']];
   const CFGD = () => window.YGCfg || { off: [], bgm: {}, season: 'auto', maint: '', pin: null };
   const dAgo = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + '分' : Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : ''); };

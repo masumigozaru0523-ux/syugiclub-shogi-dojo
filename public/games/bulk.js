@@ -8,7 +8,7 @@ window.BULK = (() => {
   const C = () => { try { return parent !== window && parent.Coins || null; } catch (e) { return null; } };
   const own = () => !!rd()[G];
   function buy() {
-    if (own()) return { ok: 1, m: '' }; const c = C(); if (!c) return { ok: 0, m: '遊びの館の台からひらくと、コインで研究できます' };
+    if (own()) return { ok: 1, m: '' }; const c = C(); if (!c) return { ok: 0, m: 'アミューズメントの台からひらくと、コインで研究できます' };
     if (!c.spend(P)) return { ok: 0, m: 'コインが足りません（あと ' + (P - c.get()).toLocaleString() + ' 枚）' };
     const o = rd(); o[G] = 1; try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} return { ok: 1, m: '「一斉強化」の研究が完了しました' };
   }

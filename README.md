@@ -1,7 +1,7 @@
 # 雲椿庭園（旧：実戦タワー / JISSEN TOWER）
 
 ## Ver 3.0：庭園と館へ
-- 塔をやめて、庭園（`public/games/teien/`）と 5 つの館（本館・宴会の館・遊びの館・和の館・門前駅）にしました。館の案内図は画面側の「openKan」、庭から館へは message `ev:'go'`。
+- 塔をやめて、庭園（`public/games/teien/`）と 5 つの館（本館・宴会の館・アミューズメント・和の館・門前駅）にしました。館の案内図は画面側の「openKan」、庭から館へは message `ev:'go'`。
 - はじめての人は庭から始まる（`openDojo3D` の `garden()`。庭に立つと `teien-1` の `h` が付き、次からは本館ロビーから）。
 - 庭の鍵：2 本そろうまで本館のほかには入れません。記録は localStorage `teien-1` の `k`、場所は `kp`（人ごとに違う）。
 - 庭の石・苔・道・木の皮・石灯籠は `public/games/teien/tex/`（Higgsfield で作成）。読めない時は、計算で作った絵と形で動きます。

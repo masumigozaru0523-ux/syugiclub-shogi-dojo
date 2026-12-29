@@ -142,7 +142,7 @@
   let lob = null, q = '', msgT = '';
   const lobMsg = s => { msgT = s || ''; const e = lob && lob.querySelector('.msg'); if (e) e.textContent = msgT };
   function openLobby() {
-    if (!inTower) { alert('オンライン対戦は、雲椿庭園の「遊びの館」から開いてください'); return }
+    if (!inTower) { alert('オンライン対戦は、雲椿庭園の「アミューズメント」から開いてください'); return }
     if (!lob) { lob = document.createElement('div'); lob.id = 'eulob'; document.body.appendChild(lob) }
     post('hello'); post('lobby', { on: 1 }); drawLobby();
   }
