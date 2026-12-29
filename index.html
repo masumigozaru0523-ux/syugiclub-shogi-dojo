@@ -3792,8 +3792,11 @@ const TSU = (function () {
     },
     /* 本館ロビー（ランキング・ショップ）。チェスクラブ・遊技場と同じく中身は arcade スクリプトの YGRooms が作る */
     lobby: {
-      name: '本館 ロビー', bg: 0x14110d, boards: [], custom: true, lightStations: true, doors: [{ x: -14.3, z: 4.6, to: 'casino', label: '🃏 宴会の館' }],
-      elev: [{ x: -8.9, z: -10.4, ry: 0 }, { x: 8.6, z: -10.4, ry: 0 }], bounds: [-14.4, 14.4, -9.9, 9.75], ceil: 5.5, wide: 1, fog: [60, 160], camFar: 120, chairs: true,
+      name: '本館 ロビー', bg: 0x14110d, boards: [], custom: true, lightStations: true, 
+      /* 鍵が 2 本そろうと、行き先ごとの扉ができる（東：アミューズメント、北：和の館・門前駅）。そろう前の北の扉は、案内図 */
+      get doors() { const L = [{ x: -14.3, z: 4.6, to: 'casino', label: '🃏 宴会の館' }]; if (window.YGKeys && YGKeys() > 1) L.unshift({ x: 14.3, z: 6.4, to: 'amuse', label: '🎮 アミューズメント' }); return L; },
+      get elev() { const k = window.YGKeys && YGKeys() > 1; return [{ x: -8.9, z: -10.4, ry: 0, to: k ? 'hall' : '', label: '🏯 和の館' }, { x: 8.6, z: -10.4, ry: 0, to: k ? 'metro' : '', label: '🚇 門前駅' }]; },
+      bounds: [-14.4, 14.4, -9.9, 9.75], ceil: 5.5, wide: 1, fog: [60, 160], camFar: 120, chairs: true,
       stations: [
         { x: 12.9, z: -7.4, key: 'yg:rank', label: '🪙 コインランキング', hy: 1.5 }, { x: 12.9, z: -3.1, key: 'yg:rank', label: '♞ チェスランキング', hy: 1.5 },
         { x: 12.9, z: 1.2, key: 'yg:rank', label: '☗ 将棋ランキング', hy: 1.5 }, { x: 12.2, z: -9.0, key: 'yg:rank', label: '🌐 オンライン対戦ランキング', hy: 1.5 }, { x: -9.2, z: -5.0, key: 'yg:shop', label: '👘 ブティック「遊」（服を買う）', hy: 1.6 },
@@ -4823,12 +4826,12 @@ const TSU = (function () {
     (def.elev || []).forEach(e => {
       const eg = new T.Group(); eg.position.set(e.x, 0, e.z); eg.rotation.y = e.ry; g.add(eg);
       const el = { g: eg, doors: [], t: -1e9 };
-      if (window.YGElevGate) try { YGElevGate(T, eg, id, el); } catch (e2) { console.warn('elevGate', e2); }
+      if (window.YGElevGate) try { YGElevGate(T, eg, e.to || id, el); } catch (e2) { console.warn('elevGate', e2); }
       const fl = window.YGFloorOf ? YGFloorOf(id) : { f: '', name: '' };
       const fx2 = Math.sin(e.ry), fz2 = Math.cos(e.ry), sx = e.x + fx2 * 1.35, sz = e.z + fz2 * 1.35;
       const rg = new T.Mesh(new T.RingGeometry(.55, .64, 32), new T.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false })); rg.rotation.x = -Math.PI / 2; rg.position.set(sx, .02, sz); g.add(rg);
-      const lb = makeLabel(360, 100, 2.0, .56); lb.position.set(e.x + fx2 * .5, 3.42, e.z + fz2 * .5); lb.position.y = 3.62; g.add(lb); lb.userData.set(['🏮 館の案内図'], 'rgba(47,74,54,.92)');
-      r.stations.push({ x: sx, z: sz, key: 'yg:elev', label: '🏮 館の案内図をひらく' });
+      const lb = makeLabel(360, 100, 2.0, .56); lb.position.set(e.x + fx2 * .5, 3.42, e.z + fz2 * .5); lb.position.y = 3.62; g.add(lb); lb.userData.set([e.to ? e.label : '🏮 館の案内図'], e.to ? 'rgba(143,28,43,.92)' : 'rgba(47,74,54,.92)');
+      r.stations.push(e.to ? { x: sx, z: sz, key: 'to:' + e.to, label: e.label + 'へ行く' } : { x: sx, z: sz, key: 'yg:elev', label: '🏮 館の案内図をひらく' });
       r.anim.push(t => { const k = (performance.now() - el.t) / 1000, open = k < 0 ? 0 : k < .9 ? k / .9 : k < 2.6 ? 1 : k < 3.5 ? 1 - (k - 2.6) / .9 : 0; el.doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * (d.userData.sl || .92) * open; }); rg.material.opacity = .45 + Math.sin(t * 3) * .2; });
       r.elevs.push(el);
     });
@@ -5054,6 +5057,8 @@ const TSU = (function () {
     }
   }
   window.__dojoElev = elevTo; window.__dojoRM = RM;
+  /* 鍵がそろった・もどした：ロビーの扉が変わるので、作り直しておく */
+  window.__dojoKeys = () => { if (RM.lobby) { const on = D.room === 'lobby'; dropRoom('lobby', true); if (on && D.active) try { ensureRoom('lobby').group.visible = true; } catch (e) { console.warn('keys', e); } } };
   window.YGDojoState = () => ({ active: D.active, mode: D.mode, room: D.room });
   window.__dojoCam = () => cam; window.__dojoGL = () => R; window.__dojoLP = LP; window.__dojoLight = () => applyRoomLight();
   window.__dojoD = D;   /* 動作確認用 */   /* 動作確認用 */
@@ -5166,6 +5171,7 @@ const TSU = (function () {
   window.__dojoLaunch = k => launch(k);
   function launch(key) {
     if (key === 'ranking') { openRankingModal(); return; }
+    if (key.startsWith('to:')) { elevTo(key.slice(3)); return; }
     if (key === 'og:watch') {
       if (!window.YGWatchList) { toast('開けませんでした'); return; }
       D.mode = 'away'; hideOverlay();
@@ -16342,6 +16348,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
     el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if ('x' in b.dataset) fin(null); else if (b.dataset.k) { k = KAN.find(a => a.id === b.dataset.k); try { clack && clack(); } catch (e2) {} draw(); q('.ls').scrollTop = 0; } else if (b.dataset.r) { if (kanLocked(b.dataset.r)) YGNoKey(b.dataset.r, () => fin(null)); else fin(b.dataset.r); } else if ('g' in b.dataset) { fin(null); setTimeout(() => window.__dojoLaunch && __dojoLaunch('g:teien'), 60); } };
   }
   { const a = window.YGAct; window.YGAct = (w, room, done) => w === 'elev' ? openKan(room, done) : a(w, room, done); } window.YGElevator = openKan; window.YGKanOf = kanOf;
+  addEventListener('message', e => { if (NG.fr && NG.id === 'teien' && e.source === NG.fr.contentWindow && e.data && e.data.type === 'teien' && e.data.ev === 'keys') try { __dojoKeys(); } catch (e2) {} });
   /* 庭から館へ入る */
   addEventListener('message', e => { if (!NG.fr || NG.id !== 'teien' || e.source !== NG.fr.contentWindow || !e.data || e.data.type !== 'teien' || e.data.ev !== 'go') return; const to = String(e.data.to), b = document.querySelector('#ygNew .bbx'); if (!KAN.some(k => k.r.some(q => q[0] === to)) || kanLocked(to)) return; if (b) b.click(); /* 戻る処理が前の部屋を作り直す前に、行き先を渡す */ const s = YGDojoState(); if (s.active && s.mode === 'dojo') { if (s.room !== to) __dojoElev(to); return; } /* 庭から始めた人：館の用意ができてから、その部屋へ */ if (to !== 'lobby') { let n = 0; const iv = setInterval(() => { const q = YGDojoState(); if (++n > 400) clearInterval(iv); if (!q.active || q.mode !== 'dojo' || (window.YGLoad && YGLoad.on)) return; clearInterval(iv); if (q.room !== to) __dojoElev(to); }, 150); } });
 
