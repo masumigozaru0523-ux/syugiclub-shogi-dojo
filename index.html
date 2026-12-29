@@ -505,26 +505,25 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
     <div class="ch" aria-hidden="true"><i data-a="wave"></i><i data-a="talk"></i><i data-a="point"></i><i data-a="bow"></i></div>
     <div class="bx"><div class="bb"><span class="nm">運営</span><p class="ms" aria-live="polite"></p><div class="ex"></div></div><div class="nv"><button class="sk">スキップ</button><button class="nx">つぎへ</button></div></div>
     <div class="ck"><div><h2>どれで遊びますか？</h2><p>あとから「メニュー」で変えられます。</p><div class="cc"></div></div></div>
-    <div class="dl"><div><h2>Ver 2.8</h2><p>アップデートをダウンロードしています</p><div class="br"><i></i></div><div class="pr"><span class="mb"></span><span class="pc">0%</span></div><p class="pk">おわると「アバター工房」がひらきます。自分のキャラを作ろう！</p><button hidden>先にすすむ</button></div></div>
+    <div class="dl"><div><h2>Ver 3.0</h2><p>アップデートをダウンロードしています</p><div class="br"><i></i></div><div class="pr"><span class="mb"></span><span class="pc">0%</span></div><p class="pk">おわると「アバター工房」がひらきます。自分のキャラを作ろう！</p><button hidden>先にすすむ</button></div></div>
   </div>
   <script>
 /* アップデートのお知らせ：新しい版を初めて開いたときに 1 回だけ、運営のキャラが説明（庭園・鍵さがし・新しい研究）→ ダウンロード → アバター工房 → オープニング
    絵は assets/guide/*.webp（12 コマずつ） */
 (() => {
-  const VER = '2.8', NO = '2.8a', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
+  const VER = '3.0', NO = '3.0a', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
   const LITE = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264]], FULL = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/furn.glb", 3840052], ["assets/tabl.glb", 3594448], ["assets/aren.glb", 2203308], ["assets/shogi_room.glb", 839764], ["assets/shogi_kit.glb", 2742332], ["assets/props5.glb", 2641328], ["assets/keiba1.glb", 817624], ["assets/keiba2.glb", 2647116], ["assets/keiba3.glb", 4119644], ["assets/keiba4.glb", 438384], ["assets/arena1.glb", 319140], ["assets/sj_city.sjz", 2181018], ["assets/sj_near.sjz", 2697291], ["games/soccer/body.bin", 308144]]; let FILES = LITE; const MB = L => (L.reduce((a, f) => a + f[1], 0) / 1048576).toFixed(0);
   let seen = null; try { seen = localStorage.getItem(KEY); } catch (e) {}
   let tm = [], fr = 0, cur = '', i = -1, typing = null, replay = false, on = false;
-  const v3 = () => Date.now() < Date.parse('2027-01-08T00:00:00+09:00');
 const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d || .6) + k * .32}s"><span>${r[0]}</span><span>${r[1]}</span></li>`).join('') + '</ul>';
   const STEPS = () => [
-    { a: 'wave', t: 'やっほー、運営です！ タワーが「雲椿庭園」に生まれかわりました！', w: 2600 },
+    { a: 'wave', t: 'やっほー、運営です！ 今日から Ver 3.0。タワーが「雲椿庭園」に生まれかわりました！', w: 2600 },
     { a: 'point', p: 'ni', h: 1, t: 'エレベーターの塔から、庭と館へ。まるごと作り直しました！', w: 5200, x: '<div class="wt"><strong>雲椿庭園</strong><em>オープン</em><p>池と滝のまわりに、5 つの館がならぶ庭です。</p></div>' },
     { a: 'talk', p: 'ni', t: '庭は、ぜんぶ歩けます！', w: 9500, x: li([['🏯', '<b>本館・宴会の館</b>　柱も窓も、シャンデリアも作り込みました'], ['💧', '<b>滝・葉っぱ・鳥の声</b>　朝・昼・夕・夜と、季節で変わる'], ['🎏', '<b>鯉のえさやり・雲海・写真</b>　見どころは 12 か所'], ['🎮', '<b>遊びの館</b>　ゲームの部屋も、ていねいに改装']]) },
     { a: 'point', p: 'ky', t: 'まずは、庭で 2 本の鍵をさがしてください！', w: 9000, x: li([['🗝️', '<b>椿の鍵と竹の鍵</b>　2 本そろうと、4 つの館に入れます'], ['👂', '近づくと<b>しゃらんと音</b>がします。場所は人によってちがいます'], ['💡', 'こまったら、庭の右上の<b>「鍵」</b>でヒントを見よう']]) + '<p class="wh">行き方：本館ロビーの「庭園に出る」</p>' },
-    { a: 'talk', p: 'ww', t: '「コントロール」シリーズに、大きな研究が入りました！', w: 9500, x: li([['⚡', '<b>一斉強化</b>　100,000 コインで研究。街・防衛・技術・編成を、1 回で 3 万までまとめて'], ['🗺️', '<b>ヨーロッパ・アジア・世界</b>　それぞれのゲームの「技術」から'], ['🔓', '<b>世界をコントロール</b>は、はじめの 1 回だけ 1,000 コインで開放'], ['⚖️', 'オンライン対戦は公平にするため、一斉強化は使えません']]) },
+    { a: 'talk', p: 'ww', t: '「コントロール」シリーズに、大きな研究が入りました！', w: 9500, x: li([['⚡', '<b>一斉強化</b>　100,000 コインで研究。街・防衛・技術・編成を、1 回で 3 万までまとめて'], ['🗺️', '<b>ヨーロッパ・アジア・世界</b>　それぞれのゲームの「技術」から'], ['🔓', '<b>世界をコントロール</b>は、はじめの 1 回だけ 1,000 コインで開放'], ['🌐', '一斉強化は、<b>3 つともオンライン対戦</b>でも使えます']]) },
     { a: 'talk', t: 'ほかの変更と、直したところです！', w: 9500, x: li([['🎰', '<b>カジノがむずかしく</b>なりました　配当と当たりやすさを見直し'], ['📛', '名前が<b>「名無し」になる不具合</b>を修正'], ['🏆', '<b>ランキングに自分の記録が出ない</b>ことがあるのを修正'], ['🧭', '館の案内図・オープニングを新しく']], .5) }
-  ].concat(v3() ? [{ a: 'point', t: 'そして、ここで告知です！', w: 5200, x: '<div class="v3" style="animation-delay:.7s"><span>1月8日</span><strong>Ver 3.0</strong><span>が来ます！</span></div>' }] : [], [
+  ].concat([
     { a: 'talk', t: '追加してほしいゲームを、ぜひリクエストしてください！', w: 4600, x: '<p class="rq">遊びの館 アミューズメントの「💡 作ってほしいゲーム」から送れます。</p>' },
     { a: 'bow', t: replay ? 'それでは、アバター工房で自分のキャラを作ってみましょう！' : 'このあとダウンロードです。アバター工房でキャラを確かめたら、庭へ鍵をさがしに行きましょう！', w: 5000 }]);
   const later = (f, t) => tm.push(setTimeout(f, t)), clr = () => { tm.forEach(clearTimeout); tm = []; clearInterval(typing); typing = null; };
@@ -582,13 +581,13 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     <div class="ishade" id="ish"></div>
     <div class="ifl" id="ifl"></div>
     <div class="icap" id="icap"></div>
-    <div class="ttl" id="ittl"><b>雲椿庭園</b><small>KUMOTSUBAKI GARDEN</small><span class="itag">庭を歩いて、館で遊ぶ。</span><span class="iny"></span><span class="iver">ver 2.5</span></div>
+    <div class="ttl" id="ittl"><b>雲椿庭園</b><small>KUMOTSUBAKI GARDEN</small><span class="itag">庭を歩いて、館で遊ぶ。</span><span class="iny"></span><span class="iver">ver 3.0</span></div>
     <div class="btns">
       <button id="iGo">入　場</button>
       <button id="iStart" hidden>は じ め る</button>
     </div>
     <button class="sk" id="iSkip">スキップ ▸▸</button>
-    <button class="sk" id="iNews" style="right:auto;left:14px" onclick="YGNews()">ver 2.8 のお知らせ</button>
+    <button class="sk" id="iNews" style="right:auto;left:14px" onclick="YGNews()">ver 3.0 のお知らせ</button>
   </div>
 
   <div id="dojo" hidden></div>

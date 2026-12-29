@@ -1,7 +1,7 @@
 // 操作とパネル
 {
 const M = SIM, V = VIEW, PV = M.PV, $ = i => document.getElementById(i), C0 = MAP.countries;
-let S = null, me = 'jp', diff = 1, hst = 1, started = false, speed = 1, dock = null, win = null, mode = null, trainT = 'inf', trainN = 20000, modalQ = [], down = false, sound = true, music = true, reg = 'all', rep = null, last = '', lastW = '', held = 0;
+let HOLD = 0; let S = null, me = 'jp', diff = 1, hst = 1, started = false, speed = 1, dock = null, win = null, mode = null, trainT = 'inf', trainN = 20000, modalQ = [], down = false, sound = true, music = true, reg = 'all', rep = null, last = '', lastW = '', held = 0;
 const KEY = 'control-ww2-1', store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch { } }, del(k) { try { localStorage.removeItem(k) } catch { } } };
 const ic = n => `<svg class="i"><use href="#${n}"/></svg>`, fl = c => `<i class="fl" style="${flc(S.C[c].f)}"></i>`, fcache = {}, flc = f => fcache[f] = fcache[f] || V.flagCss(f).replace(/"/g, "'");
 const yen = m => { const a = Math.abs(m), s = m < 0 ? '-' : ''; return s + '$' + (a >= 1e4 ? (a / 1e4).toFixed(2) + '兆' : a >= 100 ? (a / 100).toFixed(a >= 1000 ? 0 : 1) + '億' : Math.round(a * 100).toLocaleString() + '万') }, man = V.man;
@@ -119,7 +119,7 @@ const WINS = {
     return ['一斉強化', `<p>1回で使えるのは ${yen(BULK.MAX)} まで、編成は3万人までです。安いものから順にえらびます。所持金 ${yen(S.C[S.me].money)}</p>` + row('t', '街ティアを上げる', '税収と人員がふえる') + row('d', '都市の防衛を強くする', '攻められにくくなる') + row('r', '技術を研究する', '同時にいくつでも') + row('u', '歩兵を編成する', '首都と大きな都市で、同時に') + `<div class="row" style="margin-top:12px">${btn('w:tech', '技術にもどる', '')}</div>`]
   },
   tech() {
-    const C = S.C[S.me]; const own = BULK.on(S); return ['技術', (S.H ? '' : `<div class="li"><div><b>一斉強化${own ? '（研究済み）' : ''}</b><small>${own ? '1回で3万まで、まとめて強くできます。技術も同時にいくつでも研究できます' : '街・防衛・技術・編成を、1回で3万までまとめて行えるようになります（このゲームでずっと有効）'}</small></div>${own ? btn('w:bulk', 'ひらく', '', 'g') : btn('bulkbuy', '研究する', '100,000コイン', 'y')}</div>`) + `<p>${own ? '同時にいくつでも' : '同時に2つまで'}研究できます。所持金 ${yen(C.money)}</p><div class="scroll"><div class="tech">` + Object.keys(M.TECH).map(k => { const t = M.TECH[k], l = M.tl(S, S.me, k); return `<b>${t.n}</b>` + t.d.map((d, i) => { const r = i === l && C.res.find(r => r.k === k), c = M.techCost(S, S.me, k), can = i === l && !r; return `<button data-a="${can ? 'tech:' + k : ''}" class="${i < l ? 'done' : r ? 'now' : can && C.money >= c && (own || C.res.length < 2) ? 'can' : ''}"><span>${M.ROM[i]}　${d}</span><span>${i < l ? '研究済み' : r ? 'あと' + Math.ceil(r.l) + '日' : can ? yen(c) + '・' + M.TDAYS[i] + '日' : ''}</span></button>` }).join('') }).join('') + '</div></div>']
+    const C = S.C[S.me]; const own = BULK.on(S); return ['技術', (`<div class="li"><div><b>一斉強化${own ? '（研究済み）' : ''}</b><small>${own ? '1回で3万まで、まとめて強くできます。技術も同時にいくつでも研究できます' : '街・防衛・技術・編成を、1回で3万までまとめて行えるようになります（このゲームでずっと有効・オンライン対戦でも使えます）'}</small></div>${own ? btn('w:bulk', 'ひらく', '', 'g') : btn('bulkbuy', '研究する', '100,000コイン', 'y')}</div>`) + `<p>${own ? '同時にいくつでも' : '同時に2つまで'}研究できます。所持金 ${yen(C.money)}</p><div class="scroll"><div class="tech">` + Object.keys(M.TECH).map(k => { const t = M.TECH[k], l = M.tl(S, S.me, k); return `<b>${t.n}</b>` + t.d.map((d, i) => { const r = i === l && C.res.find(r => r.k === k), c = M.techCost(S, S.me, k), can = i === l && !r; return `<button data-a="${can ? 'tech:' + k : ''}" class="${i < l ? 'done' : r ? 'now' : can && C.money >= c && (own || C.res.length < 2) ? 'can' : ''}"><span>${M.ROM[i]}　${d}</span><span>${i < l ? '研究済み' : r ? 'あと' + Math.ceil(r.l) + '日' : can ? yen(c) + '・' + M.TDAYS[i] + '日' : ''}</span></button>` }).join('') }).join('') + '</div></div>']
   },
   pol() {
     const C = S.C[S.me], m = M.mods(S, S.me), act = S.fx.filter(x => x.c === S.me);
@@ -144,8 +144,8 @@ function draw(force) {
   $('hf').style.cssText = flc(C.f); set('nm', C.n); set('hm', yen(C.money)); const net = M.taxOf(S, S.me) - M.upOf(S, S.me); set('hi', (net >= 0 ? '+' : '') + yen(net)); $('hi').className = net < 0 ? 'neg' : ''; set('hp', man(C.mp)); set('hp2', '+' + Math.round(M.manOf(S, S.me)).toLocaleString()); set('hb', Math.floor(C.pp) + ''); set('hb2', '+' + M.ppOf(S, S.me).toFixed(1)); set('hd', date(S.day));
   for (const b of $('spd').children) b.setAttribute('aria-pressed', +b.dataset.s === speed); const ms = S.H ? null : M.MISSION[S.mis]; $('mis').classList.toggle('hide', !ms); if (ms) { const t = `<span>目標：${ms.n}</span><b>${yen(ms.r)}</b>`; if ($('mis').innerHTML !== t) $('mis').innerHTML = t }
   const dots = { dip: M.enemiesOf(S, S.me).length + S.just.filter(j => j.b === S.me).length, tech: Math.max(0, 2 - C.res.length), form: M.formables(S, S.me).filter(f => f.ok).length }; for (const k in dots) { $('d-' + k).classList.toggle('hide', !dots[k]); set('d-' + k, dots[k] + '') }
-  const h = dockHtml(); $('dock').classList.toggle('hide', !h); if (h && h !== last) { $('dock').innerHTML = h } last = h;
-  $('veil').classList.toggle('hide', !win); if (win) { const [t, b] = WINS[win.k](win.v); const k = win.k + t + b; if (win.k === 'train' && !force) return; if (k !== lastW) { const same = lastW.startsWith(win.k + t), y = $('body').scrollTop, sx = $('body').querySelector('.scroll')?.scrollLeft || 0; $('wt').textContent = t; $('body').innerHTML = b; $('body').scrollTop = same ? y : 0; const sc = $('body').querySelector('.scroll'); if (sc) sc.scrollLeft = same ? sx : 0; lastW = k } $('wx').classList.toggle('hide', win.k === 'ask') } else lastW = ''
+  const h = dockHtml(); $('dock').classList.toggle('hide', !h); const hd = !force && performance.now() < HOLD; if (!hd) { if (h && h !== last) { $('dock').innerHTML = h } last = h }
+  $('veil').classList.toggle('hide', !win); if (win) { const [t, b] = WINS[win.k](win.v); const k = win.k + t + b; if (win.k === 'train' && !force) return; if (k !== lastW && !hd) { const same = lastW.startsWith(win.k + t), y = $('body').scrollTop, sx = $('body').querySelector('.scroll')?.scrollLeft || 0; $('wt').textContent = t; $('body').innerHTML = b; $('body').scrollTop = same ? y : 0; const sc = $('body').querySelector('.scroll'); if (sc) sc.scrollLeft = same ? sx : 0; lastW = k } $('wx').classList.toggle('hide', win.k === 'ask') } else lastW = ''
 }
 // ボタン ----------------------------------------------------------------
 const deselect = () => { V.sel = -1; V.arm.clear(); mode = null; V.targets = null };
@@ -176,13 +176,15 @@ function act(a) {
     case 'just': return say(M.justify(S, m, v)); case 'declare': return say(M.declare(S, m, v)); case 'peace': return say(M.offerPeace(S, m, v)); case 'ally': return say(M.offerAlly(S, m, v)); case 'unally': return say(M.breakAlly(S, m, v)); case 'imp': return say(M.improve(S, m, v)); case 'aid': return say(M.aid(S, m, v, aidM()));
     case 'loc': deselect(); V.sel = +v; V.focus(+v, M.WAT[+v] ? 26 : 44); win = null; break;
     case 'front': { let t = -1; for (let j = 0; j < M.N; j++)if (S.P[j].o === v && (t < 0 || M.NB[j].some(e => S.P[e.j].o === m))) { t = j; if (M.NB[j].some(e => S.P[e.j].o === m)) break } if (t >= 0) V.focus(t, 48); win = null; break }
-    case 'bulkbuy': if (say(BULK.buy())) { S.blk = 1; open('bulk') } return; case 'bulk': say(BULK.run(S, M, v)); return;
-    case 'tech': S.blk = BULK.on(S) ? 1 : 0; return say(M.research(S, m, v)); case 'form': if (say(M.form(S, m, v))) V.refont(); return;
+    case 'bulkbuy': if (say(BULK.buy())) { BULK.mark(S, M); open('bulk') } return; case 'bulk': say(BULK.run(S, M, v)); return;
+    case 'tech': BULK.mark(S, M); return say(M.research(S, m, v)); case 'form': if (say(M.form(S, m, v))) V.refont(); return;
     case 'ans': { const q = modalQ[0]; if (!q) break; closeWin(); q.b[+v][2](); break }
     case 'sound': sound = !sound; break; case 'save': if (S.H) { toast('オンライン対戦はセーブしません', 'bad'); break } save(); toast('セーブしました', 'ok'); break; case 'title': if (S.H) { win = null; window.EUON && EUON.leave(); return } save(); win = null; title(); return
   } draw(true)
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && b.dataset.a && !b.disabled && started) act(b.dataset.a) });
+/* 指でボタンを押している間は、窓を書き直さない（オンラインでは 0.6 秒ごとに書き直すので、押したボタンが消えて反応しないことがあった） */
+addEventListener('pointerdown', () => { HOLD = performance.now() + 1500 }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { HOLD = performance.now() + (n === 'pointerup' ? 350 : 0) }, true);
+document.addEventListener('click', e => { HOLD = 0; const b = e.target.closest('[data-a]'); if (b && b.dataset.a && !b.disabled && started) act(b.dataset.a) });
 $('wx').onclick = closeWin; $('veil').addEventListener('click', e => { if (e.target === $('veil') && win && win.k !== 'ask') closeWin() });
 $('body').addEventListener('input', e => { if (e.target.id === 'tr') { trainN = +e.target.value; const U = M.UNIT[trainT]; $('tn').textContent = M.SH(trainT) ? V.num(trainN, trainT) : trainN.toLocaleString() + '人'; $('tc').textContent = yen(trainN / 1000 * M.costOf(S, S.me, trainT)); $('tu').textContent = yen(trainN / 1000 * U.up) } });
 $('spd').onclick = e => { const b = e.target.closest('button'); if (b && S && S.H && window.EUON && !EUON.host) { toast('速さはホスト（' + EUON.hostName() + '）が決めます'); return } if (b) { speed = +b.dataset.s; sfx.tap(); draw(true) } };

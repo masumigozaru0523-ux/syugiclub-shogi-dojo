@@ -13,7 +13,7 @@
     predict
   };
   // ---------------- 操作をホストへ送る（ほかの人のとき） ----------------
-  const ACT = ['train', 'build', 'research', 'justify', 'declare', 'peace', 'offerPeace', 'offerAlly', 'offerTrade', 'endTrade', 'doctrine', 'makeAlly', 'breakAlly', 'improve', 'aid', 'form', 'move', 'strike', 'joinWar', 'answer', 'setAuto', 'split', 'merge', 'halt', 'disband'];
+  const ACT = ['train', 'build', 'research', 'justify', 'declare', 'peace', 'offerPeace', 'offerAlly', 'offerTrade', 'endTrade', 'doctrine', 'makeAlly', 'breakAlly', 'improve', 'aid', 'form', 'move', 'strike', 'joinWar', 'answer', 'setAuto', 'split', 'merge', 'halt', 'disband', 'bulk'];
   const ORIG = {}; for (const f of ACT) ORIG[f] = M[f];
   const RANDOM = new Set(['offerPeace', 'offerAlly', 'offerTrade']);           // 結果がホストで決まるもの（自分の画面では先に決めない）
   const ser = a => a && typeof a === 'object' && !Array.isArray(a) && a.id != null && a.o ? { _u: a.id } : a;

@@ -237,7 +237,7 @@ function build(S, c, i, k) {
 }
 const techCost = (S, c, k) => Math.round(TCOST[tl(S, c, k)] * S.C[c].f0 * Math.max(.4, 1 - mods(S, c).sci));
 function research(S, c, k) {
-  const C = S.C[c], l = tl(S, c, k); if (l >= 4) return R(0, '研究済みです'); if (C.res.some(r => r.k === k)) return R(0, '研究中です'); if (C.res.length >= 2 && !(S.blk && !S.H && c === S.me)) return R(0, '同時に研究できるのは2つまでです');
+  const C = S.C[c], l = tl(S, c, k); if (l >= 4) return R(0, '研究済みです'); if (C.res.some(r => r.k === k)) return R(0, '研究中です'); if (C.res.length >= 2 && !C.blk) return R(0, '同時に研究できるのは2つまでです');
   const cost = techCost(S, c, k); if (C.money < cost) return R(0, 'お金が足りません'); C.money -= cost; C.res.push({ k, l: TDAYS[l], d: TDAYS[l] }); return R(1, TECH[k].n + ROM[l] + 'の研究を始めました')
 }
 const JCOST = 25;
