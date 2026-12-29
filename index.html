@@ -3789,7 +3789,7 @@ const TSU = (function () {
       elev: [{ x: -2.4, z: -8.8, ry: 0 }, { x: 2.4, z: -8.8, ry: 0 }],
       stations: [
         { x: 9.6, z: -5.8, key: 'yg:rank', label: '🪙 コインランキング', hy: 1.5 }, { x: 9.6, z: -1.2, key: 'yg:rank', label: '♞ チェスランキング', hy: 1.5 },
-        { x: 9.6, z: 3.3, key: 'yg:rank', label: '☗ 将棋ランキング', hy: 1.5 }, { x: 7.4, z: -7.3, key: 'yg:rank', label: '🌐 オンライン対戦ランキング', hy: 1.5 }, { x: -7.1, z: -2.6, key: 'yg:shop', label: '👘 ブティック「遊」（服を買う）', hy: 1.6 }
+        { x: 9.6, z: 3.3, key: 'yg:rank', label: '☗ 将棋ランキング', hy: 1.5 }, { x: 7.4, z: -7.3, key: 'yg:rank', label: '🌐 オンライン対戦ランキング', hy: 1.5 }, { x: -7.1, z: -2.6, key: 'yg:shop', label: '👘 ブティック「遊」（服を買う）', hy: 1.6 }, { x: 0, z: 7.6, key: 'g:teien', label: '🌿 夜の庭園に出る', hy: 1.9 }
       ].concat(YGSeason() === 'ny' ? [{ x: -2.3, z: 3.0, key: 'yg:tree', label: '⛩️ 絵馬に願いごとを書く', hy: 1.7 }] : YGSeason() === 'xmas' ? [{ x: -2.3, z: 3.0, key: 'yg:tree', label: '🎄 ツリーにメッセージを書く（来年への意気込み・だれかへ）', hy: 1.7 }] : []).concat([{ x: -3.9, z: 6.6, key: 'yg:omikuji', label: '⛩️ おみくじを引く（1日1回）', hy: 1.5 }]).concat(YGSeason() === 'ny' ? [{ x: -6.5, z: 3.9, key: 'yg:kakizome', label: '🖌️ 書き初め（来年への意気込みを書く・見る）', hy: 1.7 }] : []),
       spawn: { x: 0, z: 6.2, ry: Math.PI }, floorY: () => 0
     },
@@ -5218,6 +5218,7 @@ const TSU = (function () {
       <button data-m="snd">🔊 効果音：${snd && /OFF/.test(snd.textContent) ? 'OFF' : 'ON'}</button>
       <button data-m="bgm">🎵 BGM：${bgm && /OFF/.test(bgm.textContent) ? 'OFF' : 'ON'}</button>
       <label class="mv">🎚 BGMの大きさ<input type="range" id="djBgmV" min="0" max="1" step=".05" value="${window.YGMusic ? YGMusic.user : .7}"></label>
+      <button data-m="teien">🌿 夜の庭園に出る</button>
       <button data-m="guide">📖 タワー解説（はじめての方へ）</button>
       <button data-m="help">❓ 操作のしかた</button>
       <div class="md"><small>画質の版（切りかえると、ページを読み込み直します）</small><div>${[['lite', '📱 iPad版', '軽量'], ['hq', '✨ iPad版', '高画質'], ['full', '🖥️ PC版', 'フル']].map(q => `<button data-m="mode" data-v="${q[0]}" class="${window.YG_MODE === q[0] ? 'on' : ''}">${q[1]}<br>${q[2]}</button>`).join('')}</div></div>
@@ -5231,6 +5232,7 @@ const TSU = (function () {
       else if (k === 'snd' && snd) { snd.click(); b.textContent = '🔊 効果音：' + (/OFF/.test(snd.textContent) ? 'OFF' : 'ON'); }
       else if (k === 'bgm' && bgm) { bgm.click(); b.textContent = '🎵 BGM：' + (/OFF/.test(bgm.textContent) ? 'OFF' : 'ON'); }
       else if (k === 'guide') { m.remove(); if (window.YGGuide) YGGuide(); }
+      else if (k === 'teien') { m.remove(); launch('g:teien'); }
       else if (k === 'mode') { const t = b.dataset.v; if (t === window.YG_MODE && !(t === 'hq' && window.YG_HQL)) return; if (confirm(({ full: 'PC版（フル）', hq: 'iPad版（高画質）', lite: 'iPad版（軽量）' })[t] + 'に切りかえます。ページを読み込み直しますか？' + (t === 'full' && window.YG_IOS ? '\n（iPad・iPhone では、重くて止まることがあります）' : ''))) { YGSetMode(t); location.reload(); } }
       else if (k === 'help') toast('移動：WASD／矢印（Shift で走る）・スマホは左下のスティック ／ 視点：ドラッグ ／ ズーム：ホイール・2本指 ／ 台の前で E かボタンで遊ぶ');
     };
@@ -15969,7 +15971,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   };
   function openNew(id, opt) {
     AX(); const D = NGD[id], old = document.getElementById('ygNew'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'ygNew'; ov.style.setProperty('--c', D.c); ov.style.setProperty('--b', D.bg);
-    ov.innerHTML = `<div class="bbh"><b>${D.t}</b><small>${D.s}</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">席を立つ</button></div><iframe title="${D.t}" allow="autoplay; fullscreen; pointer-lock" src="games/${id}/index.html${D.net && opt === 'online' ? '?online=1' : ''}"></iframe>`;
+    ov.innerHTML = `<div class="bbh"><b>${D.t}</b><small>${D.s}</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">${id === 'teien' ? 'ロビーへ戻る' : '席を立つ'}</button></div><iframe title="${D.t}" allow="autoplay; fullscreen; pointer-lock" src="games/${id}/index.html${D.net && opt === 'online' ? '?online=1' : ''}"></iframe>`;
     document.body.appendChild(ov); const fr = ov.querySelector('iframe'); NG.fr = fr; NG.id = id; try { window.YGEv && YGEv(id); } catch (e) {}
     const fsb = ov.querySelector('.bbf'); if (document.fullscreenEnabled) { fsb.hidden = false; fsb.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await ov.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } } catch (e) {} fr.contentWindow && fr.contentWindow.focus(); }; }
     fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
@@ -16126,6 +16128,17 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
     box(4.9, 9.75, 1.42, .95); box(4.9, 8.65, .95, .42); glow(4.9, .5, 7.6, 2.6, 0xf0761e, .16);
   }
   { const base = ROOMB.amuse; ROOMB.amuse = function (ctx) { base(ctx); [() => asiaTable(ctx), () => warTable(ctx), () => partyStage(ctx), () => soccerStage(ctx), () => trainSim(ctx), () => flightSim(ctx, { x: 1.5, z: -9.0, kind: 'prop', id: 'kyukoka', acc: 0xffb13d, css: '#ffb13d', title: '急降下、雲の下へ', sub: 'プロペラ機の 3D フライト　ひとり用' }), () => flightSim(ctx, { x: -4.1, z: -9.0, kind: 'jet', id: 'sakishima', acc: 0x5ac8ff, css: '#8fd0ff', title: '先島、午前五時', sub: 'ジェット機の 3D フライト　ひとり用' })].forEach(f => { try { f(); } catch (e) { console.warn('newgames', e); } }); }; }
+  /* 雲椿庭園（games/teien/）：ひとり用の庭めぐり。1F ロビーの南の扉と、メニューから出る */
+  NGD.teien = { t: '🌿 雲椿庭園', s: '夜の庭をめぐる・鯉のえさやり・雲海・季節', c: '#e9c98a', bg: '#0f1622' };
+  YGGames.teien = () => openNew('teien');
+  addEventListener('message', e => { if (!NG.fr || NG.id !== 'teien' || e.source !== NG.fr.contentWindow || !e.data || e.data.type !== 'teien' || e.data.ev !== 'done') return; try { if (localStorage.getItem('yugi-teien-done')) return; localStorage.setItem('yugi-teien-done', '1'); Coins.add(500, '庭めぐりのスタンプ 12 個'); } catch (err) {} });
+  function gardenDoor(ctx) {
+    const { T, g, r, box } = ctx, G = new T.Group(); G.position.set(0, 0, 8.62); G.rotation.y = Math.PI; g.add(G); const wd = rmStd(T, { color: 0x3a2417, roughness: .5 }), gd = rmStd(T, { color: 0xc9a24f, roughness: .3, metalness: 1 }), B = (m, w, h, d, x, y, z) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y, z); G.add(q); };
+    const pic = new T.Mesh(new T.PlaneGeometry(3.3, 2.3), mtBasic(T, { color: 0xffffff })); pic.position.set(0, 1.28, .0); G.add(pic); new T.TextureLoader().load('assets/guide/teien.webp', t => { t.encoding = T.sRGBEncoding; t.anisotropy = 4; pic.material.map = t; pic.material.needsUpdate = true; });
+    for (const s of [-1, 1]) { B(wd, .16, 2.7, .22, s * 1.74, 1.35, .04); B(gd, .03, 2.5, .03, s * 1.63, 1.3, .13); } B(wd, 3.9, .2, .3, 0, 2.6, .06); B(wd, 3.4, .12, .24, 0, .06, .06); for (const x of [-.82, 0, .82]) B(wd, x ? .05 : .09, 2.36, .07, x, 1.3, .06); for (const y of [.62, 1.9]) B(wd, 3.3, .045, .06, 0, y, .06); for (const s of [-1, 1]) B(gd, .03, .34, .05, s * .10, 1.18, .12);
+    const sg = rmTex(T, 'teien_sg', 1024, 192, (x, w, h) => { x.fillStyle = '#20150d'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9a24f'; x.lineWidth = 8; x.strokeRect(10, 10, w - 20, h - 20); mtText(x, '夜の庭園へ', w / 2, h / 2 + 4, 104, '#f2dfae', 'center', 900); }); mtPanel(T, G, sg, 1.9, .356, 0, 2.94, .1);
+  }
+  { const lb = ROOMB.lobby; ROOMB.lobby = function (ctx) { lb(ctx); try { gardenDoor(ctx); } catch (e) { console.warn('teien', e); } }; }
 
   /* ======================================================================
      オンライン対戦中のチャット（全ゲーム共通）
