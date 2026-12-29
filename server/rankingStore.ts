@@ -100,6 +100,21 @@ export function getRankingsMap(): Map<string, RankedPlayer> {
   return cachedRankings;
 }
 
+export const isNoName = (n: unknown) => /^(|名無し|ななし|ゲスト|無名棋士)$/.test(String(n ?? '').trim());
+/* つながった直後の仮の記録を、プレイヤー番号の記録へまとめる（同じ人が 2 つにならないように） */
+export function mergePlayer(from: string, to: string) {
+  const map = getRankingsMap(), a = map.get(from), b = map.get(to);
+  if (!from || !to || from === to || !a) return;
+  map.delete(from);
+  if (!b) map.set(to, { ...a, token: to, pid: to });
+  else {
+    if (a.lastActive > b.lastActive) { if (a.coins !== undefined) b.coins = a.coins; if (!isNoName(a.name)) b.name = a.name; }
+    for (const k of ['wins', 'losses', 'maxStreak', 'chessPts', 'chessWins', 'ogWins', 'ogPlays', 'lv'] as const) if ((a[k] || 0) > (b[k] || 0)) (b as any)[k] = a[k];
+    b.rating = Math.max(b.rating, a.rating); b.lastActive = Math.max(a.lastActive, b.lastActive);
+  }
+  saveToDisk(map);
+}
+
 export function registerOrUpdatePlayer(
   token: string,
   name: string,
@@ -108,7 +123,9 @@ export function registerOrUpdatePlayer(
 ): RankedPlayer {
   const map = getRankingsMap();
   let player = map.get(token);
-  const cleanName = (name || '無名棋士').trim().slice(0, 10);
+  /* 名前が空・名無しのときは、前にわかっていた名前を消さない */
+  const bad = isNoName(name);
+  const cleanName = bad ? (player && player.name) || 'ゲスト' : name.trim().slice(0, 10);
   const cleanRank = rank || '初段';
 
   if (!player) {
@@ -254,7 +271,7 @@ export function updatePlayerStats(
   if (lv !== undefined) player.lv = lv;
   if (typeof stats.icon === 'string' && stats.icon.length <= 8) player.icon = stats.icon;
   if (typeof stats.pid === 'string' && /^[A-Z2-9]{8}$/.test(stats.pid)) player.pid = stats.pid;
-  if (name) player.name = String(name).trim().slice(0, 10) || player.name;
+  if (!isNoName(name)) player.name = String(name).trim().slice(0, 10) || player.name;
   player.lastActive = Date.now();
   if (!statsSaveTimer) {
     statsSaveTimer = setTimeout(() => { statsSaveTimer = null; saveToDisk(map); }, 2000);

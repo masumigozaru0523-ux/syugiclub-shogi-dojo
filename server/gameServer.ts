@@ -7,6 +7,8 @@ import {
   getRankingsList,
   updatePlayerStats,
   flushRankings,
+  mergePlayer,
+  isNoName,
 } from './rankingStore';
 process.once('SIGTERM', () => { try { flushRankings(); } catch (e) {} process.exit(0); });
 import { createOnlineGames } from './onlineGames';
@@ -423,7 +425,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
         if (PF.maint() && !PF.isAdminWs(ws) && !/^pf_/.test(String(d.type))) return;   // 館内整備中：運営だけが動ける
         if (gate(ws, d)) return;
         if (OG.handle(ws, d)) return;
-        if (PF.handle(ws, d)) return;
+        if (PF.handle(ws, d)) { if (d.type === 'pf_hello' && typeof d.token === 'string') { const pid = PF.pidOfToken(d.token); if (pid) mergePlayer(d.token, pid); } return; }
 
         /* ================== 3D道場マルチプレイヤー ================== */
         if (d.type === 'dojo_join') {
@@ -433,7 +435,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           }
 
           if (p) {
-            if (d.name) p.n = String(d.name).slice(0, 10);
+            if (!isNoName(d.name)) p.n = String(d.name).slice(0, 10);
             if (okLook(d.look)) p.look = lookOf(ws, d.look);
             if (d.rk != null) p.rk = String(d.rk).slice(0, 32);
             p.lastActive = Date.now();
@@ -450,7 +452,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
             id,
             ws,
             token: d.token || Math.random().toString(36), cid: String(d.cid || '').slice(0, 24), key: '',
-            n: (d.name || '名無し').slice(0, 10),
+            n: String(isNoName(d.name) ? 'ゲスト' : d.name).slice(0, 10),
             look: lookOf(ws, d.look),
             rk: String(d.rk || '').slice(0, 32),
             room: toDojoRoom(d.room),

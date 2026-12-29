@@ -185,7 +185,7 @@ body.touch.racing #mu,body.touch.racing #pa{top:auto;bottom:calc(12px + env(safe
 #cf{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%;height:100%}
 #err{display:none;position:fixed;left:6px;right:6px;bottom:4px;background:#900c;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;z-index:200;pointer-events:none}
 
-/* ---------- arcade（実戦タワーの筐体モード） ---------- */
+/* ---------- arcade（雲椿庭園の筐体モード） ---------- */
 #arcCr{position:fixed;right:12px;bottom:8px;z-index:60;font:900 15px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#ffe14a;text-shadow:0 0 6px #ff9a00,0 2px 0 #000;pointer-events:none;display:none}
 body.arc #arcCr{display:block}
 #arcSel{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;font:900 14px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#fff;background:#000a;border:2px solid #ffd84a;border-radius:20px;padding:6px 14px;display:none}
@@ -232,7 +232,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 /* ============ 虎カート : core ============ */
 const $ = id => document.getElementById(id);
-/* ---- arcade：実戦タワーの筐体の中で動くとき（コイン＝クレジット、レース結果で実戦タワーのコインがもらえる） ---- */
+/* ---- arcade：雲椿庭園の筐体の中で動くとき（コイン＝クレジット、レース結果で雲椿庭園のコインがもらえる） ---- */
 const ARC = (() => { let on = false; try { on = new URLSearchParams(location.search).has('arcade') } catch (e) { } const host = on && window.parent !== window; return { on, host, cr: on && !host ? 99 : 0, price: 20, paid: 0, selT: 0, ct: null } })();
 const arcPost = m => { if (ARC.host) try { parent.postMessage(Object.assign({ yg: 'kart' }, m), '*') } catch (e) { } };
 function arcUI() {
@@ -2106,7 +2106,7 @@ function showResults() {
   const EM = ['🐯', '🐼', '🦊', '🐰', '🐧', '🐸', '🐱', '🐻'];
   menu(`<div class='card res'><div class='h2'>${TR.st.emo} ${TR.st.name}　${rank == 1 ? '🏆 優勝！' : 'ゴール！'}</div>
   <table>${R0.map(r => `<tr class='${r.k.isP ? 'me' : ''}'><td>${r.rank}</td><td><span class='em'>${EM[r.k.ci]}</span>${r.k.name}</td><td>${r.k.fin ? fmt(r.t) : '--:--.--'}</td><td>+${r.pts}</td></tr>`).join('')}</table>
-  <p style='text-align:center;line-height:1.8;margin:4px 0'>タイム <b>${fmt(G.pl.finT)}</b>${nb ? '　<span class=pts>⏱ ベスト更新！</span>' : ''}<br>💰 <span class='pts'>+${gp}pt</span>（所持 ${WL.pts}pt）${TYPES.some((t, i) => !owned(i) && t.price <= WL.pts) ? '<br>🛒 新しいマシンが買えるよ！' : ''}${ARC.host && !G.net ? `<br><span class='arcPrize'>🎰 実戦タワーのコイン +${prize}枚</span>` : ''}${G.net ? `<br><span class='arcPrize'>🌐 オンライン対戦：みんなのゴールを待っています</span>` : ''}${ARC.on && more && ARC.cr <= 0 ? '<br><small>次のレースにはコインが必要です</small>' : ''}</p>
+  <p style='text-align:center;line-height:1.8;margin:4px 0'>タイム <b>${fmt(G.pl.finT)}</b>${nb ? '　<span class=pts>⏱ ベスト更新！</span>' : ''}<br>💰 <span class='pts'>+${gp}pt</span>（所持 ${WL.pts}pt）${TYPES.some((t, i) => !owned(i) && t.price <= WL.pts) ? '<br>🛒 新しいマシンが買えるよ！' : ''}${ARC.host && !G.net ? `<br><span class='arcPrize'>🎰 雲椿庭園のコイン +${prize}枚</span>` : ''}${G.net ? `<br><span class='arcPrize'>🌐 オンライン対戦：みんなのゴールを待っています</span>` : ''}${ARC.on && more && ARC.cr <= 0 ? '<br><small>次のレースにはコインが必要です</small>' : ''}</p>
   <div class='btns'>${more ? `<button class='btn go' data-a='next'>次のレースへ ▶</button>` : `<button class='btn go' data-a='next'>${G.mode == 'cup' ? '総合結果 ▶' : 'つづける ▶'}</button>`}</div></div>`);
 }
 function nextRace() {
@@ -2118,7 +2118,7 @@ function nextRace() {
   const EM = ['🐯', '🐼', '🦊', '🐰', '🐧', '🐸', '🐱', '🐻'];
   menu(`<div class='card res'><div class='trophy'>${tro}</div><div class='h2'>${CUPS[G.cupI].n}　${G.cc}cc</div><div class='big2'>${me}位</div>
   <table>${L.map((e, i) => `<tr class='${e.isP ? 'me' : ''}'><td>${i + 1}</td><td><span class='em'>${EM[e.ci]}</span>${e.name}</td><td>${e.p}pt</td></tr>`).join('')}</table>
-  ${me <= 3 ? `<p style='text-align:center'>🎁 表彰ボーナス <span class='pts'>+${[0, 500, 300, 150][me]}pt</span>${ARC.host ? `<br><span class='arcPrize'>🎰 実戦タワーのコイン +${cbonus}枚</span>` : ''}</p>` : ''}
+  ${me <= 3 ? `<p style='text-align:center'>🎁 表彰ボーナス <span class='pts'>+${[0, 500, 300, 150][me]}pt</span>${ARC.host ? `<br><span class='arcPrize'>🎰 雲椿庭園のコイン +${cbonus}枚</span>` : ''}</p>` : ''}
   <div class='btns'><button class='btn go' data-a='menu'>メニューへ ▶</button></div></div>`);
   SFX(me == 1 ? 'win' : 'win2');
 }

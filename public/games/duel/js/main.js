@@ -228,7 +228,7 @@ function finish() {
   const win = match.score[0] > match.score[1]; document.exitPointerLock?.(); const before = cfg.wins; if (win) { cfg.wins++; save(); } const un = SKINS.find(s => s.need > before && s.need <= cfg.wins), nx = SKINS.find(s => s.need > cfg.wins);
   const md = match.online ? 3 : cfg.mode, rw = REWARD(win, md, cfg.diff, match.score[0]); if (match.online) { const id = NET.id; NET.on = false; setTimeout(() => { if (NET.id === id && !NET.on) NET.post('leave'); }, 8000); }   // 相手が結果を受け取ってから抜ける $('#coin').classList.add('hide');
   if (TOWER && !match.range) { try { window.parent.postMessage({ type: 'duel_end', win, mode: md, diff: cfg.diff, a: match.score[0], b: match.score[1], map: cfg.map }, location.origin); } catch { } }
-  else if (!match.range) { $('#coin').textContent = `🪙 実戦タワーで遊ぶと +${rw} 枚`; $('#coin').classList.remove('hide'); }
+  else if (!match.range) { $('#coin').textContent = `🪙 雲椿庭園で遊ぶと +${rw} 枚`; $('#coin').classList.remove('hide'); }
   show('end'); $('#msg').className = ''; $('#end').classList.toggle('lose', !win); $('#end h3').textContent = win ? '勝利！' : '敗北…'; $('#endp').textContent = `${match.score[0]} - ${match.score[1]}　` + (un ? `新しい武器スキン「${un.name}」を手に入れた！` : win && nx ? `あと${nx.need - cfg.wins}勝でスキン「${nx.name}」` : win ? 'ナイスファイト！' : '武器や立ち回りを変えてもう一度挑戦しよう'); $('#res').innerHTML = [[me.kills, 'たおした数'], [(me.shots ? Math.round(me.hits / me.shots * 100) : 0) + '%', '命中率'], [me.dealt, '与ダメージ']].map(r => `<div><b>${r[0]}</b>${r[1]}</div>`).join(''); play(win ? 'win' : 'lose');
 }
 

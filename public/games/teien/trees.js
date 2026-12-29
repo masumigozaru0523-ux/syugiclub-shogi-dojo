@@ -41,7 +41,7 @@
   L.KEEP = [[-32, -4, 4.2], [24.5, -12, 7.5], [36, -31, 6.5], [-8, -53, 0], [-20, 41.5, 4.5], [-37, 46, 3.5], [-28.5, 26.5, 2.4], [-24.4, 28.5, 2], [44, 23, 8], [16.5, 26, 2.4], [-5, 53, 5], [-31, -15, 2.4], [-28, 9, 0]];
   L.plant = () => {
     const spr = (k, n, x0, x1, z0, z1, m, s0, s1, f) => { n = Math.round(n * (LOW ? .72 : 1)); let g = 0; for (let i = 0; i < n && g < n * 40; g++) { const x = lerp(x0, x1, rnd()), z = lerp(z0, z1, rnd()); if (!ok(x, z, m) || (f && !f(x, z))) continue; if ((SETS[k] || []).some(p => Math.hypot(p[0] - x, p[2] - z) < m * 1.1)) continue; put(k, x, z, lerp(s0, s1, rnd())); i++; } };
-    const banq = (x, z) => !(z < -41 && x > -36 && x < 28) && !(x < -63);
+    const banq = (x, z) => !(z < -41 && x > -36 && x < 28) && !(x < -63) && Math.hypot(x - L.TSU[0] + .3, z - L.TSU[1] - .5) > 3.1;
     /* 沢のまわり：もみじと竹、池のまわり：桜・松・椿、塔の丘：松ともみじ、外がわ：深い森 */
     for (const [x, z, s] of [[-27, -9, 1.15], [-37, 1, 1.1], [-24.6, 4, 1], [-38, -9, 1.05], [-25, 14, 1.05], [-12, -12.6, 1], [31, 18, 1.1], [24, 29, 1.05], [48, 32, 1.1], [34, 32, 1], [15, 13, .85], [30, -3, 1], [-15, 23, .95]]) if (L.near(x, z)[0] > .7) put('maple', x, z, s);
     for (const [x, z, s] of [[-2, -17.4, 1], [11, -24.5, 1.15], [-23, 1.6 + 3, .9], [6, 17, 1], [-13.6, 26, 1.1], [45, 13, 1.05]]) if (L.near(x, z)[0] > .8 && L.pond(x, z) > 1) put('cherry', x, z, s);
@@ -56,7 +56,7 @@
   };
   L.trees = par => {
     const out = {}, o = [0, 0, 0], W = L.leafMats = {}; const mm = new T.Matrix4(), cc = new T.Color();
-    const bark = L.mat({ map: barkT, vertexColors: true, roughness: .95 }, { inst: 1, fall: .16 });
+    const bark = L.mat(Object.assign({ map: barkT, vertexColors: true, roughness: .95 }, L.P.barkN ? { normalMap: L.P.barkN } : {}), { inst: 1, fall: .16 });
     const gr = new MB(); for (let i = 0; i < 3; i++) { const g = new T.PlaneGeometry(1, .9); g.translate(0, .42, 0); gr.add(g, M(0, 0, 0, 0, i * 1.047)); } for (let i = 1; i < gr.n.length; i += 3) { gr.n[i - 1] = 0; gr.n[i] = 1; gr.n[i + 1] = 0; }
     for (const k in SETS) { const S = SETS[k], V = k === 'grass' || k === 'bush' ? 1 : 2, tex = lt(k === 'camellia' || k === 'bush' || k === 'crown' ? 'broad' : k === 'cedar' ? 'pine' : k), sw = { bush: 0, grass: .03, bamboo: .0011, cedar: .0002 }[k]; const lm = W[k] = L.mat({ map: tex, alphaTest: .42, side: T.DoubleSide, vertexColors: true, roughness: k === 'camellia' ? .72 : .85 }, { inst: 1, leaf: 1, fall: { bush: .3, grass: .3, camellia: .28, cedar: .17, broad: .19, bamboo: .2 }[k] || .22, sway: sw === 0 ? 0 : sw || .0007 });
       for (let v = 0; v < V; v++) { const P = S.filter((_, i) => i % V === v); if (!P.length) continue; const G = k === 'grass' ? [null, gr, 'grass'] : KIND[k](), A = new Float32Array(P.length * 3); P.forEach((p, i) => { L.lit(p[0], p[1] + (k === 'bush' || k === 'grass' ? .4 : 2.2), p[2], 0, 1, 0, o, 1); A[i * 3] = o[0]; A[i * 3 + 1] = o[1]; A[i * 3 + 2] = o[2]; });
