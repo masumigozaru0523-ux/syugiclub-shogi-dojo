@@ -5332,12 +5332,14 @@ const TSU = (function () {
   window.openDojo3D = function () {
     if (D.active && D.mode === 'dojo') return;
     if (D.built && D.active) { resume(); return; }
-    if (D.ldWait) return; D.ldWait = 1; D.ldFin = null;
+    /* はじめての人は、庭から始まる（庭に立つと teien-1 の h が付き、次からは館の中から）。この間は館の 3D を読まないので軽い */
+    const garden = () => { if (D.gdn || D.built || !window.YGGames || !YGGames.teien || (window.YGOff && YGOff('teien'))) return false; try { if ((JSON.parse(localStorage.getItem('teien-1')) || {}).h) return false; } catch (e) {} D.gdn = 1; YGGames.teien('first'); return true; };
+    if (D.ldWait || (AV && garden())) return; D.ldWait = 1; D.ldFin = null;
     const Y = window.YGLoad, ask = () => { D.ldT0 = performance.now(); if (Y) D.ldTk = Y.open({ to: D.room, name: (ROOMS[D.room] || {}).name, msg: '3Dの部品を読み込んでいます', go: () => D.ldFin && D.ldFin() }); };
     const go = () => { if (!Y) return start(); Y.set(.12, '部屋を組み立てています'); Y.paint(() => { try { start(); } catch (e) { console.error('start', e); D.ldg = 0; Y.close(); } }); };
     ask(); if (Y) Y.set(.04);
     load(() => { D.ldWait = 0; if (window.THREE && Y) Y.hook(THREE);
-      if (!AV) { if (Y) Y.close(); openCreator(ok => { if (ok) { ask(); go(); } else if (origHome) origHome(); }); }
+      if (!AV) { if (Y) Y.close(); openCreator(ok => { if (ok) { if (garden()) return; ask(); go(); } else if (origHome) origHome(); }); }
       else go();
     }, () => { D.ldWait = 0; if (Y) Y.close(); if (origHome) origHome(); });
   };
@@ -15985,7 +15987,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   }
   function openNew(id, opt) {
     AX(); const D = NGD[id], old = document.getElementById('ygNew'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'ygNew'; ov.style.setProperty('--c', D.c); ov.style.setProperty('--b', D.bg);
-    ov.innerHTML = `<div class="bbh"><b>${D.t}</b><small>${D.s}</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">${id === 'teien' ? '館へ戻る' : '席を立つ'}</button></div><iframe title="${D.t}" allow="autoplay; fullscreen; pointer-lock" src="games/${id}/index.html${D.net && opt === 'online' ? '?online=1' : ''}"></iframe>`;
+    ov.innerHTML = `<div class="bbh"><b>${D.t}</b><small>${D.s}</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">${id === 'teien' ? (opt === 'first' ? '館に入る' : '館へ戻る') : '席を立つ'}</button></div><iframe title="${D.t}" allow="autoplay; fullscreen; pointer-lock" src="games/${id}/index.html${D.net && opt === 'online' ? '?online=1' : opt === 'first' ? '?spawn=1' : ''}"></iframe>`;
     document.body.appendChild(ov); const fr = ov.querySelector('iframe'); NG.fr = fr; NG.id = id; try { window.YGEv && YGEv(id); } catch (e) {}
     const fsb = ov.querySelector('.bbf'); if (document.fullscreenEnabled) { fsb.hidden = false; fsb.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await ov.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } } catch (e) {} fr.contentWindow && fr.contentWindow.focus(); }; }
     fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
@@ -16144,7 +16146,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   { const base = ROOMB.amuse; ROOMB.amuse = function (ctx) { base(ctx); [() => asiaTable(ctx), () => warTable(ctx), () => partyStage(ctx), () => soccerStage(ctx), () => trainSim(ctx), () => flightSim(ctx, { x: 1.5, z: -9.0, kind: 'prop', id: 'kyukoka', acc: 0xffb13d, css: '#ffb13d', title: '急降下、雲の下へ', sub: 'プロペラ機の 3D フライト　ひとり用' }), () => flightSim(ctx, { x: -4.1, z: -9.0, kind: 'jet', id: 'sakishima', acc: 0x5ac8ff, css: '#8fd0ff', title: '先島、午前五時', sub: 'ジェット機の 3D フライト　ひとり用' })].forEach(f => { try { f(); } catch (e) { console.warn('newgames', e); } }); }; }
   /* 雲椿庭園（games/teien/）：ひとり用の庭めぐり。本館ロビーの南の扉と、メニューから出る */
   NGD.teien = { t: '🌿 雲椿庭園', s: '庭をめぐる・鯉のえさやり・雲海・季節', c: '#e9c98a', bg: '#0f1622' };
-  YGGames.teien = () => openNew('teien');
+  YGGames.teien = o => openNew('teien', o === 'first' ? o : '');
   addEventListener('message', e => { if (!NG.fr || NG.id !== 'teien' || e.source !== NG.fr.contentWindow || !e.data || e.data.type !== 'teien' || e.data.ev !== 'done') return; try { if (localStorage.getItem('yugi-teien-done')) return; localStorage.setItem('yugi-teien-done', '1'); Coins.add(500, '庭めぐりのスタンプ 12 個'); } catch (err) {} });
   function gardenDoor(ctx) {
     const { T, g, r, box } = ctx, G = new T.Group(); G.position.set(0, 0, 8.62); G.rotation.y = Math.PI; g.add(G); const wd = rmStd(T, { color: 0x3a2417, roughness: .5 }), gd = rmStd(T, { color: 0xc9a24f, roughness: .3, metalness: 1 }), B = (m, w, h, d, x, y, z) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y, z); G.add(q); };
@@ -16334,7 +16336,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   }
   { const a = window.YGAct; window.YGAct = (w, room, done) => w === 'elev' ? openKan(room, done) : a(w, room, done); } window.YGElevator = openKan; window.YGKanOf = kanOf;
   /* 庭から館へ入る */
-  addEventListener('message', e => { if (!NG.fr || NG.id !== 'teien' || e.source !== NG.fr.contentWindow || !e.data || e.data.type !== 'teien' || e.data.ev !== 'go') return; const to = String(e.data.to), b = document.querySelector('#ygNew .bbx'); if (!KAN.some(k => k.r.some(q => q[0] === to)) || kanLocked(to)) return; if (b) b.click(); /* 戻る処理が前の部屋を作り直す前に、行き先を渡す */ const s = YGDojoState(); if (s.active && s.mode === 'dojo' && s.room !== to) __dojoElev(to); });
+  addEventListener('message', e => { if (!NG.fr || NG.id !== 'teien' || e.source !== NG.fr.contentWindow || !e.data || e.data.type !== 'teien' || e.data.ev !== 'go') return; const to = String(e.data.to), b = document.querySelector('#ygNew .bbx'); if (!KAN.some(k => k.r.some(q => q[0] === to)) || kanLocked(to)) return; if (b) b.click(); /* 戻る処理が前の部屋を作り直す前に、行き先を渡す */ const s = YGDojoState(); if (s.active && s.mode === 'dojo') { if (s.room !== to) __dojoElev(to); return; } /* 庭から始めた人：館の用意ができてから、その部屋へ */ if (to !== 'lobby') { let n = 0; const iv = setInterval(() => { const q = YGDojoState(); if (++n > 400) clearInterval(iv); if (!q.active || q.mode !== 'dojo' || (window.YGLoad && YGLoad.on)) return; clearInterval(iv); if (q.room !== to) __dojoElev(to); }, 150); } });
 
   /* ---------- 和の館 広間：まん中の坪庭（塔の吹き抜けのあと） ---------- */
   { const post = window.YGRoomPost; window.YGRoomPost = (id, ctx) => { post(id, ctx); if (id === 'hall') try { kTsubo(ctx); } catch (e) { console.warn('tsubo', e); } }; }
