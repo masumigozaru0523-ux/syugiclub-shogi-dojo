@@ -137,7 +137,7 @@
 #eulob .dot{width:22px;height:22px;border-radius:6px;border:2px solid var(--ink);flex:none}#eulob .off{opacity:.45}
 #eulob .cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:34vh;overflow:auto}#eulob .cl button{display:flex;align-items:center;gap:7px;text-align:left;border:2px solid var(--line);border-radius:10px;padding:6px 8px;min-height:44px;background:#fff}#eulob .cl button[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}#eulob .cl button[disabled]{opacity:.4}
 #eulob input{height:44px;border:2.5px solid var(--ink);border-radius:11px;padding:0 12px;font-size:16px;width:7.5em;background:var(--pale)}
-#eulob .msg{color:#c22a1e;min-height:1.2em}#eubar{position:fixed;left:10px;top:max(66px,calc(env(safe-area-inset-top) + 66px));z-index:4;pointer-events:none;opacity:.92;background:var(--ink);color:#fff;border-radius:10px;padding:4px 10px;font-size:13px;max-width:60vw}`;
+#eulob .msg{color:#c22a1e;min-height:1.2em}#eubar{position:fixed;left:10px;top:max(66px,calc(env(safe-area-inset-top) + 66px));z-index:4;pointer-events:none;opacity:.92;background:var(--ink);color:#fff;border-radius:10px;padding:4px 10px;font-size:13px;max-width:60vw}body:has(#veil:not(.hide)) #eubar{visibility:hidden}`;
   document.head.appendChild(st);
   let lob = null, q = '', msgT = '';
   const lobMsg = s => { msgT = s || ''; const e = lob && lob.querySelector('.msg'); if (e) e.textContent = msgT };
