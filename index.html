@@ -368,31 +368,33 @@ window.load3D = function (cb, fail) {
 @media (max-aspect-ratio:1/1){#ygLoad.ny .in{background:linear-gradient(180deg,transparent 40%,#1a0c1ccc 58%,#1a0c1ccc 88%,transparent)}}
 #ygLoad .city{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%}
 #ygLoad .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(20px,6vw,90px);padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom))}
-#ygLoad .tw{width:min(44vw,520px);flex:none;overflow:visible}#ygLoad .tw text{text-anchor:middle;font:700 13px "Hiragino Sans","Noto Sans JP",sans-serif;fill:#f6ead0;opacity:.55}#ygLoad .tw .fl{fill:#26304c;stroke:#c9a24f;stroke-width:1}#ygLoad .tw g.on .fl{fill:#ffc65c}#ygLoad .tw g.on text{fill:#ffd98a;opacity:1}
-#ygLoad .car{transition:transform 1.6s cubic-bezier(.45,.05,.3,1)}#ygLoad .car circle{animation:ygcar 1.1s ease-in-out infinite alternate}@keyframes ygcar{from{opacity:.55}to{opacity:1}}
+#ygLoad .tw{width:min(34vw,360px);flex:none;overflow:visible}#ygLoad .tw text{font:700 13px "Hiragino Sans","Noto Sans JP",sans-serif;fill:#f6ead0;opacity:.55}#ygLoad .tw .fl{fill:#26304c;stroke:#c9a24f;stroke-width:1}#ygLoad .tw g.on .fl{fill:#ffc65c}#ygLoad .tw g.on text{fill:#ffd98a;opacity:1}
+#ygLoad .car{transition:transform 1.6s cubic-bezier(.45,.05,.3,1)}#ygLoad .car rect{animation:ygcar 1.1s ease-in-out infinite alternate}@keyframes ygcar{from{opacity:.55}to{opacity:1}}
 #ygLoad .tx{width:min(420px,56vw)}#ygLoad .no{font-size:clamp(15px,2.4vw,20px);color:#ffd98a}#ygLoad h2{font-weight:600;font-size:clamp(25px,5vw,46px);line-height:1.25;margin:4px 0 22px;color:#fff6e0;text-wrap:balance}
 #ygLoad .bar{height:6px;border-radius:3px;background:#ffffff24;overflow:hidden}#ygLoad .bar i{display:block;height:100%;width:100%;background:#ffc65c;transform:scaleX(0);transform-origin:0 50%;transition:transform .25s linear}
 #ygLoad .st{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font:500 14px/1.5 "Hiragino Sans","Noto Sans JP",sans-serif;min-height:22px}#ygLoad .pc{font-variant-numeric:tabular-nums;color:#ffd98a}
 #ygLoad .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffc65c;margin-right:9px;animation:ygdot .8s ease-in-out infinite alternate}@keyframes ygdot{from{transform:scale(.55);opacity:.5}to{transform:scale(1);opacity:1}}
 #ygLoad .tip{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff22;font:500 14px/1.75 "Hiragino Sans","Noto Sans JP",sans-serif;color:#e6dcc6;min-height:66px}
 #ygLoad .slow{margin-top:14px;font:500 13px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif}#ygLoad .slow[hidden]{display:none}#ygLoad .slow button{font:700 14px "Hiragino Sans","Noto Sans JP",sans-serif;padding:11px 18px;margin:8px 8px 0 0;border-radius:8px;border:1px solid #ffc65c;background:transparent;color:#ffd98a;cursor:pointer}#ygLoad .slow button.m{background:#ffc65c;color:#241804}
-@media (max-aspect-ratio:1/1){#ygLoad .in{flex-direction:column;gap:18px}#ygLoad .tw{width:min(84vw,60vh)}#ygLoad .tx{width:min(420px,86vw)}#ygLoad h2{margin-bottom:14px}#ygLoad .tip{margin-top:14px}}
-@media (max-height:460px){#ygLoad .tw{width:min(44vw,90vh)}#ygLoad h2{margin-bottom:10px}#ygLoad .tip{margin-top:10px;padding-top:8px;min-height:0}}
-@media (prefers-reduced-motion:reduce){#ygLoad .car{transition:none}#ygLoad .car circle,#ygLoad .dot{animation:none}}
+@media (max-aspect-ratio:1/1){#ygLoad .in{flex-direction:column;gap:18px}#ygLoad .tw{width:min(56vw,38vh)}#ygLoad .tx{width:min(420px,86vw)}#ygLoad h2{margin-bottom:14px}#ygLoad .tip{margin-top:14px}}
+@media (max-height:460px){#ygLoad .tw{width:min(30vw,68vh)}#ygLoad h2{margin-bottom:10px}#ygLoad .tip{margin-top:10px;padding-top:8px;min-height:0}}
+@media (prefers-reduced-motion:reduce){#ygLoad .car{transition:none}#ygLoad .car rect,#ygLoad .dot{animation:none}}
     </style>
     <div class="sky"></div><div class="mk"></div>
     <svg class="city" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true"><path fill="#1c2b28" d="M0 240V150q30-46 62-10 24-52 60-8 34-40 62 4 28-30 52 6 30-56 70-6 26-28 50 4 34-44 66 2 30-30 54 4 36-52 74-4 28-34 58 2 28-44 64 0 34-36 60 4 30-50 72-6 30-30 56 6 34-40 66 0 26-30 50 4 30-36 74 6v84z"/><path fill="#0d1714" d="M0 240v-54q40-34 76 2 36-44 84 0 40-28 70 4 44-46 92-2 36-26 64 4 40-40 86 0 44-34 78 2 34-38 84-2 40-28 74 4 42-40 90-2 36-26 66 4 40-34 86 0 24-18 50-6v46z"/></svg>
     <div class="in">
-      <svg class="tw" viewBox="0 0 340 300" aria-hidden="true">
-        <g fill="none" stroke="#d9c9a0" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path stroke-width="5" d="M62 120C92 118 108 132 134 132S168 96 206 100 252 132 226 158 168 192 146 176 128 150 134 132M146 176C150 214 158 236 170 262M146 176C112 208 92 186 78 160S66 134 62 120M206 100C200 78 176 66 128 66S78 90 62 120M226 158C246 172 262 170 280 164M206 100 246 84"/></g>
-        <path fill="#5c86a6" opacity=".8" d="M160 160c-14-10-8-26 8-28 14-2 18-20 36-18s26 18 14 28-22 6-28 14-20 10-30 4z"/>
-        <g fill="#c9a24f" opacity=".9"><path d="M280 128l16 9h-32zM280 138l20 10h-40zM280 149l24 12h-48z"/><path d="M279 116h2v12h-2z"/></g>
-        <g data-f="lobby"><path class="fl" d="M20 74h30v82H20z"/><path class="fl" d="M26 58h18v16H26z"/><text x="35" y="176">本館</text></g>
-        <g data-f="casino"><path class="fl" d="M92 30h96v24H92zM86 26h108v6H86z"/><text x="140" y="18">宴会の館</text></g>
-        <g data-f="amuse"><path class="fl" d="M236 78V56l16-14 16 14v22z"/><text x="252" y="34">アミューズメント</text></g>
-        <g data-f="hall"><path class="fl" d="M84 226l26-16 26 16v22H84z"/><text x="110" y="266">和の館</text></g>
-        <g data-f="metro"><path class="fl" d="M146 262h50v6h-6v20h-6v-20h-26v20h-6v-20h-6z"/><text x="222" y="282">門前駅</text></g>
-        <g class="car"><circle r="15" fill="#ffc65c" opacity=".28"/><path d="M-6-8H6V8H-6z" fill="#fff3cf" stroke="#7a4a10"/><path d="M-8-10H8M-8 10H8" stroke="#7a4a10" stroke-width="3"/></g>
+      <svg class="tw" viewBox="0 0 230 290" aria-hidden="true">
+        <path d="M54 22l14-12h64l14 12z" fill="#2f5a4a" stroke="#c9a24f"/><path d="M32 58h136v-4H32zM24 162h152v-4H24z" fill="#c9a24f"/>
+        <g data-f="sky"><rect class="fl" x="58" y="22" width="84" height="34"/><text x="154" y="44">屋上</text></g>
+        <g data-f="mine"><rect class="fl" x="40" y="58" width="120" height="24"/><text x="172" y="75">5F</text></g>
+        <g data-f="casino"><rect class="fl" x="40" y="84" width="120" height="24"/><text x="172" y="101">4F</text></g>
+        <g data-f="hall"><rect class="fl" x="40" y="110" width="120" height="24"/><text x="172" y="127">3F</text></g>
+        <g data-f="amuse"><rect class="fl" x="40" y="136" width="120" height="24"/><text x="172" y="153">2F</text></g>
+        <g data-f="lobby"><rect class="fl" x="30" y="162" width="140" height="32"/><text x="182" y="183">1F</text></g>
+        <path d="M4 196H226" stroke="#f6ead0" stroke-width="1.5" opacity=".6"/><g fill="#2c4a36"><circle cx="14" cy="184" r="10"/><circle cx="196" cy="186" r="8"/><circle cx="214" cy="180" r="12"/></g>
+        <g data-f="arena"><rect class="fl" x="40" y="202" width="120" height="26"/><text x="172" y="220">B1F</text></g>
+        <g data-f="metro"><rect class="fl" x="28" y="232" width="144" height="28"/><text x="184" y="251">B2F</text></g>
+        <g class="car"><rect x="92" y="-9" width="16" height="18" rx="2" fill="#fff6e0" stroke="#7a4a10"/></g>
       </svg>
       <div class="tx"><div class="no"></div><h2>雲椿庭園</h2><div class="bar"><i></i></div><div class="st"><span><span class="dot"></span><span class="ms">準備しています</span></span><span class="pc">0%</span></div><div class="tip"></div>
         <div class="slow" hidden>読み込みに時間がかかっています。<br><button class="m" data-l="re">もう一度読み込む</button><button data-l="go">このまま入る</button></div></div>
@@ -405,14 +407,14 @@ window.load3D = function (cb, fail) {
 window.YGSeason = d => { const c = window.YGCfg && YGCfg.season; if (!d) { if (c === 'xmas' || c === 'ny') return c; if (c === 'none') return ''; } d = d || new Date(); const m = d.getMonth(), n = d.getDate(); if ((m === 11 && (n >= 26 || d.getFullYear() === 2026)) || (m === 0 && n <= 15)) return 'ny'; return m === 10 || m === 11 ? 'xmas' : ''; };
 window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() >= 10 ? 1 : 0); };
 (function () {
-  const el = document.getElementById('ygLoad'), q = s => el.querySelector(s), Y = { lobby: [62, 120], casino: [140, 62], amuse: [246, 84], hall: [122, 200], metro: [170, 250] };
-  const UP = { sky: 'lobby', mine: 'lobby', xmas: 'lobby', arena: 'casino', slots: 'casino', online: 'hall', rank: 'hall', study: 'hall', bot: 'hall', chess: 'hall', games: 'hall', train: 'metro', turf: 'metro', boat: 'metro' }, NO = { lobby: '本館', casino: '宴会の館', amuse: '別館', hall: '和の館', metro: '門前駅' };
-  const TIPS = ['左下をドラッグすると歩けます。パソコンは W A S D、Shift で走ります。', '画面の右側をドラッグすると、まわりを見わたせます。', '台や扉の前に立つと、下にボタンが出ます。パソコンは E キーでも使えます。', '服は本館ロビーの「ブティック 遊」、銃の武器は 地下アリーナの「武器ショップ」で買えます。', '空いているいすの前に立つと、座って休めます。', '本館の屋上には望遠鏡があります。新宿の街を近くで見てみましょう。', '門前駅から地下鉄に乗ると、競馬場とボートレース場へ行けます。', '本館の扉や、ロビーの奥の出口から、庭を歩けます。', '重いときは、右上の「画質」を下げると軽くなります。', '通信が切れても、すぐ戻れば同じ部屋で続きを遊べます。'];
-  const ny = () => YGSeason() === 'ny'; if (ny()) TIPS.unshift('本館の自分の部屋は、家具も壁も床も 1cm きざみで模様替えできます。', '本館ロビーの大門松のまわりに、願いごとを書いた絵馬をかけられます。', 'ロビーのおみくじは 1 日 1 回。お正月は大吉が出やすくなっています。', '書き初めは 本館ロビーで。✨ が多いものが貼り出されます。', '「ブティック 遊」は新春セール中。着物と衣装が 2 割引きです。');
+  const el = document.getElementById('ygLoad'), q = s => el.querySelector(s), Y = { sky: 39, mine: 70, casino: 96, hall: 122, amuse: 148, lobby: 178, arena: 215, metro: 246 };
+  const UP = { online: 'hall', rank: 'hall', study: 'hall', bot: 'hall', chess: 'hall', games: 'hall', slots: 'casino', train: 'metro', turf: 'metro', boat: 'metro', xmas: 'lobby' }, NO = { sky: '屋上', mine: '5F', casino: '4F', hall: '3F', amuse: '2F', lobby: '1F', arena: 'B1F', metro: 'B2F' };
+  const TIPS = ['左下をドラッグすると歩けます。パソコンは W A S D、Shift で走ります。', '画面の右側をドラッグすると、まわりを見わたせます。', '台や扉の前に立つと、下にボタンが出ます。パソコンは E キーでも使えます。', '服は 1F の「ブティック 遊」、銃の武器は B1F の「武器ショップ」で買えます。', '空いているいすの前に立つと、座って休めます。', '屋上には望遠鏡があります。新宿の街を近くで見てみましょう。', 'B2F の門前駅から地下鉄に乗ると、競馬場とボートレース場へ行けます。', '1F ロビーの奥の出口から、また庭を歩けます。', '重いときは、右上の「画質」を下げると軽くなります。', '通信が切れても、すぐ戻れば同じ部屋で続きを遊べます。'];
+  const ny = () => YGSeason() === 'ny'; if (ny()) TIPS.unshift('5F の自分の部屋は、家具も壁も床も 1cm きざみで模様替えできます。', '1F ロビーの大門松のまわりに、願いごとを書いた絵馬をかけられます。', 'ロビーのおみくじは 1 日 1 回。お正月は大吉が出やすくなっています。', '書き初めは 1F ロビーで。✨ が多いものが貼り出されます。', '「ブティック 遊」は新春セール中。着物と衣装が 2 割引きです。');
   el.classList.toggle('ny', ny());
   let open = true, tok = 0, slowT = 0, tipT = 0, onGo = null, ti = Math.random() * TIPS.length | 0, val = 0;
   const lit = f => { el.querySelectorAll('.tw g[data-f]').forEach(g => g.classList.toggle('on', g.dataset.f === f)); };
-  const car = f => { { const p = Y[f] || Y.lobby; q('.car').style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)'; }; };
+  const car = f => { q('.car').style.transform = 'translateY(' + (Y[f] || Y.lobby) + 'px)'; };
   const tip = () => { q('.tip').textContent = TIPS[ti++ % TIPS.length]; };
   const arm = () => { clearTimeout(slowT); q('.slow').hidden = true; slowT = setTimeout(() => { if (open) q('.slow').hidden = false; }, 20000); };
   const L = window.YGLoad = {
@@ -420,7 +422,7 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
     /* o: { to: 部屋, from: 前の部屋, name, no, msg, go: 「このまま入る」を押したとき } */
     open(o) {
       o = o || {}; const to = UP[o.to] || o.to || 'lobby', fr = UP[o.from] || o.from; open = true; tok++; val = 0; el.classList.toggle('ny', ny()); el.hidden = false; el.classList.remove('out'); onGo = o.go || null; q('[data-l=go]').hidden = !onGo;
-      q('.no').textContent = o.no != null ? o.no : NO[to] || ''; q('h2').textContent = String(o.name || '雲椿庭園').replace(/^(本館|和の館|宴会の館) (?=.)/, ''); q('.bar i').style.transition = 'none'; L.set(0, o.msg || '準備しています'); void el.offsetWidth; q('.bar i').style.transition = '';
+      q('.no').textContent = o.no != null ? o.no : NO[to] || ''; q('h2').textContent = String(o.name || '雲椿庭園').replace(/^(B?\dF|屋上) (?=.)/, ''); q('.bar i').style.transition = 'none'; L.set(0, o.msg || '準備しています'); void el.offsetWidth; q('.bar i').style.transition = '';
       lit(to); const c = q('.car'); c.style.transition = 'none'; car(fr || to); void el.offsetWidth; c.style.transition = ''; if (fr && fr !== to) requestAnimationFrame(() => car(to));
       tip(); clearInterval(tipT); tipT = setInterval(tip, 6000); arm(); return tok;
     },
@@ -511,18 +513,18 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
 /* アップデートのお知らせ：新しい版を初めて開いたときに 1 回だけ、運営のキャラが説明（庭園・鍵さがし・新しい研究）→ ダウンロード → アバター工房 → オープニング
    絵は assets/guide/*.webp（12 コマずつ） */
 (() => {
-  const VER = '3.0', NO = '3.0a', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
+  const VER = '3.0', NO = '3.0b', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
   const LITE = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264]], FULL = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/furn.glb", 3840052], ["assets/tabl.glb", 3594448], ["assets/aren.glb", 2203308], ["assets/shogi_room.glb", 839764], ["assets/shogi_kit.glb", 2742332], ["assets/props5.glb", 2641328], ["assets/keiba1.glb", 817624], ["assets/keiba2.glb", 2647116], ["assets/keiba3.glb", 4119644], ["assets/keiba4.glb", 438384], ["assets/arena1.glb", 319140], ["assets/sj_city.sjz", 2181018], ["assets/sj_near.sjz", 2697291], ["games/soccer/body.bin", 308144]]; let FILES = LITE; const MB = L => (L.reduce((a, f) => a + f[1], 0) / 1048576).toFixed(0);
   let seen = null; try { seen = localStorage.getItem(KEY); } catch (e) {}
   let tm = [], fr = 0, cur = '', i = -1, typing = null, replay = false, on = false;
 const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d || .6) + k * .32}s"><span>${r[0]}</span><span>${r[1]}</span></li>`).join('') + '</ul>';
   const STEPS = () => [
     { a: 'wave', t: 'やっほー、運営です！ 今日から Ver 3.0。タワーが「雲椿庭園」に生まれかわりました！', w: 2600 },
-    { a: 'point', p: 'ni', h: 1, t: 'エレベーターの塔から、庭と館へ。まるごと作り直しました！', w: 5200, x: '<div class="wt"><strong>雲椿庭園</strong><em>オープン</em><p>池と滝のまわりに、5 つの館がならぶ庭です。</p></div>' },
-    { a: 'talk', p: 'ni', t: '庭は、ぜんぶ歩けます！', w: 9500, x: li([['🏯', '<b>本館・宴会の館</b>　柱も窓も、シャンデリアも作り込みました'], ['💧', '<b>滝・葉っぱ・鳥の声</b>　朝・昼・夕・夜と、季節で変わる'], ['🎏', '<b>鯉のえさやり・雲海・写真</b>　見どころは 12 か所'], ['🎮', '<b>アミューズメント</b>　ゲームの部屋も、ていねいに改装']]) },
-    { a: 'point', p: 'ky', t: 'まずは、庭で 2 本の鍵をさがしてください！', w: 9000, x: li([['🗝️', '<b>椿の鍵と竹の鍵</b>　2 本そろうと、4 つの館に入れます'], ['👂', '<b>空へのびる光の柱</b>が目印。近づくと、しゃらんと音がします'], ['💡', 'こまったら、庭の右上の<b>「鍵」</b>でヒントを見よう']]) + '<p class="wh">行き方：本館ロビーの「庭園に出る」</p>' },
+    { a: 'point', p: 'ni', h: 1, t: '庭を歩いて、鍵を集めて、本館へ。まるごと作り直しました！', w: 5200, x: '<div class="wt"><strong>雲椿庭園</strong><em>オープン</em><p>池と滝の庭と、屋上まで 8 つの階がある本館です。</p></div>' },
+    { a: 'talk', p: 'ni', t: '庭は、ぜんぶ歩けます！', w: 9500, x: li([['🏯', '<b>自分のアバターで</b>　橋をわたって、滝のうらまで歩けます'], ['💧', '<b>滝・葉っぱ・鳥の声</b>　朝・昼・夕・夜と、季節で変わる'], ['🎏', '<b>鯉のえさやり・雲海・写真</b>　見どころは 12 か所'], ['🎮', '<b>本館</b>　エレベーターで、アミューズメントもカジノも将棋も']]) },
+    { a: 'point', p: 'ky', t: 'まずは、庭で 2 本の鍵をさがしてください！', w: 9000, x: li([['🗝️', '<b>椿の鍵と竹の鍵</b>　2 本そろうと、本館に入れます'], ['👂', '<b>空へのびる光の柱</b>が目印。近づくと、しゃらんと音がします'], ['💡', 'こまったら、庭の右上の<b>「鍵」</b>でヒントを見よう']]) + '<p class="wh">ゲームは、ぜんぶ本館の中にあります</p>' },
     { a: 'talk', p: 'ww', t: '「コントロール」シリーズに、大きな研究が入りました！', w: 9500, x: li([['⚡', '<b>一斉強化</b>　100,000 コインで研究。街・防衛・技術・編成を、1 回で 3 万までまとめて'], ['🗺️', '<b>ヨーロッパ・アジア・世界</b>　それぞれのゲームの「技術」から'], ['🔓', '<b>世界をコントロール</b>は、はじめの 1 回だけ 1,000 コインで開放'], ['🌐', '一斉強化は、<b>3 つともオンライン対戦</b>でも使えます']]) },
-    { a: 'talk', t: 'ほかの変更と、直したところです！', w: 9500, x: li([['🎰', '<b>カジノがむずかしく</b>なりました　配当と当たりやすさを見直し'], ['📛', '名前が<b>「名無し」になる不具合</b>を修正'], ['🏆', '<b>ランキングに自分の記録が出ない</b>ことがあるのを修正'], ['🧭', '館の案内図・オープニングを新しく']], .5) }
+    { a: 'talk', t: 'ほかの変更と、直したところです！', w: 9500, x: li([['🎰', '<b>カジノがむずかしく</b>なりました　配当と当たりやすさを見直し'], ['📛', '名前が<b>「名無し」になる不具合</b>を修正'], ['🏆', '<b>ランキングに自分の記録が出ない</b>ことがあるのを修正'], ['🧭', '<b>エレベーターが復活</b>　アミューズメントは 2F です']], .5) }
   ].concat([
     { a: 'talk', t: '追加してほしいゲームを、ぜひリクエストしてください！', w: 4600, x: '<p class="rq">アミューズメントの「💡 作ってほしいゲーム」から送れます。</p>' },
     { a: 'bow', t: replay ? 'それでは、アバター工房で自分のキャラを作ってみましょう！' : 'このあとダウンロードです。アバター工房でキャラを確かめたら、庭へ鍵をさがしに行きましょう！', w: 5000 }]);
@@ -3749,7 +3751,7 @@ const TSU = (function () {
   const ROOMS = {
     /* ===== 2F 将棋の階：エレベーター前の広間から、ふすまで4つの部屋へ（すべて畳敷きの和室） ===== */
     hall: {
-      name: '和の館 広間', bg: 0x14100c, boards: [],
+      name: '3F 広間', bg: 0x14100c, boards: [],
       lanterns: [[-4.6, -3.4], [4.6, -3.4], [-4.9, 3.0], [4.9, 3.0], [0, 7.7]],
       doors: [{ x: -11.3, z: -1.2, to: 'rank', label: '🏆 段位の間（ランク戦）' }, { x: -11.3, z: 4.2, to: 'study', label: '📚 稽古の間（練習）' },
         { x: 11.3, z: -1.2, to: 'online', label: '🌐 対局の間（オンライン対戦）' }, { x: 11.3, z: 4.2, to: 'bot', label: '🤖 ボット練習の間' },
@@ -3758,7 +3760,7 @@ const TSU = (function () {
       stations: [{ x: -7, z: 7.2, key: 'ranking', label: '🏆 オンライン番付看板' }], spawn: { x: 0, z: 6.4, ry: Math.PI }, floorY: z => (z < 3 ? .06 : 0)
     },
     online: {
-      name: '和の館 対局の間', bg: 0x14100c,
+      name: '3F 対局の間', bg: 0x14100c,
       boards: [{ x: -3.8, z: -5.2 }, { x: 3.8, z: -5.2 }, { x: -3.8, z: -1.0 }, { x: 3.8, z: -1.0 }],
       lanterns: [[-3.8, -5.2], [3.8, -5.2], [-3.8, -1.0], [3.8, -1.0], [0, 5]],
       doors: [{ x: -11.3, z: 0, to: 'hall', label: '🏯 広間' }],
@@ -3766,14 +3768,14 @@ const TSU = (function () {
       spawn: { x: -9.5, z: 0, ry: Math.PI / 2 }, floorY: () => .06
     },
     rank: {
-      name: '和の館 段位の間', bg: 0x14100c, boards: [],
+      name: '3F 段位の間', bg: 0x14100c, boards: [],
       lanterns: [[-4, -3], [4, -3], [0, 2], [-5, 5], [5, 5]],
       doors: [{ x: 11.3, z: 0, to: 'hall', label: '🏯 広間' }],
       stations: [{ x: 0, z: -2.4, key: 'rk', label: '🏆 ランク戦（段位を上げる）', hy: 2.2 }, { x: -5.2, z: 1.2, key: 'st', label: '📖 ストーリー' }, { x: 5.2, z: 1.2, key: 'ranking', label: '🏆 番付看板' }],
       spawn: { x: 9.5, z: 0, ry: -Math.PI / 2 }, floorY: () => .06
     },
     study: {
-      name: '和の館 稽古の間', bg: 0x14100c, boards: [],
+      name: '3F 稽古の間', bg: 0x14100c, boards: [],
       doors: [{ x: 11.3, z: 0, to: 'hall', label: '🏯 広間' }],
       stations: [
         { x: -4.57, z: 5.21, key: 'pr', label: '☖ 自由に指す・駒落ち', hy: 2.35 }, { x: -5.96, z: 1.6, key: 'pvp', label: '👥 二人で指す（この端末で）' },
@@ -3783,7 +3785,7 @@ const TSU = (function () {
       spawn: { x: 9.5, z: 0, ry: -Math.PI / 2 }, floorY: () => .06
     },
     bot: {
-      name: '和の館 ボット練習の間', bg: 0x14100c, boards: [], lightStations: true,
+      name: '3F ボット練習の間', bg: 0x14100c, boards: [], lightStations: true,
       botBoards: [{ x: -6, z: -4.6, lv: 1 }, { x: -2, z: -4.6, lv: 2 }, { x: 2, z: -4.6, lv: 3 }, { x: 6, z: -4.6, lv: 4 }],
       lanterns: [[-6, -4.6], [-2, -4.6], [2, -4.6], [6, -4.6], [0, 3.5]],
       doors: [{ x: -11.3, z: 0, to: 'hall', label: '🏯 広間' }],
@@ -3792,44 +3794,42 @@ const TSU = (function () {
     },
     /* 本館ロビー（ランキング・ショップ）。チェスクラブ・遊技場と同じく中身は arcade スクリプトの YGRooms が作る */
     lobby: {
-      name: '本館 ロビー', bg: 0x14110d, boards: [], custom: true, lightStations: true, 
-      /* 鍵が 2 本そろうと、行き先ごとの扉ができる（東：アミューズメント、北：和の館・門前駅）。そろう前の北の扉は、案内図 */
-      get doors() { const L = [{ x: -14.3, z: 4.6, to: 'casino', label: '🃏 宴会の館' }]; if (window.YGKeys && YGKeys() > 1) L.unshift({ x: 14.3, z: 6.4, to: 'amuse', label: '🎮 アミューズメント' }); return L; },
-      get elev() { const k = window.YGKeys && YGKeys() > 1; return [{ x: -8.9, z: -10.4, ry: 0, to: k ? 'hall' : '', label: '🏯 和の館' }, { x: 8.6, z: -10.4, ry: 0, to: k ? 'metro' : '', label: '🚇 門前駅' }]; },
+      name: '1F ロビー', bg: 0x14110d, boards: [], custom: true, lightStations: true, 
+      doors: [], elev: [{ x: -8.9, z: -10.4, ry: 0 }, { x: 8.6, z: -10.4, ry: 0 }],
       bounds: [-14.4, 14.4, -9.9, 9.75], ceil: 5.5, wide: 1, fog: [60, 160], camFar: 120, chairs: true,
       stations: [
         { x: 12.9, z: -7.4, key: 'yg:rank', label: '🪙 コインランキング', hy: 1.5 }, { x: 12.9, z: -3.1, key: 'yg:rank', label: '♞ チェスランキング', hy: 1.5 },
         { x: 12.9, z: 1.2, key: 'yg:rank', label: '☗ 将棋ランキング', hy: 1.5 }, { x: 12.2, z: -9.0, key: 'yg:rank', label: '🌐 オンライン対戦ランキング', hy: 1.5 }, { x: -9.2, z: -5.0, key: 'yg:shop', label: '👘 ブティック「遊」（服を買う）', hy: 1.6 },
-        { x: 0, z: 8.7, key: 'g:teien', label: '🌿 庭園に出る', hy: 2.0 }, { x: -3.0, z: -6.5, key: 'yg:elev', label: '🛎 フロント：館の案内図', hy: 2.1 }
+        { x: 0, z: 8.7, key: 'g:teien', label: '🌿 庭園に出る', hy: 2.0 }, { x: -3.0, z: -6.5, key: 'yg:guide', label: '🛎 フロント：館のご案内', hy: 2.1 }
       ].concat(YGSeason() === 'ny' ? [{ x: -1.5, z: 1.7, key: 'yg:tree', label: '⛩️ 絵馬に願いごとを書く', hy: 1.7 }] : YGSeason() === 'xmas' ? [{ x: -1.5, z: 1.7, key: 'yg:tree', label: '🎄 ツリーにメッセージを書く（来年への意気込み・だれかへ）', hy: 1.7 }] : []).concat([{ x: -12.0, z: 7.7, key: 'yg:omikuji', label: '⛩️ おみくじを引く（1日1回）', hy: 1.5 }]).concat(YGSeason() === 'ny' ? [{ x: -11.4, z: .8, key: 'yg:kakizome', label: '🖌️ 書き初め（来年への意気込みを書く・見る）', hy: 1.7 }] : []),
       spawn: { x: 0, z: -3.4, ry: 0 }, floorY: () => 0
     },
-    /* 宴会の館 カジノ・和の館 ゲームラウンジ・アミューズメント */
+    /* 4F カジノ・3F ゲームラウンジ・2F アミューズメント */
     casino: {
-      name: '宴会の館 カジノ', bg: 0x120408, boards: [], custom: true, lightStations: true, doors: [{ x: 11.3, z: 0, to: 'slots', label: '🎰 遊技場（スロット）' }], elev: [{ x: -11.8, z: 0, ry: Math.PI / 2 }],
+      name: '4F カジノ', bg: 0x120408, boards: [], custom: true, lightStations: true, doors: [{ x: 11.3, z: 0, to: 'slots', label: '🎰 遊技場（スロット）' }], elev: [{ x: -11.8, z: 0, ry: Math.PI / 2 }],
       stations: [{ x: -6, z: -1.6, key: 'g:blackjack', label: '🃏 ブラックジャック', hy: 1.6 }, { x: -6, z: 4.9, key: 'g:blackjack', label: '🃏 ブラックジャック', hy: 1.6 }, { x: 3.2, z: 5.0, key: 'g:poker', label: '♠ ポーカー', hy: 1.6 }, { x: 1.2, z: -3.6, key: 'g:roulette', label: '🎡 ルーレット', hy: 1.6 }],
       spawn: { x: -9.5, z: 0, ry: Math.PI / 2 }, floorY: () => 0
     },
     games: {
-      name: '和の館 ゲームラウンジ', bg: 0x2a241e, boards: [], custom: true, lightStations: true, doors: [{ x: 11.3, z: 0, to: 'hall', label: '🏯 将棋の広間' }],
+      name: '3F ゲームラウンジ', bg: 0x2a241e, boards: [], custom: true, lightStations: true, doors: [{ x: 11.3, z: 0, to: 'hall', label: '🏯 将棋の広間' }],
       stations: [{ x: -6, z: -3.0, key: 'g:othello', label: '⚫ オセロ', hy: 1.6 }, { x: -6.5, z: 2.1, key: 'g:gomoku', label: '◯ 五目並べ', hy: 1.6 }, { x: 5, z: -2.3, key: 'g:mahjong', label: '🀄 麻雀ソリティア', hy: 1.6 }],
       spawn: { x: 9.5, z: 0, ry: -Math.PI / 2 }, floorY: () => 0
     },
     amuse: {
-      name: 'アミューズメント', bg: 0x0e0f13, boards: [], custom: true, lightStations: true, doors: [{ x: 19.3, z: 0, out: 3.6, to: 'lobby', label: '🏢 ロビー' }],
-      bounds: [-19.4, 19.4, -12.4, 12.4], wide: 1, fog: [44, 120], ceil: 3.85,
+      name: '2F アミューズメント', bg: 0x0e0f13, boards: [], custom: true, lightStations: true, doors: [],
+      bounds: [-19.4, 19.4, -12.4, 12.4], wide: 1, fog: [44, 120], ceil: 3.85, elev: [{ x: 19.8, z: 0, ry: -Math.PI / 2 }],
       stations: [{ x: 17.0, z: 5.2, key: 'yg:ideas', label: '💡 作ってほしいゲームを投稿', hy: 1.9 }, { x: -10.8, z: 10.4, key: 'g:crane', label: '🧸 クレーンゲーム（壁の列）', hy: 1.6 }, { x: -10.8, z: 4.6, key: 'g:crane', label: '🧸 クレーンゲーム（島）', hy: 1.6 }, { x: -11.6, z: -1.9, key: 'g:pool', label: '🎱 ビリヤード', hy: 1.6 }, { x: -17.0, z: -1.9, key: 'g:darts', label: '🎯 ダーツ', hy: 1.6 }, { x: 8.7, z: 9.5, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: 4.9, z: 7.2, key: 'g:chuo', label: '🚃 中央線 運転士（八王子〜立川・みんなで運転）', hy: 1.5 }, { x: 12.7, z: 9.5, key: 'g:kart', label: '🏎️ 虎カート', hy: 1.25 }, { x: -10.5, z: -10.3, key: 'g:baseball', label: '⚾ 伝統の一戦 3D（野球）', hy: 1.6 }, { x: -14.4, z: -10.3, key: 'g:kiiro', label: '👻 きいろ館の鬼ごっこ（オンライン対戦）', hy: 1.5 }, { x: -16.8, z: -10.3, key: 'g:octo', label: '🐙 オクトパスラン（協力・ナワバリバトル）', hy: 1.15 }, { x: 8.2, z: -7.5, key: 'g:europe', label: '🗺 ヨーロッパをコントロール（国盗り戦略）', hy: .62 }, { x: -5.4, z: 8.6, key: 'g:soccer', label: '⚽ 実戦サッカー（11 対 11・カップ戦・PK 戦・オンライン）', hy: 1.0 }, { x: -6.0, z: 1.7, key: 'g:party', label: '🎲 わいわい島パーティー（すごろく＆ミニゲーム・オンライン 6 人）', hy: 1.0 }, { x: 10.6, z: -1.9, key: 'g:ww2', label: '🌍 世界をコントロール 1939（世界大戦・オンライン対戦）', hy: .62 }, { x: 14.4, z: -7.6, key: 'g:asia', label: '🌏 アジアをコントロール（国盗り・オンライン対戦）', hy: .62 }, { x: 1.5, z: -7.0, key: 'g:kyukoka', label: '🛩 急降下、雲の下へ（プロペラ機）', hy: .62 }, { x: -4.1, z: -7.0, key: 'g:sakishima', label: '✈️ 先島、午前五時（ジェット機）', hy: .62 }],
       spawn: { x: 15.7, z: 0, ry: -Math.PI / 2 }, floorY: () => 0
     },
     /* 地下アリーナ（ガチデュエル。中身は arcade スクリプトの YGRooms が作る） */
     arena: {
-      name: '地下アリーナ', bg: 0x12141c, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: -11.8, z: 7, ry: Math.PI / 2 }],
+      name: 'B1F 地下アリーナ', bg: 0x12141c, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: -11.8, z: 7, ry: Math.PI / 2 }],
       stations: [{ x: 0, z: -6.6, key: 'g:duel', label: '🎮 PLAY：ボット・ランダム・部屋', hy: 2.2 }, { x: -9.3, z: -1.5, key: 'g:duelshop', label: '🛒 武器ショップ', hy: 1.7 }],
       spawn: { x: -9.5, z: 7, ry: Math.PI / 2 }, floorY: () => 0
     },
     /* 門前駅（改札とホーム）・地下鉄の車内・展望台（中身は arcade スクリプトの YGRooms が作る） */
     metro: {
-      name: '門前駅', bg: 0x10161a, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: -11, z: 11.1, ry: Math.PI }],
+      name: 'B2F 門前駅', bg: 0x10161a, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: -11, z: 11.1, ry: Math.PI }],
       bounds: [-20, 20, -2.75, 10.4], ceil: 3.75, chairs: true,
       stations: [-2.25, 2.25].map(x => ({ x, z: -2.0, key: 'yg:board', label: '🚇 電車に乗る（競馬場・ボートレース場）', hy: 2.5 })),
       spawn: { x: -11, z: 9, ry: Math.PI }, floorY: () => 0
@@ -3839,11 +3839,11 @@ const TSU = (function () {
       bounds: [-8.3, 8.3, -1.0, 1.0], ceil: 2.3, fog: [260, 900], camFar: 1900, spawn: { x: 0, z: .3, ry: Math.PI }, floorY: () => 0
     },
     mine: {
-      name: '本館 自分の部屋', bg: 0x14110d, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: 0, z: 3.9, ry: Math.PI }], stations: [], chairs: true,
+      name: '5F 自分の部屋', bg: 0x14110d, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: 0, z: 3.9, ry: Math.PI }], stations: [], chairs: true,
       bounds: [-4.6, 4.6, -3.6, 3.6], ceil: 2.95, spawn: { x: 0, z: 2.3, ry: Math.PI }, floorY: () => 0
     },
     sky: {
-      name: '本館 屋上展望台', bg: 0x0a1024, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: 0, z: 4.55, ry: 0 }], chairs: true,
+      name: '屋上 展望台', bg: 0x0a1024, boards: [], custom: true, lightStations: true, doors: [], elev: [{ x: 0, z: 4.55, ry: 0 }], chairs: true,
       bounds: [-11.2, 11.2, -11.2, 11.2], ring: [5.0, 11.1], ceil: 3.7, fog: [900, 5200], camFar: 14500,
       stations: [0, 1, 2, 3].map(i => ({ x: Math.sin((i + .5) * Math.PI / 2) * 10.2, z: Math.cos((i + .5) * Math.PI / 2) * 10.2, key: 'yg:scope' + i, label: '🔭 望遠鏡をのぞく', hy: 2.1 })),
       spawn: { x: 0, z: 7, ry: 0 }, floorY: () => 0
@@ -3865,13 +3865,13 @@ const TSU = (function () {
     },
     /* チェスクラブ・遊技場（中身は arcade スクリプトの YGRooms が作る） */
     chess: {
-      name: '和の館 チェスクラブ', bg: 0x0d0a07, boards: [], custom: true, lightStations: true,
+      name: '3F チェスクラブ', bg: 0x0d0a07, boards: [], custom: true, lightStations: true,
       doors: [{ x: 11.3, z: 0, to: 'hall', label: '🏯 将棋の広間' }],
       stations: [{ x: 8.2, z: -4.6, key: 'c3', label: '♞ 3Dチェスで対局' }, { x: 8.2, z: 4.6, key: 'ranking', label: '🏆 オンライン番付看板' }],
       spawn: { x: 9.5, z: 0, ry: -Math.PI / 2 }, floorY: () => 0
     },
     slots: {
-      name: '宴会の館 遊技場', bg: 0x0d0610, boards: [], custom: true, lightStations: true,
+      name: '4F 遊技場', bg: 0x0d0610, boards: [], custom: true, lightStations: true,
       doors: [{ x: -11.3, z: 0, to: 'casino', label: '🎲 カジノ' }],
       stations: [{ x: -2.0, z: -2.35, key: 'sl', label: '🎰 スロットを打つ', hy: 1.45 }, { x: 4.0, z: 2.35, key: 'sl', label: '🎰 スロットを打つ', hy: 1.45 }, { x: 7.35, z: 0, key: 'g:vegas', label: '🐯 新台 VEGAS TIGER を打つ', hy: 1.5 }],
       spawn: { x: -9.5, z: 0, ry: Math.PI / 2 }, floorY: () => 0
@@ -4826,12 +4826,12 @@ const TSU = (function () {
     (def.elev || []).forEach(e => {
       const eg = new T.Group(); eg.position.set(e.x, 0, e.z); eg.rotation.y = e.ry; g.add(eg);
       const el = { g: eg, doors: [], t: -1e9 };
-      if (window.YGElevGate) try { YGElevGate(T, eg, e.to || id, el); } catch (e2) { console.warn('elevGate', e2); }
+      if (window.YGElevGate) try { YGElevGate(T, eg, id, el); } catch (e2) { console.warn('elevGate', e2); }
       const fl = window.YGFloorOf ? YGFloorOf(id) : { f: '', name: '' };
       const fx2 = Math.sin(e.ry), fz2 = Math.cos(e.ry), sx = e.x + fx2 * 1.35, sz = e.z + fz2 * 1.35;
       const rg = new T.Mesh(new T.RingGeometry(.55, .64, 32), new T.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false })); rg.rotation.x = -Math.PI / 2; rg.position.set(sx, .02, sz); g.add(rg);
-      const lb = makeLabel(360, 100, 2.0, .56); lb.position.set(e.x + fx2 * .5, 3.42, e.z + fz2 * .5); lb.position.y = 3.62; g.add(lb); lb.userData.set([e.to ? e.label : '🏮 館の案内図'], e.to ? 'rgba(143,28,43,.92)' : 'rgba(47,74,54,.92)');
-      r.stations.push(e.to ? { x: sx, z: sz, key: 'to:' + e.to, label: e.label + 'へ行く' } : { x: sx, z: sz, key: 'yg:elev', label: '🏮 館の案内図をひらく' });
+      const lb = makeLabel(360, 100, 2.0, .56); lb.position.set(e.x + fx2 * .5, 3.42, e.z + fz2 * .5); lb.position.y = 3.62; g.add(lb); lb.userData.set(['🛗 エレベーター'], 'rgba(47,74,54,.92)');
+      r.stations.push({ x: sx, z: sz, key: 'yg:elev', label: '🛗 エレベーターに乗る' });
       r.anim.push(t => { const k = (performance.now() - el.t) / 1000, open = k < 0 ? 0 : k < .9 ? k / .9 : k < 2.6 ? 1 : k < 3.5 ? 1 - (k - 2.6) / .9 : 0; el.doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * (d.userData.sl || .92) * open; }); rg.material.opacity = .45 + Math.sin(t * 3) * .2; });
       r.elevs.push(el);
     });
@@ -5048,7 +5048,7 @@ const TSU = (function () {
   function elevTo2(to) {
     if (!ROOMS[to]) return;
     changeRoom(to);
-    const r = cur(), e = to !== 'lobby' && (r.def.elev || [])[0];   /* 本館は、庭の見える場所に着く */
+    const r = cur(), e = (r.def.elev || [])[0];
     if (e) {
       const fx = Math.sin(e.ry), fz = Math.cos(e.ry);
       D.x = e.x + fx * 1.9; D.z = e.z + fz * 1.9; D.ry = e.ry; D.yaw = e.ry; D.pitch = .3; D.y = r.def.floorY(D.z);   /* 扉が開いて出てくる所を正面から映す */
@@ -5057,8 +5057,6 @@ const TSU = (function () {
     }
   }
   window.__dojoElev = elevTo; window.__dojoRM = RM;
-  /* 鍵がそろった・もどした：ロビーの扉が変わるので、作り直しておく */
-  window.__dojoKeys = () => { if (RM.lobby) { const on = D.room === 'lobby'; dropRoom('lobby', true); if (on && D.active) try { ensureRoom('lobby').group.visible = true; } catch (e) { console.warn('keys', e); } } };
   window.YGDojoState = () => ({ active: D.active, mode: D.mode, room: D.room });
   window.__dojoCam = () => cam; window.__dojoGL = () => R; window.__dojoLP = LP; window.__dojoLight = () => applyRoomLight();
   window.__dojoD = D;   /* 動作確認用 */   /* 動作確認用 */
@@ -5171,7 +5169,7 @@ const TSU = (function () {
   window.__dojoLaunch = k => launch(k);
   function launch(key) {
     if (key === 'ranking') { openRankingModal(); return; }
-    if (key.startsWith('to:')) { elevTo(key.slice(3)); return; }
+    if (key === 'yg:guide') { window.YGGuide && YGGuide(2); return; }
     if (key === 'og:watch') {
       if (!window.YGWatchList) { toast('開けませんでした'); return; }
       D.mode = 'away'; hideOverlay();
@@ -5229,7 +5227,7 @@ const TSU = (function () {
     const FL = window.YGFloors ? YGFloors() : [];
     m = document.createElement('div'); m.id = 'dj3menu';
     m.innerHTML = `<div class="mw"><div class="mh"><b>メニュー</b><button data-m="x" aria-label="閉じる">✕</button></div>
-      <button data-m="elev">🏮 館の案内図（行き先をえらぶ）</button>
+      <button data-m="elev">🛗 エレベーター（階をえらぶ）</button>
       <button data-m="snd">🔊 効果音：${snd && /OFF/.test(snd.textContent) ? 'OFF' : 'ON'}</button>
       <button data-m="bgm">🎵 BGM：${bgm && /OFF/.test(bgm.textContent) ? 'OFF' : 'ON'}</button>
       <label class="mv">🎚 BGMの大きさ<input type="range" id="djBgmV" min="0" max="1" step=".05" value="${window.YGMusic ? YGMusic.user : .7}"></label>
@@ -5338,8 +5336,8 @@ const TSU = (function () {
   window.openDojo3D = function () {
     if (D.active && D.mode === 'dojo') return;
     if (D.built && D.active) { resume(); return; }
-    /* はじめての人は、庭から始まる（庭に立つと teien-1 の h が付き、次からは館の中から）。この間は館の 3D を読まないので軽い */
-    const garden = () => { if (D.gdn || D.built || !window.YGGames || !YGGames.teien || (window.YGOff && YGOff('teien'))) return false; try { if ((JSON.parse(localStorage.getItem('teien-1')) || {}).h) return false; } catch (e) {} D.gdn = 1; YGGames.teien('first'); return true; };
+    /* 鍵が 2 本そろうまでは、庭から始まる（本館には入れない）。そろったら、次からは本館の中から。庭にいる間は本館の 3D を読まないので軽い */
+    const garden = () => { if (D.built || !window.YGGames || !YGGames.teien || !window.YGLocked || !YGLocked()) return false; if (document.getElementById('ygNew')) return true; if (window.YGOff && YGOff('teien')) { window.YG_KEYSKIP = 1; return false; } YGGames.teien('first'); return true; };
     if (D.ldWait || (AV && garden())) return; D.ldWait = 1; D.ldFin = null;
     const Y = window.YGLoad, ask = () => { D.ldT0 = performance.now(); if (Y) D.ldTk = Y.open({ to: D.room, name: (ROOMS[D.room] || {}).name, msg: '3Dの部品を読み込んでいます', go: () => D.ldFin && D.ldFin() }); };
     const go = () => { if (!Y) return start(); Y.set(.12, '部屋を組み立てています'); Y.paint(() => { try { start(); } catch (e) { console.error('start', e); D.ldg = 0; Y.close(); } }); };
@@ -7828,16 +7826,17 @@ const TSU = (function () {
      ビルの階（エレベーターで移動）
      ====================================================================== */
   const FLOORS = [
-    { f: '屋上', id: 'sky', name: '展望台', sub: '本館の屋上。新宿の街を見わたす・望遠鏡' },
-    { f: '本館', id: 'mine', name: '自分の部屋', sub: '家具・壁・床・明かりを自由に模様替え。友だちの部屋にも行けます' },
-    { f: '宴会の館', id: 'casino', name: 'カジノ・遊技場', sub: 'ブラックジャック・ポーカー・ルーレット／扉の先にスロット「LUCKY STAR」「VEGAS TIGER」' },
-    { f: '和の館', id: 'hall', name: '将棋・チェス・ゲーム', sub: '将棋の広間／扉の先に対局の間・段位の間・稽古・ボット練習・チェスクラブ・ゲームラウンジ' },
-    { f: '本館', id: 'lobby', name: 'ロビー', sub: 'ランキング・ブティック・おみくじ／扉の先に宴会の館' },
-    { f: '地下', id: 'arena', name: 'ガチデュエル', sub: '宴会の館の地下。PLAY・武器ショップ：ボット・ランダム・部屋で対戦' },
-    { f: '門前駅', id: 'metro', name: '地下鉄', sub: '川ぞいの門の先。地下鉄に乗って 競馬場・ボートレース場へ' }
+    { f: '屋上', k: '屋', id: 'sky', name: '展望台', say: '屋上', sub: '新宿の街を見わたす・望遠鏡' },
+    { f: '5F', id: 'mine', name: '自分の部屋', sub: '家具・壁・床・明かりを自由に模様替え。友だちの部屋にも行けます' },
+    { f: '4F', id: 'casino', name: 'カジノ・遊技場', sub: 'ブラックジャック・ポーカー・ルーレット／扉の先にスロット「LUCKY STAR」「VEGAS TIGER」' },
+    { f: '3F', id: 'hall', name: '将棋・チェス・ゲーム', sub: '将棋の広間／扉の先に対局の間・段位の間・稽古・ボット練習・チェスクラブ・ゲームラウンジ' },
+    { f: '2F', id: 'amuse', name: 'アミューズメント', sub: 'サッカー・虎カート・コントロール 3 作・パーティー・クレーン・ビリヤード・ダーツ' },
+    { f: '1F', id: 'lobby', name: 'ロビー', sub: 'ランキング・ブティック・おみくじ・庭園への出口' },
+    { f: 'B1F', id: 'arena', name: 'ガチデュエル', sub: 'PLAY・武器ショップ：ボット・ランダム・部屋で対戦' },
+    { f: 'B2F', id: 'metro', name: '門前駅', sub: '地下鉄に乗って 競馬場・ボートレース場へ' }
   ];
   /* 同じ階にある部屋（扉で行き来する）→ エレベーターがある部屋 */
-  const FLOOR_SUB = { online: 'hall', rank: 'hall', study: 'hall', bot: 'hall', chess: 'hall', games: 'hall', slots: 'casino', amuse: 'lobby', train: 'metro', turf: 'metro', boat: 'metro' };
+  const FLOOR_SUB = { online: 'hall', rank: 'hall', study: 'hall', bot: 'hall', chess: 'hall', games: 'hall', slots: 'casino', train: 'metro', turf: 'metro', boat: 'metro' };
   const floorOf = id => FLOORS.find(f => f.id === (FLOOR_SUB[id] || id)) || FLOORS.find(f => f.id === 'lobby');
   window.YGFloorOf = floorOf; window.YGMyPid = () => PF.pid;
   const css3 = document.createElement('style');
@@ -8592,7 +8591,7 @@ const TSU = (function () {
       ogOpen(g);
     };
   }
-  /* 将棋のオンライン対戦（和の館 対局の間・将棋の画面から）。盤そのものは将棋の画面（index 側の YGShogiNet）が動かす
+  /* 将棋のオンライン対戦（3F 対局の間・将棋の画面から）。盤そのものは将棋の画面（index 側の YGShogiNet）が動かす
      hooks: { onStart(), onEnd() } ― 3D の部屋から開いたときに、部屋の表示を切り替えるため */
   function shogiOnline(hooks) {
     hooks = hooks || {};
@@ -8664,7 +8663,7 @@ const TSU = (function () {
   const GSo = () => window.GameServer && location.host && location.protocol !== 'file:' ? window.GameServer : null;
   const pfStats = () => ({ lv: pfLv(), xp: pfXP(), playSec: PF.playSec, coins: Coins.get(), rank: (window.YGAvatar && YGAvatar.rank()) || '', ogWins: PF.ogWins, ogPlays: PF.ogPlays, games: PF.games });
   /* いまいる場所（フレンドに見せる） */
-  const ROOMJ = { lobby: '本館ロビー', hall: '和の館 広間', online: '和の館 対局の間', rank: '和の館 段位の間', study: '和の館 稽古の間', bot: '和の館 ボット練習の間', xmas: '和の館 クリスマスの間', chess: '和の館 チェス', slots: '宴会の館 遊技場', casino: '宴会の館 カジノ', games: '和の館 ゲームラウンジ', amuse: 'アミューズメント', turf: 'JISSEN 競馬場', boat: 'ボートレース場', arena: '地下アリーナ', metro: '門前駅', train: '地下鉄の車内', sky: '展望台' };
+  const ROOMJ = { lobby: '1F ロビー', hall: '3F 広間', online: '3F 対局の間', rank: '3F 段位の間', study: '3F 稽古の間', bot: '3F ボット練習の間', xmas: '3F クリスマスの間', chess: '3F チェス', slots: '4F 遊技場', casino: '4F カジノ', games: '3F ゲームラウンジ', amuse: '2F アミューズメント', turf: 'JISSEN 競馬場', boat: 'ボートレース場', arena: 'B1F 地下アリーナ', metro: 'B2F 門前駅', train: '地下鉄の車内', sky: '屋上 展望台', mine: '5F 自分の部屋' };
   const pfWhereText = () => OGS && !OGS.ended ? '対戦中：' + OGN[OGS.game] : (() => { const st = window.YGDojoState && YGDojoState(); return st && st.active ? ROOMJ[st.room] || '雲椿庭園' : '雲椿庭園'; })();
   let pfLastWhere = '', pfHelloed = false, pfFriends = [], pfPending = [];
   const myUid = () => { try { const a = window.YKAcc && YKAcc.get(); return (a && a.u) || ''; } catch (e) { return ''; } };
@@ -10090,7 +10089,7 @@ const TSU = (function () {
     return G;
   });
   /* ======================================================================
-     宴会の館 カジノ・和の館 ゲームラウンジ・アミューズメント（3D道場の部屋）
+     4F カジノ・3F ゲームラウンジ・アミューズメント（3D道場の部屋）
      ====================================================================== */
   function patternTex(T, w, h, rep, draw) { const t = T2(artCanvas(w, h, draw)); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; return t; }
   const chairsAround = (g, name, cx, cz, n, r, a0, a1) => { for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * (n === 1 ? .5 : i / (n - 1)); place(g, name, cx + Math.sin(a) * r, 0, cz + Math.cos(a) * r, a + Math.PI, 1); } };
@@ -10391,7 +10390,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const fr = (pfFriends || []).filter(f => !f.admin).slice(0, 8);
     el.innerHTML = `<div style="min-height:100%;display:grid;place-items:center;padding:16px"><div class="yg-card trc"${EM ? ' style="background:linear-gradient(180deg,#6a1218,#33080e)"' : ''}>
       <div class="trh"><span class="trs">✦</span><h3>${KZ ? '書き初め' : EM ? '絵馬' : 'メッセージツリー'}</h3><span class="trs">✦</span></div>
-      <p class="trsub">${KZ ? '「来年への意気込み」は書き初めとしてロビーに貼り出されます（✨が多い順に8枚）。' : EM ? '書いた願いごとは絵馬になって、本館ロビーの大門松のまわりにかけられます。' : '書いたメッセージはオーナメントになって、本館ロビーのツリーに飾られます。みんなが読めます。'}</p>
+      <p class="trsub">${KZ ? '「来年への意気込み」は書き初めとしてロビーに貼り出されます（✨が多い順に8枚）。' : EM ? '書いた願いごとは絵馬になって、1F ロビーの大門松のまわりにかけられます。' : '書いたメッセージはオーナメントになって、1F ロビーのツリーに飾られます。みんなが読めます。'}</p>
       <div class="yg-row trtab"><button class="yg-btn gold" data-tab="w">✍️ 書く</button><button class="yg-btn" data-tab="r">📜 みんなのメッセージ <b class="trn"></b></button></div>
       <div class="trw">
         <div class="trk"><label><input type="radio" name="trk" value="goal" checked><span>🎍 ${GOW}の願いごと・意気込み</span></label><label><input type="radio" name="trk" value="to"><span>💌 だれかへのメッセージ</span></label></div>
@@ -10883,7 +10882,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     const dk = dayKey(), r = rngOf(hash(acctKey() + dk)), ny = newYear();
     const W = KUJI.map(x => (ny && x.k === '大吉' ? x.w * 2.5 : x.w)), tot = W.reduce((a, b) => a + b, 0); let x = r() * tot, i = 0; while (x > W[i]) { x -= W[i]; i++; }
     const res = KUJI[i], pickL = L => L[(r() * L.length) | 0];
-    const games = Object.keys(GAME_J), lucky = GAME_J[pickL(games)], floor = pickL(['本館ロビー', '和の館 将棋の広間', '和の館 チェスクラブ', '宴会の館 遊技場', '宴会の館 カジノ', '和の館 ゲームラウンジ', 'アミューズメント', '展望台']);
+    const games = Object.keys(GAME_J), lucky = GAME_J[pickL(games)], floor = pickL(['1F ロビー', '3F 将棋の広間', '3F チェスクラブ', '4F 遊技場', '4F カジノ', '3F ゲームラウンジ', '2F アミューズメント', '展望台']);
     return { day: dk, no: 1 + ((r() * 64) | 0), k: res.k, c: ny ? res.c * 2 : res.c, col: res.col, m: res.m, luck: Object.keys(LUCK).map(k => [k, pickL(LUCK[k])]), lucky, floor, ny };
   }
   function openOmikuji(done) {
@@ -11445,8 +11444,8 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
   /* 車内と駅のポスター（どれもこのタワーの遊びの案内）。1 枚の絵に 8 種を並べる */
   const mtAds = T => rmTex(T, 'mtads', 2048, 1600, (x, W, H, R) => {
     const w = 1024, h = 400, A = [
-      ['JISSEN 競馬場', '3 分ごとに発走！', '#123a22', '#ffe08a', '🏇'], ['カジノ・遊技場', '宴会の館', '#5a0c18', '#ffd34a', '🎰'], ['将棋の広間', 'ランク戦・稽古　和の館', '#3a2410', '#f0d8a0', '☗'], ['ガチデュエル', '地下アリーナで対戦中', '#1a1030', '#ffd42a', '⚔'],
-      ['屋上展望台', '新宿の街を見わたす', '#12305e', '#bfe4ff', '🗼'], ['虎カート', 'アミューズメント', '#c85a08', '#fff2d0', '🏎'], ['チェスクラブ', '大理石の盤でどうぞ　和の館', '#16382a', '#e8d8a8', '♞'], ['おみくじ', '1 日 1 回　本館ロビー', '#8a1420', '#fff', '⛩']];
+      ['JISSEN 競馬場', '3 分ごとに発走！', '#123a22', '#ffe08a', '🏇'], ['カジノ・遊技場', '4F', '#5a0c18', '#ffd34a', '🎰'], ['将棋の広間', 'ランク戦・稽古　3F', '#3a2410', '#f0d8a0', '☗'], ['ガチデュエル', '地下アリーナで対戦中', '#1a1030', '#ffd42a', '⚔'],
+      ['屋上展望台', '新宿の街を見わたす', '#12305e', '#bfe4ff', '🗼'], ['虎カート', 'アミューズメント', '#c85a08', '#fff2d0', '🏎'], ['チェスクラブ', '大理石の盤でどうぞ　3F', '#16382a', '#e8d8a8', '♞'], ['おみくじ', '1 日 1 回　1F ロビー', '#8a1420', '#fff', '⛩']];
     A.forEach(([a, b, bg, fg, ic], i) => { const X = (i % 2) * w, Y = (i >> 1) * h; x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); const g = x.createLinearGradient(X, Y, X + w, Y + h); g.addColorStop(0, bg); g.addColorStop(1, '#0a0a10'); x.fillStyle = g; x.fillRect(X, Y, w, h); x.globalAlpha = .16; x.fillStyle = fg; for (let k = 0; k < 16; k++) { x.save(); x.translate(X + w * .82, Y + h * .5); x.rotate(k * .3927); x.beginPath(); x.moveTo(0, 0); x.lineTo(900, -46); x.lineTo(900, 46); x.fill(); x.restore(); } x.globalAlpha = 1;
       x.fillStyle = 'rgba(0,0,0,.30)'; x.beginPath(); x.arc(X + w * .82, Y + h * .5, 142, 0, 7); x.fill(); x.strokeStyle = fg; x.lineWidth = 7; x.stroke(); mtText(x, ic, X + w * .82, Y + h * .53, 170, fg, 'center', 700, '"Noto Color Emoji",sans-serif'); mtText(x, a, X + 46, Y + h * .38, a.length > 6 ? 96 : 116, fg, 'left', 400, '"Dela Gothic One",' + MT_JP); mtText(x, b, X + 50, Y + h * .70, 50, '#fff', 'left', 700); x.fillStyle = fg; x.fillRect(X + 48, Y + h * .54, 420, 6); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 6; x.strokeRect(X + 12, Y + 12, w - 24, h - 24); x.restore(); });
   });
@@ -11525,7 +11524,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
     /* 看板：駅名・つり下げの案内・路線図 */
     const nm = mtName(T, 'jt', '雲椿庭園', 'Monzen', '', '競馬場前 ▶'); [-14, 0, 14].forEach(x => { mtPanel(T, g, nm, 3.6, 1.35, x, 2.0, -9.14, 0, .95); }); [-9.5, 9.5].forEach(x => mtPanel(T, g, nm, .70, .26, x, 2.45, .635, Math.PI, .95)); [-1, 1].forEach(s => mtPanel(T, g, nm, 3.2, 1.2, s * 20.86, 2.2, 7.5, -s * Math.PI / 2, .9));
     const hang = (x, z, w, tex, ry) => { const b = MB(); b.box(x, 3.18, z, w + .08, .56, .12); [-1, 1].forEach(s => b.box(x + s * w * .4, 3.72, z, .03, .56, .03)); b.mesh(T, rmStd(T, { color: 0x20262a, roughness: .4 }), g); mtPanel(T, g, tex, w, .48, x, 3.18, z + .062, 0, .95); mtPanel(T, g, tex, w, .48, x, 3.18, z - .062, Math.PI, .95); };
-    hang(-2.3, 4.6, 3.4, sgT('gate', '改札口　JISSEN LINE', '#0f6a78', '#fff', 'Ticket Gates')); hang(-8.2, 8.2, 3.0, sgT('elev', '出口：庭園・館へ', '#f0c23a', '#14181c', '本館 ・ 宴会の館 ・ 和の館 ・ アミューズメント')); hang(7.6, 9.9, 3.2, sgT('vend', 'きっぷ・チャージ', '#20302a', '#ffe08a', 'Tickets'));
+    hang(-2.3, 4.6, 3.4, sgT('gate', '改札口　JISSEN LINE', '#0f6a78', '#fff', 'Ticket Gates')); hang(-8.2, 8.2, 3.0, sgT('elev', '出口：雲椿館へ', '#f0c23a', '#14181c', 'ロビー ・ アミューズメント ・ カジノ ・ 将棋')); hang(7.6, 9.9, 3.2, sgT('vend', 'きっぷ・チャージ', '#20302a', '#ffe08a', 'Tickets'));
     const depC = artCanvas(1024, 160, () => {}), depT = T2(depC); [-9.5, 9.5].forEach(x => hang(x, -1.2, 3.4, depT)); let depS = '';
     const dep = s => { if (s === depS) return; depS = s; const x = depC.getContext('2d'); x.fillStyle = '#08090a'; x.fillRect(0, 0, 1024, 160); mtText(x, '１番線', 30, 50, 46, '#fff', 'left'); mtText(x, '競馬場前・水上スタジアム前', 215, 50, 44, '#ffb03a', 'left'); mtText(x, s, 30, 118, 44, s.startsWith('まもなく') ? '#ff5a4a' : '#7dff8a', 'left', 700); mtText(x, 'JISSEN LINE', 990, 50, 30, '#6ac8d8', 'right', 700); depT.needsUpdate = true; };
     mtPanel(T, g, rmTex(T, 'mtmap', 1024, 512, (x, w, h) => { x.fillStyle = '#f6f4ec'; x.fillRect(0, 0, w, h); mtText(x, 'JISSEN LINE　路線図', 512, 56, 50, '#14181c'); x.fillStyle = '#0f6a78'; x.fillRect(130, 236, 764, 26); [[130, '雲椿庭園', 'カジノ・将棋・遊技場'], [506, '競馬場前', 'JISSEN 競馬場'], [882, '水上スタジアム前', 'ボートレース場']].forEach(([X, a, b], i) => { x.fillStyle = '#fff'; x.strokeStyle = '#d8a63c'; x.lineWidth = 12; x.beginPath(); x.arc(X, 249, 34, 0, 7); x.fill(); x.stroke(); mtText(x, a, X, 330, i === 2 ? 32 : 40, '#14181c'); mtText(x, b, X, 378, 23, '#5a6468', 'center', 700); }); mtText(x, '約 30 秒', 318, 200, 32, '#a87818'); mtText(x, '約 30 秒', 694, 200, 32, '#a87818'); mtText(x, '運賃は無料です', 512, 460, 32, '#3a4248', 'center', 700); }), 2.4, 1.2, 11.6, 2.0, 11.10, Math.PI, .95);
@@ -12546,15 +12545,15 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
      初めて来た人には自動でひらく。それ以外の人には、1 度だけ小さく案内を出す。メニューの「📖 館のご案内」からいつでも見られる。
      ====================================================================== */
   const GDK = 'yugi-guide-1', GDF = [
-    { id: 'sky', f: '本館 屋上', n: '展望台', d: '新宿の街を見わたせます。', L: ['望遠鏡で街を大きく見る', '夕方・夜の景色も楽しめる'] },
-    { id: 'mine', f: '本館', n: '自分の部屋', d: '家具も壁も床も、好きなように模様替え。', L: ['家具を置く・動かす・回す', '友だちの部屋へ遊びに行く'] },
-    { id: 'casino', f: '宴会の館', n: 'カジノ', d: 'カードゲームとルーレット。', L: ['ブラックジャック・ポーカー・ルーレット', '扉の先はスロットの遊技場'] },
-    { id: 'slots', f: '宴会の館', n: '遊技場', d: 'オリジナルのスロットが並びます。', L: ['LUCKY STAR', 'VEGAS TIGER'] },
-    { id: 'hall', f: '和の館', n: '将棋・チェス', d: '落ち着いた畳の館。初心者の練習もできます。', L: ['将棋：オンライン・段位戦・CPU と練習', 'チェスクラブ・ゲームラウンジ'] },
-    { id: 'lobby', f: '本館', n: 'ロビー', d: '庭をながめる大きな窓。迷ったらここへ。', L: ['ランキング・おみくじ・絵馬', 'ブティック「遊」で着替え'] },
-    { id: 'amuse', f: '別館', n: 'アミューズメント', d: 'ゲームがいちばん多い場所です。', L: ['世界をコントロール 1939（WW2 の戦略）', '実戦サッカー・わいわい島パーティー・虎カート', '中央線 運転士・フライト・クレーン・ダーツ など'] },
-    { id: 'arena', f: '宴会の館 地下', n: 'ガチデュエル', d: '撃ち合いで遊ぶ地下アリーナ。', L: ['ボット戦・友だちと対戦・バトロワ', '武器ショップ'] },
-    { id: 'metro', f: '川ぞいの門', n: '門前駅', d: '地下鉄で、外のスタジアムへ出かけます。', L: ['1 駅目：競馬場', '2 駅目：ボートレース場'] },
+    { id: 'sky', f: '屋上', n: '展望台', d: '新宿の街を見わたせます。', L: ['望遠鏡で街を大きく見る', '夕方・夜の景色も楽しめる'] },
+    { id: 'mine', f: '5F', n: '自分の部屋', d: '家具も壁も床も、好きなように模様替え。', L: ['家具を置く・動かす・回す', '友だちの部屋へ遊びに行く'] },
+    { id: 'casino', f: '4F', n: 'カジノ', d: 'カードゲームとルーレットの階。', L: ['ブラックジャック・ポーカー・ルーレット', '扉の先はスロットの遊技場'] },
+    { id: 'slots', f: '4F', n: '遊技場', d: 'オリジナルのスロットが並びます。', L: ['LUCKY STAR', 'VEGAS TIGER'] },
+    { id: 'hall', f: '3F', n: '将棋・チェス', d: '落ち着いた畳の階。初心者の練習もできます。', L: ['将棋：オンライン・段位戦・CPU と練習', 'チェスクラブ・ゲームラウンジ'] },
+    { id: 'amuse', f: '2F', n: 'アミューズメント', d: 'ゲームがいちばん多い階です。', L: ['世界をコントロール 1939（WW2 の戦略）', '実戦サッカー・わいわい島パーティー・虎カート', '中央線 運転士・フライト・クレーン・ダーツ など'] },
+    { id: 'lobby', f: '1F', n: 'ロビー', d: '庭をながめる大きな窓。迷ったらここへ。', L: ['ランキング・おみくじ・絵馬', 'ブティック「遊」で着替え', '庭園への出口'] },
+    { id: 'arena', f: 'B1F', n: 'ガチデュエル', d: '撃ち合いで遊ぶ地下アリーナ。', L: ['ボット戦・友だちと対戦・バトロワ', '武器ショップ'] },
+    { id: 'metro', f: 'B2F', n: '門前駅', d: '地下鉄で、外のスタジアムへ出かけます。', L: ['1 駅目：競馬場', '2 駅目：ボートレース場'] },
     { id: 'turf', f: '地下鉄', n: '競馬場', d: 'みんなで同じレースを応援。', L: ['馬券はゲーム内コイン', 'パドックで馬を見てえらぶ'] },
     { id: 'boat', f: '地下鉄', n: '水上スタジアム', d: '夜の水面を走るボートレース場。', L: ['舟券で応援・レースを追いかけて観戦', '自分で操縦するボートレーサー体験'] }];
   { const st = document.createElement('style'); st.textContent = `
@@ -12563,22 +12562,22 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
 #ygGd .m{min-height:0;display:grid;grid-template-columns:minmax(170px,26%) 1fr;overflow:hidden}#ygGd .c{position:relative;background:linear-gradient(#ecdcb8,#dcc48e);overflow:hidden}#ygGd .c>i{position:absolute;left:50%;bottom:-2%;height:min(66%,460px);aspect-ratio:394/560;transform:translateX(-50%);background-size:600% 200%;filter:drop-shadow(0 8px 10px #0005)}#ygGd .c p{position:relative;z-index:1;margin:14px;padding:12px 14px;background:#fffdf6;border-radius:14px;font-weight:700;font-size:15px;line-height:1.6;box-shadow:0 4px 14px #0002}#ygGd .c p::after{content:"";position:absolute;left:46%;bottom:-20px;border:10px solid transparent;border-top-color:#fffdf6}
 #ygGd .b{overflow:auto;-webkit-overflow-scrolling:touch;padding:clamp(14px,2.6vw,30px)}#ygGd h2{margin:0 0 12px;font-size:clamp(22px,3.2vw,34px);font-weight:900;line-height:1.3;text-wrap:balance}#ygGd .t{font-size:16px;line-height:1.8;margin:0 0 14px;max-width:44em}
 #ygGd .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}#ygGd .k{background:#fffdf6;border-radius:14px;padding:16px 18px;font-size:clamp(15px,1.45vw,17.5px);line-height:1.7}#ygGd .k b{display:block;font-size:clamp(17px,1.7vw,21px);margin-bottom:3px}#ygGd .k svg{display:block;width:100%;height:auto;margin-bottom:8px;border-radius:10px;background:#dfe6ee}
-#ygGd .map{display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:18px;align-items:start}#ygGd .fl{display:flex;flex-direction:column;gap:3px;border-radius:16px 16px 6px 6px;background:#7a1420;padding:8px}#ygGd .fl button{display:grid;grid-template-columns:92px 1fr;align-items:center;text-align:left;padding:0 8px;min-height:44px;border-radius:6px;background:#fbf3df;font-size:14.5px;line-height:1.2}#ygGd .fl button span{font-size:12.5px;color:#7a1420;font-weight:900}#ygGd .fl button.u{background:#d8dde6}#ygGd .fl button.on{background:#f0b83a}#ygGd .fl hr{width:100%;border:0;border-top:3px dashed #ffffff70;margin:4px 0}
+#ygGd .map{display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:18px;align-items:start}#ygGd .fl{display:flex;flex-direction:column;gap:3px;border-radius:16px 16px 6px 6px;background:#7a1420;padding:8px}#ygGd .fl button{display:grid;grid-template-columns:62px 1fr;align-items:center;text-align:left;padding:0 8px;min-height:44px;border-radius:6px;background:#fbf3df;font-size:14.5px;line-height:1.2}#ygGd .fl button span{font-size:12.5px;color:#7a1420;font-weight:900}#ygGd .fl button.u{background:#d8dde6}#ygGd .fl button.on{background:#f0b83a}#ygGd .fl hr{width:100%;border:0;border-top:3px dashed #ffffff70;margin:4px 0}
 #ygGd .ph{border-radius:16px;overflow:hidden;background:#fffdf6}#ygGd .ph img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;background:#cbb98e}#ygGd .ph div{padding:14px 18px 18px}#ygGd .ph h3{margin:0 0 4px;font-size:22px;font-weight:900}#ygGd .ph ul{margin:8px 0 14px;padding-left:1.2em;line-height:1.75;font-size:15.5px}
 #ygGd .go{background:#c4252b;color:#fff}#ygGd .f{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#e6d7b4}#ygGd .f .go{padding:0 30px;font-size:17px}#ygGd .f .q{background:#fffdf6}
 #ygGdP{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9300;display:flex;align-items:center;gap:12px;background:#fffdf6;color:#2a1a14;border:3px solid #7a1420;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px #0008;font:700 15px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;max-width:94vw}#ygGdP button{font:inherit;min-height:44px;border:0;border-radius:10px;padding:0 16px;cursor:pointer;white-space:nowrap}#ygGdP .go{background:#c4252b;color:#fff}
 @media (max-aspect-ratio:1/1){#ygGd .m{grid-template-columns:1fr;grid-template-rows:auto 1fr}#ygGd .c{height:128px}#ygGd .c>i{left:62px;height:170px;bottom:-60px}#ygGd .c p{margin:14px 14px 0 122px}#ygGd .c p::after{left:-20px;bottom:26px;border-color:transparent;border-right-color:#fffdf6;border-top-color:transparent}}@media (max-width:620px){#ygGd .map{grid-template-columns:1fr}#ygGd .fl button{min-height:40px}}@media (max-height:460px){#ygGd .c p{font-size:13px;margin:8px;padding:8px 10px}#ygGd .h{padding-top:4px;padding-bottom:4px}#ygGd .f{padding-top:5px;padding-bottom:5px}#ygGd button{min-height:40px}}`; document.head.appendChild(st); }
   const gdArt = { move: '<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#cfd9c4"/><circle cx="58" cy="100" r="34" fill="#fff" opacity=".55"/><circle cx="68" cy="88" r="15" fill="#c4252b"><animateTransform attributeName="transform" type="translate" values="0 0;12 -10;-14 6;0 0" dur="3s" repeatCount="indefinite"/></circle><path d="M150 120q-4-34 14-46" stroke="#7a1420" stroke-width="5" fill="none" stroke-dasharray="9 8"/><circle cx="170" cy="54" r="11" fill="#e8b48c"/><rect x="158" y="66" width="24" height="26" rx="6" fill="#2f5fb8"/><rect x="160" y="92" width="8" height="16" fill="#2a3040"/><rect x="172" y="92" width="8" height="16" fill="#2a3040"/></svg>', look: '<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#c4d3e6"/><path d="M60 78h120" stroke="#2f5fb8" stroke-width="6" stroke-linecap="round"/><path d="M74 62L54 78l20 16M166 62l20 16-20 16" fill="none" stroke="#2f5fb8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g><animateTransform attributeName="transform" type="translate" values="-34 0;34 0;-34 0" dur="3.4s" repeatCount="indefinite"/><path d="M112 84v-26a8 8 0 0116 0v22l16 6v18l-8 14h-22l-14-22z" fill="#f4c8a0" stroke="#7a4a2c" stroke-width="3" stroke-linejoin="round"/></g></svg>', act: '<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#ead6c0"/><rect x="96" y="26" width="48" height="56" rx="5" fill="#4a5a7a"/><rect x="102" y="32" width="36" height="24" fill="#7fe0ff"/><rect x="50" y="98" width="140" height="34" rx="17" fill="#c4252b" stroke="#f0cf7a" stroke-width="3"><animate attributeName="opacity" values="1;.55;1" dur="1.6s" repeatCount="indefinite"/></rect><text x="120" y="121" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">ここで遊ぶ</text></svg>' };
   const gdPages = () => { const pad = matchMedia('(pointer:coarse)').matches; return [
-    { a: 'wave', s: 'ようこそ！ 案内は運営におまかせください。2 分くらいで終わります。', h: '雲椿庭園は、庭と館を歩いて遊ぶ場所です', b: '<p class="t">庭のまわりに 5 つの館があり、それぞれにゲームが置いてあります。はじめは鍵がかかっているので、まず庭で 2 本の鍵をさがしてください。ひとりでも、友だちとオンラインでも遊べます。</p><div class="g3"><div class="k"><b>🕹️ 歩いてさがす</b>気になる台の前に立つと、ボタンが出ます。</div><div class="k"><b>🪙 コインをためる</b>ゲームで勝つとふえます。服や部品と交換できます。</div><div class="k"><b>🧱 自分を作る</b>アバター工房で、体も顔も服も自由に。</div></div>' },
+    { a: 'wave', s: 'ようこそ！ 案内は運営におまかせください。2 分くらいで終わります。', h: '雲椿庭園は、庭と館を歩いて遊ぶ場所です', b: '<p class="t">庭で 2 本の鍵を集めると、本館に入れます。本館は地下 2 階から屋上まであり、階ごとにゲームが置いてあります。階の移動は、エレベーターで。ひとりでも、友だちとオンラインでも遊べます。</p><div class="g3"><div class="k"><b>🕹️ 歩いてさがす</b>気になる台の前に立つと、ボタンが出ます。</div><div class="k"><b>🪙 コインをためる</b>ゲームで勝つとふえます。服や部品と交換できます。</div><div class="k"><b>🧱 自分を作る</b>アバター工房で、体も顔も服も自由に。</div></div>' },
     { a: 'point', s: pad ? 'まずは歩き方！ 左手で歩いて、右手で見回します。' : 'まずは歩き方！ キーボードとマウスを使います。', h: '動きかたは 3 つだけ', b: `<div class="g3"><div class="k">${gdArt.move}<b>歩く</b>${pad ? '画面の左下のスティックをたおす' : 'W A S D か矢印キー。Shift で走る'}</div><div class="k">${gdArt.look}<b>見回す</b>${pad ? '画面の右側を指でなぞる。2 本指で近づく・はなれる' : 'マウスでドラッグ。ホイールで近づく・はなれる'}</div><div class="k">${gdArt.act}<b>遊ぶ・入る</b>台や扉の前で、下に出るボタンを押す${pad ? '' : '（E キーでも）'}</div></div>` },
-    { a: 'talk', s: '名前をタップすると、写真と遊べる物が出ます。行きたい所があったら、すぐ行けますよ。', h: '館内図', map: 1 },
+    { a: 'talk', s: '階をタップすると、写真と遊べる物が出ます。行きたい所があったら、すぐ行けますよ。', h: '館内図', map: 1 },
     { a: 'point', s: 'コインは遊び専用。本物のお金とは関係ありません。', h: 'コインのため方・使い方', b: '<div class="g3"><div class="k"><b>もらう</b>毎日のログインボーナス、ミッション、ゲームで勝ったとき。</div><div class="k"><b>使う</b>ブティックの着物、アバター工房の羽やかぶと、武器ショップ。</div><div class="k"><b>ごほうび</b>「世界をコントロール 1939」で世界を制覇すると、その国の将軍の服がもらえます。</div></div><p class="t" style="margin-top:14px">コインやアバターは、この端末のブラウザに保存されます。別の端末には引きつがれません。</p>' },
     { a: 'talk', s: '友だちと遊ぶなら、画面の上の「オンライン対戦」が早いですよ。', h: 'みんなで遊ぶ', b: '<div class="g3"><div class="k"><b>🌐 オンライン対戦</b>上のボタンから、部屋を作るか、番号で入ります。</div><div class="k"><b>👥 フレンド</b>「プロフィール」からフレンドになると、どこにいるか分かります。</div><div class="k"><b>💬 あいさつ・チャット</b>左下の「あいさつ」や、対戦中のチャットで話せます。</div></div><p class="t" style="margin-top:14px"><b>約束：</b>本名・住所・学校・電話番号は書かないでください。いやなことをされたら「通報」で運営に知らせてください。</p>' },
-    { a: 'bow', s: 'それでは、いってらっしゃい！ この解説は「メニュー」からいつでも見られます。', h: 'こまったときは', b: `<div class="g3"><div class="k"><b>重い・カクカクする</b>「メニュー」で iPad版（軽量）に切りかえられます。いまは${window.YG_HQ ? 'iPad版（高画質）' : window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）'}です。</div><div class="k"><b>道に迷った</b>「メニュー」→「館の案内図」で、どの館へも行けます。</div><div class="k"><b>要望・質問</b>アミューズメントの「作ってほしいゲーム」か、「メッセージ」から運営へ。</div></div>` }]; };
+    { a: 'bow', s: 'それでは、いってらっしゃい！ この解説は「メニュー」からいつでも見られます。', h: 'こまったときは', b: `<div class="g3"><div class="k"><b>重い・カクカクする</b>「メニュー」で iPad版（軽量）に切りかえられます。いまは${window.YG_HQ ? 'iPad版（高画質）' : window.YG_LOW ? 'iPad版（軽量）' : 'PC版（フル）'}です。</div><div class="k"><b>道に迷った</b>「メニュー」→「エレベーター」で、どの階へも行けます。</div><div class="k"><b>要望・質問</b>アミューズメントの「作ってほしいゲーム」か、「メッセージ」から運営へ。</div></div>` }]; };
   function openGuide(at) {
     if (document.getElementById('ygGd')) return; const pr = document.getElementById('ygGdP'); if (pr) pr.remove(); try { localStorage.setItem(GDK, '1'); localStorage.removeItem('yugi-guide-new'); } catch (e) {} try { const s = YGDojoState(); if (s.active && window.__dojoD) __dojoD.keys = {}; } catch (e) {}
-    const P = gdPages(), el = document.createElement('div'); el.id = 'ygGd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '館のご案内'); let n = at || 0, fl = 5, f = 0; const tower = () => { try { const s = YGDojoState(); return s.active && s.mode === 'dojo'; } catch (e) { return false; } };
+    const P = gdPages(), el = document.createElement('div'); el.id = 'ygGd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '館のご案内'); let n = at || 0, fl = 6, f = 0; const tower = () => { try { const s = YGDojoState(); return s.active && s.mode === 'dojo'; } catch (e) { return false; } };
     el.innerHTML = `<div class="h"><b>📖 館のご案内</b><div class="p">${P.map(() => '<i></i>').join('')}</div><button data-g="x">とじる ✕</button></div><div class="m"><div class="c"><p aria-live="polite"></p><i aria-hidden="true"></i></div><div class="b"></div></div><div class="f"><button class="q" data-g="b">もどる</button><button class="go" data-g="n"></button></div>`; document.body.appendChild(el); const $ = q => el.querySelector(q), ch = $('.c>i'); ['talk', 'point', 'bow'].forEach(a => { new Image().src = `assets/guide/${a}.webp?v=2`; });
     const photo = () => { const q = GDF[fl]; return `<img alt="${q.n}" src="assets/guide/${q.id === 'boat' ? 'bt3' : 'g_' + q.id}.webp"><div><h3>${q.f}　${q.n}</h3>${q.d}<ul>${q.L.map(x => `<li>${x}</li>`).join('')}</ul>${tower() ? `<button class="go" data-go="${q.id}">ここへ行く</button>` : ''}</div>`; };
     const draw = () => { const p = P[n]; f = 0; $('.c p').textContent = p.s; ch.style.backgroundImage = `url(assets/guide/${p.a}.webp?v=2)`; el.querySelectorAll('.p i').forEach((x, i) => x.classList.toggle('on', i <= n)); $('.b').innerHTML = `<h2>${p.h}</h2>` + (p.map ? `<div class="map"><div class="fl">${GDF.map((q, i) => (i === 7 ? '<hr>' : '') + `<button data-f="${i}" class="${i > 6 ? 'u' : ''} ${i === fl ? 'on' : ''}"><span>${q.f}</span>${q.n}</button>`).join('')}</div><div class="ph">${photo()}</div></div>` : p.b); $('.b').scrollTop = 0; $('[data-g=b]').style.visibility = n ? '' : 'hidden'; $('[data-g=n]').textContent = n === P.length - 1 ? '遊びに行く' : 'つぎへ'; };
@@ -12799,21 +12798,25 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
 
   /* ======================================================================
      エレベーター：くるみ材と真ちゅうのかご・大理石の床・半円の針の階数表示・片側は大きなガラス窓
-     窓の外は新宿の街（shinjuku.js の街を、西〜北西だけ小さくまとめたデータ）。高さに合わせて本当に見下ろす角度が変わる
+     窓の外は雲椿庭園（ロビーの窓と同じ景色の絵 kan_win_*）。高さに合わせて見下ろす角度が変わる。地下はコンクリートの壁
      乗り場（各階の扉）も同じ部品で作る
      ====================================================================== */
-  const EV_H = { sky: 223, casino: 9.5, mine: 14.25, hall: 4.75, lobby: 0, arena: -4.75, metro: -9.5 };
+  const EV_H = { sky: 23.75, mine: 19, casino: 14.25, hall: 9.5, amuse: 4.75, lobby: 0, arena: -4.75, metro: -9.5 };
   const EVD = { w: .72, h: 2.25 };                 // 扉のあき：左右 0.72m・高さ 2.25m
   /* ---------- 絵 ---------- */
   const evWood = (T, id, base) => rmTex(T, 'ev_wd' + id, 512, 1024, (x, w, h, R) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (const s of [0, 1]) { x.save(); if (s) { x.translate(w, 0); x.scale(-1, 1); } x.beginPath(); x.rect(0, 0, w / 2, h); x.clip(); const Q = seedR('evw' + id); for (let i = 0; i < 150; i++) { const o = i * 3.6 - 60, a = .05 + Q() * .16, d = Q() < .55; x.strokeStyle = d ? `rgba(24,10,4,${a})` : `rgba(255,190,120,${a * .45})`; x.lineWidth = .8 + Q() * 2.6; x.beginPath(); for (let j = 0; j <= 24; j++) { const y = j / 24 * h, u = (y / h - .46) * 2.4; x.lineTo(o + 150 * Math.exp(-u * u) * (1 - i / 190) + Math.sin(y * .011 + i * .05) * 7, y); } x.stroke(); } x.restore(); } rmGrain(x, w, h, R, 9000, .07); });
   /* 扉の彫り：日の出と摩天楼（全体で 1 枚、4 枚の扉に分けて張る） */
   const evDoorArt = T => rmTex(T, 'ev_door', 1024, 1600, (x, w, h, R) => {
     const g = x.createLinearGradient(0, 0, w, h); ['#8d6b38', '#c39a58', '#80602f', '#b98f4e', '#7c5c2c'].forEach((c, i) => g.addColorStop(i / 4, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < h; i += 2) { x.fillStyle = `rgba(${R() < .5 ? '255,235,190' : '40,24,6'},${R() * .07})`; x.fillRect(0, i, w, 1.4); }
-    const L = (p, l, c, off) => { x.lineWidth = l; x.lineJoin = 'miter'; for (const [d, k] of [[2.5, 'rgba(30,16,4,.75)'], [0, c || '#f0d596']]) { x.strokeStyle = k; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](q[0] + d, q[1] + d)); x.stroke(); } }, cx = w / 2, cy = h * .60;
-    x.save(); x.beginPath(); x.rect(44, 44, w - 88, h - 88); x.clip(); for (let i = -15; i <= 15; i++) { const a = i * .1047; if (i % 2) { x.fillStyle = 'rgba(70,42,12,.55)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.sin(a - .052) * 1500, cy - Math.cos(a - .052) * 1500); x.lineTo(cx + Math.sin(a + .052) * 1500, cy - Math.cos(a + .052) * 1500); x.fill(); } L([[cx + Math.sin(a) * 250, cy - Math.cos(a) * 250], [cx + Math.sin(a) * 1500, cy - Math.cos(a) * 1500]], 4); }
-    for (const r of [250, 232, 176]) { x.lineWidth = r === 232 ? 3 : 7; for (const [d, k] of [[2.5, 'rgba(30,16,4,.75)'], [0, '#f0d596']]) { x.strokeStyle = k; x.beginPath(); x.arc(cx + d, cy + d, r, Math.PI, 0); x.stroke(); } }
-    const T1 = [[0, 1000, 74], [104, 760, 60], [196, 610, 58], [284, 470, 54], [366, 330, 50], [444, 210, 46]]; T1.forEach(([o, t, b], i) => { for (const s of i ? [-1, 1] : [1]) { const X = cx + s * o, y1 = h - 44, y0 = y1 - t; const k = x.createLinearGradient(X - b, 0, X + b, 0); k.addColorStop(0, '#6a4a20'); k.addColorStop(.5, '#d8b06a'); k.addColorStop(1, '#6a4a20'); x.fillStyle = k; x.fillRect(X - b, y0, b * 2, t); L([[X - b, y1], [X - b, y0], [X - b * .6, y0], [X - b * .6, y0 - 34], [X - b * .28, y0 - 34], [X - b * .28, y0 - 70], [X, y0 - (i ? 96 : 170)], [X + b * .28, y0 - 70], [X + b * .28, y0 - 34], [X + b * .6, y0 - 34], [X + b * .6, y0], [X + b, y0], [X + b, y1]], 5); for (let q = -1; q <= 1; q++) L([[X + q * b * .42, y0 + 22], [X + q * b * .42, y1]], 3, 'rgba(240,213,150,.75)'); for (let q = y0 + 60; q < y1; q += 52) { x.fillStyle = 'rgba(40,22,6,.55)'; x.fillRect(X - b * .82, q, b * 1.64, 6); } } }); x.restore();
-    for (const [o, l] of [[20, 8], [38, 3]]) L([[o, o], [w - o, o], [w - o, h - o], [o, h - o], [o, o]], l); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) L([[cx + s * (430 - i * 26), 60 + i * 24], [cx + s * 486, 60 + i * 24], [cx + s * 486, 120 + i * 60]], 4);
+    const L = (p, l, c, off) => { x.lineWidth = l; x.lineJoin = 'miter'; for (const [d, k] of [[2.5, 'rgba(30,16,4,.75)'], [0, c || '#f0d596']]) { x.strokeStyle = k; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](q[0] + d, q[1] + d)); x.stroke(); } };
+    /* 絵：黒うるしに、椿の枝（左右の扉にまたがる 1 本の木）と、遠くの山・雲 */
+    x.save(); x.beginPath(); x.rect(56, 56, w - 112, h - 112); x.clip(); { const q = x.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#1d1510'); q.addColorStop(.62, '#2a1a10'); q.addColorStop(1, '#120c08'); x.fillStyle = q; x.fillRect(0, 0, w, h); }
+    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(232,196,120,${(.10 + R() * .4) * (R() < .3 ? 1 : .5)})`; const u = R() * w, v = h * (1 - R() * R() * .9); x.fillRect(u, v, 1.5 + R() * 3, 1.5 + R() * 3); }
+    for (const [y, a, k] of [[1180, 90, .30], [1270, 120, .45]]) { x.fillStyle = `rgba(150,108,50,${k})`; x.beginPath(); x.moveTo(0, h); for (let u = 0; u <= w; u += 16) x.lineTo(u, y - Math.sin(u * .006 + a) * a - Math.sin(u * .019) * a * .25); x.lineTo(w, h); x.fill(); } for (const [X, Y, l] of [[60, 1130, 380], [560, 1240, 420], [120, 1370, 520], [500, 1470, 470]]) for (let i = 0; i < 3; i++) { x.fillStyle = 'rgba(224,186,108,.55)'; x.beginPath(); x.ellipse(X + l / 2 + i * 46, Y + i * 20, l / 2 - i * 40, 13, 0, 0, 7); x.fill(); }
+    const br = (p, a, b) => { x.lineCap = 'round'; for (const [d, k] of [[4, 'rgba(0,0,0,.55)'], [0, '#a97c3e'], [-b * .22, '#e6c07a']]) { x.strokeStyle = k; for (let i = 0; i < 24; i++) { const f = t => { const u = 1 - t; return [u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6], u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7]]; }, m = f(i / 24), n = f((i + 1) / 24); x.lineWidth = (a + (b - a) * i / 24) * (d < 0 ? .22 : 1); x.beginPath(); x.moveTo(m[0] + d, m[1] + d); x.lineTo(n[0] + d, n[1] + d); x.stroke(); } } };
+    br([330, 1560, 420, 1200, 560, 1050, 500, 760], 58, 30); br([500, 780, 460, 560, 640, 420, 760, 170], 30, 9); br([510, 900, 380, 760, 260, 700, 170, 470], 26, 8); br([530, 1020, 700, 900, 820, 860, 900, 640], 26, 8); br([490, 700, 400, 560, 380, 420, 330, 240], 18, 6); br([780, 860, 860, 900, 920, 960, 940, 1050], 13, 5); br([300, 720, 200, 760, 140, 820, 110, 900], 13, 5);
+    const F = [[500, 690, 104, 0], [760, 230, 84, 1], [180, 500, 92, 1], [880, 680, 96, 0], [340, 290, 82, 0], [660, 430, 88, 1], [330, 760, 78, 0], [690, 930, 84, 0], [120, 880, 66, 0], [930, 1010, 66, 1], [540, 180, 58, 0], [560, 1090, 62, 1]]; F.forEach(([X, Y, r], i) => { for (let j = 0; j < 7; j++) { const a = j / 7 * 6.2832 + i; kLeaf(x, X + Math.cos(a) * r * .5, Y + Math.sin(a) * r * .5, r * (1.0 + R() * .35), a, ['#2f5a3c', '#3d6e46', '#24482f'][j % 3], '#d9b468'); } }); F.forEach(([X, Y, r, c], i) => c ? kTsubaki(x, X, Y, r, '#e9dcc0', '#fffaf0', i) : kTsubaki(x, X, Y, r, '#a5161f', '#d8323a', i)); for (let i = 0; i < 9; i++) { x.fillStyle = i % 3 ? '#a5161f' : '#e9dcc0'; x.beginPath(); x.ellipse(120 + i * 98, 1430 + (i * 37) % 70, 24, 13, i, 0, 7); x.fill(); } x.restore();
+    for (const [o, l] of [[20, 8], [38, 3], [56, 5]]) L([[o, o], [w - o, o], [w - o, h - o], [o, h - o], [o, o]], l);
   });
   /* 半円の階数表示：盤の絵と、針を動かす関数を返す */
   function evDial(T, g, x, y, z, ry, s, cur) {
@@ -12827,7 +12830,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   /* 引き戸：左右 2 枚ずつ、内側が倍の速さで動いて重なる */
   function evDoors(T, g, z, face) {
     const art = evDoorArt(T), L = [], back = rmStd(T, { color: 0x6a4e26, roughness: .4, metalness: .9 }), w = EVD.w / 2; for (const s of [-1, 1]) for (const k of [0, 1]) { const x0 = s * (k + .5) * w, t = art.clone(); t.needsUpdate = true; const m = rmStd(T, { map: t, roughness: .30, metalness: .72 }); m.envMapIntensity = 1.25; m.bumpMap = t; m.bumpScale = .004; const u0 = (x0 * face - w / 2 + EVD.w) / (EVD.w * 2); t.repeat.set(.25, 1); t.offset.set(u0, 0); const d = new T.Group(); d.position.set(x0, EVD.h / 2, z - face * k * .028); const f = new T.Mesh(new T.PlaneGeometry(w + .004, EVD.h), m); f.position.z = face * .0125; if (face < 0) f.rotation.y = Math.PI; d.add(f); const b = new T.Mesh(new T.BoxGeometry(w + .004, EVD.h, .024), back); d.add(b); f.castShadow = f.receiveShadow = b.castShadow = true; d.userData = { x0, dir: s, sl: k ? w : w * 2 }; g.add(d); L.push(d); } return L; }
-  const EV_STYLE = { lobby: ['#d9cdb4', '#7a6448', 0x4a2a16], hall: ['#4a2c18', '#1c0e06', 0x3a2010, 1], casino: ['#5a1420', '#d8a08a', 0x2a0a10], arena: ['#363a48', '#8a92a8', 0x1c1e28], metro: ['#22505a', '#a8d0d4', 0x10282e], sky: ['#1e2a48', '#9ab0dc', 0x141c30] };
+  const EV_STYLE = { amuse: ['#3a4a44', '#9ab0a4', 0x1c2622], mine: ['#5a3a24', '#1c0e06', 0x2a180c, 1], lobby: ['#d9cdb4', '#7a6448', 0x4a2a16], hall: ['#4a2c18', '#1c0e06', 0x3a2010, 1], casino: ['#5a1420', '#d8a08a', 0x2a0a10], arena: ['#363a48', '#8a92a8', 0x1c1e28], metro: ['#22505a', '#a8d0d4', 0x10282e], sky: ['#1e2a48', '#9ab0dc', 0x141c30] };
   /* ---------- 乗り場 ---------- */
   window.YGElevGate = (T, g, id, el) => {
     const st = EV_STYLE[id] || EV_STYLE.lobby, gold = rmStd(T, { color: 0xcfa348, roughness: .24, metalness: 1 }), stone = rmStd(T, { map: rmRep((st[3] ? evWood(T, 'h', st[0]) : rmTex(T, 'ev_st' + id, 512, 1024, (x, w, h, R) => rmMarble(x, 0, 0, w, h, st[0], st[1], R, 12))).clone(), 1, .5), roughness: st[3] ? .38 : .18 }); stone.map.needsUpdate = true; const M = MB(), G = MB(), D = MB(), W = EVD.w, H = EVD.h, Z = .20;
@@ -12866,23 +12869,16 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
     /* 窓：真ちゅうの枠と、ほんのり色のついたガラス */
     { const F = MB(), x = A; [-1.05, -.35, .35, 1.05].forEach((z, i) => F.box(x, 1.44, z, .05, 2.04, i % 3 ? .022 : .05)); F.box(x, .435, 0, .06, .035, 2.14); F.box(x, 2.445, 0, .06, .035, 2.14); F.mesh(T, gold, g); const gl = new T.MeshPhysicalMaterial({ color: 0xdcecf4, transparent: true, opacity: .08, roughness: .03, metalness: .1, envMapIntensity: 1.6, side: T.DoubleSide, depthWrite: false }); gl.userData.cm = 1; const p = new T.Mesh(new T.PlaneGeometry(2.1, 2.02), gl); p.rotation.y = -Math.PI / 2; p.position.set(x + .01, 1.44, 0); p.renderOrder = 5; g.add(p); }
     /* 左の壁：階の案内 */
-    { const t = rmTex(T, 'ev_guide', 768, 1100, (x, w, h) => { const q = x.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#16233a'); q.addColorStop(1, '#0c1424'); x.fillStyle = q; x.fillRect(0, 0, w, h); x.strokeStyle = '#d8ae58'; x.lineWidth = 6; x.strokeRect(20, 20, w - 40, h - 40); x.lineWidth = 2; x.strokeRect(32, 32, w - 64, h - 64); mtText(x, '雲椿庭園', w / 2, 108, 76, '#ffe6ae', 'center', 400, '"Dela Gothic One",' + MT_JP); mtText(x, 'FLOOR GUIDE', w / 2, 172, 30, '#c8a868', 'center', 700); FLOORS.forEach((f, i) => { const y = 262 + i * 134; x.fillStyle = 'rgba(216,174,88,.35)'; x.fillRect(60, y + 62, w - 120, 2); mtText(x, f.k || f.f, 122, y, f.f.length > 2 && !f.k ? 54 : 66, '#ffd98a', 'center', 900); x.font = `800 40px ${MT_JP}`; const m = Math.min(1, 480 / x.measureText(f.name).width); mtText(x, f.name, 210, y - 14, 40 * m | 0, '#fff', 'left', 800); x.font = `600 23px ${MT_JP}`; const m2 = Math.min(1, 490 / x.measureText(f.sub).width); mtText(x, f.sub, 210, y + 28, Math.max(15, 23 * m2 | 0), '#a8b8d8', 'left', 600); }); }); mtPanel(T, g, t, .56, .80, -A + .018, 1.68, 0, Math.PI / 2, .95); const F = MB(); F.frame(WL[1], 0, 1.68, .62, .86, [[0, .004], [.006, .020], [.018, .026], [.028, .018], [.032, .012]]); F.mesh(T, gold, g); }
+    { const t = rmTex(T, 'ev_guide', 768, 1100, (x, w, h) => { const q = x.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#16233a'); q.addColorStop(1, '#0c1424'); x.fillStyle = q; x.fillRect(0, 0, w, h); x.strokeStyle = '#d8ae58'; x.lineWidth = 6; x.strokeRect(20, 20, w - 40, h - 40); x.lineWidth = 2; x.strokeRect(32, 32, w - 64, h - 64); mtText(x, '雲椿館', w / 2, 108, 76, '#ffe6ae', 'center', 400, '"Dela Gothic One",' + MT_JP); mtText(x, 'FLOOR GUIDE', w / 2, 172, 30, '#c8a868', 'center', 700); FLOORS.forEach((f, i) => { const y = 250 + i * 104; x.fillStyle = 'rgba(216,174,88,.35)'; x.fillRect(60, y + 50, w - 120, 2); mtText(x, f.k || f.f, 122, y, f.f.length > 2 && !f.k ? 54 : 66, '#ffd98a', 'center', 900); x.font = `800 40px ${MT_JP}`; const m = Math.min(1, 480 / x.measureText(f.name).width); mtText(x, f.name, 210, y - 14, 40 * m | 0, '#fff', 'left', 800); x.font = `600 23px ${MT_JP}`; const m2 = Math.min(1, 490 / x.measureText(f.sub).width); mtText(x, f.sub, 210, y + 28, Math.max(15, 23 * m2 | 0), '#a8b8d8', 'left', 600); }); }); mtPanel(T, g, t, .56, .80, -A + .018, 1.68, 0, Math.PI / 2, .95); const F = MB(); F.frame(WL[1], 0, 1.68, .62, .86, [[0, .004], [.006, .020], [.018, .026], [.028, .018], [.032, .012]]); F.mesh(T, gold, g); }
     return { g, doors, gold };
   }
   /* ---------- 窓の外の、塔そのもの（床の断面・骨組み・地下の壁・広場） ---------- */
   function evShaft(T, sc, day, low) {
-    const g = new T.Group(); sc.add(g); const k = .25 + .75 * day, c = (r, q, b) => new T.Color(r * k, q * k, b * k), st = mtBasic(T, { color: c(.62, .66, .70) }), dk = mtBasic(T, { color: c(.10, .11, .13) }), lt = mtBasic(T, { color: 0xffe0a4 }), S = MB(), D = MB(), L = MB();
-    [4.45, 9.20, 13.95].forEach(y => { D.box(2.2, y, 0, 1.5, .5, 16); L.box(1.44, y + .20, 0, .02, .05, 16); L.box(1.44, y - .20, 0, .02, .03, 16); }); for (let z = -6; z <= 6; z += 3) if (z) S.box(1.9, 6.9, z, .16, 14.2, .16);
-    /* 骨組み：10m ごとの輪と、ななめの柱 */
-    const seg = (a, b, w) => { const n = 1, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz), u = [dx / l, dy / l, dz / l], p = [0, -u[2], u[1]], pl = Math.hypot(...p) || 1, q = p.map(v => v / pl * w); for (const f of [-1, 1]) S.quad([a[0] + f * w, a[1], a[2]], [b[0] + f * w, b[1], b[2]], [b[0] + f * w + q[0], b[1] + q[1], b[2] + q[2]], [a[0] + f * w + q[0], a[1] + q[1], a[2] + q[2]], [f, 0, 0]); S.quad([a[0] - w, a[1], a[2]], [a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], [b[0] - w, b[1], b[2]], [0, 0, 1]); S.quad([a[0] - w, a[1] + q[1], a[2] + q[2]], [a[0] + w, a[1] + q[1], a[2] + q[2]], [b[0] + w, b[1] + q[1], b[2] + q[2]], [b[0] - w, b[1] + q[1], b[2] + q[2]], [0, 0, -1]); };
-    for (let y = 16; y < 214; y += 11) { S.box(3.4, y, 0, .30, .26, 15); L.box(3.24, y + .02, 0, .02, .05, 15); const f = (y / 11 | 0) % 2 ? 1 : -1; seg([3.4, y, -7 * f], [3.4, y + 11, 7 * f], .10); }
-    [-1.32, 1.32].forEach(z => S.box(1.42, 105, z, .06, 240, .06)); S.mesh(T, st, g); D.mesh(T, dk, g); L.mesh(T, lt, g);
+    const g = new T.Group(); sc.add(g); const k = .25 + .75 * day, c = (r, q, b) => new T.Color(r * k, q * k, b * k), st = mtBasic(T, { color: c(.70, .62, .48) }), dk = mtBasic(T, { color: c(.13, .10, .08) }), lt = mtBasic(T, { color: 0xffe0a4 }), S = MB(), D = MB(), L = MB();
+    /* 階ごとの床の断面（木の梁と、下をてらす灯り）と、外がわの柱 */
+    for (let i = 0; i < 5; i++) { const y = 4.45 + i * 4.75; D.box(2.2, y, 0, 1.5, .5, 16); S.box(1.47, y, 0, .05, .12, 16); L.box(1.44, y + .20, 0, .02, .05, 16); L.box(1.44, y - .20, 0, .02, .03, 16); } for (let z = -6; z <= 6; z += 3) if (z) S.box(1.9, 12, z, .16, 24, .16); [-1.32, 1.32].forEach(z => S.box(1.42, 8, z, .06, 44, .06)); S.mesh(T, st, g); D.mesh(T, dk, g); L.mesh(T, lt, g);
     /* 地下：コンクリートの壁と階の文字 */
     const cw = rmTex(T, 'ev_con', 1024, 1024, (x, w, h, R) => { x.fillStyle = '#4c4e52'; x.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(${R() < .5 ? '20,20,24' : '150,150,150'},${R() * .10})`; x.beginPath(); x.ellipse(R() * w, R() * h, 30 + R() * 160, 20 + R() * 90, R() * 3, 0, 7); x.fill(); } x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 5; for (let i = 0; i <= 2; i++) { x.beginPath(); x.moveTo(0, i * h / 2); x.lineTo(w, i * h / 2); x.moveTo(i * w / 2, 0); x.lineTo(i * w / 2, h); x.stroke(); } for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = '#222428'; x.beginPath(); x.arc((i + .5) * w / 4, (j + .5) * h / 4, 11, 0, 7); x.fill(); } rmGrain(x, w, h, R, 14000, .10); }), w = new T.Mesh(new T.PlaneGeometry(9, 13), mtBasic(T, { map: rmRep(cw.clone(), 3, 4.33) })); w.material.map.needsUpdate = true; w.rotation.y = -Math.PI / 2; w.position.set(1.95, -6.75, 0); g.add(w); [['B1F', -3.2], ['B2F', -8.0]].forEach(([t, y]) => mtPanel(T, g, rmTex(T, 'ev_u' + t, 512, 256, (x, w2, h2) => { x.clearRect(0, 0, w2, h2); mtText(x, t, w2 / 2, h2 / 2, 190, '#e8b040', 'center', 900, '"Arial Black",Arial'); }), 1.5, .75, 1.94, y, .2, -Math.PI / 2, 1).material.transparent = true); const U = MB(); for (let y = -1.2; y > -13; y -= 2.4) U.box(1.90, y, 1.5, .06, .10, 1.0); U.mesh(T, lt, g);
-    /* 足もとの広場：石畳・植え込み・街灯・ベンチ */
-    const pv = rmTex(T, 'ev_pl', 1024, 1024, (x, w2, h2, R) => { x.fillStyle = '#a8a294'; x.fillRect(0, 0, w2, h2); for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const q = 140 + R() * 50 | 0; x.fillStyle = (i + j) % 4 ? `rgb(${q},${q - 5},${q - 18})` : `rgb(${q - 46},${q - 50},${q - 56})`; x.fillRect(i * 64 + 1.5, j * 64 + 1.5, 61, 61); } rmGrain(x, w2, h2, R, 9000, .07); }), pm = mtBasic(T, { map: rmRep(pv.clone(), 9, 14), color: c(.62, .62, .60) }); pm.map.needsUpdate = true; const p = new T.Mesh(new T.PlaneGeometry(36, 56), pm); p.rotation.x = -Math.PI / 2; p.position.set(20, -.05, 6); g.add(p);
-    const Q = MB(), Hg = MB(), Po = MB(); for (let i = 0; i < 4; i++) for (const x of [14, 27]) { const z = -12 + i * 13; Q.box(x, .22, z, 3.4, .5, 3.4); Hg.box(x, .55, z, 3.0, .35, 3.0); } for (let i = 0; i < 6; i++) { const z = -16 + i * 9; Po.box(9.5, 2.0, z, .10, 4.0, .10); Po.box(9.5, 4.0, z, .5, .06, .5); L; } Q.mesh(T, mtBasic(T, { color: c(.66, .62, .54) }), g); Hg.mesh(T, mtBasic(T, { color: c(.10, .24, .09) }), g); Po.mesh(T, dk, g); const lm = new T.InstancedMesh(new T.SphereGeometry(.22, 14, 10), mtBasic(T, { color: day > .6 ? 0xf4f0e4 : 0xffdf9e }), 6), O = new T.Object3D(); for (let i = 0; i < 6; i++) { O.position.set(9.5, 4.24, -16 + i * 9); O.updateMatrix(); lm.setMatrixAt(i, O.matrix); } g.add(lm);
-    try { const tm = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, color: c(1.0, 1.05, .95) }); tm.userData.cm = 1; const tr = []; for (let i = 0; i < 4; i++) for (const x of [14, 27]) tr.push([x, .6, -12 + i * 13, i * 2 + x, 1.15]); kbScatter(T, kbTreeGeo(T, 2, false), tm, tr, g, false); } catch (e) {}
     return g;
   }
   /* ---------- 本体。done(行き先 id か null) ---------- */
@@ -12891,10 +12887,10 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
     const ov = document.createElement('div'); ov.className = 'yg-ov'; ov.id = 'ygElev3'; ov.style.zIndex = 10200;
     ov.innerHTML = `<canvas></canvas>
       <div class="yg-bar"><span class="yg-ttl">🛗 エレベーター</span><span class="yg-coin" style="background:#16181c;border-color:#c9a24f;color:#ffd08a" id="yeF">${cur0.f}　${cur0.name}</span></div>
-      <div class="yg-st" id="yeS" style="bottom:calc(${innerWidth < 720 ? 152 : 126}px + env(safe-area-inset-bottom,0px))">${innerWidth < 720 ? '行き先のボタンを押してください' : '操作盤のボタン（または下のボタン・数字キー1〜4・S＝展望台）で行き先を選んでください'}</div>
+      <div class="yg-st" id="yeS" style="bottom:calc(${innerWidth < 720 ? 152 : 126}px + env(safe-area-inset-bottom,0px))">${innerWidth < 720 ? '行き先のボタンを押してください' : '操作盤のボタン（または下のボタン・数字キー1〜5・S＝屋上）で行き先を選んでください'}</div>
       <div class="yg-ctl" id="yeB">${FLOORS.slice().reverse().map(f => `<button class="yg-btn${f.f === cur0.f ? ' gold' : ''}" data-id="${f.id}" title="${f.sub}">${f.f} ${f.name}</button>`).join('')}<button class="yg-btn" id="yeX">降りる</button></div>
       <div class="yg-load" id="yeL">エレベーターを呼んでいます…</div>`;
-    document.body.appendChild(ov); ov.hidden = false; SJ_EV.forEach(n => sjKeep(n).catch(() => {}));
+    document.body.appendChild(ov); ov.hidden = false;
     const cv = ov.querySelector('canvas'), stEl = ov.querySelector('#yeS'), say = s => { stEl.textContent = s; };
     let R = null, raf = 0, alive = true, busy = false, chosen = null, offResize = null, city = null, go = () => {}; const tex = [];
     const finish = to => { if (!alive) return; alive = false; hum(false); cancelAnimationFrame(raf); removeEventListener('keydown', kh); if (offResize) removeEventListener('resize', offResize); try { city && city.drop(); } catch (e) {} try { R && (R.dispose(), R.forceContextLoss && R.forceContextLoss()); } catch (e) {} ov.remove(); done && done(to); };
@@ -12906,37 +12902,36 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
       const v = skMode(), day = Math.min(1, Math.max(.0, v / 1.6)), sc = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .03, 120); sc.environment = envOf(R);
       sc.add(linFix(new T.HemisphereLight(0xfff2de, 0x50402c, .50))); const pl = new T.PointLight(0xffecd0, .85, 6, 1.5); pl.position.set(0, 2.3, 0); sc.add(pl); const spot = new T.SpotLight(0xfff4e4, .75, 6, Math.PI / 3, .6, 1.5); spot.position.set(0, 2.5, -.2); spot.target.position.set(0, 0, .2); spot.castShadow = !low; spot.shadow.mapSize.set(1024, 1024); sc.add(spot, spot.target); if (v > .8) { const s = new T.DirectionalLight(v > 1.4 ? 0xf0f4ff : 0xffb070, .35 * Math.min(1, v)); s.position.set(5, 3, 2); sc.add(s); }
       const car = evCar(T, sc, low), shaft = evShaft(T, sc, day, low), dial = evDial(T, sc, 0, 2.315, 1.085, Math.PI, .30, EV_H[cur0.id]);
-      /* 窓の外：新宿の街（別の場面。車内より先に描き、奥行きを消してから車内を描く） */
-      const s2 = new T.Scene(), c2 = new T.PerspectiveCamera(60, 1, .5, 14500), W2 = new T.Group(), hall = { anim: [] }; s2.add(W2); { const f = mix3(v, [.050, .050, .095], [1.0, .52, .24], [.78, .87, .94]); s2.background = new T.Color(...f); } try { city = skCity(T, W2, hall, v, { ev: 1 }); } catch (e) { console.warn('elev city', e); }
+      /* 窓の外：庭（別の場面。車内より先に描き、奥行きを消してから車内を描く） */
+      const s2 = new T.Scene(), c2 = new T.PerspectiveCamera(60, 1, .5, 400), W2 = new T.Group(), hall = { anim: [] }; s2.add(W2); { const f = mix3(v, [.050, .050, .095], [1.0, .52, .24], [.78, .87, .94]); s2.background = new T.Color(...f); } { const sk = v < .6 ? 'n' : v < 1.5 ? 'e' : 'd', nt = sk === 'n', vm = mtBasic(T, { color: nt ? 0x10182a : 0x9fb6c8, side: T.DoubleSide }), b = MB(); b.quad([46, -15.5, -88], [46, -15.5, 88], [46, 48, 88], [46, 48, -88], [-1, 0, 0], [[-.5, 0], [1.5, 0], [1.5, 1.7], [-.5, 1.7]]); b.quad([22, -15.5, -88], [22, -15.5, 88], [46, -15.5, 88], [46, -15.5, -88], [0, 1, 0], [[-.5, -.45], [1.5, -.45], [1.5, 0], [-.5, 0]]); b.quad([4, -30, -88], [4, -30, 88], [22, -15.5, 88], [22, -15.5, -88], [0, 1, 0], [[-.5, -.75], [1.5, -.75], [1.5, -.45], [-.5, -.45]]); vm.fog = false; b.mesh(T, vm, W2).receiveShadow = false; new T.TextureLoader().load('assets/kan_win_' + sk + '.webp', t => { t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.MirroredRepeatWrapping; tex.push(t); vm.map = t; vm.color.setScalar(nt ? 1.25 : 1); vm.needsUpdate = true; }); }
       /* 操作盤 */
       const btns = {}, PX = -.91, PZ = 1.1 - .012; { const P = MB(); P.box(PX, 1.32, PZ, .30, .98, .024); P.mesh(T, rmStd(T, { color: 0x0c0e13, roughness: .10, metalness: .35 }), sc); const E = MB(); E.frame({ o: [0, 0, PZ - .012], u: [-1, 0, 0], n: [0, 0, -1] }, -PX, 1.32, .315, .995, [[0, 0], [.005, .008], [.012, .006], [.015, 0]]); E.mesh(T, car.gold, sc); }
       const dispCv = document.createElement('canvas'); dispCv.width = 256; dispCv.height = 112; const dispT = T2(dispCv), drawDisp = (f, a) => { const x = dispCv.getContext('2d'); x.fillStyle = '#050506'; x.fillRect(0, 0, 256, 112); x.shadowColor = '#ff7a10'; x.shadowBlur = 16; mtText(x, (a || '') + f, 128, 60, f.length > 4 ? 56 : 70, '#ffb050', 'center', 900); x.shadowBlur = 0; dispT.needsUpdate = true; }; drawDisp(cur0.k || cur0.f); const face = (w, h, m, x, y, z) => { const p = new T.Mesh(new T.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.y = Math.PI; sc.add(p); return p; }; face(.22, .096, mtBasic(T, { map: dispT }), PX, 1.71, PZ - .014);
-      FLOORS.slice().reverse().forEach((f, i) => { const y = 1.03 + i * .108, x = PX + .055, t = cachedT('ev_b' + f.f, () => artCanvas(128, 128, (c, w, h) => { const q = c.createRadialGradient(56, 50, 6, 64, 64, 64); q.addColorStop(0, '#ffffff'); q.addColorStop(.7, '#e4e0d6'); q.addColorStop(1, '#b8b0a0'); c.fillStyle = q; c.fillRect(0, 0, w, h); const k = f.k || f.f; mtText(c, k, 64, 68, k.length > 2 ? 44 : 60, '#1a1612', 'center', 900); })); const m = mtBasic(T, { map: t, color: 0x9a968c }), d = new T.Mesh(new T.CylinderGeometry(.034, .036, .014, 32), rmStd(T, { color: 0xb8b0a0, roughness: .3, metalness: .6 })); d.rotation.x = Math.PI / 2; d.position.set(x, y, PZ - .018); sc.add(d); const c = new T.Mesh(new T.CircleGeometry(.032, 32), m); c.rotation.y = Math.PI; c.position.set(x, y, PZ - .0256); c.userData.floor = f.id; d.userData.floor = f.id; sc.add(c); const r = new T.Mesh(new T.TorusGeometry(.040, .0045, 8, 36), car.gold); r.position.set(x, y, PZ - .015); sc.add(r); btns[f.id] = { m, r };
-        const lb = cachedT('ev_l' + f.f, () => artCanvas(256, 64, (q, w, h) => { q.clearRect(0, 0, w, h); const n = { sky: '展望台', casino: 'カジノ', hall: '将棋', lobby: 'ロビー', arena: 'デュエル', metro: '駅' }[f.id]; mtText(q, n, 8, 34, 40, '#e8d8b0', 'left', 700); })); face(.10, .025, mtBasic(T, { map: lb, transparent: true }), PX - .055, y, PZ - .0135); });
+      FLOORS.slice().reverse().forEach((f, i) => { const y = .925 + i * .093, x = PX + .055, t = cachedT('ev_b' + f.f, () => artCanvas(128, 128, (c, w, h) => { const q = c.createRadialGradient(56, 50, 6, 64, 64, 64); q.addColorStop(0, '#ffffff'); q.addColorStop(.7, '#e4e0d6'); q.addColorStop(1, '#b8b0a0'); c.fillStyle = q; c.fillRect(0, 0, w, h); const k = f.k || f.f; mtText(c, k, 64, 68, k.length > 2 ? 44 : 60, '#1a1612', 'center', 900); })); const m = mtBasic(T, { map: t, color: 0x9a968c }), d = new T.Mesh(new T.CylinderGeometry(.031, .033, .014, 32), rmStd(T, { color: 0xb8b0a0, roughness: .3, metalness: .6 })); d.rotation.x = Math.PI / 2; d.position.set(x, y, PZ - .018); sc.add(d); const c = new T.Mesh(new T.CircleGeometry(.029, 32), m); c.rotation.y = Math.PI; c.position.set(x, y, PZ - .0256); c.userData.floor = f.id; d.userData.floor = f.id; sc.add(c); const r = new T.Mesh(new T.TorusGeometry(.036, .0042, 8, 36), car.gold); r.position.set(x, y, PZ - .015); sc.add(r); btns[f.id] = { m, r };
+        const lb = cachedT('ev_l' + f.f, () => artCanvas(256, 64, (q, w, h) => { q.clearRect(0, 0, w, h); const n = { sky: '展望台', mine: '部屋', casino: 'カジノ', hall: '将棋', amuse: 'ゲーム', lobby: 'ロビー', arena: 'デュエル', metro: '駅' }[f.id]; mtText(q, n, 8, 34, 40, '#e8d8b0', 'left', 700); })); face(.10, .025, mtBasic(T, { map: lb, transparent: true }), PX - .055, y, PZ - .0135); });
       const lit = id => Object.keys(btns).forEach(k => btns[k].m.color.setHex(k === id ? 0xffb040 : k === cur0.id && !busy ? 0xd8d0b8 : 0x9a968c)); lit(null);
       /* 扉の外：各階の実際の景色（写し絵） */
       const om = mtBasic(T, { color: 0x201810 }), OD = 2.6, PW = 1.7, PT = Math.tan(37.5 * Math.PI / 180) * (OD + .96), op = new T.Mesh(new T.PlaneGeometry(PW * 2, PT * 2), om); { const a = op.geometry.attributes.uv; for (let i = 0; i < a.count; i++) a.setX(i, .5 + (a.getX(i) - .5) * PW / (PT * 1.2)); } op.position.set(0, 1.64, OD); { const b = MB(); b.quad([1.12, -1.2, 1.30], [1.76, -1.2, 1.30], [1.76, 4, 1.30], [1.12, 4, 1.30], [0, 0, -1]); b.quad([1.76, -1.2, 1.30], [1.76, -1.2, 2.9], [1.76, 4, 2.9], [1.76, 4, 1.30], [1, 0, 0]); const k = .2 + .5 * day; b.mesh(T, mtBasic(T, { color: new T.Color(k, k * .97, k * .92), side: T.DoubleSide }), sc); const d = MB(); [-1, 1].forEach(q => d.quad([q * (EVD.w + .01), 0, 1.24], [q * PW, 0, 1.24], [q * PW, 2.6, 1.24], [q * (EVD.w + .01), 2.6, 1.24], [0, 0, -1])); d.mesh(T, mtBasic(T, { color: 0x0c0a08, side: T.DoubleSide }), sc); } op.rotation.y = Math.PI; sc.add(op); const drawOut = id => new T.TextureLoader().load('assets/ev_' + id + (id === 'lobby' && YGSeason() === 'ny' ? '_ny' : '') + (/^(lobby|sky)$/.test(id) ? (v => v < .6 ? '_n' : v < 1.5 ? '_e' : '')(skMode()) : '') + '.webp', t => { t.encoding = T.sRGBEncoding; tex.push(t); om.map = t; om.color.set(0xffffff); om.needsUpdate = true; }); drawOut(cur0.id);
-      let me = null; try { const a = JSON.parse(localStorage.getItem('shogi-avatar-v1') || 'null'); if (window.YGAvatar && ((a && a.look && a.look.bx) || (window.HeroVRM && HeroVRM.ready()))) { me = a && a.look && a.look.bx ? YGAvatar.build(a.look) : HeroVRM.create(a && a.look ? a.look : { orig: true }); me.g.position.set(-.5, 0, -.15); sc.add(me.g); } } catch (e) { me = null; }
-      let doorK = 1, doorTo = 1, h = EV_H[cur0.id], ride = null, arrived = false, dispAt = 0, vw = 0, last = 0, mx = 0, my = 0; const h0 = h, S5 = t => t * t * t * (t * (t * 6 - 15) + 10), setDoor = () => car.doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * d.userData.sl * ease(doorK); });
+      let me = null; try { const a = JSON.parse(localStorage.getItem('shogi-avatar-v1') || 'null'); if (window.YGAvatar && ((a && a.look && a.look.bx) || (window.HeroVRM && HeroVRM.ready()))) { me = a && a.look && a.look.bx ? YGAvatar.build(a.look) : HeroVRM.create(a && a.look ? a.look : { orig: true }); me.g.position.set(.80, 0, .62); me.g.rotation.y = .55; sc.add(me.g); } } catch (e) { me = null; }
+      let doorK = 1, doorTo = 1, h = EV_H[cur0.id], ride = null, arrived = false, vw = 0, last = 0, mx = 0, my = 0; const h0 = h, S5 = t => t * t * t * (t * (t * 6 - 15) + 10), setDoor = () => car.doors.forEach(d => { d.position.x = d.userData.x0 + d.userData.dir * d.userData.sl * ease(doorK); });
       const ray = new T.Raycaster(), v2 = new T.Vector2(); cv.addEventListener('pointerdown', e => { AX(); const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam); const t = ray.intersectObjects(sc.children, false).find(q => q.object.userData.floor); if (t) go(t.object.userData.floor); });
       go = id => {
         if (busy || !alive) return; const tgt = FLOORS.find(f => f.id === id); if (!tgt) return; if (tgt === cur0) { say('ここは ' + cur0.f + ' です。ほかの階を選ぶか「降りる」を押してください'); return; }
         busy = true; chosen = tgt; lit(id); tick(); say(tgt.f + '「' + tgt.name + '」へ向かいます'); ov.querySelectorAll('#yeB button').forEach(b => b.disabled = true); doorTo = 0; doorSnd(false);
-        const h1 = EV_H[id], dh = Math.abs(h1 - h0), dur = dh > 50 ? 10.5 : 1.5 + Math.abs(FLOORS.indexOf(tgt) - FLOORS.indexOf(cur0)) * 1.15; setTimeout(() => { if (!alive) return; hum(true); ride = { t: 0, dur, h1, dir: h1 > h0 ? 1 : -1, at: cur0 }; }, 1050);
+        const h1 = EV_H[id], dh = Math.abs(h1 - h0), dur = 1.5 + Math.abs(FLOORS.indexOf(tgt) - FLOORS.indexOf(cur0)) * 1.15; setTimeout(() => { if (!alive) return; hum(true); ride = { t: 0, dur, h1, dir: h1 > h0 ? 1 : -1, at: cur0 }; }, 1050);
       };
-      const arrive = () => { arrived = true; const d0 = ride.dir; ride = null; h = EV_H[chosen.id]; hum(false); chime(d0); drawDisp(chosen.k || chosen.f); drawOut(chosen.id); ov.querySelector('#yeF').textContent = chosen.f + '　' + chosen.name; say(chosen.f + '「' + chosen.name + '」に着きました'); setTimeout(() => announce((chosen.n ? '展望台' : chosen.f[0] === 'B' ? '地下' + chosen.f[1] + '階' : chosen.f.replace('F', '階')) + '、' + chosen.name + 'です'), 500); setTimeout(() => { if (!alive) return; doorTo = 1; doorSnd(true); }, 650); setTimeout(() => finish(chosen.id), 2700); };
+      const arrive = () => { arrived = true; const d0 = ride.dir; ride = null; h = EV_H[chosen.id]; hum(false); chime(d0); drawDisp(chosen.k || chosen.f); drawOut(chosen.id); ov.querySelector('#yeF').textContent = chosen.f + '　' + chosen.name; say(chosen.f + '「' + chosen.name + '」に着きました'); setTimeout(() => announce((chosen.f[0] === 'B' ? '地下' + chosen.f[1] + '階' : chosen.f.replace('F', '階')) + '、' + chosen.name + 'です'), 500); setTimeout(() => { if (!alive) return; doorTo = 1; doorSnd(true); }, 650); setTimeout(() => finish(chosen.id), 2700); };
       ov.addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-      const E3 = new T.Vector3(), QY = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI);
+      
       function loop(now) {
         raf = requestAnimationFrame(loop); const rdt = Math.min(.4, (now - (last || now)) / 1000), dt = Math.min(.05, rdt); last = now;
         doorK += Math.sign(doorTo - doorK) * Math.min(Math.abs(doorTo - doorK), rdt / .95); setDoor();
-        if (ride) { ride.t += rdt; const k = Math.min(1, ride.t / ride.dur); h = h0 + (ride.h1 - h0) * S5(k); const L = FLOORS.filter(f => ride.dir > 0 ? EV_H[f.id] <= h + .6 : EV_H[f.id] >= h - .6), n = ride.dir > 0 ? L[0] : L[L.length - 1]; if (n && n !== ride.at) { ride.at = n; passTick(); ov.querySelector('#yeF').textContent = n.f + '　' + n.name; drawDisp(n.k || n.f, ride.dir > 0 ? '▲' : '▼'); } if (h > 14 && now - dispAt > 90) { dispAt = now; drawDisp(Math.round(h) + 'm', ride.dir > 0 ? '▲' : '▼'); } if (k >= 1) arrive(); }
+        if (ride) { ride.t += rdt; const k = Math.min(1, ride.t / ride.dur); h = h0 + (ride.h1 - h0) * S5(k); const L = FLOORS.filter(f => ride.dir > 0 ? EV_H[f.id] <= h + .6 : EV_H[f.id] >= h - .6), n = ride.dir > 0 ? L[0] : L[L.length - 1]; if (n && n !== ride.at) { ride.at = n; passTick(); ov.querySelector('#yeF').textContent = n.f + '　' + n.name; drawDisp(n.k || n.f, ride.dir > 0 ? '▲' : '▼'); } if (k >= 1) arrive(); }
         dial(h); shaft.position.y = -h; shaft.visible = true;
         const mv = ride ? 1 : 0, bob = mv ? Math.sin(now / 90) * .003 + Math.sin(now / 37) * .0012 : 0; vw += ((ride || (busy && doorK < .05 && !arrived) ? 1 : 0) - vw) * Math.min(1, dt * 1.7); const e = vw * vw * (3 - 2 * vw), dc = window.__elevCam;
         if (dc) { cam.position.set(dc[0], dc[1], dc[2]); cam.lookAt(dc[3], dc[4], dc[5]); } else { cam.position.set(-.05 - .42 * e + mx * .10, 1.64 + bob - my * .05, -.96 + .20 * e); cam.lookAt(.05 + 3.1 * e + mx * .2, 1.48 - .34 * e * Math.min(1, Math.max(0, h) / 60) + bob, 1.2 + .5 * e); }
         if (window.__elevH != null) { h = window.__elevH; }
-        /* 街のカメラ：かごの窓（+x）が西を向くように、半回転させて同じ動きをさせる */
-        E3.copy(cam.position).applyQuaternion(QY); c2.position.set(E3.x, E3.y + h - SJ.dk, E3.z); c2.quaternion.copy(QY).multiply(cam.quaternion); KBT.value = now / 1000 % 10000; if (me) (me.adm ? YGAvatar : HeroVRM).pose(me, false, 0, now / 1000);
+        c2.position.set(cam.position.x, cam.position.y + h * .5, cam.position.z); c2.quaternion.copy(cam.quaternion); KBT.value = now / 1000 % 10000; if (me) (me.adm ? YGAvatar : HeroVRM).pose(me, false, 0, now / 1000);
         R.clear(); if (h > -3.4) { if (city) city.tick(now / 1000); R.render(s2, c2); R.clearDepth(); } R.render(sc, cam);
       }
       const resize = () => { const w = ov.clientWidth || innerWidth, q = ov.clientHeight || innerHeight; R.setSize(w, q, false); [cam, c2].forEach(c => { c.aspect = w / q; c.fov = w / q < .9 ? 78 : 60; c.updateProjectionMatrix(); }); }; offResize = resize; addEventListener('resize', resize); resize();
@@ -15954,7 +15949,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
       const t = rmTex(T, 'ammap', 1280, 850, (x, w, h) => { x.fillStyle = '#f3ead4'; x.fillRect(0, 0, w, h); mtText(x, 'フロアマップ', 40, 52, 46, '#2b1d14', 'left'); mtText(x, 'アミューズメント', w - 40, 54, 28, '#6d5746', 'right', 700);
         const k = 1160 / 40, X = v => w / 2 + v * k, Y = v => 100 + (v + 13) * (700 / 26); x.fillStyle = '#e4d8bb'; x.strokeStyle = '#2f4a3a'; x.lineWidth = 4; x.beginPath(); x.rect(X(-20), Y(-13), 1160, 700); x.fill(); x.stroke();
         AMZ.forEach(Z => { const a = X(Z.x - Z.w / 2), c = Y(Z.z - Z.d / 2), W = Z.w * k, H = Z.d * 700 / 26; x.globalAlpha = 1; x.fillStyle = ['#2e3a54', '#2a4a54', '#4a3856', '#2c5240', '#683240', '#66442c'][AMZ.indexOf(Z)]; x.fillRect(a, c, W, H); x.globalAlpha = 1; x.strokeStyle = Z.c; x.lineWidth = 4; x.strokeRect(a, c, W, H); const L = Z.n.length, e = Math.min(1, H / (46 + L * 32)), y0 = c + H / 2 - (46 + L * 30) * e / 2; mtText(x, Z.t, a + W / 2, y0 + 23 * e, Math.min(44 * e, W / (Z.t.length + .4)), Z.c); Z.n.forEach((q, i) => mtText(x, q, a + W / 2, y0 + (61 + i * 30) * e, Math.min(27 * Math.max(e, .84), W / (q.length + .5)), '#fff', 'center', 700)); });
-        x.strokeStyle = '#7a4a2a'; x.lineWidth = 5; x.beginPath(); x.arc(X(CX), Y(CZ), 56, 0, 7); x.stroke(); mtText(x, '広場', X(CX), Y(CZ), 30, '#5a3420'); x.fillStyle = '#7a4a2a'; x.fillRect(X(20) - 10, Y(-1.2), 20, 65); mtText(x, 'ロビー', X(18.0), Y(-1.7), 24, '#5a3420'); x.fillStyle = '#ff4a4a'; x.beginPath(); x.arc(X(14.6), Y(3.0), 11, 0, 7); x.fill(); mtText(x, '現在地', X(14.6), Y(4.35), 24, '#b3202c'); });
+        x.strokeStyle = '#7a4a2a'; x.lineWidth = 5; x.beginPath(); x.arc(X(CX), Y(CZ), 56, 0, 7); x.stroke(); mtText(x, '広場', X(CX), Y(CZ), 30, '#5a3420'); x.fillStyle = '#7a4a2a'; x.fillRect(X(20) - 10, Y(-1.2), 20, 65); mtText(x, 'エレベーター', X(16.6), Y(-1.7), 22, '#5a3420'); x.fillStyle = '#ff4a4a'; x.beginPath(); x.arc(X(14.6), Y(3.0), 11, 0, 7); x.fill(); mtText(x, '現在地', X(14.6), Y(4.35), 24, '#b3202c'); });
       mtPanel(T, S, t, 1.66, 1.10, 0, 1.38, .004, 0, .95); box(14.6, 3.0, .38, .95); }
     /* 自動販売機 2 台と、もたれられる長いす */
     { const art = (id, a, b, nm) => rmTex(T, 'amv' + id, 512, 1000, (x, w, h, R) => { const q = x.createLinearGradient(0, 0, w, h); q.addColorStop(0, a); q.addColorStop(1, b); x.fillStyle = q; x.fillRect(0, 0, w, h); mtText(x, nm, w / 2, 62, 56, '#fff', 'center', 400, '"Dela Gothic One",' + MT_JP); x.fillStyle = '#f4f8ff'; x.fillRect(34, 112, w - 68, 470); const cs = ['#e8483a', '#2f8fe0', '#f0b020', '#3fa860', '#8a5ad0', '#f07ab0', '#18a0a8', '#6a4a2a'];
@@ -15993,12 +15988,12 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   }
   function openNew(id, opt) {
     AX(); const D = NGD[id], old = document.getElementById('ygNew'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'ygNew'; ov.style.setProperty('--c', D.c); ov.style.setProperty('--b', D.bg);
-    ov.innerHTML = `<div class="bbh"><b>${D.t}</b><small>${D.s}</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">${id === 'teien' ? (opt === 'first' ? '館に入る' : '館へ戻る') : '席を立つ'}</button></div><iframe title="${D.t}" allow="autoplay; fullscreen; pointer-lock" src="games/${id}/index.html${D.net && opt === 'online' ? '?online=1' : opt === 'first' ? '?spawn=1' : ''}"></iframe>`;
-    document.body.appendChild(ov); const fr = ov.querySelector('iframe'); NG.fr = fr; NG.id = id; try { window.YGEv && YGEv(id); } catch (e) {}
+    ov.innerHTML = `<div class="bbh"><b>${D.t}</b><small>${D.s}</small><span style="flex:1"></span><button class="bbf" hidden>⛶ 全画面</button><button class="bbx">${id === 'teien' ? '本館に入る' : '席を立つ'}</button></div><iframe title="${D.t}" allow="autoplay; fullscreen; pointer-lock" src="games/${id}/index.html${D.net && opt === 'online' ? '?online=1' : opt === 'first' ? '?spawn=1' : ''}"></iframe>`;
+    document.body.appendChild(ov); const t0 = performance.now(), fr = ov.querySelector('iframe'); NG.fr = fr; NG.id = id; try { window.YGEv && YGEv(id); } catch (e) {}
     const fsb = ov.querySelector('.bbf'); if (document.fullscreenEnabled) { fsb.hidden = false; fsb.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await ov.requestFullscreen(); try { await screen.orientation.lock('landscape'); } catch (e) {} } } catch (e) {} fr.contentWindow && fr.contentWindow.focus(); }; }
     fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });
     if (D.net) { const OPS = { hello: 1, lobby: 1, make: 1, join: 1, pick: 1, start: 1, leave: 1, st: 1, ev: 1, cmd: 1, chat: 1, gap: 1 }, onMsg = e => { if (e.source !== fr.contentWindow || !e.data || e.data.type !== 'eu_net' || !OPS[e.data.op]) return; const GS = window.GameServer, d = e.data; if (!GS || !GS.send) return; const m = { type: (D.px || 'as_') + d.op }; if (d.op === 'lobby') m.on = d.on ? 1 : 0; if (d.op === 'hello' && d.code) { m.code = String(d.code).slice(0, 4); m.you = String(d.you || '').slice(0, 16); if (d.re) m.re = d.re; } if (d.op === 'make') m.pub = d.pub ? 1 : 0; if (d.op === 'join') m.code = String(d.code || '').slice(0, 4); if (d.op === 'pick') m.c = String(d.c || '').slice(0, 3); if (d.op === 'st' || d.op === 'ev' || d.op === 'cmd') { m.d = typeof d.d === 'string' ? d.d : ''; if (d.to) m.to = String(d.to).slice(0, 24); } if (d.op === 'chat') m.s = String(d.s || '').slice(0, 80); try { GS.send(m); } catch (err) {} }; addEventListener('message', onMsg); NG.off = () => removeEventListener('message', onMsg); }
-    ov.querySelector('.bbx').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} if (D.net) try { window.GameServer && GameServer.send({ type: (D.px || 'as_') + 'leave' }); } catch (e) {} if (NG.off) NG.off(); NG.off = null; NG.fr = null; fr.src = 'about:blank'; ov.remove(); try { backToDojoOrHome(); } catch (e) {} };
+    ov.querySelector('.bbx').onclick = () => { /* 庭：鍵がそろうまで本館に入れない（庭が開けなかった時だけは、そのまま入れる） */ if (id === 'teien' && window.YGLocked && YGLocked()) { let ok = 0; try { ok = fr.contentWindow.__t && fr.contentWindow.__t.ready; } catch (e) {} if (ok) { fr.contentWindow.postMessage({ type: 'teien-nokey' }, location.origin); return; } if (performance.now() - t0 < 40000) { ctoast('庭を用意しています…'); return; } window.YG_KEYSKIP = 1; } try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} if (D.net) try { window.GameServer && GameServer.send({ type: (D.px || 'as_') + 'leave' }); } catch (e) {} if (NG.off) NG.off(); NG.off = null; NG.fr = null; fr.src = 'about:blank'; ov.remove(); try { backToDojoOrHome(); } catch (e) {} };
   }
   YGGames.asia = o => openNew('asia', o); YGGames.chuo = o => openNew('chuo', o); YGGames.ww2 = o => wwOpen(o); YGGames.boatrace = o => openNew('boatrace', o); YGGames.soccer = o => openNew('soccer', o); YGGames.party = o => openNew('party', o); YGGames.kyukoka = () => openNew('kyukoka'); YGGames.sakishima = () => openNew('sakishima');
   (function asWire() { const GS = window.GameServer; if (!GS || !GS.on) return setTimeout(asWire, 1500); ['lobby', 'room', 'me', 'err', 'start', 'st', 'ev', 'cmd', 'need', 'host', 'left', 'back', 'chat'].forEach(k => GS.on('as_' + k, m => { if (NG.fr && NG.id === 'asia' && NG.fr.contentWindow) try { NG.fr.contentWindow.postMessage({ type: 'eu_net', m: Object.assign({}, m, { type: 'eu_' + k }) }, location.origin); } catch (e) {} })); })();
@@ -16163,22 +16158,11 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
   { const lb = ROOMB.lobby; ROOMB.lobby = function (ctx) { lb(ctx); try { gardenDoor(ctx); } catch (e) { console.warn('teien', e); } }; }
 
   /* ======================================================================
-     雲椿館：庭のまわりの館（塔・エレベーターのかわり）
+     雲椿館：本館のロビー（階をつなぐエレベーターは elev.js）
      ・本館ロビー（ROOMB.lobby）：庭を見わたす大きな窓、椿の灯り、フロント、ブティック、番付
-     ・館の扉（YGElevGate）：組子の引き戸。前に立つと案内図（openKan）がひらく
-     ・案内図：庭を空から見た絵（assets/kan_map.webp）に館の札。えらぶとその部屋へ
-     ・庭（games/teien）からも、館の前で中に入れる（message ev:'go'）
+     ・庭（games/teien）で 2 本の鍵を集めると入れる
      ====================================================================== */
   RM_HALF.lobby = [15, 10.5];
-  const KAN = [
-    { id: 'hon', n: '本館', x: 14, y: 30, d: 'フロントとロビー、客室、屋上', c: '#e9d3a2', r: [['lobby', 'ロビー', '番付・ブティック・おみくじ'], ['mine', '自分の部屋', '家具も壁も好きなように'], ['sky', '屋上展望台', '新宿の街と望遠鏡']] },
-    { id: 'en', n: '宴会の館', x: 47, y: 12, d: 'カードとルーレット、地下は射撃', c: '#f0a58c', r: [['casino', 'カジノ', 'ブラックジャック・ポーカー・ルーレット'], ['slots', '遊技場', 'LUCKY STAR・VEGAS TIGER'], ['arena', '地下アリーナ', 'ガチデュエルと武器ショップ']] },
-    { id: 'ga', n: 'アミューズメント', x: 71, y: 25, d: 'ゲームがいちばん多い所', c: '#a9d4ee', r: [['amuse', 'ゲームフロア', 'サッカー・戦略・レース・クレーンなど']] },
-    { id: 'wa', n: '和の館', x: 41, y: 74, d: '将棋・チェス・盤のゲーム', c: '#bcd8a6', r: [['hall', '広間', '番付と、各部屋への入口'], ['online', '対局の間', '将棋のオンライン対戦'], ['rank', '段位の間', 'ランク戦・ストーリー'], ['study', '稽古の間', '詰将棋・二人で指す'], ['bot', 'ボット練習の間', '4 つの強さ'], ['chess', 'チェスクラブ', '3D チェス'], ['games', 'ゲームラウンジ', 'オセロ・五目並べ・麻雀']] },
-    { id: 'mon', n: '門前駅', x: 54, y: 91, d: '川ぞいの門の先', c: '#c9c3ee', r: [['metro', '駅の改札', '地下鉄で競馬場・ボートレース場へ']] }
-  ];
-  const kanOf = id => KAN.find(k => k.r.some(q => q[0] === (id === 'train' || id === 'turf' || id === 'boat' ? 'metro' : id))) || KAN[0];
-
   /* ---------- 椿の絵 ---------- */
   function kTsubaki(x, X, Y, r, c1, c2, a0) {
     x.save(); x.translate(X, Y); x.rotate(a0 || 0);
@@ -16302,57 +16286,21 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
     linFix(g);
   };
 
-  /* ---------- 館の扉：組子の引き戸 ---------- */
-  const KG = { lobby: ['#4d2e1b', 0xc49a4e], hall: ['#6a4526', 0xb08a4a], casino: ['#4a1a1c', 0xd2a24a], arena: ['#2c2c34', 0x9aa0b4], metro: ['#33504c', 0xb8a878], sky: ['#3a3440', 0xb8a47c], mine: ['#5a3a22', 0xc49a4e] };
-  const kDoorArt = T => rmTex(T, 'kan_door', 1024, 1600, (x, w, h, R) => {
-    x.fillStyle = '#4a2c1a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { x.strokeStyle = `rgba(${R() < .5 ? '20,8,2' : '200,140,80'},${R() * .16})`; x.lineWidth = 1 + R() * 2; const X = R() * w; x.beginPath(); x.moveTo(X, 0); x.bezierCurveTo(X + 14, h * .3, X - 14, h * .6, X + 4, h); x.stroke(); }
-    for (let k = 0; k < 4; k++) { const X = k * 256 + 26, W = 204; const g = x.createLinearGradient(0, 60, 0, 1120); g.addColorStop(0, '#fff0cf'); g.addColorStop(.6, '#f8dba4'); g.addColorStop(1, '#e9bd7c'); x.fillStyle = g; x.fillRect(X, 60, W, 1060); x.strokeStyle = '#5a3620'; x.lineWidth = 6; const s = 51; x.save(); x.beginPath(); x.rect(X, 60, W, 1060); x.clip(); for (let j = 0; j < 22; j++) for (let i = 0; i < 4; i++) { const a = X + i * s, b = 60 + j * s; if ((j > 5 && j < 15)) { if (i % 2 === 0 && j % 3 === 0) { x.strokeRect(a, b, s * 2, s * 3); } continue; } x.lineWidth = 4; x.strokeRect(a, b, s, s); x.lineWidth = 2.5; x.beginPath(); x.moveTo(a, b); x.lineTo(a + s, b + s); x.moveTo(a + s, b); x.lineTo(a, b + s); x.stroke(); } x.restore(); x.lineWidth = 9; x.strokeRect(X, 60, W, 1060); x.fillStyle = '#3a2113'; x.fillRect(X, 1170, W, 370); x.strokeStyle = '#8a6236'; x.lineWidth = 3; x.strokeRect(X + 12, 1182, W - 24, 346); kTsubaki(x, X + W / 2, 1355, 74, '#7a1a26', '#4a0e18', k); }
-    for (const X of [492, 532]) { x.fillStyle = '#c49a4e'; x.beginPath(); x.ellipse(X, 900, 13, 34, 0, 0, 7); x.fill(); x.fillStyle = '#3a2010'; x.beginPath(); x.ellipse(X, 900, 7, 25, 0, 0, 7); x.fill(); }
-  });
-  window.YGElevGate = (T, g, id, el) => {
-    const st = KG[id] || KG.lobby, wd = rmStd(T, { map: (() => { const t = rmRep(evWood(T, 'kg' + (KG[id] ? id : 'lobby'), st[0]).clone(), .8, .5); t.needsUpdate = true; return t; })(), roughness: .4 }), gd = rmStd(T, { color: st[1], roughness: .28, metalness: 1 }), M = MB(), G = MB(), D = MB(), A = MB(), L = MB(), W = EVD.w, H = EVD.h, Z = .24;
-    for (const s of [-1, 1]) { const x = s * (W + .16); D.box(x, .08, Z / 2, .36, .16, Z + .06); M.box(x, 1.36, Z / 2, .26, 2.44, Z); G.box(x, .17, Z / 2, .30, .014, Z + .03); G.box(s * (W + .025), H / 2, Z / 2 + .02, .012, H, .012); } M.box(0, 2.34, Z / 2, W * 2 + .10, .16, Z - .04); M.box(0, 2.66, Z / 2, W * 2 + .98, .18, Z + .10); M.box(0, 2.78, Z / 2 + .02, W * 2 + 1.16, .06, Z + .18); G.box(0, 2.565, Z + .052, W * 2 + .98, .012, .008);
-    for (let i = -4; i <= 4; i++) M.box(i * .17, 2.495, Z / 2, .03, .15, .10); for (const s of [-1, 1]) { kAndon(T, A, L, s * (W + .62), 0, .24, .92); }
-    M.mesh(T, wd, g, { cast: true }); G.mesh(T, gd, g); D.mesh(T, rmStd(T, { color: 0x1c120c, roughness: .4 }), g); A.mesh(T, rmStd(T, { color: 0x2a1a10, roughness: .5 }), g); L.mesh(T, mtBasic(T, { color: 0xffcf92 }), g);
-    const k = kanOf(id), sg = rmTex(T, 'kan_sg_' + k.id, 768, 160, (x, w, h) => { x.fillStyle = '#1b120c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c49a4e'; x.lineWidth = 6; x.strokeRect(9, 9, w - 18, h - 18); kTsubaki(x, 92, h / 2, 46, '#b8202f', '#7c1220', .3); x.font = '700 84px "Yuji Syuku","Hiragino Mincho ProN",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#f0dca6'; x.fillText(k.n, w / 2 + 44, h / 2 + 4); }); { const p = MB(); p.box(0, 3.04, .20, 1.62, .38, .06); p.mesh(T, rmStd(T, { color: 0x1b120c, roughness: .5 }), g); mtPanel(T, g, sg, 1.56, .325, 0, 3.04, .235, 0, .95); }
-    const bm = mtBasic(T, { color: 0x1a2230 }), bp = new T.Mesh(new T.PlaneGeometry(W * 2, H), bm); bp.position.set(0, H / 2, .012); g.add(bp); new T.TextureLoader().load('assets/guide/teien.webp', t => { t.encoding = T.sRGBEncoding; const a = (W * 2) / H; t.repeat.set(a * .7, 1); t.offset.set(.5 - a * .35, 0); bm.map = t; bm.color.set(0xffffff); bm.needsUpdate = true; });
-    const art = kDoorArt(T), w = W / 2, back = rmStd(T, { color: 0x3a2214, roughness: .5 }); for (const s of [-1, 1]) for (const q of [0, 1]) { const x0 = s * (q + .5) * w, t = art.clone(); t.needsUpdate = true; t.repeat.set(.25, 1); t.offset.set((x0 - w / 2 + W) / (W * 2), 0); const m = rmStd(T, { map: t, roughness: .55 }); m.emissive = new T.Color(.42, .36, .27); m.emissiveMap = t; const d = new T.Group(); d.position.set(x0, H / 2, .12 - q * .03); const f = new T.Mesh(new T.PlaneGeometry(w + .004, H), m); f.position.z = .0135; d.add(f); d.add(new T.Mesh(new T.BoxGeometry(w + .004, H, .024), back)); d.userData = { x0, dir: s, sl: q ? w : w * 2 }; g.add(d); el.doors.push(d); }
-  };
-
-  /* ---------- 案内図 ---------- */
-  { const st = document.createElement('style'); st.textContent = `
-#ygKan{position:fixed;inset:0;z-index:10200;background:#16201a;color:#2b1d14;font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);-webkit-user-select:none;user-select:none}#ygKan[hidden]{display:none}#ygKan *{box-sizing:border-box}
-#ygKan button{font:inherit;color:inherit;cursor:pointer;border:0}#ygKan button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
-#ygKan .mp{position:relative;overflow:hidden;background:#16201a}#ygKan .im{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:1.6;background:url(assets/kan_map.webp) center/100% 100%}
-#ygKan .pin{position:absolute;transform:translate(-50%,-50%);min-height:44px;padding:6px 14px;background:#f6eedb;border-radius:4px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 12px #000a;border-bottom:4px solid var(--c)}#ygKan .pin.on{background:#8f1c2b;color:#fff4dd}#ygKan .pin.me::after{content:"いまここ";position:absolute;left:50%;top:100%;margin-top:7px;transform:translateX(-50%);font-size:12px;color:#fff;background:#0009;border-radius:3px;padding:1px 7px}
-#ygKan .ls{background:#f6eedb;overflow:auto;-webkit-overflow-scrolling:touch;padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) 22px;display:flex;flex-direction:column}#ygKan .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}#ygKan .hd span{font-size:14px;color:#6d5746}#ygKan .cl{min-height:44px;padding:0 14px;background:#e6d9bd;border-radius:4px;font-weight:700}
-#ygKan h2{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-weight:400;font-size:34px;line-height:1.2;margin:4px 0 2px}#ygKan .d{margin:0 0 14px;font-size:15px;color:#5d4838}
-#ygKan .rm{display:block;width:100%;text-align:left;background:none;padding:12px 4px 12px 14px;min-height:60px;border-top:1px solid #d3c2a0;border-left:4px solid transparent;font-size:14px;color:#5d4838}#ygKan .rm b{display:block;font-size:18px;color:#2b1d14}#ygKan .rm:last-of-type{border-bottom:1px solid #d3c2a0}@media(hover:hover){#ygKan .rm:hover{border-left-color:#8f1c2b;background:#efe3c8}}#ygKan .rm:active{background:#e9d9b6}#ygKan .rm[disabled]{opacity:.55;cursor:default}
-#ygKan .pin.lk::before{content:"";display:inline-block;width:12px;height:10px;border-radius:2px;background:#a87a1c;margin-right:9px;box-shadow:inset 0 0 0 1px #0003;vertical-align:1px;position:relative}#ygKan .lkm{margin:0 0 14px;padding:12px 14px;background:#e6d3a2;border-radius:4px;font-size:15px;line-height:1.7}#ygKan .lkm b{display:block;color:#7a1624}#ygKan .gd{margin-top:auto;min-height:52px;border-radius:4px;background:#2f4a36;color:#f6eedb;font-weight:700;font-size:16px}#ygKan .sp{height:18px;flex:none}
-@media (max-aspect-ratio:1/1){#ygKan{grid-template-columns:1fr;grid-template-rows:minmax(0,62.5vw) 1fr}#ygKan .pin{font-size:13px;padding:4px 9px;min-height:38px}#ygKan h2{font-size:28px}}@media (max-height:460px){#ygKan .rm{min-height:50px;padding:7px 4px 7px 12px}#ygKan h2{font-size:26px}#ygKan .pin{font-size:13px;padding:3px 9px;min-height:38px}}`; document.head.appendChild(st); }
-  /* 鍵：庭（games/teien）で 2 本見つけるまで、本館のほかの館には入れない。記録は teien-1 の k */
-  const kanKeys = window.YGKeys = () => { try { const k = (JSON.parse(localStorage.getItem('teien-1')) || {}).k; return k ? (k[0] ? 1 : 0) + (k[1] ? 1 : 0) : 0; } catch (e) { return 0; } }, kanLocked = window.YGLocked = id => kanKeys() < 2 && kanOf(id).id !== 'hon';
-  /* 鍵がないのに入ろうとした時：「鍵を集めよう！」 */
+  /* ---------- 鍵：庭（games/teien）で 2 本集めるまで、本館に入れない。記録は teien-1 の k ----------
+     庭を開けない時（お休み中・読み込めない端末）は YG_KEYSKIP を立てて、そのまま入れる */
+  const kanKeys = window.YGKeys = () => { try { const k = (JSON.parse(localStorage.getItem('teien-1')) || {}).k; return k ? (k[0] ? 1 : 0) + (k[1] ? 1 : 0) : 0; } catch (e) { return 0; } }, kanLocked = window.YGLocked = () => kanKeys() < 2 && !window.YG_KEYSKIP && !PF_ADMIN;
   window.YGNoKey = (to, before) => {
     if (document.getElementById('ygNk')) return; const n = kanKeys(), el = document.createElement('div'); el.id = 'ygNk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '鍵を集めよう'); el.style.cssText = 'position:fixed;inset:0;z-index:10700;background:#0009;display:grid;place-items:center;padding:16px;font-family:"Zen Old Mincho","Hiragino Mincho ProN","Noto Serif JP",serif';
-    el.innerHTML = `<div style="background:#f6eedb;color:#2b1d14;border-radius:8px;padding:24px 26px;width:min(520px,94vw);max-height:92vh;overflow:auto;text-align:center;border-bottom:6px solid #a87a1c"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900;color:#8f1c2b">🗝️ 鍵を集めよう！</h2><p style="margin:0 0 14px;font-size:17px;line-height:1.8"><b>${kanOf(to).n}</b>に入るには、庭にある<b>2 本の鍵</b>がいります。<br>空へのびる<b>光の柱</b>が目印です。</p><p style="margin:0 0 18px;font-size:22px;font-weight:900">いまの鍵　${n} / 2</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button data-y style="min-height:52px;padding:0 24px;border:0;border-radius:6px;background:#b5261e;color:#fff;font:900 17px inherit;font-family:inherit;cursor:pointer">庭へさがしに行く</button><button data-n style="min-height:52px;padding:0 20px;border:1px solid #8a7a62;border-radius:6px;background:#fff;color:#2b1d14;font:700 16px inherit;font-family:inherit;cursor:pointer">とじる</button></div></div>`;
+    el.innerHTML = `<div style="background:#f6eedb;color:#2b1d14;border-radius:8px;padding:24px 26px;width:min(520px,94vw);max-height:92vh;overflow:auto;text-align:center;border-bottom:6px solid #a87a1c"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900;color:#8f1c2b">🗝️ 鍵を集めよう！</h2><p style="margin:0 0 14px;font-size:17px;line-height:1.8"><b>本館</b>に入るには、庭にある<b>2 本の鍵</b>がいります。<br>空へのびる<b>光の柱</b>が目印です。</p><p style="margin:0 0 18px;font-size:22px;font-weight:900">いまの鍵　${n} / 2</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button data-y style="min-height:52px;padding:0 24px;border:0;border-radius:6px;background:#b5261e;color:#fff;font:900 17px inherit;font-family:inherit;cursor:pointer">庭へさがしに行く</button><button data-n style="min-height:52px;padding:0 20px;border:1px solid #8a7a62;border-radius:6px;background:#fff;color:#2b1d14;font:700 16px inherit;font-family:inherit;cursor:pointer">とじる</button></div></div>`;
     document.body.appendChild(el); try { __dojoD.keys = {}; } catch (e) {} const end = () => { removeEventListener('keydown', kd, true); el.remove(); }, kd = e => { if (e.key === 'Escape') end(); e.stopPropagation(); }; addEventListener('keydown', kd, true);
     el.onclick = e => { const b = e.target.closest('button'); if (e.target === el || (b && 'n' in b.dataset)) return end(); if (!b) return; end(); before && before(); setTimeout(() => window.__dojoLaunch && __dojoLaunch('g:teien'), 60); }; el.querySelector('[data-y]').focus({ preventScroll: true });
   };
-  function openKan(from, done) {
-    AX(); const here = kanOf(from); let k = here, el = document.createElement('div'); el.id = 'ygKan'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '館の案内図');
-    el.innerHTML = `<div class="mp"><div class="im">${KAN.map(q => `<button class="pin${q === here ? ' me' : ''}${kanLocked(q.r[0][0]) ? ' lk' : ''}" data-k="${q.id}" style="left:${q.x}%;top:${q.y}%;--c:${q.c}">${q.n}</button>`).join('')}</div></div><div class="ls"><div class="hd"><span>行き先をえらぶ</span><button class="cl" data-x>とじる</button></div><div class="bd"></div><div class="sp"></div><button class="gd" data-g>庭を歩く</button></div>`;
-    document.body.appendChild(el); const q = s => el.querySelector(s), fit = () => { const b = q('.mp').getBoundingClientRect(), w = Math.max(b.width, b.height * 1.6), m = Math.min(w, b.width * 1.12); q('.im').style.width = m + 'px'; }; fit(); addEventListener('resize', fit);
-    const draw = () => { el.querySelectorAll('.pin').forEach(b => b.classList.toggle('on', b.dataset.k === k.id)); const lk = k !== here && kanLocked(k.r[0][0]); q('.gd').textContent = lk ? '庭で鍵をさがす' : '庭を歩く'; q('.bd').innerHTML = `<h2>${k.n}</h2><p class="d">${k.d}</p>` + (lk ? `<p class="lkm"><b>鍵を集めよう！（鍵 ${kanKeys()} / 2）</b>庭にある 2 本の鍵を見つけると、入れるようになります。空へのびる光の柱が目印です。</p>` : '') + k.r.map(a => `<button class="rm" data-r="${a[0]}"${a[0] === from ? ' disabled' : ''}><b>${lk ? '🔒 ' : ''}${a[1]}${a[0] === from ? '（いまここ）' : ''}</b>${a[2]}</button>`).join(''); }; draw();
-    const fin = to => { removeEventListener('resize', fit); removeEventListener('keydown', kh, true); el.remove(); done && done(to); }, kh = e => { if (e.key === 'Escape') fin(null); else return; e.preventDefault(); e.stopPropagation(); }; addEventListener('keydown', kh, true);
-    el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if ('x' in b.dataset) fin(null); else if (b.dataset.k) { k = KAN.find(a => a.id === b.dataset.k); try { clack && clack(); } catch (e2) {} draw(); q('.ls').scrollTop = 0; } else if (b.dataset.r) { if (kanLocked(b.dataset.r)) YGNoKey(b.dataset.r, () => fin(null)); else fin(b.dataset.r); } else if ('g' in b.dataset) { fin(null); setTimeout(() => window.__dojoLaunch && __dojoLaunch('g:teien'), 60); } };
-  }
-  { const a = window.YGAct; window.YGAct = (w, room, done) => w === 'elev' ? openKan(room, done) : a(w, room, done); } window.YGElevator = openKan; window.YGKanOf = kanOf;
-  addEventListener('message', e => { if (NG.fr && NG.id === 'teien' && e.source === NG.fr.contentWindow && e.data && e.data.type === 'teien' && e.data.ev === 'keys') try { __dojoKeys(); } catch (e2) {} });
-  /* 庭から館へ入る */
-  addEventListener('message', e => { if (!NG.fr || NG.id !== 'teien' || e.source !== NG.fr.contentWindow || !e.data || e.data.type !== 'teien' || e.data.ev !== 'go') return; const to = String(e.data.to), b = document.querySelector('#ygNew .bbx'); if (!KAN.some(k => k.r.some(q => q[0] === to)) || kanLocked(to)) return; if (b) b.click(); /* 戻る処理が前の部屋を作り直す前に、行き先を渡す */ const s = YGDojoState(); if (s.active && s.mode === 'dojo') { if (s.room !== to) __dojoElev(to); return; } /* 庭から始めた人：館の用意ができてから、その部屋へ */ if (to !== 'lobby') { let n = 0; const iv = setInterval(() => { const q = YGDojoState(); if (++n > 400) clearInterval(iv); if (!q.active || q.mode !== 'dojo' || (window.YGLoad && YGLoad.on)) return; clearInterval(iv); if (q.room !== to) __dojoElev(to); }, 150); } });
+  /* 庭を歩く自分のアバター：館の中と同じ姿を作って、庭（iframe）に渡す */
+  window.YGTeienAv = () => need3D().then(() => new Promise(ok => { const l = YGAvatar.look(); if ((l && (l.bx || l.adm)) || !window.HeroVRM) ok(l); else HeroVRM.load(() => ok(l), () => ok(l)); })).then(l => { const av = YGAvatar.build(l); return { g: av.g, pose: (spd, t) => YGAvatar.pose(av, false, spd, t) }; });
+  /* 庭から本館へ入る */
+  addEventListener('message', e => { if (!NG.fr || NG.id !== 'teien' || e.source !== NG.fr.contentWindow || !e.data || e.data.type !== 'teien' || e.data.ev !== 'go') return; const b = document.querySelector('#ygNew .bbx'); if (b) b.click(); });
 
-  /* ---------- 和の館 広間：まん中の坪庭（塔の吹き抜けのあと） ---------- */
+  /* ---------- 3F 広間：まん中の坪庭（塔の吹き抜けのあと） ---------- */
   { const post = window.YGRoomPost; window.YGRoomPost = (id, ctx) => { post(id, ctx); if (id === 'hall') try { kTsubo(ctx); } catch (e) { console.warn('tsubo', e); } }; }
   function kTsubo(ctx) {
     const { T, g, r, box, glow } = ctx, X = 0, Z = 1.2, W = 2.6, D = 1.5, G = new T.Group(); G.position.set(X, .02, Z); g.add(G); const wt = rmRep(evWood(T, 'kh', '#4a2c18').clone(), .8, .5); wt.needsUpdate = true; const F = MB(), R = seedR('tsubo');
@@ -16616,7 +16564,7 @@ body.mr-edit #dj3>*:not(canvas),body.mr-edit #ygChat,body.mr-edit #ygTalk{visibi
      ====================================================================== */
   const DSH = { t: 'now', d: null, tr: '' };
   const DG = { duel: 'ガチデュエル', royale: 'バトロワ', octo: 'オクトパスラン', kiiro: 'きいろ館', europe: 'ヨーロッパ', asia: 'アジア', ww2: '世界1939', boatrace: 'ボート操縦', soccer: '実戦サッカー', party: 'わいわい島パーティー', boat: '舟券', baseball: '野球', kyukoka: '急降下', chuo: '中央線', sakishima: '先島', kart: '虎カート', crane: 'クレーン', pool: 'ビリヤード', darts: 'ダーツ', othello: 'オセロ', gomoku: '五目並べ', mahjong: '麻雀ソリティア', chess: 'チェス', shogi: '将棋（オンライン）', slot: 'LUCKY STAR', vegas: 'VEGAS TIGER', blackjack: 'ブラックジャック', poker: 'ポーカー', roulette: 'ルーレット', keiba: '馬券' };
-  const DB_ROOM = [['lobby', '本館ロビー'], ['amuse', 'アミューズメント'], ['hall', '和の館 将棋'], ['chess', '和の館 チェス'], ['games', '和の館 ゲームラウンジ'], ['casino', '宴会の館 カジノ'], ['slots', '宴会の館 スロット'], ['sky', '展望台'], ['arena', '地下アリーナ ガチデュエル'], ['metro', '門前駅・地下鉄'], ['turf', '競馬場'], ['boat', 'ボートレース場']];
+  const DB_ROOM = [['lobby', '1F ロビー'], ['amuse', '2F アミューズメント'], ['hall', '3F 将棋'], ['chess', '3F チェス'], ['games', '3F ゲームラウンジ'], ['casino', '4F カジノ'], ['slots', '4F スロット'], ['sky', '展望台'], ['arena', 'B1F ガチデュエル'], ['metro', 'B2F 門前駅'], ['turf', '競馬場'], ['boat', 'ボートレース場']];
   const DB_SONG = [['', '標準'], ['off', '鳴らさない'], ['lobby', 'ロビー（ボサノバ）'], ['xmas', 'クリスマス'], ['newyear', 'お正月'], ['amuse', '遊園地ポップ'], ['shogi', '将棋'], ['chess', 'チェス'], ['lounge', 'ゆったりラウンジ'], ['casino', 'ビッグバンド'], ['sky', '夜景'], ['arena', 'ロック'], ['metro', 'シティポップ'], ['turf', 'ブラスマーチ'], ['war', '重々しいオーケストラ'], ['br_wait', 'バトロワ 待合室'], ['br_calm', 'バトロワ 島歩き'], ['br_fight', 'バトロワ 戦闘'], ['br_final', 'バトロワ 最終決戦']];
   const CFGD = () => window.YGCfg || { off: [], bgm: {}, season: 'auto', maint: '', pin: null };
   const dAgo = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + '分' : Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : ''); };
