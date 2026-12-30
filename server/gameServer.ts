@@ -409,6 +409,8 @@ export function setupGameWebSocket(wss: WebSocketServer) {
     ws.on('pong', () => { (ws as any).miss = 0; });
     ws.on('message', (message: string) => {
       (ws as any).miss = 0;
+      /* 送りすぎの歯止め：ふつうの対戦は多くても 1 秒 100 通ほど。1 秒 400 通をこえた分は捨てて、続くようなら切る */
+      const lim = ws as any, sec = Date.now() / 1000 | 0; if (lim.ls !== sec) { lim.ls = sec; lim.ln = 0; } if (++lim.ln > 400) { if ((lim.lx = (lim.lx || 0) + 1) > 4000) { try { ws.terminate(); } catch (e) {} } return; }
       try {
         const d = JSON.parse(message.toString());
 
@@ -489,14 +491,6 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
         if (d.type === 'get_ranking') {
           sendRanking(ws);
-          return;
-        }
-
-        if (d.type === 'report_result') {
-          if (d.winnerToken) {
-            recordMatchResult(K(d.winnerToken), K(d.loserToken));
-            broadcastRanking();
-          }
           return;
         }
 

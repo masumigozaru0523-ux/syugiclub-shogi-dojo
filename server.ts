@@ -12,6 +12,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.disable('x-powered-by');   // 使っている部品の名前を外に出さない
+app.use((_req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin'); next(); });
 const server = createServer(app);
 /* 大きいメッセージ（対戦の状態など）だけ圧縮して送る。1 通は 2MB まで */
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2 * 1024 * 1024, perMessageDeflate: { threshold: 3000, serverNoContextTakeover: true, clientNoContextTakeover: true, concurrencyLimit: 8, zlibDeflateOptions: { level: 3, memLevel: 7 } } });
@@ -24,21 +26,23 @@ server.on('upgrade', (req, socket, head) => {
   try {
     const pathname = new URL(req.url || '', `http://${req.headers.host}`).pathname;
     socket.on('error', () => {});
-    if (pathname === '/ws') {
+    /* 通信の入口は /ws だけ。ほかはすぐ閉じる（開いたまま残さない）。つながりすぎたときは新しい人を待たせる */
+    if (pathname !== '/ws' || wss.clients.size >= 500) { socket.end('HTTP/1.1 ' + (pathname === '/ws' ? '503 Service Unavailable' : '404 Not Found') + '\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); return; }
+    {
       wss.handleUpgrade(req, socket, head, (ws) => {
         wss.emit('connection', ws, req);
       });
     }
   } catch (err) {
-    console.error('Server upgrade error:', err);
+    console.error('Server upgrade error:', err); try { socket.destroy(); } catch {}
   }
 });
 
 const isProd = process.env.NODE_ENV === 'production';
 const PORT = process.env.PORT || 3000;
-/* 生きているかの確認用（どの台のサーバーにつながっているかも分かる） */
+/* 生きているかの確認用（どの台のサーバーにつながっているかも分かる）。Cloud Run では /healthz が外から見えないので /api/health も */
 const BOOT = Math.random().toString(36).slice(2, 8), T0 = Date.now();
-app.get('/healthz', (_req, res) => { res.json({ ok: true, id: BOOT, up: Math.round((Date.now() - T0) / 1000), ws: wss.clients.size, mem: Math.round(process.memoryUsage().rss / 1048576) }); });
+app.get(['/healthz', '/api/health'], (_req, res) => { res.json({ ok: true, id: BOOT, up: Math.round((Date.now() - T0) / 1000), ws: wss.clients.size, mem: Math.round(process.memoryUsage().rss / 1048576) }); });
 
 const DIST = path.resolve(__dirname, 'dist');
 const PUBLIC = path.resolve(__dirname, 'public');
@@ -96,7 +100,7 @@ if (!isProd) {
   app.use(express.static(PUBLIC, staticOpts));
   app.get('*', (req, res) => {
     /* 素材が見つからないときにページを返すと、原因がわからないまま 3D が消えるので、はっきり 404 にする */
-    if (/^\/(assets|games|lib3)\/.+\.[a-z0-9]+$/i.test(req.path)) { res.status(404).type('text/plain').send('not found'); return; }
+    if (/\.[a-z0-9]{1,8}$/i.test(req.path) || /^\/(\.|server\/)/.test(req.path)) { res.status(404).type('text/plain').send('not found'); return; }
     res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.resolve(DIST, 'index.html'));
   });
