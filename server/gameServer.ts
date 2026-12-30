@@ -420,7 +420,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
 
         /* ================== 全ゲーム共通のオンライン対戦 ================== */
         /* 予約した名前（麻清）は運営だけ。利用停止の人は何もできない */
-        if (d && typeof d.name === 'string' && isReservedName(d.name) && !PF.isAdminWs(ws)) d.name = 'ゲスト';
+        if (d && typeof d.name === 'string' && !/^pf_(hello|update)$/.test(String(d.type)) && isReservedName(d.name) && !PF.isAdminWs(ws)) d.name = 'ゲスト';   /* pf_ はプロフィール側で見て、本人に知らせる */
         if (PF.isBannedWs(ws) && !/^pf_/.test(String(d.type))) return;
         if (PF.maint() && !PF.isAdminWs(ws) && !/^pf_/.test(String(d.type))) return;   // 館内整備中：運営だけが動ける
         if (gate(ws, d)) return;
@@ -482,7 +482,7 @@ export function setupGameWebSocket(wss: WebSocketServer) {
           statsLastAt.set(d.token, now);
           const chess = d.chess && typeof d.chess === 'object' ? d.chess : {};
           const og = d.og && typeof d.og === 'object' ? d.og : {};
-          updatePlayerStats(K(d.token), PF.isAdminWs(ws) ? '運営' : typeof d.name === 'string' ? d.name : '', { coins: d.coins, chessPts: chess.pts, chessWins: chess.wins, chessRank: chess.rank, ogWins: og.wins, ogPlays: og.plays, lv: og.lv, icon: og.icon, pid: PF.pidOfWs(ws) });
+          updatePlayerStats(K(d.token), PF.isAdminWs(ws) ? '運営' : typeof d.name === 'string' ? d.name : '', { coins: d.coins, chessPts: chess.pts, chessWins: chess.wins, chessRank: chess.rank, ogWins: og.wins, ogPlays: og.plays, lv: og.lv, icon: og.icon, pid: PF.pidOfWs(ws), sv: d.sv });
           if (now - lastStatsBroadcast > 3000) { lastStatsBroadcast = now; broadcastRanking(); }
           return;
         }

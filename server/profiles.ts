@@ -6,6 +6,8 @@
    ===================================================================== */
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
+import { backupRankings, restoreRankings } from './rankingStore';
 import { WebSocket } from 'ws';
 
 type Send = (ws: WebSocket, d: any) => void;
@@ -94,6 +96,12 @@ export function createProfiles(sendJson: Send) {
   const saveMsgs = () => { if (msgT) return; msgT = setTimeout(() => { msgT = null; try { atomicWrite(MSG_FILE, JSON.stringify(Object.fromEntries(convs))); } catch (e) { console.error('messages.json の保存に失敗:', e); } }, 2000); };
   const ckey = (a: string, b: string) => (a < b ? a + '|' + b : b + '|' + a);
   const isAdmin = (pid: string) => admins.has(pid);
+  /* 運営ログインの控え（60 日）：パスワードで作った署名。サーバーの記録が消えても、同じ端末ならログインしたままになる。パスワードを変えると使えなくなる */
+  let atkPw = '', atkKey: Buffer | null = null;
+  const atkSign = (pid: string, key: string, exp: number) => { const pw = process.env.YUGI_ADMIN_PASSWORD || ''; if (!pw) return ''; if (!atkKey || atkPw !== pw) { atkKey = crypto.scryptSync(pw, 'yugi-admin-token-v1', 32); atkPw = pw; } return crypto.createHmac('sha256', atkKey).update(pid + '|' + key + '|' + exp).digest('hex'); };
+  const atkMake = (pid: string) => { const p = P.get(pid), exp = Date.now() + 60 * 864e5, s = p ? atkSign(pid, p.key, exp) : ''; return s ? exp + '.' + s : ''; };
+  const atkOk = (pid: string, key: string, t: any) => { const m = /^(\d{13})\.([0-9a-f]{64})$/.exec(String(t || '')); if (!m || Number(m[1]) < Date.now()) return false; const s = atkSign(pid, key, Number(m[1])); return !!s && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(m[2])); };
+  const seenName: Record<string, { name: string; icon: string; lv: number }> = {};   // 控えから戻した人の名前（本人がまだ来ていないとき用）
   const isBanned = (pid: string) => { const b = bans[pid]; if (!b || admins.has(pid)) return false; if (b.until && b.until < Date.now()) { delete bans[pid]; return false; } return true; };
   const banMsg = (pid: string) => ({ type: 'pf_banned', until: (bans[pid] && bans[pid].until) || 0 });
   const cfgPub = () => ({ type: 'adm_cfg', off: Object.keys(cfg.off), bgm: cfg.bgm, season: cfg.season, maint: cfg.maint, pin: cfg.pin && cfg.pin.until > Date.now() ? cfg.pin : null });
@@ -167,7 +175,7 @@ export function createProfiles(sendJson: Send) {
   /* ---- 月間ランキング ---- */
   function seasonList(key = seasonKey()) {
     const m = seasons[key] || {};
-    return Object.entries(m).filter(([pid]) => P.has(pid) && !isAdmin(pid)).map(([pid, v]) => { const p = P.get(pid)!; return { pid, name: p.name, icon: p.icon, lv: p.lv, w: v.w, p: v.p, rewarded: (rewarded[key] || []).includes(pid) }; })
+    return Object.entries(m).filter(([pid]) => (P.has(pid) || seenName[pid]) && !isAdmin(pid)).map(([pid, v]) => { const p = P.get(pid) || seenName[pid]; return { pid, name: p.name, icon: p.icon, lv: p.lv, w: v.w, p: v.p, rewarded: (rewarded[key] || []).includes(pid) }; })
       .sort((a, b) => b.w - a.w || (b.w / Math.max(1, b.p)) - (a.w / Math.max(1, a.p)) || a.p - b.p);
   }
   const prevKey = () => { const d = new Date(Date.now() + 9 * 3600e3); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
@@ -207,6 +215,7 @@ export function createProfiles(sendJson: Send) {
       let p = P.get(pid);
       if (p && p.key !== key) { sendJson(ws, { type: 'pf_error', message: 'このプロフィールは別の端末で使われています' }); return true; }
       if (!p) { p = { pid, key, name: 'ゲスト', icon: '🐯', bio: '', look: null, lv: 1, xp: 0, playSec: 0, coins: 0, rank: '', ogWins: 0, ogPlays: 0, games: {}, friends: [], created: Date.now(), lastSeen: Date.now() }; P.set(pid, p); }
+      if (d.atok && !isAdmin(pid) && atkOk(pid, key, d.atok)) { admins.add(pid); log(pid, '運営ログイン（控えから）'); }
       applyFields(p, nameCheck(p, d, ws));
       /* ユーザー名：まだ誰も使っていない（またはこの端末のもの）なら、この人のものにする */
       if (typeof d.uid === 'string') {
@@ -225,6 +234,7 @@ export function createProfiles(sendJson: Send) {
       if (typeof d.where === 'string') where.set(pid, clip(d.where, 30));
       p.lastSeen = Date.now(); save();
       sendJson(ws, { type: 'pf_me', profile: Object.assign(pub(p, true), isAdmin(pid) ? { admin: true, realName: p.name } : {}), friends: friendList(p), pending: pendList(pid), unread: unreadTotal(pid), muted: mutedUntil(pid), reports: isAdmin(pid) ? openCount() : undefined });
+      if (isAdmin(pid)) { const t = atkMake(pid); if (t) sendJson(ws, { type: 'adm_tk', t }); }
       if (isBanned(pid)) { sendJson(ws, banMsg(pid)); return true; }
       sendJson(ws, seasonData(pid)); sendJson(ws, cfgPub()); if (p.qname) { sendJson(ws, { type: 'adm_name', name: p.qname }); p.name = p.qname; p.qname = undefined; }
       const b = boostNow(); if (b.mult > 1) sendJson(ws, { type: 'adm_boost', mult: b.mult, until: b.until });
@@ -285,6 +295,19 @@ export function createProfiles(sendJson: Send) {
         /* 総当たり対策：5 回まちがえたら 10 分は受け付けない */ const now = Date.now(), f = tries.get(pid) || { n: 0, t: 0 }; if (now - f.t > 600e3) f.n = 0; if (f.n >= 5 || (ws as any).pwNg >= 5) { sendJson(ws, { type: 'pf_error', message: 'まちがいが続いたため、10 分ほど受け付けを止めています' }); return true; }
         if (String(d.password || '') !== pw) { f.n++; f.t = now; tries.set(pid, f); (ws as any).pwNg = ((ws as any).pwNg || 0) + 1; sendJson(ws, { type: 'pf_error', message: 'パスワードが違います' }); return true; }
         tries.delete(pid); (ws as any).pwNg = 0; admins.add(pid); log(pid, '運営ログイン'); sendJson(ws, { type: 'pf_admin_ok' }); notifyFriends(pid); return true;
+      }
+      /* 番付と月間ランキングの控え：運営の端末にわたす／戻す（多い方を残す） */
+      case 'adm_bak': {
+        if (!isAdmin(pid)) return true; const ks = Object.keys(seasons).sort().slice(-3), se: any = {}, rw: any = {}, nm: any = {};
+        ks.forEach(k => { se[k] = seasons[k]; rw[k] = rewarded[k] || []; Object.keys(seasons[k]).forEach(q => { const p = P.get(q) || seenName[q]; if (p) nm[q] = [p.name, p.icon, p.lv]; }); });
+        sendJson(ws, { type: 'adm_bak', d: { rank: backupRankings(), se, rw, nm } }); return true;
+      }
+      case 'adm_rback': {
+        if (!isAdmin(pid) || !d.d || typeof d.d !== 'object') return true; const b = d.d; let k = restoreRankings(b.rank);
+        for (const [m, L] of Object.entries(b.se || {}).slice(0, 3)) { if (!/^\d{4}-\d{2}$/.test(m) || !L || typeof L !== 'object') continue; const s = seasons[m] || (seasons[m] = {}); for (const [q, v] of Object.entries(L as any).slice(0, 500) as [string, any][]) { if (!PID_RE.test(q) || !v) continue; const p = num(v.p, 1e6), w = Math.min(p, num(v.w, 1e6)); if (!s[q] || s[q].p < p) { s[q] = { w, p }; k++; } } }
+        for (const [m, L] of Object.entries(b.rw || {}).slice(0, 3)) if (/^\d{4}-\d{2}$/.test(m) && Array.isArray(L)) rewarded[m] = [...new Set([...(rewarded[m] || []), ...L.map(String).filter(q => PID_RE.test(q))])];
+        for (const [q, v] of Object.entries(b.nm || {}).slice(0, 1500) as [string, any][]) if (PID_RE.test(q) && Array.isArray(v)) seenName[q] = { name: clip(v[0], 10) || 'ゲスト', icon: ICON_RE.test(String(v[1])) ? String(v[1]) : '🐯', lv: num(v[2], 999) };
+        if (k) { log(pid, '番付を控えから戻した', k + ' 件'); save(); broadcastSeason(); sendJson(ws, { type: 'adm_done', message: `消えていた番付を ${k} 件、控えから戻しました` }); } return true;
       }
       case 'adm_logout': { admins.delete(pid); save(); sendJson(ws, { type: 'pf_admin_off' }); return true; }
       case 'adm_note': { if (!isAdmin(pid)) return true; note = clip(d.text, 80); save(); broadcastSeason(); return true; }

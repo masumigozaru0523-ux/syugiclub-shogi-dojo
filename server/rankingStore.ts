@@ -100,7 +100,7 @@ export function getRankingsMap(): Map<string, RankedPlayer> {
   return cachedRankings;
 }
 
-export const isNoName = (n: unknown) => /^(|名無し|ななし|ゲスト|無名棋士)$/.test(String(n ?? '').trim());
+export const isNoName = (n: unknown) => /^(|名無し|ななし|ゲスト\s*\d*(\(\d+\))?|無名棋士|棋士)$/.test(String(n ?? '').trim());
 /* つながった直後の仮の記録を、プレイヤー番号の記録へまとめる（同じ人が 2 つにならないように） */
 export function mergePlayer(from: string, to: string) {
   const map = getRankingsMap(), a = map.get(from), b = map.get(to);
@@ -248,12 +248,34 @@ export function getRankingsList(
   return list.filter((p) => pick.has(p));
 }
 
+function restoreRecord(p: RankedPlayer, v: any) {
+  const n = (x: unknown, lo: number, hi: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(lo, Math.min(hi, Math.floor(x))) : lo);
+  const w = n(v.w, 0, 100000), l = n(v.l, 0, 100000); if (w + l <= p.wins + p.losses) return;
+  /* 1 勝で増えるのは最大 32 なので、勝ち数に合わない点数にはしない */
+  p.wins = w; p.losses = l; p.rating = Math.min(n(v.r, 1000, 4000), 2300 + w * 32); p.streak = Math.min(w, n(v.s, 0, 100000)); p.maxStreak = Math.min(w, n(v.m, 0, 100000));
+}
+/* 運営の端末に置く控え（新しい 300 人）と、そこからの復元 */
+export function backupRankings() {
+  return [...getRankingsMap().values()].filter((p) => p.pid && !isNoName(p.name)).sort((a, b) => b.lastActive - a.lastActive).slice(0, 300)
+    .map((p) => ({ pid: p.pid, n: p.name, rk: p.rank, r: p.rating, w: p.wins, l: p.losses, s: p.streak, m: p.maxStreak, c: p.coins, cp: p.chessPts, cw: p.chessWins, cr: p.chessRank, ow: p.ogWins, op: p.ogPlays, lv: p.lv, i: p.icon, t: p.lastActive }));
+}
+export function restoreRankings(list: any): number {
+  if (!Array.isArray(list)) return 0; let k = 0; const map = getRankingsMap();
+  for (const v of list.slice(0, 300)) {
+    const pid = String((v && v.pid) || ''), name = String((v && v.n) || '').replace(/[<>]/g, '').slice(0, 10); if (!/^[A-Z2-9]{8}$/.test(pid) || isNoName(name)) continue;
+    let p = map.get(pid);
+    if (!p) { p = registerOrUpdatePlayer(pid, name, String(v.rk || '').slice(0, 16)); updatePlayerStats(pid, name, { coins: v.c, chessPts: v.cp, chessWins: v.cw, chessRank: v.cr, ogWins: v.ow, ogPlays: v.op, lv: v.lv, icon: v.i, pid }); p.lastActive = Math.min(Date.now(), Number(v.t) || 0); k++; }
+    restoreRecord(p, v);
+  }
+  if (k) saveToDisk(map); return k;
+}
+
 /* コイン・チェスの成績を記録する（書き込みはまとめて間引く） */
 let statsSaveTimer: NodeJS.Timeout | null = null;
 export function updatePlayerStats(
   token: string,
   name: string,
-  stats: { coins?: unknown; chessPts?: unknown; chessWins?: unknown; chessRank?: unknown; ogWins?: unknown; ogPlays?: unknown; lv?: unknown; icon?: unknown; pid?: unknown },
+  stats: { coins?: unknown; chessPts?: unknown; chessWins?: unknown; chessRank?: unknown; ogWins?: unknown; ogPlays?: unknown; lv?: unknown; icon?: unknown; pid?: unknown; sv?: unknown },
 ): RankedPlayer {
   const map = getRankingsMap();
   const player = map.get(token) || registerOrUpdatePlayer(token, name);
@@ -271,6 +293,9 @@ export function updatePlayerStats(
   if (lv !== undefined) player.lv = lv;
   if (typeof stats.icon === 'string' && stats.icon.length <= 8) player.icon = stats.icon;
   if (typeof stats.pid === 'string' && /^[A-Z2-9]{8}$/.test(stats.pid)) player.pid = stats.pid;
+  /* サーバーの記録が消えたあと：本人の端末の控えから、将棋の成績を戻す（こちらの方が多いときは使わない） */
+  const sv: any = stats.sv && typeof stats.sv === 'object' ? stats.sv : null;
+  if (sv) restoreRecord(player, sv);
   if (!isNoName(name)) player.name = String(name).trim().slice(0, 10) || player.name;
   player.lastActive = Date.now();
   if (!statsSaveTimer) {

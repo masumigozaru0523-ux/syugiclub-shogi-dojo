@@ -513,7 +513,7 @@ window.YGYear = () => { const d = new Date(); return d.getFullYear() + (d.getMon
 /* アップデートのお知らせ：新しい版を初めて開いたときに 1 回だけ、運営のキャラが説明（庭園・鍵さがし・新しい研究）→ ダウンロード → アバター工房 → オープニング
    絵は assets/guide/*.webp（12 コマずつ） */
 (() => {
-  const VER = '3.0', NO = '3.0b', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
+  const VER = '3.0', NO = '3.0c', KEY = 'yugi-news-ver', el = document.getElementById('ygNews'), q = s => el.querySelector(s);
   const LITE = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264]], FULL = [["lib3/three.min.js", 603445], ["games/ww2/map-data.js", 402845], ["games/ww2/flags.webp", 114762], ["games/ww2/table.webp", 98816], ["games/ww2/globe.webp", 46998], ["games/boatrace/stage.js", 143589], ["assets/bgm/newyear.mp3", 501334], ["assets/props.glb", 1453968], ["assets/props2.glb", 778360], ["assets/props3.glb", 1579180], ["assets/props4.glb", 713308], ["assets/props11.glb", 881764], ["assets/props12.glb", 1236928], ["assets/metro.glb", 2655264], ["assets/furn.glb", 3840052], ["assets/tabl.glb", 3594448], ["assets/aren.glb", 2203308], ["assets/shogi_room.glb", 839764], ["assets/shogi_kit.glb", 2742332], ["assets/props5.glb", 2641328], ["assets/keiba1.glb", 817624], ["assets/keiba2.glb", 2647116], ["assets/keiba3.glb", 4119644], ["assets/keiba4.glb", 438384], ["assets/arena1.glb", 319140], ["assets/sj_city.sjz", 2181018], ["assets/sj_near.sjz", 2697291], ["games/soccer/body.bin", 308144]]; let FILES = LITE; const MB = L => (L.reduce((a, f) => a + f[1], 0) / 1048576).toFixed(0);
   let seen = null; try { seen = localStorage.getItem(KEY); } catch (e) {}
   let tm = [], fr = 0, cur = '', i = -1, typing = null, replay = false, on = false;
@@ -524,7 +524,7 @@ const li = (L, d) => '<ul>' + L.map((r, k) => `<li style="animation-delay:${(d |
     { a: 'talk', p: 'ni', t: '庭は、ぜんぶ歩けます！', w: 9500, x: li([['🏯', '<b>自分のアバターで</b>　橋をわたって、滝のうらまで歩けます'], ['💧', '<b>滝・葉っぱ・鳥の声</b>　朝・昼・夕・夜と、季節で変わる'], ['🎏', '<b>鯉のえさやり・雲海・写真</b>　見どころは 12 か所'], ['🎮', '<b>本館</b>　エレベーターで、アミューズメントもカジノも将棋も']]) },
     { a: 'point', p: 'ky', t: 'まずは、庭で 2 本の鍵をさがしてください！', w: 9000, x: li([['🗝️', '<b>椿の鍵と竹の鍵</b>　2 本そろうと、本館に入れます'], ['👂', '<b>空へのびる光の柱</b>が目印。近づくと、しゃらんと音がします'], ['💡', 'こまったら、庭の右上の<b>「鍵」</b>でヒントを見よう']]) + '<p class="wh">ゲームは、ぜんぶ本館の中にあります</p>' },
     { a: 'talk', p: 'ww', t: '「コントロール」シリーズに、大きな研究が入りました！', w: 9500, x: li([['⚡', '<b>一斉強化</b>　100,000 コインで研究。街・防衛・技術・編成を、1 回で 3 万までまとめて'], ['🗺️', '<b>ヨーロッパ・アジア・世界</b>　それぞれのゲームの「技術」から'], ['🔓', '<b>世界をコントロール</b>は、はじめの 1 回だけ 1,000 コインで開放'], ['🌐', '一斉強化は、<b>3 つともオンライン対戦</b>でも使えます']]) },
-    { a: 'talk', t: 'ほかの変更と、直したところです！', w: 9500, x: li([['🎰', '<b>カジノがむずかしく</b>なりました　配当と当たりやすさを見直し'], ['📛', '名前が<b>「名無し」になる不具合</b>を修正'], ['🏆', '<b>ランキングに自分の記録が出ない</b>ことがあるのを修正'], ['🧭', '<b>エレベーターが復活</b>　アミューズメントは 2F です']], .5) }
+    { a: 'talk', t: 'ほかの変更と、直したところです！', w: 9500, x: li([['🎰', '<b>カジノがむずかしく</b>なりました　配当と当たりやすさを見直し'], ['📛', '名前が<b>「ゲスト」「名無し」になる不具合</b>を修正'], ['🏆', '<b>ランキングに自分の記録が出ない</b>ことがあるのを修正'], ['🧭', '<b>エレベーターが復活</b>　アミューズメントは 2F です']], .5) }
   ].concat([
     { a: 'talk', t: '追加してほしいゲームを、ぜひリクエストしてください！', w: 4600, x: '<p class="rq">アミューズメントの「💡 作ってほしいゲーム」から送れます。</p>' },
     { a: 'bow', t: replay ? 'それでは、アバター工房で自分のキャラを作ってみましょう！' : 'このあとダウンロードです。アバター工房でキャラを確かめたら、庭へ鍵をさがしに行きましょう！', w: 5000 }]);
@@ -3371,12 +3371,20 @@ const TSU = (function () {
   const SKINS = ['#f6d5b8', '#f1c9a0', '#e0a878', '#c68a5e', '#8d5a3a'];
   const defLook = () => ({ p: 0, c1: '#3b5ea8', c2: '#2a3a4a', c3: '#5a3a1a', sk: SKINS[0], orig: true, v: 2 });
   /* 名前：アバターに名前がない（空・名無し・ゲスト）ときや、同じ端末の別の人の名前のままのときは、アカウントの名前にそろえる */
-  const NBAD = n => /^(|名無し|ななし|ゲスト|無名棋士|棋士)$/.test(String(n == null ? '' : n).trim());
+  const NBAD = window.YGBadName = n => /^(|名無し|ななし|ゲスト\s*\d*(\(\d+\))?|無名棋士|棋士)$/.test(String(n == null ? '' : n).trim());
   const nmAcc = () => { try { const o = JSON.parse(localStorage.getItem('yk-accounts-v2') || '{}'), l = o.list || []; let s = ''; try { s = sessionStorage.getItem('yk-sess') || ''; } catch (e) {} return [l.find(x => x.id === s) || l.find(x => x.id === o.cur) || l[0] || null, l]; } catch (e) { return [null, []]; } };
   const nmNew = () => { const [a] = nmAcc(); if (a && !NBAD(a.n)) return String(a.n).trim().slice(0, 10); let g = ''; try { g = localStorage.getItem('yugi-guest') || ''; if (!g) { g = 'ゲスト' + (100 + Math.random() * 900 | 0); localStorage.setItem('yugi-guest', g); } } catch (e) {} return g || 'ゲスト'; };
   window.YGName = () => { try { const v = JSON.parse(localStorage.getItem(AVK) || 'null'); if (v && !NBAD(v.n)) return String(v.n).trim().slice(0, 10); } catch (e) {} return nmNew(); };
   window.YGFixName = to => { try { const v = JSON.parse(localStorage.getItem(AVK) || 'null'); if (!v || !v.look) return; const [a, l] = nmAcc(), n = String(v.n || '').trim(), w = to || (NBAD(n) || (a && n !== a.n && l.some(x => x !== a && x.n === n)) ? nmNew() : n); if (w === v.n) return; v.n = w; localStorage.setItem(AVK, JSON.stringify(v)); if (window.__dojoAvatarChanged) window.__dojoAvatarChanged(); window.dispatchEvent(new Event('yg-name')); } catch (e) {} };
   window.YGFixName();
+  /* 名前がまだない人に聞く（ゲスト・名無しのまま遊び始めないように）。決めた名前は、アバターとアカウントの両方に入れる */
+  window.YGAskName = msg => new Promise(res => {
+    const old = document.getElementById('ygNm'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'ygNm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '名前を決める');
+    el.style.cssText = 'position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,10,8,.72);color:#2b1d14;font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif';
+    el.innerHTML = '<form style="background:#f6eedb;border-radius:8px;padding:24px 26px;width:min(440px,94vw)"><h2 style="margin:0 0 8px;font-size:24px;line-height:1.3;color:#2b1d14">名前を決めよう</h2><p style="margin:0 0 14px;font-size:15px;line-height:1.7"></p><input maxlength="10" autocomplete="off" aria-label="名前" placeholder="10 文字まで" style="width:100%;box-sizing:border-box;font:700 20px/1.4 inherit;font-family:inherit;padding:12px 14px;border:2px solid #b59a68;border-radius:6px;background:#fff;color:#2b1d14"><p data-e role="alert" style="min-height:22px;margin:6px 0 8px;font-size:14px;color:#a5161f"></p><button style="width:100%;min-height:50px;border:0;border-radius:6px;background:#a5161f;color:#fff;font:700 17px/1 inherit;font-family:inherit;cursor:pointer">この名前にする</button></form>';
+    el.querySelector('p').textContent = msg || 'みんなの画面と、ランキングに出る名前です。あとから変えられます。'; document.body.appendChild(el); const i = el.querySelector('input'); setTimeout(() => i.focus(), 60); el.addEventListener('keydown', e => e.stopPropagation());
+    el.querySelector('form').onsubmit = e => { e.preventDefault(); const n = i.value.trim().slice(0, 10), er = t => { el.querySelector('[data-e]').textContent = t; i.focus(); }; if (NBAD(n)) return er(n ? 'その名前は使えません。ほかの名前にしてください' : '名前を入れてください'); if (/麻\s*清/.test(n) && !window.YG_ADM) return er('その名前は運営だけが使えます。ほかの名前にしてください'); if (window.YGAccName && !YGAccName(n)) return er('この端末のほかのアカウントが使っている名前です'); YGFixName(n); el.remove(); res(n); };
+  });
   let AV = null;
   try { AV = JSON.parse(localStorage.getItem(AVK) || 'null'); } catch (e) { AV = null; }
   if (AV && (!AV.look || typeof AV.n !== 'string')) AV = null;
@@ -3705,7 +3713,7 @@ const TSU = (function () {
 
   /* ---------- アバター作成画面 ---------- */
   function openCreator(done, old) {
-    if (!old && window.YGBloxEdit) return load(() => { const go = () => YGBloxEdit({ name: AV ? AV.n : (defName() || ''), bx: AV && AV.look && AV.look.bx, old: () => openCreator(done, true), done: (ok, n, bx) => { if (ok) { const L = Object.assign(defLook(), AV ? AV.look : {}); delete L.adm; L.bx = bx; AV = { n, look: L }; saveAV(); if (window.YG_ADM && localStorage.getItem('yugi-adm-av') !== '0') { try { localStorage.setItem('yugi-adm-av', '0'); } catch (e) {} toast('運営のキャラに戻すときは、管理メニューの「運営のキャラで歩く」を押してください'); } } done(ok); } }); go(); }, () => done(false));
+    if (!old && window.YGBloxEdit) return load(() => { const go = () => YGBloxEdit({ name: AV && !NBAD(AV.n) ? AV.n : (NBAD(defName()) ? '' : defName()), bx: AV && AV.look && AV.look.bx, old: () => openCreator(done, true), done: (ok, n, bx) => { if (ok) { const L = Object.assign(defLook(), AV ? AV.look : {}); delete L.adm; L.bx = bx; AV = { n, look: L }; saveAV(); if (window.YG_ADM && localStorage.getItem('yugi-adm-av') !== '0') { try { localStorage.setItem('yugi-adm-av', '0'); } catch (e) {} toast('運営のキャラに戻すときは、管理メニューの「運営のキャラで歩く」を押してください'); } } done(ok); } }); go(); }, () => done(false));
     load(() => {
       const T = THREE, L = Object.assign(defLook(), AV ? AV.look : {}); delete L.adm; delete L.bx;
       const ov = document.createElement('div'); ov.id = 'dj3cr';
@@ -3740,7 +3748,7 @@ const TSU = (function () {
       cv.onpointermove = e => { if (drag == null) return; rot += (e.clientX - drag) * .012; drag = e.clientX; };
       cv.onpointerup = cv.onpointercancel = () => { drag = null; };
       const close = ok => { alive = false; cancelAnimationFrame(raf); try { R.dispose(); } catch (e) {} ov.remove(); done(ok); };
-      ov.querySelector('#dj3ok').onclick = () => { const n = ov.querySelector('#dj3n').value.trim().slice(0, 10) || YGName(); AV = { n, look: Object.assign({}, L) }; saveAV(); close(true); window.dispatchEvent(new Event('adm-look')); window.dispatchEvent(new Event('yg-name')); };
+      ov.querySelector('#dj3ok').onclick = () => { const n = ov.querySelector('#dj3n').value.trim().slice(0, 10) || YGName(); if (NBAD(n)) { toast('名前を入れてください'); ov.querySelector('#dj3n').focus(); return; } AV = { n, look: Object.assign({}, L) }; saveAV(); close(true); window.dispatchEvent(new Event('adm-look')); window.dispatchEvent(new Event('yg-name')); };
       ov.querySelector('#dj3cn').onclick = () => close(false);
       rebuild(); sync();
       (function loop(t) { if (!alive) return; if (drag == null) rot += .008; av.g.rotation.y = rot; pose(av, false, 0, t / 1000); R.render(sc, cam); raf = requestAnimationFrame(loop); })(0);
@@ -4217,8 +4225,9 @@ const TSU = (function () {
   if (GS) {
     GS.on('ranking_data', d => {
       window.onlineRankings = Array.isArray(d.list)
-        ? d.list.filter(p => p && (!p.token || !String(p.token).startsWith('npc_')))
+        ? d.list.filter(p => p && (!p.token || !String(p.token).startsWith('npc_')) && (!NBAD(p.name) || p.isOnline || (window.YGMyPid && p.pid === YGMyPid())))
         : [];
+      if (window.YGRkSeen) window.onlineRankings = YGRkSeen(window.onlineRankings);
       updateRankingBoardTex();
       if (rankingModalEl && !rankingModalEl.hidden) renderRankingModal();
     });
@@ -4258,7 +4267,7 @@ const TSU = (function () {
     const myTok = tokenOf();
     const myIdx = list.findIndex(p => p.pid && window.YGMyPid ? p.pid === YGMyPid() : p.token === myTok);
     const me = myIdx >= 0 ? list[myIdx] : null;
-    const myName = (AV && AV.n) || 'あなた';
+    const myName = YGName() || 'あなた';
     const myRk = rankText() || '初段';
     const myCard = rankingModalEl.querySelector('#rkMyCard');
     const myRate = me ? me.rating : 1500;
@@ -4959,7 +4968,7 @@ const TSU = (function () {
   const tokenOf = () => { try { return sessionStorage.getItem('gc-token') || ''; } catch (e) { return ''; } };
   /* 自分の部屋は、持ち主ごとに別の部屋として通信する */
   const netRoom = id => id === 'mine' ? 'mine:' + ((window.YGMine && YGMine.owner()) || (window.YGMyPid && YGMyPid()) || 'ME') : id;
-  function join() { if (!GS) return; D.lastJoin = performance.now(); GS.send({ type: 'dojo_join', name: AV.n, look: AV.look, rk: rankText() + (window.YGTitleText && YGTitleText() ? '｜🏅' + YGTitleText() : ''), token: tokenOf(), room: netRoom(D.room) }); }
+  function join() { if (!GS) return; D.lastJoin = performance.now(); GS.send({ type: 'dojo_join', name: YGName(), look: AV.look, rk: rankText() + (window.YGTitleText && YGTitleText() ? '｜🏅' + YGTitleText() : ''), token: tokenOf(), room: netRoom(D.room) }); }
   function initNet() {
     if (netInit || !GS) return; netInit = true;
     GS.on('dojo_welcome', d => { D.id = d.id; D.online = true; D.lastState = performance.now(); if (GS) GS.send({ type: 'get_ranking' }); });
@@ -5338,6 +5347,7 @@ const TSU = (function () {
     if (D.built && D.active) { resume(); return; }
     /* 鍵が 2 本そろうまでは、庭から始まる（本館には入れない）。そろったら、次からは本館の中から。庭にいる間は本館の 3D を読まないので軽い */
     const garden = () => { if (D.built || !window.YGGames || !YGGames.teien || !window.YGLocked || !YGLocked()) return false; if (document.getElementById('ygNew')) return true; if (window.YGOff && YGOff('teien')) { window.YG_KEYSKIP = 1; return false; } YGGames.teien('first'); return true; };
+    if (AV && NBAD(YGName()) && !D.askN) { D.askN = 1; YGAskName().then(() => openDojo3D()); return; }
     if (D.ldWait || (AV && garden())) return; D.ldWait = 1; D.ldFin = null;
     const Y = window.YGLoad, ask = () => { D.ldT0 = performance.now(); if (Y) D.ldTk = Y.open({ to: D.room, name: (ROOMS[D.room] || {}).name, msg: '3Dの部品を読み込んでいます', go: () => D.ldFin && D.ldFin() }); };
     const go = () => { if (!Y) return start(); Y.set(.12, '部屋を組み立てています'); Y.paint(() => { try { start(); } catch (e) { console.error('start', e); D.ldg = 0; Y.close(); } }); };
@@ -5983,6 +5993,8 @@ const TSU = (function () {
   try { Object.assign(ST, JSON.parse(localStorage.getItem(SK) || '{}')); } catch (e) {}
   if (!ST.list.length) { try { const o = JSON.parse(localStorage.getItem(AK) || 'null'); if (o && o.n) ST.list.push(o); } catch (e) {} }
   const persist = () => { try { localStorage.setItem(SK, JSON.stringify(ST)); } catch (e) {} };
+  /* アバター側で決めた名前を、アカウントにも入れる（ほかのアカウントと同じ名前なら false） */
+  window.YGAccName = n => { if (!A) return true; if (ST.list.some(x => x !== A && x.id !== A.id && x.n === n)) return false; A.n = n; save(); try { refreshChip(); } catch (e) {} return true; };
   const save = () => { if (!A) return; const i = ST.list.findIndex(x => x.id === A.id); if (i >= 0) ST.list[i] = A; else ST.list.push(A); persist(); };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mk = (cls, id, html) => { const d = document.createElement('div'); if (cls) d.className = cls; if (id) d.id = id; d.innerHTML = html || ''; return d; };
@@ -7941,8 +7953,19 @@ const TSU = (function () {
     let token = ''; try { token = sessionStorage.getItem('gc-token') || ''; } catch (e) {}
     if (!token) return;
     const P = window.YGProfile; const og = P ? { wins: P.get().ogWins, plays: P.get().ogPlays, lv: P.lv(), icon: P.get().icon } : undefined;
-    try { GameServer.send({ type: 'report_stats', token, name: myName(), coins: Coins.get(), chess: { pts: CX.pts, wins: CX.wins, rank: chessRank(CX.pts) }, og }); } catch (e) {}
+    try { GameServer.send({ type: 'report_stats', token, name: myName(), coins: Coins.get(), chess: { pts: CX.pts, wins: CX.wins, rank: chessRank(CX.pts) }, og, sv: rkOwn() }); } catch (e) {}
   }
+  /* サーバーの記録は、デプロイし直すと消える。前に見た番付をこの端末に控えておいて、まだ来ていない人の記録も出す。自分の将棋の成績は、消えていたら送って戻す */
+  const RKK = 'yugi-rk-seen'; let RKS = {}; try { RKS = JSON.parse(localStorage.getItem(RKK) || '{}') || {}; } catch (e) {}
+  window.YGRkSeen = list => {
+    const now = Date.now(), my = window.YGMyPid ? YGMyPid() : '', have = new Set(list.map(p => p.pid).filter(Boolean)), g = p => (p.wins | 0) + (p.losses | 0);
+    for (const p of list) if (p.pid && !YGBadName(p.name)) { const o = RKS[p.pid]; RKS[p.pid] = { n: p.name, rk: p.rank, r: p.rating, w: p.wins | 0, l: p.losses | 0, s: p.streak | 0, m: p.maxStreak | 0, c: p.coins, cp: p.chessPts, cr: p.chessRank, ow: p.ogWins, op: p.ogPlays, lv: p.lv, i: p.icon, t: p.lastActive || now }; if (o && (o.w | 0) + (o.l | 0) > g(p)) ['r', 'w', 'l', 's', 'm'].forEach(k => { RKS[p.pid][k] = o[k]; }); }
+    const ks = Object.keys(RKS).filter(k => k === my || now - RKS[k].t < 60 * 864e5).sort((x, y) => (y === my) - (x === my) || RKS[y].t - RKS[x].t).slice(0, 120), nx = {}; ks.forEach(k => { nx[k] = RKS[k]; }); RKS = nx; try { localStorage.setItem(RKK, JSON.stringify(RKS)); } catch (e) {}
+    const out = list.map(p => { const o = p.pid && RKS[p.pid]; return o && (o.w | 0) + (o.l | 0) > g(p) ? Object.assign({}, p, { rating: o.r, wins: o.w, losses: o.l, streak: o.s, maxStreak: o.m }) : p; }); let add = 0;
+    for (const k of ks) if (!have.has(k) && k !== my) { const o = RKS[k]; add++; out.push({ pid: k, name: o.n, rank: o.rk, rating: o.r || 1500, wins: o.w, losses: o.l, streak: o.s, maxStreak: o.m, title: '', coins: o.c, chessPts: o.cp, chessRank: o.cr, ogWins: o.ow, ogPlays: o.op, lv: o.lv, icon: o.i, lastActive: o.t, isOnline: false, location: '' }); }
+    if (add) out.forEach(p => { delete p.pos; }); return out;
+  };
+  const rkOwn = () => { const o = window.YGMyPid && RKS[YGMyPid()]; return o && (o.w | 0) + (o.l | 0) ? { r: o.r, w: o.w, l: o.l, s: o.s, m: o.m } : undefined; };
   const _add = Coins.add, _spend = Coins.spend;
   Coins.add = function () { const r = _add.apply(this, arguments); reportSoon(); return r; };
   Coins.spend = function () { const r = _spend.apply(this, arguments); reportSoon(); return r; };
@@ -8056,9 +8079,9 @@ const TSU = (function () {
     need3D().then(() => {
       if (ok0 && !ok0()) return;   /* お知らせから：もう先に進んでいたら、ひらかない */
       const av = loadAV() || { n: '', look: { orig: true, v: 2 } };
-      YGBloxEdit({ name: av.n || myName(), bx: av.look && av.look.bx, done: (ok, n, bx) => {
+      YGBloxEdit({ name: YGBadName(av.n) ? (YGBadName(myName()) ? '' : myName()) : av.n, bx: av.look && av.look.bx, done: (ok, n, bx) => {
         if (ok) { av.n = n; av.look = Object.assign({ v: 2 }, av.look, { bx }); delete av.look.adm; saveAVx(av); if (window.YG_ADM && localStorage.getItem('yugi-adm-av') !== '0') { try { localStorage.setItem('yugi-adm-av', '0'); } catch (e) {} ctoast('運営のキャラに戻すときは、管理メニューから切りかえてください'); } else ctoast('着替えました'); if (window.__dojoAvatarChanged) window.__dojoAvatarChanged(); try { pfPush(); } catch (e) {} }
-        if (ok) { const q = document.getElementById('ykN'); if (q && !q.value && n !== '名無し') q.value = n; }   /* アカウント作成の名前らんにも入れておく */
+        if (ok) { const q = document.getElementById('ykN'); if (q && !q.value && !YGBadName(n)) q.value = n; }   /* アカウント作成の名前らんにも入れておく */
         if (after) after(ok);
       } });
     }).catch(() => ctoast('3Dの部品を読み込めませんでした。電波をたしかめて、もう一度ためしてください'));
@@ -8670,9 +8693,11 @@ const TSU = (function () {
   function pfHello() {
     const GS = GSo(); if (!GS) return;
     pfLastWhere = pfWhereText();
-    GS.send({ type: 'pf_hello', pid: PF.pid, key: PF.key, token: GS.token, uid: myUid() || undefined, name: ogName(), icon: PF.icon, bio: PF.bio, look: myLook(), stats: pfStats(), friends: PF.friends, where: pfLastWhere, title: PF.title || '', ach: PF.ach || [] });
+    GS.send({ type: 'pf_hello', pid: PF.pid, key: PF.key, token: GS.token, uid: myUid() || undefined, name: ogName(), icon: PF.icon, bio: PF.bio, look: myLook(), stats: pfStats(), friends: PF.friends, where: pfLastWhere, title: PF.title || '', ach: PF.ach || [], atok: admTk() });
     pfHelloed = true;
   }
+  /* 運営ログインの控え：サーバーが入れ替わっても（デプロイし直しても）ログインしたままにする。運営の端末だけに届く */
+  const ATK = 'yugi-adm-tk'; function admTk() { try { return localStorage.getItem(ATK) || undefined; } catch (e) {} }
   function pfPush() { const GS = GSo(); if (GS && pfHelloed) GS.send({ type: 'pf_update', name: ogName(), icon: PF.icon, bio: PF.bio, look: myLook(), stats: pfStats(), title: PF.title || '', ach: PF.ach || [] }); }
   function pfWhere() { const w = pfWhereText(); if (w === pfLastWhere) return; pfLastWhere = w; const GS = GSo(); if (GS && pfHelloed) GS.send({ type: 'pf_where', where: w }); }
   /* 対戦の記録（オンライン対戦が終わったとき） */
@@ -9182,7 +9207,14 @@ const TSU = (function () {
     GS.on('adm_found', d => { MNG.list = d.list || []; if (PFEL && PFEL._tab === 'mng') PFEL._draw(); });
     GS.on('adm_done', d => { ctoast('✅ ' + (d.message || '完了')); GS.send({ type: 'adm_find', q: MNG.q }); });
     GS.on('pf_banned', d => banScreen(+d.until || 0)); GS.on('pf_unban', () => location.reload());
-    GS.on('pf_name_reserved', () => ctoast('「麻清」は運営だけが使える名前です'));
+    GS.on('pf_name_reserved', () => { if (PF_ADMIN || document.getElementById('ygRsv') || window.__rsv) return; window.__rsv = 1;
+      const el = document.createElement('div'); el.id = 'ygRsv'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;inset:0;z-index:11900;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,10,8,.72);color:#2b1d14;font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif';
+      const bs = 'width:100%;min-height:50px;border-radius:6px;font:700 17px/1.2 inherit;font-family:inherit;cursor:pointer;margin-top:10px;'; el.innerHTML = `<div style="background:#f6eedb;border-radius:8px;padding:24px 26px;width:min(440px,94vw)"><h2 style="margin:0 0 8px;font-size:23px;line-height:1.35;color:#2b1d14">この名前は運営用です</h2><p style="margin:0 0 8px;font-size:15px;line-height:1.7">運営ログインをするまで、ほかの人には「ゲスト」と出て、ランキングにものりません。</p><button data-a="in" style="${bs}border:0;background:#a5161f;color:#fff">運営ログインする</button><button data-a="nm" style="${bs}border:2px solid #b59a68;background:#fff;color:#2b1d14">別の名前にする</button><button data-a="no" style="${bs}border:0;background:none;color:#5a4630">あとで</button></div>`;
+      el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.remove(); if (b.dataset.a === 'in') adminLogin(); else if (b.dataset.a === 'nm') YGAskName(); }; document.body.appendChild(el); });
+    GS.on('adm_tk', d => { try { localStorage.setItem(ATK, String(d.t || '').slice(0, 200)); } catch (e) {} });
+    /* 番付と月間ランキングの控え：運営の端末に持っておき、サーバーが空になっていたら自動で戻す */
+    const RBK = 'yugi-rank-bak'; GS.on('adm_bak', d => { try { localStorage.setItem(RBK, JSON.stringify(d.d)); } catch (e) {} });
+    let rbT = 0; GS.on('pf_me', d => { if (!(d.profile && d.profile.admin)) return; let b = null; try { b = JSON.parse(localStorage.getItem(RBK) || 'null'); } catch (e) {} if (b) GS.send({ type: 'adm_rback', d: b }); clearInterval(rbT); const q = () => { if (PF_ADMIN) GS.send({ type: 'adm_bak' }); }; setTimeout(q, 4000); rbT = setInterval(q, 120000); });
   }
   setTimeout(admWire, 1000);
   /* 運営の画面：今月のランキングと報酬、プレイヤーの対戦記録 */
@@ -9207,7 +9239,7 @@ const TSU = (function () {
     const GS = GSo(); if (!GS || dmWire.done) return; dmWire.done = true;
     GS.on('pf_me', d => { PF_ADMIN = !!(d.profile && d.profile.admin); admLook(); DM_UNREAD = d.unread || 0; dmBadge(); });
     GS.on('pf_admin_ok', () => { PF_ADMIN = true; admLook(); ctoast('🛡️ 運営としてログインしました'); pfHelloed = false; pfHello(); if (PFEL && PFEL._draw) setTimeout(PFEL._draw, 600); });
-    GS.on('pf_admin_off', () => { PF_ADMIN = false; admLook(); ctoast('運営からログアウトしました'); pfHelloed = false; pfHello(); });
+    GS.on('pf_admin_off', () => { try { localStorage.removeItem(ATK); } catch (e) {} PF_ADMIN = false; admLook(); ctoast('運営からログアウトしました'); pfHelloed = false; pfHello(); });
     GS.on('dm_list', d => { DM_LIST = d.list || []; DM_UNREAD = DM_LIST.reduce((a, x) => a + (x.unread || 0), 0); dmBadge(); drawList(); if (DM_WANT_ADMIN) { DM_WANT_ADMIN = false; const ad = DM_LIST.find(x => x.admin); if (ad) GS.send({ type: 'dm_get', pid: ad.pid }); else ctoast('いま運営のアカウントがありません'); } });
     GS.on('dm_thread', d => drawThread(d));
     GS.on('dm_new', d => {
@@ -12474,7 +12506,7 @@ rmTatami(T, g, -6.5, 4.6); box(-6.5, 4.6, 2.5, 2);
         if (d.t) { tab = d.t; sub = 0; zoom = 1; if (tab === 'back') rot = 2.6; else if (vr) rot = .45; vr = tab === 'back'; return draw(); } if (d.sub) { sub = +d.sub; return draw(); } if (d.c) { set(d.c, d.v); return draw(1); } if (d.k) { set(d.k, +d.i); if (d.k === 'pr' && me.pr === 17 && !me.d) me.d = enc(new Uint8Array(576)); return draw(d.k === 'pr' ? 0 : 1); } if (d.pc) { col = +d.pc; return draw(1); } if (d.dt) { if (d.dt === 'clr') { push(); me.d = enc(new Uint8Array(576)); rebuild(); } else tool = d.dt; return draw(1); }
         if (d.p) { push(); me = norm(Object.assign({}, PRE[+d.p][1], { sk: PRE[+d.p][1].sk || me.sk, d: me.d })); rebuild(); return foot(); } if (d.un) { push(); Object.assign(me, uset(UNI[+d.un])); rebuild(); foot(); if (!WON[UNI[+d.un].c]) say('試着中：' + lockMsg(UNI[+d.un].c)); return; } if (d.l) { push(); me = norm(BS.slots[+d.l]); rebuild(); return foot(); } if (d.sv) { BS.slots[+d.sv] = slim(me); saveBS(); say('コーデを保存しました'); return draw(1); }
         if (d.a === 'rnd') { push(); me = Object.assign(rndOne(), me.d ? { d: me.d } : {}); rebuild(); draw(1); } else if (d.a === 'walk') { walk = walk ? 0 : 1; b.classList.toggle('on', !!walk); } else if (d.a === 'undo') { if (un.length) { me = norm(JSON.parse(un.pop())); rebuild(); draw(1); } } else if (d.a === 'copy') { const c = code(me), ta = bd.querySelector('textarea'); ta.value = c; (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => say('コードをコピーしました'), () => { ta.select(); say('下の文字を長押しでコピーしてください'); }); } else if (d.a === 'paste') { const q = decode(bd.querySelector('textarea').value); if (!q) return say('コードが読めませんでした。BX1. から全部貼ってください'); push(); me = q; rebuild(); foot(); say('読みこみました'); } else if (d.a === 'old') { close(); o.old(); } else if (d.a === 'x') { close(); o.done(false); }
-        else if (d.a === 'ok') { const L = need(me), s = L.reduce((a, x) => a + x[2], 0), lk = L.find(q => q[4]); if (lk) return say(lockMsg(lk[4])); if (L.length) { if (!window.Coins || !Coins.spend(s)) return say('コインが足りません（あと ' + (s - (window.Coins ? Coins.get() : 0)) + ' 枚）'); L.forEach(x => BS.own.push(x[0] + x[1])); saveBS(); } const n = nm.value.trim().slice(0, 10) || o.name || YGName(); close(); o.done(true, n, slim(me)); }
+        else if (d.a === 'ok') { if (window.YGBadName && YGBadName(nm.value.trim() || o.name || YGName())) { say('名前を入れてください'); nm.focus(); return; } const L = need(me), s = L.reduce((a, x) => a + x[2], 0), lk = L.find(q => q[4]); if (lk) return say(lockMsg(lk[4])); if (L.length) { if (!window.Coins || !Coins.spend(s)) return say('コインが足りません（あと ' + (s - (window.Coins ? Coins.get() : 0)) + ' 枚）'); L.forEach(x => BS.own.push(x[0] + x[1])); saveBS(); } const n = nm.value.trim().slice(0, 10) || o.name || YGName(); close(); o.done(true, n, slim(me)); }
       });
       const PT = new Map(); cv.onpointerdown = e => { PT.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (z) {} if (PT.size === 2) { const [a, b] = [...PT.values()]; pinch = [Math.hypot(a[0] - b[0], a[1] - b[1]), zoom]; } }; cv.onpointermove = e => { const p = PT.get(e.pointerId); if (!p) return; if (PT.size === 1) rot += (e.clientX - p[0]) * .012; PT.set(e.pointerId, [e.clientX, e.clientY]); if (PT.size === 2 && pinch) { const [a, b] = [...PT.values()]; zoom = cl(pinch[1] * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch[0], .7, 2.4); } }; cv.onpointerup = cv.onpointercancel = e => { PT.delete(e.pointerId); pinch = null; }; cv.onwheel = e => { e.preventDefault(); zoom = cl(zoom * (e.deltaY > 0 ? .92 : 1.08), .7, 2.4); };
       const close = () => { alive = false; cancelAnimationFrame(raf); TQ = []; removeEventListener('resize', fit); if (av) av.dispose(); try { R.dispose(); R.forceContextLoss(); } catch (e) {} el.remove(); }; let W = 0, Hh = 0; const fit = () => { const r = $('.pv').getBoundingClientRect(); W = r.width; Hh = r.height; R.setSize(W, Hh, false); cam.aspect = W / Math.max(1, Hh); }; addEventListener('resize', fit); fit(); rebuild(); draw(); let sp = 0, last = 0;
