@@ -1,0 +1,33 @@
+/* 煙・炎・土ぼこり：光の当たる向きで明るさが変わる、もくもくした粒。地図でも演出でも使う */
+(function () {
+'use strict'; const T = THREE;
+/* くり返し模様（R,G=でこぼこ、B,A=傾き） */
+let NT = null; window.FXNOISE = () => { if (NT) return NT; let sd = 11; const rs = () => (sd = (sd * 16807) % 2147483647) / 2147483647, Z = 256, d = new Uint8Array(Z * Z * 4), oct = k => { const g = new Float32Array(k * k); for (let i = 0; i < k * k; i++) g[i] = rs(); return (x, y) => { const u = x / Z * k, v = y / Z * k, a = Math.floor(u), b = Math.floor(v), f = u - a, h = v - b, e = f * f * (3 - 2 * f), w = h * h * (3 - 2 * h), q = (i, j) => g[((j + k) % k) * k + (i + k) % k]; return (q(a, b) * (1 - e) + q(a + 1, b) * e) * (1 - w) + (q(a, b + 1) * (1 - e) + q(a + 1, b + 1) * e) * w } }, A = [8, 16, 32, 64, 128].map(oct), B = [4, 8, 16, 32, 64].map(oct), fa = new Float32Array(Z * Z), fb = new Float32Array(Z * Z); for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) { let a = 0, b = 0, w = .5; for (let i = 0; i < 5; i++) { a += A[i](x, y) * w; b += B[i](x, y) * w; w *= i < 2 ? .7 : .6 } fa[y * Z + x] = a / 1.55; fb[y * Z + x] = b / 1.55 } for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) { const i = y * Z + x; d[i * 4] = fa[i] * 255; d[i * 4 + 1] = fb[i] * 255; d[i * 4 + 2] = 128 + (fa[y * Z + (x + 1) % Z] - fa[i]) * 1400; d[i * 4 + 3] = 128 + (fa[(y + 1) % Z * Z + x] - fa[i]) * 1400 } NT = new T.DataTexture(d, Z, Z, T.RGBAFormat, T.UnsignedByteType); NT.wrapS = NT.wrapT = T.RepeatWrapping; NT.magFilter = T.LinearFilter; NT.minFilter = T.LinearMipmapLinearFilter; NT.generateMipmaps = true; NT.anisotropy = 4; NT.needsUpdate = true; return NT };
+window.FX = class {
+  constructor(scene, max, sun) {
+    this.max = max; this.L = []; const g = this.g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const A = (n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(max * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a.array };
+    this.p = A('ip', 4); this.c = A('ic', 4); this.q = A('iq', 4); g.instanceCount = 0;
+    const m = this.m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { n: { value: FXNOISE() }, sv: { value: new T.Vector3() }, lc: { value: new T.Color(1.15, 1.06, .92) }, am: { value: new T.Color(.36, .42, .50) } },
+      vertexShader: 'attribute vec4 ip,ic,iq;varying vec2 u;varying vec4 c,q;void main(){u=position.xy;c=ic;q=iq;float a=iq.x*6.283+iq.y*iq.w;vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*position.xy;vec4 m=modelViewMatrix*vec4(ip.xyz,1.);m.xy+=r*ip.w;u=r;gl_Position=projectionMatrix*m;}',
+      fragmentShader: `uniform sampler2D n;uniform vec3 sv,lc,am;varying vec2 u;varying vec4 c,q;
+void main(){float r=length(u);if(r>1.)discard;vec2 s=vec2(q.x*7.13,q.x*3.71);vec4 N=texture2D(n,u*.17+s),F=texture2D(n,u*.46+s*1.7);float f=N.r*.62+F.r*.38;float d=smoothstep(.98,.30,r+(.52-f)*1.9);d*=smoothstep(q.y*1.25-.55,q.y*1.25-.1,f+.12);if(d<.004)discard;
+vec3 nn=normalize(vec3(u*1.15-((N.ba-.5)*1.5+(F.ba-.5)*1.1),sqrt(max(.03,1.-r*r))));float l=clamp(dot(nn,sv)*.62+.42,0.,1.);l*=.75+.5*f;vec3 k=c.rgb*(am*(.75+.35*nn.y)+lc*l);
+float h=q.z*(1.1-r*.6)*(.55+.9*f);vec3 fire=mix(vec3(.75,.06,.005),mix(vec3(2.4,.62,.07),vec3(5.5,3.6,1.5),smoothstep(.55,1.1,h)),smoothstep(.12,.6,h));float hk=smoothstep(.05,.45,h);k=mix(k,fire,hk);
+gl_FragColor=vec4(k,1.);
+#include <tonemapping_fragment>
+#include <encodings_fragment>
+float a=d*c.a;gl_FragColor=vec4(gl_FragColor.rgb*a,a*(1.-hk*.55));}` });
+    this.o = new T.Mesh(g, m); this.o.frustumCulled = false; this.o.renderOrder = 8; scene.add(this.o); this.sun = sun; this.v = new T.Vector3();
+  }
+  /* c=色 a=こさ s0→s1=大きさ h=熱さ hl=さめる早さ dr=空気のていこう up=うかぶ力 */
+  add(x, y, z, o) { if (this.L.length >= this.max) { if (Math.random() < .5) return; this.L.splice(Math.random() * this.L.length * .3 | 0, 1) } this.L.push(Object.assign({ x, y, z, vx: 0, vy: 0, vz: 0, s0: 1, s1: 2, l: 1, t: 0, a: .8, c: [.5, .5, .5], h: 0, hl: 3, dr: 1, up: 0, sd: Math.random(), rt: (Math.random() - .5) * 2, fi: .08, gy: 0 }, o)) }
+  step(dt, cam, wind) {
+    const L = this.L, w = wind || [0, 0]; for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; p.t += dt; if (p.t >= p.l) { L[i] = L[L.length - 1]; L.pop(); continue } const k = Math.exp(-p.dr * dt); p.vx = w[0] + (p.vx - w[0]) * k; p.vz = w[1] + (p.vz - w[1]) * k; p.vy = p.up + (p.vy - p.up) * k - p.gy * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < p.fl) { p.y = p.fl; p.vy = Math.abs(p.vy) * .2 } p.d = (p.x - cam.position.x) ** 2 + (p.y - cam.position.y) ** 2 + (p.z - cam.position.z) ** 2 }
+    L.sort((a, b) => b.d - a.d); this.m.uniforms.sv.value.copy(this.sun).transformDirection(cam.matrixWorldInverse); let n = 0; const P = this.p, C = this.c, Q = this.q; for (const p of L) { if (n >= this.max) break; const r = p.t / p.l, e = 1 - (1 - r) * (1 - r), i = n * 4; P[i] = p.x; P[i + 1] = p.y; P[i + 2] = p.z; P[i + 3] = p.s0 + (p.s1 - p.s0) * e; C[i] = p.c[0]; C[i + 1] = p.c[1]; C[i + 2] = p.c[2]; C[i + 3] = p.a * Math.min(1, r / p.fi) * (1 - r * r); Q[i] = p.sd; Q[i + 1] = r; Q[i + 2] = p.h * Math.exp(-r * p.hl); Q[i + 3] = p.rt; n++ }
+    this.g.instanceCount = n; this.o.visible = n > 0; for (const k of ['ip', 'ic', 'iq']) this.g.attributes[k].needsUpdate = true
+  }
+  clear() { this.L.length = 0 }
+  /* 爆発ひとかたまり（k=大きさ） */
+  blast(x, y, z, k, o = {}) { const R = Math.random, n = o.n || 46; for (let i = 0; i < n; i++) { const a = R() * 6.283, u = R(), v = k * (3 + R() * 7); this.add(x + Math.cos(a) * k * .5 * R(), y + k * .3 * R(), z + Math.sin(a) * k * .5 * R(), { vx: Math.cos(a) * v * (1 - u * .4), vz: Math.sin(a) * v * (1 - u * .4), vy: k * (2 + u * 9), s0: k * .7, s1: k * (2.4 + R() * 2.2), l: 2.2 + R() * 3.4, h: 1.25, hl: 5.5, c: [.10 + R() * .06, .09 + R() * .05, .08 + R() * .04], a: .95, dr: 2.1, up: k * .55, fl: y }) } for (let i = 0; i < n * .5; i++) { const a = R() * 6.283, v = k * (9 + R() * 12); this.add(x, y + .1 * k, z, { vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: k * R() * .8, s0: k * .5, s1: k * (2.2 + R() * 1.6), l: 1.8 + R() * 2.2, c: [.36, .31, .24], a: .55, dr: 2.6, up: .1, fl: y }) } for (let i = 0; i < n * .6; i++) { const a = R() * 6.283, v = k * (4 + R() * 12); this.add(x, y, z, { vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: k * (6 + R() * 16), s0: k * .12, s1: k * .05, l: 1.1 + R() * 1.6, h: R() < .5 ? 1.3 : 0, hl: 1, c: [.06, .05, .045], a: 1, dr: .25, gy: k * 9, fl: y }) } }
+};
+})();

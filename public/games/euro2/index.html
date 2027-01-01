@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><script src="../lowpower.js"></script><script src="../bgm.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ヨーロッパをコントロール リアル</title>
+<meta name="claude:search" content="ヨーロッパの国を1つ選び、軍隊・外交・技術で領土を広げる3D国盗り戦略ゲーム。都市を育て、部隊を編成し、戦争を正当化して宣戦布告し、ヨーロッパの6割を支配すると勝利。海に浮かぶ色分けされた立体地図の上で兵隊の駒が動く。1人用、リアルタイムストラテジー、国盗りゲーム、grand strategy, map conquest game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Serif+JP:wght@600;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14212b;--red:#ea4a3d;--yel:#ffc62e;--grn:#2ba566;--blu:#2f7fd0;--sub:#51626e;--line:#d4dde2;--pale:#eef3f5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#2a8fae;color:var(--ink);font:700 15px/1.45 'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+svg.i{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.4em}
+#gl,#ov{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#ov{pointer-events:none}
+.fl{display:inline-block;width:32px;height:24px;border-radius:4px;background-size:800% auto;border:1.5px solid var(--ink);flex:none}
+.box{background:#fff;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:11px;border:2.5px solid var(--ink);background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:800;text-align:center;line-height:1.2}
+.b:active{transform:translateY(3px);box-shadow:none}.b.g{background:var(--grn);color:#fff}.b.r{background:var(--red);color:#fff}.b.y{background:var(--yel)}.b.u{background:var(--blu);color:#fff}
+.b[disabled]{background:#dfe6e9;color:#78868f;box-shadow:none;border-color:#9aa8b0;cursor:not-allowed;transform:none}
+.b small{font-size:13px;font-weight:700;opacity:.95}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="ヨーロッパの立体地図"></canvas><canvas id="ov"></canvas>
+
+<style>
+#start{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);pointer-events:none}
+#pick{pointer-events:auto;background:#fff;border-right:3px solid var(--ink);padding:max(18px,env(safe-area-inset-top)) 20px max(14px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px;height:100%;overflow:hidden}
+h1{font:400 clamp(27px,3.7vw,48px)/1.1 'Dela Gothic One','M PLUS Rounded 1c',sans-serif;margin:0}
+#pick>p{margin:0;color:var(--sub)}
+#q{width:100%;height:46px;font-size:16px;border:2.5px solid var(--ink);border-radius:11px;padding:0 14px;background:var(--pale)}#q::placeholder{color:#5c6c77}
+#list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;padding:2px 6px 8px 2px}
+#list button{display:flex;align-items:center;gap:9px;text-align:left;border:2px solid var(--line);border-radius:11px;padding:8px;min-height:54px;line-height:1.2;background:#fff}
+#list button:hover{border-color:var(--ink)}#list button[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}
+#list small{display:block;font-size:13px;color:var(--sub)}#list [aria-pressed=true] small{color:var(--ink)}
+#go{border-top:2.5px solid var(--ink);padding-top:12px;display:grid;gap:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2.5px solid var(--ink);border-radius:11px;overflow:hidden}.seg button{min-height:44px}.seg button+button{border-left:2.5px solid var(--ink)}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+#info{display:flex;gap:12px;align-items:center}#info .fl{width:56px;height:42px}#info b{font-size:20px;font-weight:800;line-height:1.2}#info span{display:block;font-size:14px;color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+@media(max-width:760px){#start{grid-template-columns:minmax(0,1fr);grid-template-rows:27% minmax(0,1fr)}#pick{grid-row:2;border-right:0;border-top:3px solid var(--ink);padding-top:14px;gap:9px}#pick>p{display:none}#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="start">
+  <div id="pick">
+    <h1>ヨーロッパを<wbr>コントロール<small style="display:block;font-size:.5em;color:#d8a938;letter-spacing:.2em">リアル</small></h1>
+    <p>国を選んで、都市の60%を支配したら勝ち。地図をタップしても選べます。</p>
+    <input id="q" type="search" placeholder="国を名前で検索" aria-label="国を名前で検索" autocomplete="off">
+    <div id="list"></div>
+    <div id="go">
+      <div id="info"></div>
+      <div class="seg" id="diff" role="group" aria-label="難しさ"><button data-d="0">やさしい</button><button data-d="1">ふつう</button><button data-d="2">むずかしい</button></div>
+      <div class="row"><button class="b hide" id="cont">つづきから</button><button class="b g" id="play" style="flex-grow:3">この国ではじめる</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#hud>*{pointer-events:auto}
+#top{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:stretch}
+#top>*{display:flex;align-items:center;gap:7px;padding:4px 11px;min-height:44px;border-radius:12px;box-shadow:0 3px 0 var(--ink);font-weight:800;white-space:nowrap}
+#top small{font-size:13px;color:var(--sub)}#top .neg{color:#c22a1e}
+#spd{padding:0!important;overflow:hidden;gap:0!important}#spd button{width:42px;height:100%;min-height:40px;display:grid;place-items:center}#spd button+button{border-left:2px solid var(--line)}#spd [aria-pressed=true]{background:var(--ink);color:#fff}
+#mis{position:relative;margin:8px auto 0;width:fit-content;max-width:100%;background:var(--ink);color:#fff;border-radius:10px;padding:5px 13px;font-size:14px;display:flex;gap:8px;align-items:center}#mis b{color:var(--yel);white-space:nowrap}
+#toast{pointer-events:none!important;margin:8px auto 0;width:fit-content;max-width:min(520px,94%);display:grid;gap:4px;justify-items:center}
+#toast div{background:#fff;border:2px solid var(--ink);border-radius:9px;padding:3px 12px;font-size:14px;animation:in .2s}#toast .bad{background:#ffe1dd}#toast .ok{background:#d9f5e4}
+@keyframes in{from{transform:translateY(-8px);opacity:0}}
+#side{position:absolute;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:grid;gap:10px}
+#side button{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;align-content:center;font-size:13px;line-height:1.1;gap:1px;position:relative}#side svg{width:27px;height:27px}
+#side .dot{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;border:2px solid var(--ink);font-size:13px;display:grid;place-items:center;padding:0 4px}
+#dock{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(600px,calc(100% - 20px));padding:12px 14px 14px}
+#dock header{display:flex;align-items:center;gap:10px;margin-bottom:9px}#dock header .fl{width:46px;height:34px}#dock header b{font-size:19px;font-weight:800;line-height:1.2}#dock header span{display:block;font-size:14px;color:var(--sub)}#dock header>.b{margin-left:auto}
+.st{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 10px}.st b{font-weight:800}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px}.acts .b{flex-direction:column;gap:1px;padding:6px 8px}.acts .b span{display:flex;align-items:center;gap:5px}
+.bar{height:14px;border:2px solid var(--ink);border-radius:7px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:var(--grn)}
+@media(max-width:760px){#top>*{padding:2px 7px;font-size:14px;min-height:38px;gap:4px}#top small{display:none}#top .fl{width:26px;height:20px}#top svg.i{width:20px;height:20px}#spd button{width:36px;min-height:36px}#side{top:42%;gap:7px}#side button{width:52px;height:52px;border-radius:13px}#side svg{width:22px;height:22px}#nm{display:none}.acts{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))}.acts .b{font-size:14px;white-space:nowrap;padding:6px 4px}.acts .b span svg{display:none}}
+@media(max-height:560px){#side{grid-template-columns:1fr 1fr}#mis{display:none}}
+</style>
+<section id="hud" class="hide"><canvas id="mini" width="300" height="220" aria-label="小さい地図"></canvas>
+  <div id="top">
+    <div class="box"><i class="fl" id="hf"></i><span id="nm"></span></div>
+    <div class="box" title="お金と1日の収支"><svg class="i"><use href="#coin"/></svg><span id="hm"></span><small id="hi"></small></div>
+    <div class="box" title="人員(兵士にできる人数)"><svg class="i"><use href="#men"/></svg><span id="hp"></span><small id="hp2"></small></div>
+    <div class="box" title="政治力"><svg class="i"><use href="#bank"/></svg><span id="hb"></span><small id="hb2"></small></div>
+    <div class="box" id="hd"></div>
+    <div class="box" id="spd" role="group" aria-label="ゲームの速さ"><button data-s="0" aria-label="一時停止"><svg class="i"><use href="#pause"/></svg></button><button data-s="1" aria-label="ふつうの速さ"><svg class="i"><use href="#p1"/></svg></button><button data-s="2" aria-label="速い"><svg class="i"><use href="#p2"/></svg></button><button data-s="3" aria-label="とても速い"><svg class="i"><use href="#p3"/></svg></button></div>
+  </div>
+  <div id="res"></div>
+  <div id="mis"></div>
+  <div id="toast" role="status"></div>
+  <nav id="side"></nav>
+  <div id="dock" class="box hide"></div>
+</section>
+
+<style>
+#veil{position:fixed;inset:0;background:#14212b66;display:grid;place-items:center;padding:12px}
+#win{width:min(820px,100%);max-height:min(680px,100%);display:flex;flex-direction:column;overflow:hidden}
+#win>header{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:2.5px solid var(--ink);background:var(--yel)}#win h2{margin:0;font:400 23px/1.2 'Dela Gothic One','M PLUS Rounded 1c',sans-serif}#win>header .b{margin-left:auto;width:46px;padding:0}
+#body{padding:16px 18px 20px;overflow-y:auto}#body h3{font-size:17px;font-weight:800;margin:20px 0 8px}#body h3:first-child{margin-top:0}#body p{margin:0 0 10px}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:2px solid var(--line);flex-wrap:wrap}.li>div{flex:1 1 150px}.li b{font-weight:800}.li small{display:block;font-size:13px;color:var(--sub)}.li .b{min-height:44px;font-size:14px;padding:4px 12px}
+.tech{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;min-width:600px}.tech>b{align-self:center;font-size:16px;font-weight:800}
+.tech button{border:2.5px solid var(--line);border-radius:11px;padding:7px 8px;text-align:left;font-size:14px;line-height:1.3;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;background:var(--pale);color:#5c6c77}
+.tech .done{background:var(--blu);border-color:var(--ink);color:#fff}.tech .can{background:#fff;border-color:var(--ink);color:var(--ink);box-shadow:0 3px 0 var(--ink)}.tech .now{background:var(--yel);border-color:var(--ink);color:var(--ink)}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 14px}.big div{background:var(--pale);border-radius:11px;padding:9px 12px;font-size:14px;color:var(--sub)}.big b{display:block;font-size:21px;font-weight:800;color:var(--ink);line-height:1.2}
+input[type=range]{width:100%;height:44px;accent-color:var(--grn)}
+.chk{display:inline-flex;gap:5px;align-items:center;margin:0 12px 4px 0;font-size:14px}.chk.n{color:var(--sub)}.chk svg{width:18px;height:18px}
+</style>
+<div id="veil" class="hide"><div id="win" class="box" role="dialog" aria-modal="true" aria-labelledby="wt"><header><h2 id="wt"></h2><button class="b" id="wx" aria-label="閉じる"><svg class="i"><use href="#x"/></svg></button></header><div id="body"></div></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc62e" stroke="#14212b"/><path d="M15 8.5c-1-1.2-5.6-1.5-5.6 1.2S15 11.600 15 14.400s-5 2.600-6 1M12 6v12" stroke="#14212b"/></symbol>
+<symbol id="men" viewBox="0 0 24 24"><path d="M3 21c0-5 4-7 9-7s9 2 9 7z" fill="#5e9a57" stroke="#14212b"/><circle cx="12" cy="10" r="4.500" fill="#f3cfa5" stroke="#14212b"/><path d="M6 9c0-8 12-8 12 0z" fill="#3f7a46" stroke="#14212b"/></symbol>
+<symbol id="bank" viewBox="0 0 24 24"><path d="M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18M4 18h16"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="p1" viewBox="0 0 24 24"><path d="M8 5l10 7-10 7z" fill="currentColor"/></symbol>
+<symbol id="p2" viewBox="0 0 24 24"><path d="M3 6l8 6-8 6zM13 6l8 6-8 6z" fill="currentColor"/></symbol>
+<symbol id="p3" viewBox="0 0 24 24"><path d="M1 7l6 5-6 5zM9 7l6 5-6 5zM17 7l6 5-6 5z" fill="currentColor"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke-width="3.500"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" stroke="#2ba566" stroke-width="4"/></symbol>
+<symbol id="no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+<symbol id="sword" viewBox="0 0 24 24"><path d="M4 4l12 12M20 4L8 16M13 19l6-6M11 19l-6-6M17 17l3 3M7 17l-3 3"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2L4 14h7l-1 8 10-12h-7z" fill="#ffc62e"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3M5 4c5-3 8 3 15 0v10c-7 3-10-3-15 0" fill="#ffb3ab"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 01-10 0zM7 5H3c0 4 2 6 4 6M17 5h4c0 4-2 6-4 6M12 15v5M8 21h8"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M4 21h16M6 21V11l6-7 6 7v10M12 18v-7M9 13l3-3 3 3"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M12 2c2 0 2 3 2 6l8 5v2l-8-2v5l3 2v2l-5-1-5 1v-2l3-2v-5l-8 2v-2l8-5c0-3 0-6 2-6z"/></symbol>
+<symbol id="rocket" viewBox="0 0 24 24"><path d="M12 2c4 4 4 9 3 14H9C8 11 8 6 12 2zM9 12l-4 5v3l4-3M15 12l4 5v3l-4-3M12 18v4"/></symbol>
+<symbol id="gun" viewBox="0 0 24 24"><path d="M3 20h18M6 20v-4h10v4M9 16L19 4M12 16l9-9"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9.500c0-4 6-4 6 0 0 2.500-3 2.500-3 4.500M12 17.200v.1"/></symbol>
+<symbol id="pact" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><path d="M2 21c0-5 3-7 6-7s6 2 6 7M16 14c3 0 6 2 6 6"/></symbol>
+</defs></svg>
+
+<style>
+/* 本格版の見た目：暗い司令室 */
+:root{color-scheme:dark;--ink:#e9e8de;--red:#b3382a;--yel:#d8a938;--grn:#4f7a42;--blu:#3b6a94;--sub:#a3a99c;--line:#39413a;--pale:#1d231d;--bg:#141914;--edge:#4a5347}
+html,body{background:#0d1210;font-family:'Noto Sans JP','Hiragino Sans',sans-serif;font-weight:500}
+.box,#win,#pick{background:linear-gradient(#1b211bf5,#121612f5)!important;border:1px solid var(--edge)!important;border-radius:3px!important;box-shadow:0 1px 0 #ffffff14 inset,0 6px 18px #0009!important}
+#top>*{box-shadow:0 1px 0 #ffffff14 inset,0 3px 10px #0008!important;font-weight:700}.fl{border:1px solid #000!important;border-radius:1px!important}
+.b{background:linear-gradient(#2b332b,#202620)!important;border:1px solid #586255!important;border-radius:3px!important;box-shadow:0 1px 0 #ffffff1c inset!important;color:var(--ink)!important;font-weight:700}
+.b.g{background:linear-gradient(#56824a,#3c6133)!important}.b.r{background:linear-gradient(#b8402f,#86281c)!important}.b.y{background:linear-gradient(#c79a33,#92701f)!important;color:#15130a!important}.b.u{background:linear-gradient(#44779f,#2c5275)!important}.b[disabled]{background:#1a1f1a!important;color:#6f776d!important;border-color:#343b34!important}.b:hover:not([disabled]){filter:brightness(1.14)}
+h1,#win h2{font-family:'Noto Serif JP','Hiragino Mincho ProN',serif!important;font-weight:900!important;letter-spacing:.03em}#win>header{background:linear-gradient(#333c31,#252c24)!important;border-bottom:1px solid var(--edge)!important}
+#q{background:#0e120e!important;border:1px solid var(--edge)!important;border-radius:3px!important}#list button{background:#1b211b!important;border:1px solid var(--line)!important;border-radius:3px!important}#list button[aria-pressed=true]{background:#4a3d19!important;border-color:#d8a938!important}#list [aria-pressed=true] small{color:#e6d6a8!important}#go{border-top:1px solid var(--edge)!important}
+.seg{border:1px solid var(--edge)!important;border-radius:3px!important}.seg button+button,#spd button+button{border-left:1px solid var(--edge)!important}.seg [aria-pressed=true],#spd [aria-pressed=true]{background:#d8a938!important;color:#14120a!important}
+#toast div{background:#151a15f0!important;border:1px solid var(--edge)!important;border-radius:2px!important}#toast .bad{border-left:3px solid #e2452f!important}#toast .ok{border-left:3px solid #6fa35e!important}
+#mis{background:#12160fe0!important;border:1px solid var(--edge);border-radius:3px!important;color:var(--ink)!important}#mis b{color:#e9b949!important}#top .neg{color:#ff8a72!important}
+#side button{border-radius:3px!important;width:60px;height:56px}#side .dot{border:1px solid #000!important;color:#fff;border-radius:2px!important}#side{gap:6px!important}
+.bar{border:1px solid #000!important;border-radius:1px!important;background:#0c0f0c!important}.big div{background:#0f130f!important;border:1px solid var(--line);border-radius:2px!important}.li{border-bottom:1px solid var(--line)!important}
+.tech button{border:1px solid var(--line)!important;border-radius:3px!important;background:#151915!important;color:#889085!important;box-shadow:none!important}.tech .done{background:#274a67!important;color:#e6eef4!important}.tech .can{background:#2a3229!important;border-color:#d8a938!important;color:var(--ink)!important}.tech .now{background:#6c5620!important;color:#fff2cf!important}
+#veil{background:#000a!important;z-index:4}.big .row{background:none!important;border:0!important;padding:0!important}.big .row .b{flex-direction:column;gap:0;font-size:13px;padding:4px 6px;white-space:nowrap}.big .row .b small{font-size:12px}#hud{z-index:2}#side{right:auto!important;left:max(10px,env(safe-area-inset-left))}#side button{width:58px!important;height:50px!important;font-size:12px!important}#side svg{width:22px!important;height:22px!important}@media(max-height:640px){#side{grid-template-columns:1fr 1fr}}
+#res{margin:6px auto 0;width:fit-content;display:flex;gap:6px;max-width:100%}#res span{background:#12160fe0;border:1px solid var(--edge);border-radius:3px;padding:3px 10px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;white-space:nowrap}#res small{color:var(--sub);font-size:12px}#res .neg{color:#ff8a72}#res i{width:9px;height:9px;border-radius:2px}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.tabs .b{min-height:40px}.tabs .b[aria-pressed=true]{background:#d8a938!important;color:#15130a!important}.hpb{height:7px;background:#0c0f0c;border:1px solid #000;margin-top:4px;max-width:220px}.hpb i{display:block;height:100%}.it{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px}.it>div{background:#0f130f;border:1px solid var(--line);border-radius:3px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;font-size:13px}.it b{font-size:15px}.it p{margin:0!important;color:var(--sub);flex:1}.it .b{min-height:42px}.it .on{border-color:#d8a938}
+#mini{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:225px;height:165px;border:1px solid #586255;box-shadow:0 6px 18px #000a;touch-action:none}
+symbol [fill="#f3cfa5"]{fill:#b9a582}svg.i [stroke="#14212b"]{stroke:#0c0f0c}@media(max-width:760px){#mini{display:none}}
+#cine{position:fixed;inset:0;z-index:30;display:none;pointer-events:none;color:#f2efe2;text-shadow:0 1px 6px #000}#cine.on{display:block}#cine>i{position:absolute;left:0;right:0;height:9vh;background:#000}#cine>i:first-child{top:0}#cine>i:nth-child(2){bottom:0}
+#cine>b{position:absolute;left:max(28px,env(safe-area-inset-left));bottom:calc(9vh + 34px);font:900 clamp(22px,3.1vw,40px)/1.25 'Noto Serif JP','Hiragino Mincho ProN',serif;letter-spacing:.04em}#cine>p{position:absolute;left:max(30px,env(safe-area-inset-left));bottom:calc(9vh + 10px);margin:0;font-size:clamp(14px,1.3vw,18px);color:#d9d4bf}
+#cine>button{position:absolute;right:max(20px,env(safe-area-inset-right));top:calc(9vh + 14px);pointer-events:auto;min-width:92px;min-height:46px;background:#10150fcc;border:1px solid #6d7767;border-radius:3px;font-weight:700}#cine>u{position:absolute;inset:0;opacity:0}#cine .ret{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px;border:1px solid #d9e6cf;border-radius:50%;box-shadow:0 0 0 1px #0006}#cine .ret::before,#cine .ret::after{content:'';position:absolute;background:#d9e6cf}#cine .ret::before{left:50%;top:-34px;width:1px;height:238px}#cine .ret::after{top:50%;left:-34px;height:1px;width:238px}#cine .hud em{position:absolute;right:max(28px,env(safe-area-inset-right));bottom:calc(9vh + 22px);font-style:normal;font-weight:700}#cine:not(.scope) .hud{display:none}
+body.cine #hud,body.cine #ov,body.cine #veil,body.cine #start{visibility:hidden}body.cine.scopef #gl{filter:saturate(.35)}
+#ld{position:fixed;inset:0;background:#0d1210;color:#c9c8ba;display:grid;place-content:center;text-align:center;gap:14px;z-index:9;font-weight:700}#ld i{display:block;width:260px;height:4px;background:#2a312a}#ld u{display:block;height:100%;width:0;background:#d8a938}
+</style>
+<div id="ld"><span>地図と部隊を準備しています</span><i><u id="lb"></u></i></div>
+<script src="../../lib3/three.min.js"></script><script src="../../lib3/GLTFLoader.js"></script>
+<script src="map-data.js"></script><script src="geo.js"></script><script src="sim.js"></script><script src="ops.js"></script><script src="mil.js"></script><script src="boot.js"></script>
+</body>
+</html>

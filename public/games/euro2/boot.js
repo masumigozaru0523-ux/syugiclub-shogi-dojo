@@ -1,0 +1,6 @@
+// 画像と模型を先に読んでから、画面とゲームを始める
+(async () => {
+  const im = window.EUIMG = {}, gb = window.EUGLB = {}, I = { land: 'land.webp', ids: 'ids.png', hgt: 'hgt.png', sea: 'sea.webp' }, G = ['tank_l', 'tank_s', 'inf_l', 'inf_s', 'sam_l', 'tel_l', 'heavy_l', 'stealth_l', 'frig_l', 'carrier_l', 'b_air', 'b_army', 'b_silo', 'b_naval', 'b_mount', 'b_mil', 'b_oil', 'b_steel', 'b_radar', 'spg_l', 'spg_s', 'apc_l', 'apc_s', 'para_l', 'para_s']; let d = 0; const n = 4 + G.length, t = p => p.then(v => { document.getElementById('lb').style.width = ++d / n * 100 + '%'; return v });
+  await Promise.all([...Object.keys(I).map(k => t(new Promise((ok, no) => { const i = new Image(); i.onload = () => { im[k] = i; ok() }; i.onerror = no; i.src = 'map/' + I[k] }))), ...G.map(k => t(MIL.load('m/' + k + '.glb').then(s => { gb[k] = s })))]);
+  for (const s of ['fx.js', 'view.js', 'cine.js', '../bulk.js', 'ui.js', 'cmd.js', 'net.js']) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = no; document.body.append(e) }); document.getElementById('ld').remove(); window.EUOK = 1;
+})().catch(e => { console.error(e); const s = document.querySelector('#ld span'); if (s) s.textContent = '読み込めませんでした。ページをもう一度開いてください' });
